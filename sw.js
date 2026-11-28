@@ -2,7 +2,7 @@
 // never wait long. if the network is slow or down, open the saved copy and
 // keep fetching the new one in the background for next time. your data is
 // not here, it stays in the phone's localStorage.
-const CACHE = 'brick-v8';
+const CACHE = 'brick-v9';
 const FILES = ['./', 'index.html', 'manifest.json', 'icon-180.png', 'icon-512.png'];
 const WAIT = 4000;   // how long the page waits for the network before using the saved copy
 self.addEventListener('install', e => {
@@ -29,7 +29,8 @@ async function fromNetwork(r, page) {
   } else {
     res = await fetch(r, { cache: 'no-store' });
   }
-  if (res.ok) { const copy = res.clone(); caches.open(CACHE).then(c => c.put(page ? 'index.html' : r, copy)).catch(() => {}); }
+  // saved before this finishes, so the phone cannot stop it halfway and keep the old copy
+  if (res.ok) { const copy = res.clone(); try { const c = await caches.open(CACHE); await c.put(page ? 'index.html' : r, copy); } catch {} }
   return res;
 }
 
