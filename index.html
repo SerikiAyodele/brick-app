@@ -21864,6 +21864,19 @@ applyShow();
 <script>
 // online copy only (https): keep a saved copy so the app opens with no signal
 if ('serviceWorker' in navigator && location.protocol === 'https:') navigator.serviceWorker.register('sw.js').catch(() => {});
+// a newer brick arrived while the saved copy was showing: reload once, quietly, right after opening; later, offer it
+if ('serviceWorker' in navigator) { const openedAt = Date.now();
+  navigator.serviceWorker.addEventListener('message', e => {
+    if (e.data !== 'brick-fresh') return;
+    let done = false; try { done = sessionStorage.getItem('brick-reloaded') === '1'; } catch {}
+    if (Date.now() - openedAt < 20000 && !done) { try { sessionStorage.setItem('brick-reloaded', '1'); } catch {} location.reload(); return; }
+    if (document.getElementById('fresh-toast')) return;
+    const t = document.createElement('button'); t.id = 'fresh-toast'; t.type = 'button'; t.textContent = 'brick updated \u00b7 tap to refresh';
+    t.style.cssText = 'position:fixed;left:50%;bottom:calc(90px + env(safe-area-inset-bottom));transform:translateX(-50%);z-index:9999;padding:12px 18px;border:0;border-radius:999px;font:600 14px Poppins,sans-serif;color:#fff;background:#b86a80;white-space:nowrap';
+    t.addEventListener('click', () => location.reload()); document.body.appendChild(t);
+  });
+  document.addEventListener('visibilitychange', () => { if (document.visibilityState === 'visible') navigator.serviceWorker.getRegistration().then(r => r && r.update()).catch(() => {}); });
+}
 </script>
 </body>
 </html>
