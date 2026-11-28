@@ -7738,6 +7738,41 @@ html body .wrap.wrap { padding-bottom: calc(88px + env(safe-area-inset-bottom, 0
 #view-gym#view-gym#view-gym#view-gym#view-gym#view-gym#view-gym .gm-tools button.danger, #view-gym#view-gym#view-gym#view-gym#view-gym#view-gym#view-gym .gm-guide[open] summary { color: var(--ink) !important; }
 #view-gym#view-gym#view-gym#view-gym#view-gym#view-gym#view-gym .gm-link, #view-gym#view-gym#view-gym#view-gym#view-gym#view-gym#view-gym .gm-order button { color: var(--muted) !important; }
 .rb-l small { display: block; font-size: 11px; font-weight: 500; color: var(--muted); white-space: nowrap; }
+
+/* how long sheet, prettier: soft picks, start and end as two tappable cards */
+#lensheet#lensheet .ls-picks { display: grid !important; grid-template-columns: repeat(3, 1fr); gap: 8px; margin: 12px 0 4px; }
+#lensheet#lensheet .ls-picks button { align-items: center !important; text-align: center; padding: 12px 8px !important; border-radius: 18px !important; border: 0 !important; background: color-mix(in srgb, var(--pink) 12%, var(--card)) !important; transition: transform .12s; }
+#lensheet#lensheet .ls-picks button:active { transform: scale(.96); }
+#lensheet#lensheet .ls-picks button b { font: 600 15px "Inter", system-ui, sans-serif; white-space: nowrap; }
+#lensheet#lensheet .ls-picks button small { font: 500 12px "Inter", system-ui, sans-serif; color: var(--muted); text-align: center; }
+#lensheet#lensheet .ls-end { margin: 16px 0 10px !important; }
+#lensheet#lensheet .ls-tl { display: grid; grid-template-columns: 1fr auto 1fr; align-items: center; gap: 8px; }
+#lensheet#lensheet .ls-tl > i { font-style: normal; color: var(--muted); font-size: 18px; }
+#lensheet .ls-startpick, #lensheet#lensheet .ls-endpick { position: relative; display: flex; flex-direction: column; align-items: center; gap: 2px; padding: 12px 8px; border-radius: 18px; background: color-mix(in srgb, var(--ink) 6%, var(--card)); box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--hair) 80%, transparent); cursor: pointer; }
+#lensheet .ls-startpick small, #lensheet .ls-endpick small { font: 600 11px "Inter", system-ui, sans-serif; letter-spacing: 1.2px; text-transform: uppercase; color: var(--muted); }
+#lensheet .ls-startpick b, #lensheet#lensheet .ls-endpick b { padding: 0; background: none; font: 600 22px "Inter", system-ui, sans-serif; color: var(--ink); white-space: nowrap; }
+#lensheet .ls-startpick input, #lensheet#lensheet .ls-endpick input { position: absolute; inset: 0; width: 100%; height: 100%; opacity: 0; cursor: pointer; }
+#lensheet .ls-startpick:active, #lensheet .ls-endpick:active { background: color-mix(in srgb, var(--pink) 14%, var(--card)); }
+#lensheet .ls-fxs { display: block; margin-top: 10px; text-align: center; }
+#lensheet .ls-fxs .ls-fx { display: block; font-size: 13px; color: var(--muted); }
+
+/* skin routine card */
+.hh-skin { margin-top: 10px; padding: 14px; border-radius: 22px; background: color-mix(in srgb, #e8a0b4 12%, var(--card)); font-family: "Poppins", sans-serif; }
+.sk-seg { display: inline-flex; padding: 3px; gap: 2px; border-radius: 12px; background: var(--card); }
+.sk-seg button { min-height: 34px; padding: 0 12px; font: 500 13px "Poppins", sans-serif; color: var(--muted); background: none; border: 0; border-radius: 9px; cursor: pointer; white-space: nowrap; }
+.sk-seg button.on { color: #fff; background: #d98aa0; }
+.sk-list { list-style: none; margin: 10px 0 0; padding: 0; display: flex; flex-direction: column; gap: 6px; }
+.sk-list button { display: flex; align-items: center; gap: 12px; width: 100%; padding: 10px 12px; text-align: left; color: var(--ink); background: var(--card); border: 0; border-radius: 14px; cursor: pointer; font-family: inherit; }
+.sk-list u { flex: none; display: grid; place-items: center; width: 28px; height: 28px; border-radius: 50%; text-decoration: none; font: 600 13px "Poppins", sans-serif; color: #d98aa0; border: 1.5px solid #e8a0b4; }
+.sk-list button.on u { color: #fff; background: #d98aa0; border-color: #d98aa0; }
+.sk-list button.on b { color: var(--muted); }
+.sk-list button.skip { opacity: .5; }
+.sk-list span { display: flex; flex-direction: column; min-width: 0; }
+.sk-list b { font-weight: 600; font-size: 15px; display: flex; align-items: center; gap: 8px; white-space: nowrap; }
+.sk-list b em { font-style: normal; font-weight: 500; font-size: 11px; padding: 2px 7px; border-radius: 8px; color: #b86a80; background: color-mix(in srgb, #e8a0b4 20%, transparent); }
+.sk-list small { font-size: 12px; color: var(--muted); line-height: 1.35; }
+.sk-list .sk-hint { color: #b86a80; font-weight: 500; }
+.sk-foot { margin: 8px 2px 0; font-size: 13px; color: var(--muted); }
 </style>
 </head>
 <body>
@@ -10451,7 +10486,7 @@ function lengthPicker(b, from, len) {
     el.querySelectorAll('[data-m]').forEach(x => x.addEventListener('click', () => keep(Number(x.dataset.m))));
     // the length itself, typed; + and - change it, Save applies it
     const dfBox = el.querySelector('.ls-df');
-    if (dfBox) { let typed = len, delta = 0; const endP = el.querySelector('.ls-end');
+    if (dfBox) { let typed = len, delta = 0, st = from; const endP = el.querySelector('.ls-end');
       const result = () => Math.max(5, Math.min(1440, typed + delta));
       const paintEnd = () => { const r = result(), dd = r - len, day = state.days[viewDay];
         let fx = '';
@@ -10460,18 +10495,28 @@ function lengthPicker(b, from, len) {
           if (day.end && dd > 0) { const over = planEndOf(day) + dd - endLimit(day); if (over > 0) fx += '<span class="ls-fx warn">That runs ' + minsLabel(over) + ' past your end time.</span>'; } }
         const nx = day && day.blocks.slice(day.blocks.indexOf(b) + 1).find(x => !x.done);
         fx = fx.includes('warn') ? fx.slice(fx.indexOf('<span class="ls-fx warn">')) : '';   // only the warning, if any
-        if (nx) fx = '<span class="ls-fx">Then ' + esc((nx.label || 'next').trim()) + ' at ' + clock(from + r) + '</span>' + fx;
+        if (nx) fx = '<span class="ls-fx">Then ' + esc((nx.label || 'next').trim()) + ' at ' + clock(st + r) + '</span>' + fx;
+        if (st !== from) { const bi = day ? day.blocks.indexOf(b) : -1, pv = bi > 0 ? day.blocks[bi - 1] : null;
+          fx = '<span class="ls-fx">' + (pv ? esc((pv.label || 'The block before').trim()) + ' gets ' + minsLabel(Math.abs(st - from)) + (st > from ? ' longer' : ' shorter') : 'Your day starts at ' + clock(st)) + '</span>' + fx; }
         const hm = m => { m = ((m % 1440) + 1440) % 1440; return String(Math.floor(m / 60)).padStart(2, '0') + ':' + String(m % 60).padStart(2, '0'); };
         // built once, then only its text changes: rebuilding the time box closes the iPhone wheel mid-spin
         if (!endP.querySelector('.ls-endpick')) {
-          endP.innerHTML = '<span class="ls-tl"><b>' + clock(from) + '</b><i>\u2192</i><label class="ls-endpick"><b class="ls-endt"></b><input type="time" step="300" aria-label="ends at, tap to pick"></label></span><span class="ls-fxs"></span>';
-          const ein = endP.querySelector('.ls-endpick input');
-          const fromWheel = () => { if (!/^\d{2}:\d{2}/.test(ein.value)) return; let m = toMins(ein.value) - (from % 1440); if (m <= 0) m += 1440; typed = m; delta = 0; df.set(typed); paintEnd(); };
+          endP.innerHTML = '<span class="ls-tl"><label class="ls-startpick"><small>Starts</small><b class="ls-stt"></b><input type="time" step="300" aria-label="starts at, tap to pick"></label><i>\u2192</i><label class="ls-endpick"><small>Ends</small><b class="ls-endt"></b><input type="time" step="300" aria-label="ends at, tap to pick"></label></span><span class="ls-fxs"></span>';
+          const ein = endP.querySelector('.ls-endpick input'), sin = endP.querySelector('.ls-startpick input');
+          const fromWheel = () => { if (!/^\d{2}:\d{2}/.test(ein.value)) return; let m = toMins(ein.value) - (st % 1440); if (m <= 0) m += 1440; typed = m; delta = 0; df.set(typed); paintEnd(); };
           ein.addEventListener('change', fromWheel); ein.addEventListener('input', fromWheel);
+          // a new start keeps the end where it is; the block before grows or shrinks to fit
+          const startWheel = () => { if (!/^\d{2}:\d{2}/.test(sin.value)) return; const end = st + result(); let ns = from + ((toMins(sin.value) - (from % 1440) + 2160) % 1440 - 720);
+            const d0 = state.days[viewDay], bi = d0 ? d0.blocks.indexOf(b) : -1;
+            if (bi > 0) ns = Math.max(from - (Number(d0.blocks[bi - 1].mins) || 60) + 5, ns);
+            ns = Math.min(end - 5, ns); st = ns; typed = end - st; delta = 0; df.set(typed); paintEnd(); };
+          sin.addEventListener('change', startWheel); sin.addEventListener('input', startWheel);
         }
-        const ein = endP.querySelector('.ls-endpick input');
-        endP.querySelector('.ls-endt').textContent = clock(from + r);
-        if (document.activeElement !== ein) ein.value = hm(from + r);
+        const ein = endP.querySelector('.ls-endpick input'), sin = endP.querySelector('.ls-startpick input');
+        endP.querySelector('.ls-endt').textContent = clock(st + r);
+        endP.querySelector('.ls-stt').textContent = clock(st);
+        if (document.activeElement !== ein) ein.value = hm(st + r);
+        if (document.activeElement !== sin) sin.value = hm(st);
         endP.querySelector('.ls-fxs').innerHTML = fx; };
       const df = durField(dfBox, len, m => { typed = m; paintEnd(); });
       // smart picks: your usual, what it really took last time, a little more or less, until the next set time
@@ -10480,7 +10525,7 @@ function lengthPicker(b, from, len) {
       if (viewDay === planKey() && !b.done) { const nm = planMin(viewDay), ran = nm - from;
         if (ran >= 5) {
           if (ran > len) picks.push(['Until now', Math.round(ran / 5) * 5]);
-          picks.push(['15 more', Math.ceil((ran + 15) / 5) * 5], ['30 more', Math.ceil((ran + 30) / 5) * 5]);
+          picks.push(['5 more', Math.ceil((ran + 5) / 5) * 5], ['10 more', Math.ceil((ran + 10) / 5) * 5]);
           if (ran <= len - 10) picks.unshift(['Stop now', Math.max(5, Math.round(ran / 5) * 5)]);
         } }
       if (usual && usual !== len) picks.push(['Usual', usual]);
@@ -10495,7 +10540,11 @@ function lengthPicker(b, from, len) {
         '<div class="ls-nudge">' + picks.map(([t], i) => signed(t) ? '<button type="button" data-pk="' + i + '">' + esc(t) + '</button>' : '').join('') + '</div>';
       sm.querySelectorAll('[data-pk]').forEach(x => x.addEventListener('click', () => { const [t, m] = picks[Number(x.dataset.pk)]; typed = Math.max(5, Math.min(1440, (t.startsWith('+') || t.startsWith('\u2212')) ? typed + m : m)); df.set(typed); paintEnd(); }));
       paintEnd();
-      el.querySelector('.ls-save').addEventListener('click', () => keep(result())); }
+      el.querySelector('.ls-save').addEventListener('click', () => {
+        if (st !== from) { const d0 = dayFor(viewDay), bi = d0.blocks.indexOf(b);
+          if (bi > 0) { const pv = d0.blocks[bi - 1]; pv.mins = Math.max(5, (Number(pv.mins) || 60) + st - from); }
+          else { const hm2 = m => { m = ((m % 1440) + 1440) % 1440; return String(Math.floor(m / 60)).padStart(2, '0') + ':' + String(m % 60).padStart(2, '0'); }; d0.start = hm2(st); } }
+        keep(result()); }); }
     const o = el.querySelector('[data-other]'); if (o) o.addEventListener('click', () => draw(true));
     el.querySelectorAll('[data-o]').forEach(x => x.addEventListener('click', () => { other = Math.max(15, Math.min(720, other + Number(x.dataset.o))); draw(true); }));
     const st = el.querySelector('.ls-set'); if (st) st.addEventListener('click', () => keep(other));
@@ -19931,6 +19980,48 @@ function moodLinksHtml() {
 // health: sleep, water, move, food and energy, one glance each
 const WATER_GOAL = 8;
 function waterToday() { const t = todayKey(); return (state.food || []).filter(f => key(new Date(f.at)) === t && entryKinds(f).includes('water')); }
+// skin routine on the Health page: morning and night steps, ticked per day, BHA only 2 to 3 nights a week
+const SKIN = {
+  am: [['Cleanse', 'CeraVe Foaming Facial Cleanser'], ['Even tone, oil control', 'Axis-Y Dark Spot Glow Serum (5% niacinamide)'], ['Moisturise', 'Neutrogena Hydro Boost Water Gel'], ['Protect', 'Uncover Aloe Invisible Sunscreen SPF 50+']],
+  pm: [['Cleanse', 'CeraVe Foaming Facial Cleanser'], ['Unclog pores', 'Paula\u2019s Choice 2% BHA Liquid Exfoliant', 'bha'], ['Hydrate, calm', 'COSRX Snail 96 Mucin Essence'], ['Moisturise', 'Neutrogena Hydro Boost Water Gel']]
+};
+let skinSide = null;
+function skinLog() { try { return JSON.parse(localStorage.getItem(KEY + '.skin') || '{}') || {}; } catch { return {}; } }
+function skinSave(L) { try { localStorage.setItem(KEY + '.skin', JSON.stringify(L)); } catch {} }
+function skinBha(L, tk) {
+  let lastAgo = null, week = 0;
+  for (let i = 1; i <= 6; i++) { const d = L[shiftKey(tk, -i)]; if (d && (d.pm || []).includes(1)) { week++; if (lastAgo === null) lastAgo = i; } }
+  if ((L[tk] && (L[tk].pm || []).includes(1))) return 'Done tonight';
+  if (lastAgo !== null && lastAgo < 2) return 'Skip tonight, used last night';
+  if (week >= 3) return 'Skip tonight, 3 this week';
+  return 'Good night for it';
+}
+function skinHtml() {
+  const tk = todayKey(), L = skinLog(), side = skinSide || (new Date().getHours() < 15 ? 'am' : 'pm');
+  const done = (L[tk] && L[tk][side]) || [], steps = SKIN[side];
+  const bha = skinBha(L, tk), skipBha = /^Skip/.test(bha);
+  const need = steps.filter((x, i) => !(x[2] && skipBha && !done.includes(i))).length;
+  const n = done.length;
+  return '<div class="hh-skin">' +
+    '<div class="hh-ehead"><span class="hh-top"><i>\u{1F9F4}</i>Skin</span>' +
+      '<span class="sk-seg">' + [['am', 'Morning'], ['pm', 'Night']].map(([k, t]) => '<button type="button" data-skside="' + k + '" class="' + (k === side ? 'on' : '') + '">' + t + '</button>').join('') + '</span></div>' +
+    '<ol class="sk-list">' + steps.map((x, i) => {
+      const on = done.includes(i), sk = x[2] && skipBha && !on;
+      return '<li><button type="button" data-skstep="' + i + '" class="' + (on ? 'on' : '') + (sk ? ' skip' : '') + '"><u>' + (on ? '\u2713' : i + 1) + '</u><span><b>' + x[0] + (x[2] ? '<em>2 to 3 a week</em>' : '') + '</b><small>' + esc(x[1]) + '</small>' + (x[2] ? '<small class="sk-hint">' + bha + '</small>' : '') + '</span></button></li>';
+    }).join('') + '</ol>' +
+    '<p class="sk-foot">' + (n >= need ? '\u2728 ' + (side === 'am' ? 'Morning' : 'Night') + ' routine done' : n + ' of ' + need + ' done') + '</p>' +
+  '</div>';
+}
+function wireSkin(box) {
+  box.querySelectorAll('[data-skside]').forEach(b => b.addEventListener('click', () => { skinSide = b.dataset.skside; renderLife(); }));
+  box.querySelectorAll('[data-skstep]').forEach(b => b.addEventListener('click', () => {
+    const tk = todayKey(), L = skinLog(), side = skinSide || (new Date().getHours() < 15 ? 'am' : 'pm'), i = +b.dataset.skstep;
+    const d = L[tk] = L[tk] || {}, a = d[side] = d[side] || [];
+    if (a.includes(i)) d[side] = a.filter(x => x !== i); else { a.push(i); try { navigator.vibrate && navigator.vibrate(8); } catch {} }
+    for (const k of Object.keys(L)) if (k < shiftKey(tk, -30)) delete L[k];
+    skinSave(L); skinSide = side; renderLife();
+  }));
+}
 function healthPage(box) {
   const tk = todayKey(), sl = sleepOn(tk), sm = sl ? sleepMins(sl) : 0;
   const W = waterToday().length, g = tileFor('gym'), f = tileFor('food');
@@ -19946,7 +20037,8 @@ function healthPage(box) {
     row('food', '#8f9560', '\u{1F37D}️', 'Fuel', esc(f.cap || ''), f.big + (f.unit ? '<i>' + esc(f.unit) + '</i>' : ''), 0) +
     row('checkin', '#e2a9b3', lm ? lm.e : '⚡', 'Energy', lm ? 'you feel ' + lm.k : 'how do you feel?', lm ? '' : '+', lm ? 100 : 0) +
     row('mood', '#b67c8a', '\u{1FA7A}', 'Health log', 'moods, notes and patterns', '›', 0) +
-    '</div>';
+    '</div>' + skinHtml();
+  wireSkin(box);
   box.querySelector('.lf-back').addEventListener('click', () => { lifeOpen = null; show('home'); window.scrollTo(0, 0); });
   box.querySelectorAll('[data-h]').forEach(b => b.addEventListener('click', () => {
     const h = b.dataset.h;
