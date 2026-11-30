@@ -7773,6 +7773,29 @@ html body .wrap.wrap { padding-bottom: calc(88px + env(safe-area-inset-bottom, 0
 .sk-list small { font-size: 12px; color: var(--muted); line-height: 1.35; }
 .sk-list .sk-hint { color: #b86a80; font-weight: 500; }
 .sk-foot { margin: 8px 2px 0; font-size: 13px; color: var(--muted); }
+
+/* ===== new day: two quiet choices; outcome days ===== */
+.nd { margin: 6px 0 14px; }
+.nd-k { margin: 0 0 10px; font-size: 11px; font-weight: 700; letter-spacing: 1.8px; text-transform: uppercase; color: var(--muted); }
+.nd-btns { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+.nd-b { display: flex; flex-direction: column; align-items: flex-start; gap: 2px; padding: 14px; border-radius: 18px; border: 1px solid var(--hair); background: none; color: var(--ink); font: 600 15px "Poppins", sans-serif; text-align: left; cursor: pointer; }
+.nd-b small { font-size: 12px; font-weight: 400; color: var(--muted); }
+.nd-b:active { background: var(--hover); }
+.oc { margin: 6px 0 16px; padding: 14px 16px; border-radius: 20px; background: var(--card); border: 1px solid var(--hair); }
+.oc-h { display: flex; align-items: baseline; justify-content: space-between; gap: 8px; margin-bottom: 6px; }
+.oc-h b { font-size: 16px; font-weight: 600; } .oc-h small { font-size: 12px; color: var(--muted); }
+.oc ul { list-style: none; margin: 0; padding: 0; }
+.oc li { display: flex; align-items: center; gap: 12px; min-height: 46px; border-top: 1px solid var(--hair); }
+.oc li:first-child { border-top: 0; }
+.oc li span { flex: 1; font-size: 15px; }
+.oc li.done span { color: var(--muted); text-decoration: line-through; }
+.oc-t { flex: none; width: 26px; height: 26px; border-radius: 50%; border: 1.5px solid var(--dash); background: none; color: #2a1b16; font-size: 12px; font-weight: 700; cursor: pointer; }
+.oc li.done .oc-t { background: #A89C70; border-color: #A89C70; }
+.oc-x { border: 0; background: none; color: var(--muted); opacity: .5; font-size: 16px; padding: 6px; cursor: pointer; }
+.oc-add { display: flex; gap: 8px; margin-top: 8px; }
+.oc-add input { flex: 1; min-width: 0; padding: 11px 14px; border-radius: 14px; border: 1px solid var(--hair); background: var(--paper); color: var(--ink); font: inherit; font-size: 15px; }
+.oc-add button { padding: 0 16px; border: 0; border-radius: 14px; background: var(--hair); color: var(--ink); font: 600 14px "Poppins", sans-serif; cursor: pointer; }
+#view-day:has(.nd) #pt-open { display: none !important; }
 </style>
 </head>
 <body>
@@ -8058,7 +8081,7 @@ html body .wrap.wrap { padding-bottom: calc(88px + env(safe-area-inset-bottom, 0
     <button id="chat-clear" class="ch-clear" type="button" hidden>Start a new chat</button>
   </section>
 
-  <footer>Mr.O:07:41</footer>
+  <footer>Mr.O:07:21</footer>
 </div>
 
 <script>
@@ -10883,37 +10906,44 @@ function usualBlocks(k) {
   const wdOnly = all.filter(x => x.wday && !x.every).sort((a, b) => a.at - b.at);
   return { every, wdOnly };
 }
+// the last time this weekday had a plan
+function lastWeekdayPlan(k) { for (let w = 1; w <= 6; w++) { const pk = shiftKey(k, -7 * w), d = state.days[pk]; if (d && d.blocks && d.blocks.some(b => (b.label || '').trim())) return { k: pk, d }; } return null; }
+let outcomeDraft = '';
 function renderDayPick() {
   let box = document.getElementById('day-pick');
   if (!box) { box = document.createElement('div'); box.id = 'day-pick'; const bl = document.getElementById('block-list'); if (!bl) return; bl.parentNode.insertBefore(box, bl); }
-  const day = dayFor(viewDay);
-  if (viewDay < planKey() || day.pickDone || (day.blocks.length && !day.picking)) { box.innerHTML = ''; return; }
-  const U = usualBlocks(viewDay);
-  if (!U.every.length && !U.wdOnly.length) { box.innerHTML = ''; return; }
-  day.picking = true;
-  const inDay = l => day.blocks.some(b => (b.label || '').trim().toLowerCase() === l.toLowerCase());
-  const rows = L => L.map(x => '<li class="' + (inDay(x.label) ? 'on' : '') + '"><i>' + blockEmoji({ label: x.label }) + '</i><span><b>' + esc(x.label) + '</b><small>' + minsLabel(x.mins) + ' · usually ' + clock(x.at % 1440) + '</small></span>' +
-    '<button type="button" data-pk="' + esc(x.label) + '" aria-label="' + (inDay(x.label) ? 'remove ' : 'add ') + esc(x.label) + '">' + (inDay(x.label) ? '✓' : '+') + '</button></li>').join('');
-  const wdn = cap(FULL[fromKey(viewDay).getDay()]);
-  box.innerHTML = '<div class="dp"><div class="dp-h"><b>Build your ' + wdn + '</b><small>tap + on what you are doing</small></div>' +
-    (U.every.length ? '<p class="dp-k">Every day</p><ul>' + rows(U.every) + '</ul>' : '') +
-    (U.wdOnly.length ? '<p class="dp-k">On ' + wdn + 's</p><ul>' + rows(U.wdOnly) + '</ul>' : '') +
-    '<button type="button" class="dp-done">Done' + (day.blocks.length ? ' · ' + day.blocks.length + ' block' + (day.blocks.length === 1 ? '' : 's') : '') + '</button></div>';
-  const order = {}; [...U.every, ...U.wdOnly].forEach(x => { order[x.label.toLowerCase()] = x.at; });
-  box.querySelectorAll('[data-pk]').forEach(b => b.addEventListener('click', () => {
-    const l = b.dataset.pk, x = [...U.every, ...U.wdOnly].find(y => y.label === l);
-    const i = day.blocks.findIndex(y => (y.label || '').trim().toLowerCase() === l.toLowerCase());
-    if (i > -1) day.blocks.splice(i, 1);
-    else {
-      // slot it in by its usual time, without moving what you already arranged
-      let at = day.blocks.findIndex(y => (order[(y.label || '').toLowerCase()] ?? 9999) > x.at);
-      if (at < 0) at = day.blocks.length;
-      day.blocks.splice(at, 0, { label: x.label, mins: x.mins });
-      { const f0 = order[(day.blocks[0].label || '').toLowerCase()]; if (f0 != null && !day.startSet && !prevDayEnd(viewDay)) day.start = hhmm(f0 % 1440); }
-    }
-    day.touched = true; save(); renderDay();
-  }));
-  box.querySelector('.dp-done').addEventListener('click', () => { day.picking = false; day.pickDone = true; save(); renderDay(); window.scrollTo(0, 0); });
+  const day = dayFor(viewDay), wdn = cap(FULL[fromKey(viewDay).getDay()]);
+  const O = day.outcomes || [];
+  let html = '';
+  // an outcome day: what you want to be true by tonight, ticked off as you go
+  if (day.mode === 'outcomes' || O.length) {
+    const dn = O.filter(x => x.done).length;
+    html += '<div class="oc"><div class="oc-h"><b>Today’s outcomes</b><small>' + (O.length ? dn + ' of ' + O.length : 'what do you want done by tonight?') + '</small></div>' +
+      (O.length ? '<ul>' + O.map((x, i) => '<li class="' + (x.done ? 'done' : '') + '"><button type="button" class="oc-t" data-ot="' + i + '" aria-label="done">' + (x.done ? '✓' : '') + '</button><span>' + esc(x.text) + '</span><button type="button" class="oc-x" data-ox="' + i + '" aria-label="remove">×</button></li>').join('') + '</ul>' : '') +
+      (O.length < 5 ? '<div class="oc-add"><input type="text" maxlength="100" placeholder="' + (O.length ? 'Another outcome' : 'e.g. Send the proposal') + '"><button type="button">Add</button></div>' : '') + '</div>';
+  }
+  // a new day, empty: two quiet choices
+  if (!day.blocks.length && viewDay >= planKey() && !(day.mode === 'outcomes')) {
+    const L = lastWeekdayPlan(viewDay);
+    html += '<div class="nd"><p class="nd-k">A fresh start</p><div class="nd-btns">' +
+      (L ? '<button type="button" class="nd-b" data-nd="copy">↺ ' + wdn + '<small>like last ' + wdn + ' · ' + L.d.blocks.length + ' blocks</small></button>' : '') +
+      '<button type="button" class="nd-b" data-nd="out">◎ Outcome day<small>just write what you want done</small></button></div></div>';
+  }
+  box.innerHTML = html;
+  const cp = box.querySelector('[data-nd=copy]');
+  if (cp) cp.addEventListener('click', () => { const L = lastWeekdayPlan(viewDay);
+    day.blocks = L.d.blocks.filter(b => (b.label || '').trim()).map(b => Object.assign({ label: b.label, mins: Number(b.mins) || 60 }, b.title ? { title: b.title } : {}, b.meeting ? { meeting: true } : {}, b.fixedAt ? { fixedAt: b.fixedAt } : {}));
+    if (!day.startSet && !prevDayEnd(viewDay)) day.start = L.d.start;
+    day.mode = 'routine'; day.touched = true; save(); renderDay();
+    offerUndo('=Copied last ' + wdn, () => { day.blocks = []; delete day.mode; save(); renderDay(); }); });
+  const ou = box.querySelector('[data-nd=out]');
+  if (ou) ou.addEventListener('click', () => { day.mode = 'outcomes'; day.outcomes = day.outcomes || []; save(); renderDay(); const i = document.querySelector('#day-pick .oc-add input'); if (i) i.focus(); });
+  const inp = box.querySelector('.oc-add input');
+  if (inp) { inp.value = outcomeDraft; inp.addEventListener('input', () => { outcomeDraft = inp.value; });
+    const add = () => { const v = inp.value.trim(); if (!v) { inp.focus(); return; } (day.outcomes = day.outcomes || []).push({ text: v, done: false }); outcomeDraft = ''; save(); renderDay(); const n = document.querySelector('#day-pick .oc-add input'); if (n) n.focus(); };
+    box.querySelector('.oc-add button').addEventListener('click', add); inp.addEventListener('keydown', e => { if (e.key === 'Enter') add(); }); }
+  box.querySelectorAll('[data-ot]').forEach(b => b.addEventListener('click', () => { const x = O[Number(b.dataset.ot)]; x.done = !x.done; save(); if (x.done && typeof tickBurst === 'function') tickBurst(b.getBoundingClientRect()); renderDay(); }));
+  box.querySelectorAll('[data-ox]').forEach(b => b.addEventListener('click', () => { O.splice(Number(b.dataset.ox), 1); if (!O.length && !day.blocks.length) delete day.mode; save(); renderDay(); }));
 }
 /* ---- alarms: each block can ring. iPhone alarms through a Shortcut, or Calendar events with an alert ---- */
 function dayStarts(k) {
