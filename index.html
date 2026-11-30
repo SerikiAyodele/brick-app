@@ -7849,6 +7849,15 @@ html body .wrap.wrap { padding-bottom: calc(88px + env(safe-area-inset-bottom, 0
 .oc3 .oc-add { margin-top: 10px !important; padding: 8px 8px 8px 14px; border-radius: 20px; border: 1px solid var(--hair); background: var(--card); align-items: center; }
 .oc3 .oc-add input { border: 0 !important; padding: 8px 0 !important; font-size: 16px !important; }
 .oc3 .oc-add button { width: auto !important; height: 38px !important; padding: 0 16px !important; border-radius: 14px !important; font-size: 14px !important; font-weight: 600 !important; background: var(--pink) !important; color: #2a1b16 !important; }
+
+/* ===== fill the screen: pages end with a small closing card ===== */
+body:not([data-view="home"]) .wrap > section[role="tabpanel"]:not([hidden]) { display: flex; flex-direction: column; min-height: calc(100svh - env(safe-area-inset-top, 0px) - env(safe-area-inset-bottom, 0px) - 16px - 68px - 18px - 44px); }
+body:not([data-view="home"]) .wrap > section[role="tabpanel"]:not([hidden]) > * { flex: none; }
+.page-end { margin-top: auto !important; padding-top: 24px; }
+.pe-card { display: flex; align-items: center; gap: 14px; padding: 16px 18px; border-radius: 22px; background: linear-gradient(135deg, color-mix(in srgb, #AE5369 26%, var(--card)), color-mix(in srgb, #A89C70 14%, var(--card))); border: 1px solid color-mix(in srgb, #D58198 20%, transparent); }
+.pe-e { flex: none; font-size: 26px; }
+.pe-card b { display: block; font-size: 14px; font-weight: 600; margin-bottom: 2px; }
+.pe-card p { margin: 0; font: italic 500 15px/1.4 "Playfair Display", Georgia, serif; color: color-mix(in srgb, var(--ink) 82%, transparent); }
 </style>
 </head>
 <body>
@@ -8134,7 +8143,7 @@ html body .wrap.wrap { padding-bottom: calc(88px + env(safe-area-inset-bottom, 0
     <button id="chat-clear" class="ch-clear" type="button" hidden>Start a new chat</button>
   </section>
 
-  <footer>Mr.O:10:02</footer>
+  <footer>Mr.O:10:43</footer>
 </div>
 
 <script>
@@ -21972,6 +21981,39 @@ if ('serviceWorker' in navigator) { const openedAt = Date.now();
   });
   document.addEventListener('visibilitychange', () => { if (document.visibilityState === 'visible') navigator.serviceWorker.getRegistration().then(r => r && r.update()).catch(() => {}); });
 }
+</script>
+
+<script>
+/* the bottom of a short page: a small closing card, so the screen never ends in empty space */
+(function () {
+  const LINES = ['Small steps, every day, become a life you love.', 'Rest is part of the plan.', 'You are building something good, one block at a time.', 'Clear mind, open heart, big dreams.',
+    'Be proud of what you did today.', 'Gentle with yourself, serious about your goals.', 'Today counts. So do you.', 'Progress over perfection.', 'You are exactly where you need to start.'];
+  function endCard(v) {
+    const day = typeof planKey === 'function' ? planKey() : '';
+    const seed = String(day).split('-').reduce((a, x) => a + Number(x), 0);
+    let top = '', e = '\u{1F319}';
+    if (v === 'day') { try {
+      const d = state.days[viewDay]; const isT = viewDay === planKey();
+      if (d && d.blocks && d.blocks.length) {
+        const end = toMins(d.start) + d.blocks.reduce((t, b) => t + (Number(b.mins) || 60), 0), left = d.blocks.filter(b => !b.done).length;
+        top = (isT ? 'Your day wraps up at ' : 'This day ends at ') + clock(end) + (left ? ' · ' + left + ' block' + (left === 1 ? '' : 's') + ' to go' : ' · all done');
+        if (!left) e = '✨';
+      } else if (d && (d.outcomes || []).length) { const o = d.outcomes, dn = o.filter(x => x.done).length; top = dn === o.length ? 'Every outcome done. Beautiful.' : (o.length - dn) + ' outcome' + (o.length - dn === 1 ? '' : 's') + ' to go'; }
+    } catch {} }
+    return '<div class="pe-card"><span class="pe-e">' + e + '</span><div>' + (top ? '<b>' + top + '</b>' : '') + '<p>' + LINES[seed % LINES.length] + '</p></div></div>';
+  }
+  function place() {
+    const v = document.body.dataset.view; if (!v || v === 'home') return;
+    const sec = document.getElementById('view-' + v); if (!sec || sec.hidden) return;
+    let el = sec.querySelector(':scope > .page-end');
+    if (!el) { el = document.createElement('div'); el.className = 'page-end'; sec.appendChild(el); }
+    el.innerHTML = endCard(v);
+  }
+  window.placePageEnd = place;
+  const wrap = (name) => { const f = window[name]; if (typeof f !== 'function') return; window[name] = function () { const r = f.apply(this, arguments); try { requestAnimationFrame(place); } catch {} return r; }; };
+  ['show', 'renderDay'].forEach(wrap);
+  setTimeout(place, 300);
+})();
 </script>
 </body>
 </html>
