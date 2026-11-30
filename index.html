@@ -7796,6 +7796,17 @@ html body .wrap.wrap { padding-bottom: calc(88px + env(safe-area-inset-bottom, 0
 .oc-add input { flex: 1; min-width: 0; padding: 11px 14px; border-radius: 14px; border: 1px solid var(--hair); background: var(--paper); color: var(--ink); font: inherit; font-size: 15px; }
 .oc-add button { padding: 0 16px; border: 0; border-radius: 14px; background: var(--hair); color: var(--ink); font: 600 14px "Poppins", sans-serif; cursor: pointer; }
 #view-day:has(.nd) #pt-open { display: none !important; }
+
+/* outcomes: lighter; no week banner on Plan */
+#view-day .wk-nudge { display: none !important; }
+.oc { padding: 0 !important; background: none !important; border: 0 !important; }
+.oc-h { justify-content: flex-start !important; align-items: center !important; gap: 10px !important; }
+.oc-h b { font-size: 14px !important; font-weight: 600; color: var(--muted); letter-spacing: .3px; }
+.oc-h small { margin-left: auto; }
+.oc-back { padding: 6px 10px 6px 0; border: 0; background: none; color: var(--ink); font: 500 14px "Poppins", sans-serif; cursor: pointer; }
+.oc-add input { background: none !important; border: 0 !important; border-bottom: 1px solid var(--hair) !important; border-radius: 0 !important; padding: 10px 2px !important; }
+.oc-add button { width: 38px; height: 38px; padding: 0 !important; border-radius: 50% !important; font-size: 20px !important; font-weight: 400 !important; }
+#view-day:has(.oc-back) #pt-open { display: none !important; }
 </style>
 </head>
 <body>
@@ -8081,7 +8092,7 @@ html body .wrap.wrap { padding-bottom: calc(88px + env(safe-area-inset-bottom, 0
     <button id="chat-clear" class="ch-clear" type="button" hidden>Start a new chat</button>
   </section>
 
-  <footer>Mr.O:07:21</footer>
+  <footer>Mr.O:07:25</footer>
 </div>
 
 <script>
@@ -10918,9 +10929,9 @@ function renderDayPick() {
   // an outcome day: what you want to be true by tonight, ticked off as you go
   if (day.mode === 'outcomes' || O.length) {
     const dn = O.filter(x => x.done).length;
-    html += '<div class="oc"><div class="oc-h"><b>Today’s outcomes</b><small>' + (O.length ? dn + ' of ' + O.length : 'what do you want done by tonight?') + '</small></div>' +
+    html += '<div class="oc"><div class="oc-h">' + (!O.length && !day.blocks.length ? '<button type="button" class="oc-back">\u2190 Back</button>' : '') + '<b>Outcomes</b><small>' + (O.length ? dn + ' of ' + O.length : '') + '</small></div>' +
       (O.length ? '<ul>' + O.map((x, i) => '<li class="' + (x.done ? 'done' : '') + '"><button type="button" class="oc-t" data-ot="' + i + '" aria-label="done">' + (x.done ? '✓' : '') + '</button><span>' + esc(x.text) + '</span><button type="button" class="oc-x" data-ox="' + i + '" aria-label="remove">×</button></li>').join('') + '</ul>' : '') +
-      (O.length < 5 ? '<div class="oc-add"><input type="text" maxlength="100" placeholder="' + (O.length ? 'Another outcome' : 'e.g. Send the proposal') + '"><button type="button">Add</button></div>' : '') + '</div>';
+      (O.length < 5 ? '<div class="oc-add"><input type="text" maxlength="100" placeholder="' + (O.length ? '+ another' : 'What do you want done today?') + '"><button type="button" aria-label="add">+</button></div>' : '') + '</div>';
   }
   // a new day, empty: two quiet choices
   if (!day.blocks.length && viewDay >= planKey() && !(day.mode === 'outcomes')) {
@@ -10936,6 +10947,7 @@ function renderDayPick() {
     if (!day.startSet && !prevDayEnd(viewDay)) day.start = L.d.start;
     day.mode = 'routine'; day.touched = true; save(); renderDay();
     offerUndo('=Copied last ' + wdn, () => { day.blocks = []; delete day.mode; save(); renderDay(); }); });
+  const bk = box.querySelector('.oc-back'); if (bk) bk.addEventListener('click', () => { delete day.mode; outcomeDraft = ''; save(); renderDay(); });
   const ou = box.querySelector('[data-nd=out]');
   if (ou) ou.addEventListener('click', () => { day.mode = 'outcomes'; day.outcomes = day.outcomes || []; save(); renderDay(); const i = document.querySelector('#day-pick .oc-add input'); if (i) i.focus(); });
   const inp = box.querySelector('.oc-add input');
