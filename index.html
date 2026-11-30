@@ -7826,6 +7826,29 @@ html body .wrap.wrap { padding-bottom: calc(88px + env(safe-area-inset-bottom, 0
 #view-day .nd-b i { width: auto !important; height: auto !important; margin: 0 !important; background: none !important; color: var(--t) !important; font-size: 14px !important; border-radius: 0 !important; }
 #view-day .nd-b b { font-size: 14px !important; font-weight: 500 !important; }
 #view-day .nd-b small { display: none !important; }
+
+/* ===== outcomes as task cards ===== */
+#view-day:has(.oc3) #pt-open { display: none !important; }
+.oc3 .oc-h { margin-bottom: 10px !important; }
+.oc3 .oc-ht { flex: 1; display: flex; align-items: baseline; justify-content: space-between; gap: 8px; }
+.oc3 .oc-ht b { font-size: 20px !important; font-weight: 600 !important; color: var(--ink) !important; letter-spacing: -.2px !important; }
+.oc3 .oc-ht small { font-size: 13px; color: var(--muted); }
+.oc-bar { display: block; height: 5px; margin: 0 0 14px; border-radius: 3px; background: var(--hair); overflow: hidden; }
+.oc-bar u { display: block; height: 100%; border-radius: 3px; background: #A89C70; transition: width .5s ease; }
+.oc-list { display: flex; flex-direction: column; gap: 10px; }
+.oc-card { display: flex; align-items: center; gap: 12px; min-height: 72px; padding: 12px 8px 12px 14px; border-radius: 20px; background: var(--card); border: 1px solid var(--hair); }
+.oc-card .oc-t { flex: none; width: 30px; height: 30px; border-radius: 50%; border: 2px solid var(--dash); background: none; color: #2a1b16; font-size: 14px; font-weight: 700; cursor: pointer; }
+.oc-card.done .oc-t { background: #A89C70; border-color: #A89C70; }
+.oc-tx { flex: 1; min-width: 0; }
+.oc-tx b { display: block; font-size: 16px; font-weight: 500; line-height: 1.35; }
+.oc-tx small { display: block; margin-top: 2px; font-size: 12px; color: var(--muted); }
+.oc-card.done .oc-tx b { color: var(--muted); text-decoration: line-through; }
+.oc-f { flex: none; padding: 8px 14px; border-radius: 999px; border: 0; background: var(--pink); color: #2a1b16; font: 600 13px "Poppins", sans-serif; cursor: pointer; }
+.oc-card .oc-x { flex: none; width: 30px; height: 30px; padding: 0 !important; opacity: .45; }
+.oc-more { display: block; width: 100%; margin-top: 10px; padding: 16px; border-radius: 20px; border: 1px dashed var(--dash); background: none; color: var(--muted); font: 500 15px "Poppins", sans-serif; text-align: left; cursor: pointer; }
+.oc3 .oc-add { margin-top: 10px !important; padding: 8px 8px 8px 14px; border-radius: 20px; border: 1px solid var(--hair); background: var(--card); align-items: center; }
+.oc3 .oc-add input { border: 0 !important; padding: 8px 0 !important; font-size: 16px !important; }
+.oc3 .oc-add button { width: auto !important; height: 38px !important; padding: 0 16px !important; border-radius: 14px !important; font-size: 14px !important; font-weight: 600 !important; background: var(--pink) !important; color: #2a1b16 !important; }
 </style>
 </head>
 <body>
@@ -8111,7 +8134,7 @@ html body .wrap.wrap { padding-bottom: calc(88px + env(safe-area-inset-bottom, 0
     <button id="chat-clear" class="ch-clear" type="button" hidden>Start a new chat</button>
   </section>
 
-  <footer>Mr.O:08:01</footer>
+  <footer>Mr.O:10:02</footer>
 </div>
 
 <script>
@@ -10262,6 +10285,7 @@ function closeFocus() {
   flowSound(false);
   // no check-ins while you focus, so ask as you come out if one is due
   if (focus) { const fb = focus.b; setTimeout(() => { try { askMoodAfter({ label: fb.label || 'your focus' }, true); } catch {} }, 600); }
+  if (focus && focus.b.outcome && focus.b.goals && focus.b.goals[0]) { const o = focus.b.goals[0], m = Math.round((Date.now() - focus.start) / 60000); if (m > 0) { o.focused = (o.focused || 0) + m; save(); } }
   if (focus) clearInterval(focus.timer);
   focus = null;
   const el = document.getElementById('focus');
@@ -10938,7 +10962,7 @@ function usualBlocks(k) {
 }
 // the last time this weekday had a plan
 function lastWeekdayPlan(k) { for (let w = 1; w <= 6; w++) { const pk = shiftKey(k, -7 * w), d = state.days[pk]; if (d && d.blocks && d.blocks.some(b => (b.label || '').trim())) return { k: pk, d }; } return null; }
-let outcomeDraft = '';
+let outcomeDraft = '', outcomeAdding = false;
 function renderDayPick() {
   let box = document.getElementById('day-pick');
   if (!box) { box = document.createElement('div'); box.id = 'day-pick'; const bl = document.getElementById('block-list'); if (!bl) return; bl.parentNode.insertBefore(box, bl); }
@@ -10948,9 +10972,15 @@ function renderDayPick() {
   // an outcome day: what you want to be true by tonight, ticked off as you go
   if (day.mode === 'outcomes' || O.length) {
     const dn = O.filter(x => x.done).length;
-    html += '<div class="oc"><div class="oc-h">' + (!O.length && !day.blocks.length ? '<button type="button" class="oc-back">\u2190 Back</button>' : '') + '<b>Outcomes</b><small>' + (O.length ? dn + ' of ' + O.length : '') + '</small></div>' +
-      (O.length ? '<ul>' + O.map((x, i) => '<li class="' + (x.done ? 'done' : '') + '"><button type="button" class="oc-t" data-ot="' + i + '" aria-label="done">' + (x.done ? '✓' : '') + '</button><span>' + esc(x.text) + '</span><button type="button" class="oc-x" data-ox="' + i + '" aria-label="remove">×</button></li>').join('') + '</ul>' : '') +
-      (O.length < 5 ? '<div class="oc-add"><input type="text" maxlength="100" placeholder="' + (O.length ? '+ another' : 'What do you want done today?') + '"><button type="button" aria-label="add">+</button></div>' : '') + '</div>';
+    const pct = O.length ? Math.round(dn / O.length * 100) : 0, adding = !O.length || outcomeAdding || !!outcomeDraft;
+    html += '<div class="oc oc3"><div class="oc-h">' + (!O.length && !day.blocks.length ? '<button type="button" class="oc-back">← Back</button>' : '') +
+      '<div class="oc-ht"><b>' + (viewDay === planKey() ? 'Today’s outcomes' : wdn + '’s outcomes') + '</b>' + (O.length ? '<small>' + (dn === O.length ? 'all done ✨' : dn + ' of ' + O.length + ' done') + '</small>' : '') + '</div></div>' +
+      (O.length ? '<i class="oc-bar"><u style="width:' + pct + '%"></u></i>' : '') +
+      (O.length ? '<div class="oc-list">' + O.map((x, i) => '<div class="oc-card' + (x.done ? ' done' : '') + '"><button type="button" class="oc-t" data-ot="' + i + '" aria-label="' + (x.done ? 'not done' : 'done') + '">' + (x.done ? '✓' : '') + '</button>' +
+        '<span class="oc-tx"><b>' + esc(x.text) + '</b>' + (x.focused ? '<small>' + x.focused + ' min focused</small>' : '') + '</span>' +
+        (x.done ? '' : '<button type="button" class="oc-f" data-of="' + i + '">Focus</button>') + '<button type="button" class="oc-x" data-ox="' + i + '" aria-label="remove">×</button></div>').join('') + '</div>' : '') +
+      (O.length < 5 ? (adding ? '<div class="oc-add"><input type="text" maxlength="100" placeholder="What do you want done today?"><button type="button" aria-label="add">Add</button></div>'
+                              : '<button type="button" class="oc-more">+ Add an outcome</button>') : '') + '</div>';
   }
   // a new day, empty: two quiet choices
   if (!day.blocks.length && viewDay >= planKey() && !(day.mode === 'outcomes')) {
@@ -10966,12 +10996,16 @@ function renderDayPick() {
     if (!day.startSet && !prevDayEnd(viewDay)) day.start = L.d.start;
     day.mode = 'routine'; day.touched = true; save(); renderDay();
     offerUndo('=Copied last ' + wdn, () => { day.blocks = []; delete day.mode; save(); renderDay(); }); });
+  { const m = box.querySelector('.oc-more'); if (m) m.addEventListener('click', () => { outcomeAdding = true; renderDay(); const n = document.querySelector('#day-pick .oc-add input'); if (n) n.focus(); }); }
+  // focus on one outcome: the focus room works on it, and finishing the task there ticks it here
+  box.querySelectorAll('[data-of]').forEach(b => b.addEventListener('click', () => { const x = O[Number(b.dataset.of)]; if (!x) return;
+    startRoom({ label: 'Focus', title: x.text, goals: [x], outcome: true }, Date.now() + 50 * 60000); }));
   const bk = box.querySelector('.oc-back'); if (bk) bk.addEventListener('click', () => { delete day.mode; outcomeDraft = ''; save(); renderDay(); });
   const ou = box.querySelector('[data-nd=out]');
   if (ou) ou.addEventListener('click', () => { day.mode = 'outcomes'; day.outcomes = day.outcomes || []; save(); renderDay(); const i = document.querySelector('#day-pick .oc-add input'); if (i) i.focus(); });
   const inp = box.querySelector('.oc-add input');
   if (inp) { inp.value = outcomeDraft; inp.addEventListener('input', () => { outcomeDraft = inp.value; });
-    const add = () => { const v = inp.value.trim(); if (!v) { inp.focus(); return; } (day.outcomes = day.outcomes || []).push({ text: v, done: false }); outcomeDraft = ''; save(); renderDay(); const n = document.querySelector('#day-pick .oc-add input'); if (n) n.focus(); };
+    const add = () => { const v = inp.value.trim(); if (!v) { inp.focus(); return; } (day.outcomes = day.outcomes || []).push({ text: v, done: false }); outcomeDraft = ''; outcomeAdding = false; save(); renderDay(); const n = document.querySelector('#day-pick .oc-add input'); if (n) n.focus(); };
     box.querySelector('.oc-add button').addEventListener('click', add); inp.addEventListener('keydown', e => { if (e.key === 'Enter') add(); }); }
   box.querySelectorAll('[data-ot]').forEach(b => b.addEventListener('click', () => { const x = O[Number(b.dataset.ot)]; x.done = !x.done; save(); if (x.done && typeof tickBurst === 'function') tickBurst(b.getBoundingClientRect()); renderDay(); }));
   box.querySelectorAll('[data-ox]').forEach(b => b.addEventListener('click', () => { O.splice(Number(b.dataset.ox), 1); if (!O.length && !day.blocks.length) delete day.mode; save(); renderDay(); }));
