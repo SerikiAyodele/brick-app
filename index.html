@@ -7816,6 +7816,16 @@ html body .wrap.wrap { padding-bottom: calc(88px + env(safe-area-inset-bottom, 0
 .nd-b i { display: grid; place-items: center; width: 34px; height: 34px; margin-bottom: 10px; border-radius: 11px; font-style: normal; font-size: 17px; color: #2a1b16; background: var(--t); }
 .nd-b b { font-size: 16px; font-weight: 600; }
 .nd-b small { margin-top: 1px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; max-width: 100%; }
+
+/* new day: two small pills */
+#view-day .nd { margin: 2px 0 12px !important; }
+#view-day .nd-k { display: none !important; }
+#view-day .nd-btns { display: flex !important; flex-wrap: wrap; gap: 8px !important; }
+#view-day .nd-b { flex-direction: row !important; align-items: center !important; gap: 6px !important; padding: 8px 14px !important; border-radius: 999px !important; min-height: 0 !important; font-size: 14px !important;
+  border: 1px solid var(--hair) !important; background: none !important; }
+#view-day .nd-b i { width: auto !important; height: auto !important; margin: 0 !important; background: none !important; color: var(--t) !important; font-size: 14px !important; border-radius: 0 !important; }
+#view-day .nd-b b { font-size: 14px !important; font-weight: 500 !important; }
+#view-day .nd-b small { display: none !important; }
 </style>
 </head>
 <body>
@@ -8101,7 +8111,7 @@ html body .wrap.wrap { padding-bottom: calc(88px + env(safe-area-inset-bottom, 0
     <button id="chat-clear" class="ch-clear" type="button" hidden>Start a new chat</button>
   </section>
 
-  <footer>Mr.O:07:43</footer>
+  <footer>Mr.O:08:01</footer>
 </div>
 
 <script>
@@ -10946,8 +10956,8 @@ function renderDayPick() {
   if (!day.blocks.length && viewDay >= planKey() && !(day.mode === 'outcomes')) {
     const L = lastWeekdayPlan(viewDay);
     html += '<div class="nd"><p class="nd-k">Start your ' + wdn + '</p><div class="nd-btns' + (L ? '' : ' one') + '">' +
-      (L ? '<button type="button" class="nd-b rt" data-nd="copy"><i>\u21BA</i><b>Routine</b><small>last ' + wdn + ' \u00b7 ' + L.d.blocks.length + ' blocks</small></button>' : '') +
-      '<button type="button" class="nd-b oc2" data-nd="out"><i>\u25CE</i><b>Outcomes</b><small>write today\u2019s goals</small></button></div></div>';
+      (L ? '<button type="button" class="nd-b rt" data-nd="copy"><i>\u21BA</i><b>Like last ' + wdn + '</b><small>last ' + wdn + ' \u00b7 ' + L.d.blocks.length + ' blocks</small></button>' : '') +
+      '<button type="button" class="nd-b oc2" data-nd="out"><i>\u25CE</i><b>Outcome day</b><small>write today\u2019s goals</small></button></div></div>';
   }
   box.innerHTML = html;
   const cp = box.querySelector('[data-nd=copy]');
