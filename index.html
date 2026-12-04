@@ -7954,6 +7954,31 @@ span.hg-b { font-weight: 500; font-size: 13px; }
 button:active .mf svg, button.on .mf svg { transform: scale(1.12) rotate(-4deg); }
 .fp-head .mf svg { width: 34px; height: 34px; }
 .fp-fams button, .fxm-grid button, .ma-grid button, .hmm-row button { display: flex !important; flex-direction: column; align-items: center; gap: 6px; background: none !important; border: 0 !important; box-shadow: none !important; font-size: 12px !important; text-transform: capitalize; }
+
+/* ===== meals: the week as coloured tabs ===== */
+.mw-h { margin: 14px 0 14px; font: 800 30px/1.05 "Poppins", sans-serif; letter-spacing: -.8px; color: var(--ink); }
+.mw-stack { display: flex; flex-direction: column; }
+.mw-tab { display: grid; grid-template-columns: 1fr auto; grid-template-areas: "n i" "s i"; align-items: center; margin-top: -14px; padding: 14px 16px 26px; border: 0; border-radius: 20px;
+  background: var(--t); color: #2a1b16; text-align: left; cursor: pointer; box-shadow: 0 -4px 12px rgba(0,0,0,.18); font: inherit; }
+.mw-tab:first-child { margin-top: 0; }
+.mw-tab:last-child { padding-bottom: 16px; }
+.mw-tab b { grid-area: n; font-size: 18px; font-weight: 700; }
+.mw-tab small { grid-area: s; font-size: 12px; opacity: .7; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.mw-tab i { grid-area: i; width: 30px; height: 30px; border-radius: 50%; display: grid; place-items: center; font-style: normal; background: rgba(255,255,255,.75); font-size: 14px; }
+.mw-tab.today b::after { content: " \00b7 today"; font-weight: 500; font-size: 13px; opacity: .7; }
+.mw-card { padding: 16px; border-radius: 24px; background: var(--t); color: #2a1b16; }
+.mw-day { display: block; font-size: 20px; font-weight: 700; margin: 2px 2px 12px; }
+.mw-row { display: flex; align-items: center; gap: 10px; margin-bottom: 8px; padding: 4px 4px 4px 14px; border-radius: 16px; background: rgba(255,255,255,.38); }
+.mw-row span { flex: none; width: 78px; font-size: 13px; font-weight: 700; }
+.mw-row input, .mw-row textarea { flex: 1; min-width: 0; padding: 10px 8px; border: 0; background: none; color: #2a1b16; font: 500 15px "Poppins", sans-serif; resize: none; outline: none; }
+.mw-row input::placeholder { color: rgba(42,27,22,.5); font-size: 20px; text-align: center; }
+.mw-row textarea::placeholder { color: rgba(42,27,22,.5); }
+.mw-row.note { align-items: flex-start; } .mw-row.note span { padding-top: 10px; }
+.mw-nav { display: flex; justify-content: space-between; align-items: center; margin-top: 12px; }
+.mw-back { border: 0; background: none; color: #2a1b16; font: 500 13px "Poppins", sans-serif; cursor: pointer; padding: 8px 2px; }
+.mw-next { border: 0; border-radius: 999px; padding: 9px 16px; background: rgba(255,255,255,.75); color: #2a1b16; font: 600 13px "Poppins", sans-serif; cursor: pointer; }
+#view-food .mw-h, #view-food .mw-day { text-transform: none !important; }
+.mw-tab.today b::after { content: "  \00b7  today" !important; white-space: pre; }
 </style>
 </head>
 <body>
@@ -8240,7 +8265,7 @@ button:active .mf svg, button.on .mf svg { transform: scale(1.12) rotate(-4deg);
     <button id="chat-clear" class="ch-clear" type="button" hidden>Start a new chat</button>
   </section>
 
-  <footer>Mr.O:15:32</footer>
+  <footer>Mr.O:15:33</footer>
 </div>
 
 <script>
@@ -16447,48 +16472,33 @@ let mealEdit = null;     // "day:meal" being typed in
 function mealsFor(day) { if (!state.meals) state.meals = {}; return state.meals[day] || (state.meals[day] = { b: '', l: '', d: '' }); }
 const tidyMeal = t => String(t || '').replace(/\s+/g, ' ').replace(/\s*\+\s*/g, ' + ').trim();
 
+let mealOpen = null;   // the day card that is open, or null for the week
+const MEAL_TONES = { 1: '#a7ad74', 2: '#8e9fb5', 3: '#a9b8cf', 4: '#93b3a2', 5: '#b49373', 6: '#e0c873', 0: '#e3a9bc' };
+const MEAL_ROWS = [['b', 'Breakfast'], ['l', 'Lunch'], ['d', 'Dinner'], ['s', 'Snack'], ['n', 'Notes']];
 function renderMeals() {
   const box = document.getElementById('food-meals');
-  const today = new Date().getDay(), h = new Date().getHours();
-  const nextK = h < 11 ? 'b' : h < 16 ? 'l' : 'd';
-  // meals you have used before, for suggestions while typing
+  const today = new Date().getDay();
   const used = {};
   for (const d of MEAL_DAYS) for (const [k] of MEAL_SLOTS) { const v = mealsFor(d)[k]; if (v) used[v] = (used[v] || 0) + 2; }
   for (const f of (state.food || []).slice(0, 300)) if (!isDrink(f) && !entryKinds(f).includes('cannabis')) { const v = tidyMeal(f.what); if (v.length > 2) used[v] = (used[v] || 0) + 1; }
-  const sugg = Object.keys(used).sort((x, y) => used[y] - used[x]).slice(0, 40);
-
-  // a timetable you can read at a glance: days down, meals across
-  let html = '<div class="tt"><div class="tt-row tt-head"><span></span>' + MEAL_SLOTS.map(([k, name, e]) => '<span>' + e + ' ' + name + '</span>').join('') + '</div>';
-  for (const d of MEAL_DAYS) {
-    const m = mealsFor(d), isT = d === today;
-    const [eD, eK] = String(mealEdit || '').split(':');
-    html += '<div class="tt-row' + (isT ? ' today' : '') + '"><b>' + cap(FULL[d]).slice(0, 3) + '</b>' +
-      MEAL_SLOTS.map(([k]) => '<button type="button" class="tt-c' + (m[k] ? '' : ' empty') + (isT && k === nextK ? ' next' : '') + (eD === String(d) && eK === k ? ' on' : '') + '" data-day="' + d + '" data-k="' + k + '"><span>' + (m[k] ? (() => { const it = m[k].split(/\s*\+\s*/).filter(Boolean); return it.slice(0, 3).map(x => '<i>' + esc(cap(x)) + '</i>').join('') + (it.length > 3 ? '<i class="more">+' + (it.length - 3) + ' more</i>' : ''); })() : '–') + '</span></button>').join('') + '</div>';
-    if (eD === String(d)) {
-      const [, name, e] = MEAL_SLOTS.find(x => x[0] === eK);
-      html += '<div class="ml-edit"><label>' + e + ' ' + cap(FULL[d]) + ' \u00b7 ' + name + '<input type="text" maxlength="80" data-k="' + eK + '" list="ml-sugg" placeholder="e.g. ' + (eK === 'b' ? 'Oats + banana' : eK === 'l' ? 'Jollof rice + chicken' : 'Beans + plantain') + '"></label>' +
-        '<div class="ml-acts"><button type="button" class="ml-save">Save</button><button type="button" class="ml-cancel">Cancel</button></div></div>';
-    }
+  const sugg = '<datalist id="ml-sugg">' + Object.keys(used).sort((x, y) => used[y] - used[x]).slice(0, 40).map(v => '<option value="' + esc(v) + '">').join('') + '</datalist>';
+  if (mealOpen === null) {
+    box.innerHTML = '<h2 class="mw-h">What’s on<br>this week?</h2><div class="mw-stack">' + MEAL_DAYS.map(d => { const m = mealsFor(d), n = ['b', 'l', 'd'].filter(k => m[k]).length;
+      return '<button type="button" class="mw-tab' + (d === today ? ' today' : '') + '" data-md="' + d + '" style="--t:' + MEAL_TONES[d] + '"><b>' + cap(FULL[d]) + '</b><small>' + (m.d ? esc(m.d) : n ? n + ' of 3 planned' : 'nothing yet') + '</small><i>↗</i></button>'; }).join('') + '</div>' + sugg;
+    box.querySelectorAll('[data-md]').forEach(b => b.addEventListener('click', () => { mealOpen = Number(b.dataset.md); renderMeals(); }));
+    return;
   }
-  html += '</div><p class="tt-hint">Tap any meal to change it.</p><datalist id="ml-sugg">' + sugg.map(v => '<option value="' + esc(v) + '">').join('') + '</datalist>';
-  box.innerHTML = html;
-
-  box.querySelectorAll('[data-day]').forEach(b => b.addEventListener('click', () => {
-    const v = b.dataset.day + ':' + b.dataset.k;
-    mealEdit = mealEdit === v ? null : v;
-    renderMeals();
-    const ed = box.querySelector('.ml-edit'); if (ed) ed.scrollIntoView({ block: 'nearest', behavior: 'smooth' });
-  }));
-  const ed = box.querySelector('.ml-edit');
-  if (ed) {
-    const d = mealEdit.split(':')[0], m = mealsFor(d);
-    const ins = [...ed.querySelectorAll('input')];
-    ins.forEach(i => { i.value = m[i.dataset.k] || ''; i.addEventListener('keydown', e => { if (e.key === 'Enter') done(); if (e.key === 'Escape') { mealEdit = null; renderMeals(); } }); });
-    const done = () => { ins.forEach(i => m[i.dataset.k] = tidyMeal(i.value)); mealEdit = null; save(); renderMeals(); };
-    ed.querySelector('.ml-save').addEventListener('click', done);
-    ed.querySelector('.ml-cancel').addEventListener('click', () => { mealEdit = null; renderMeals(); });
-    setTimeout(() => ins[0].focus(), 30);
-  }
+  const d = mealOpen, m = mealsFor(d), at = MEAL_DAYS.indexOf(d), next = MEAL_DAYS[(at + 1) % 7];
+  box.innerHTML = '<h2 class="mw-h">' + (d === today ? 'Today’s food!' : cap(FULL[d]) + '’s food') + '</h2>' +
+    '<div class="mw-card" style="--t:' + MEAL_TONES[d] + '"><b class="mw-day">' + cap(FULL[d]) + '</b>' +
+    MEAL_ROWS.map(([k, name]) => '<label class="mw-row' + (k === 'n' ? ' note' : '') + '"><span>' + name + '</span>' +
+      (k === 'n' ? '<textarea data-mk="n" rows="2" maxlength="200" placeholder="Add a note"></textarea>' : '<input type="text" data-mk="' + k + '" maxlength="80" list="ml-sugg" placeholder="+">') + '</label>').join('') +
+    '<div class="mw-nav"><button type="button" class="mw-back">← Back to the week</button><button type="button" class="mw-next">Next day →</button></div></div>' + sugg;
+  box.querySelectorAll('[data-mk]').forEach(i => { i.value = m[i.dataset.mk] || '';
+    i.addEventListener('change', () => { m[i.dataset.mk] = i.dataset.mk === 'n' ? i.value.trim() : tidyMeal(i.value); save(); });
+    if (i.tagName === 'INPUT') i.addEventListener('keydown', e => { if (e.key === 'Enter') i.blur(); }); });
+  box.querySelector('.mw-back').addEventListener('click', () => { mealOpen = null; renderMeals(); });
+  box.querySelector('.mw-next').addEventListener('click', () => { mealOpen = next; renderMeals(); });
 }
 
 function setFoodView(v) {
