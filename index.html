@@ -8023,6 +8023,20 @@ button:active .mf svg, button.on .mf svg { transform: scale(1.12) rotate(-4deg);
 .now-line.in { flex-direction: row-reverse; z-index: 0; }
 .now-line.in .nl-dash { opacity: .75; }
 #view-day #block-list .line[data-i] > *:not(.now-line) { position: relative; z-index: 1; }
+
+/* ===== dates as circles, time with a clock ===== */
+#view-day#view-day#view-day#view-day#view-day#view-day#view-day#view-day#view-day#view-day#view-day#view-day #plan-week { gap: 0 !important; }
+#view-day#view-day#view-day#view-day#view-day#view-day#view-day#view-day#view-day#view-day#view-day#view-day #plan-week button { background: none !important; box-shadow: none !important; padding: 0 !important; gap: 8px !important; }
+#view-day#view-day#view-day#view-day#view-day#view-day#view-day#view-day#view-day#view-day#view-day#view-day #plan-week small { font-size: 12px !important; font-weight: 500 !important; color: var(--muted) !important; text-transform: none; }
+#view-day#view-day#view-day#view-day#view-day#view-day#view-day#view-day#view-day#view-day#view-day#view-day #plan-week b { display: grid; place-items: center; width: 40px; height: 40px; border-radius: 50%; background: var(--card); border: 1px solid var(--hair); font-size: 15px !important; font-weight: 600 !important; color: var(--ink) !important; }
+#view-day#view-day#view-day#view-day#view-day#view-day#view-day#view-day#view-day#view-day#view-day#view-day #plan-week .past b { color: var(--muted) !important; }
+#view-day#view-day#view-day#view-day#view-day#view-day#view-day#view-day#view-day#view-day#view-day#view-day #plan-week .today small { color: var(--ink) !important; font-weight: 700 !important; }
+#view-day#view-day#view-day#view-day#view-day#view-day#view-day#view-day#view-day#view-day#view-day#view-day #plan-week .sel b { background: var(--ink) !important; border-color: var(--ink) !important; color: #2a1b16 !important; }
+#view-day#view-day#view-day#view-day#view-day#view-day#view-day#view-day#view-day#view-day#view-day#view-day #plan-week .sel small { color: var(--ink) !important; font-weight: 700 !important; }
+#view-day#view-day#view-day#view-day#view-day#view-day#view-day#view-day#view-day#view-day#view-day#view-day #plan-week i { margin-top: -2px; }
+#view-day#view-day#view-day#view-day#view-day#view-day#view-day#view-day#view-day#view-day#view-day#view-day #block-list .line[data-i] .how:not(.live) { display: flex !important; flex-direction: column; align-items: center; justify-content: center; gap: 3px; min-width: 52px !important; padding: 0 0 0 12px !important;
+  border-left: 1px solid var(--hair) !important; border-radius: 0 !important; font-size: 11px !important; font-weight: 500 !important; color: var(--muted) !important; align-self: center !important; }
+#view-day#view-day#view-day#view-day#view-day#view-day#view-day#view-day#view-day#view-day#view-day#view-day #block-list .line[data-i] .how:not(.live)::before { content: ""; width: 15px; height: 15px; background: currentColor; -webkit-mask: url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'><circle cx='12' cy='12' r='9' fill='none' stroke='black' stroke-width='2.4'/><path d='M12 7v5l3.5 2' stroke='black' stroke-width='2.4' fill='none' stroke-linecap='round'/></svg>") center / contain no-repeat; mask: url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'><circle cx='12' cy='12' r='9' fill='none' stroke='black' stroke-width='2.4'/><path d='M12 7v5l3.5 2' stroke='black' stroke-width='2.4' fill='none' stroke-linecap='round'/></svg>") center / contain no-repeat; opacity: .9; }
 </style>
 </head>
 <body>
@@ -8309,7 +8323,7 @@ button:active .mf svg, button.on .mf svg { transform: scale(1.12) rotate(-4deg);
     <button id="chat-clear" class="ch-clear" type="button" hidden>Start a new chat</button>
   </section>
 
-  <footer>Mr.O:16:16</footer>
+  <footer>Mr.O:16:20</footer>
 </div>
 
 <script>
@@ -11301,7 +11315,7 @@ function renderPlanWeek() {
   box.innerHTML = [0, 1, 2, 3, 4, 5, 6].map(n => {
     const k = shiftKey(mon, n), d = fromKey(k), dd = state.days[k], bl = dd ? dd.blocks : [], dn = bl.filter(b => b.done).length;
     const dot = !bl.length ? '' : dn === bl.length ? 'all' : dn ? 'some' : 'has';
-    return '<button type="button" data-k="' + k + '" class="' + (k === viewDay ? 'sel' : '') + (k === tk ? ' today' : '') + (k < tk ? ' past' : '') + '"><small>' + FULL[d.getDay()].slice(0, 1).toUpperCase() + '</small><b>' + d.getDate() + '</b><i class="' + dot + '"></i></button>';
+    return '<button type="button" data-k="' + k + '" class="' + (k === viewDay ? 'sel' : '') + (k === tk ? ' today' : '') + (k < tk ? ' past' : '') + '"><small>' + cap(FULL[d.getDay()]).slice(0, 3) + '</small><b>' + d.getDate() + '</b><i class="' + dot + '"></i></button>';
   }).join('');
   box.querySelectorAll('[data-k]').forEach(b => b.addEventListener('click', () => { if (b.dataset.k === viewDay) return; viewDay = b.dataset.k; sortingDay = false; renderDay(); }));
 }   // the extra plan tools, folded away until asked for
