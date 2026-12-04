@@ -8532,6 +8532,14 @@ html:root body[data-view="day"] #sbar { z-index: 9000 !important; }
 #view-day#view-day#view-day#view-day#view-day#view-day#view-day#view-day#view-day#view-day#view-day#view-day#view-day#view-day#view-day#view-day#view-day#view-day#view-day#view-day .oc-go i { grid-row: 1 / 3; grid-column: 2; width: 44px; height: 44px; border-radius: 50%; display: grid; place-items: center; font-style: normal; font-size: 20px; background: #d7352a; color: #f5efe2; }
 #edcard .edp-un { margin-top: 18px; padding: 10px 24px; border: 0; border-radius: 999px; background: #d7352a; color: #f5efe2; font: 600 14px "Poppins", sans-serif; cursor: pointer; }
 #edcard .edp-un + .edp-x { margin-left: 8px; }
+#edcard.edp .edp-one { position: relative; width: min(86vw, 400px); }
+#edcard.edp .edp-one .edp-top { position: relative; left: auto; top: auto; width: 100%; height: auto; min-height: 330px; padding: 26px 24px 90px; background: var(--pc) !important; color: var(--ink) !important; transform: rotate(-1.2deg); box-shadow: 0 24px 50px -24px rgba(38,34,34,.45); overflow: hidden; }
+#edcard.edp .edp-one .edp-top > span { font-size: 11px; margin-bottom: 18px; opacity: .8; }
+#edcard.edp .edp-one .edp-f { font-size: clamp(19px, 5.4vw, 24px); line-height: 1.4; }
+#edcard.edp .edp-one .edp-s::after { border-color: var(--st); }
+#edcard.edp .edp-one .edp-stamp { left: auto; right: 22px; bottom: -34px; width: 120px; color: var(--st); }
+#edcard.edp .edp-one .edp-top.nx { animation: edpNext .4s cubic-bezier(.2,.8,.3,1) both; }
+@keyframes edpNext { from { opacity: 0; transform: translateX(40px) rotate(3deg); } to { opacity: 1; transform: rotate(-1.2deg); } }
 </style>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Courier+Prime:wght@400;700&display=swap">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Oswald:wght@500;600&display=swap">
@@ -8820,7 +8828,7 @@ html:root body[data-view="day"] #sbar { z-index: 9000 !important; }
     <button id="chat-clear" class="ch-clear" type="button" hidden>Start a new chat</button>
   </section>
 
-  <footer>Mr.O:21:41</footer>
+  <footer>Mr.O:22:23</footer>
 </div>
 
 <script>
@@ -16060,6 +16068,9 @@ function edUnmark(k) {
   save(); renderEdibles();
   offerUndo('=Unmarked ' + fromKey(k).getDate() + ' ' + cap(MONTHS[fromKey(k).getMonth()]).slice(0, 3), () => { state.food.push(...goneF); state.food.sort((x, y) => y.at - x.at); goneU.forEach(([j, u]) => { j.uses = (j.uses || []).concat(u); }); save(); renderEdibles(); });
 }
+// one paper card per day, its colour picked by the date: [paper, ink, stamp]
+const EDP_COLS = [['#f2900f', '#262222', '#8a3a08'], ['#f5bcb3', '#262222', '#b4400e'], ['#f6d35f', '#262222', '#a0700a'], ['#9cbfa8', '#1f3326', '#1f3326'], ['#1f3326', '#f3ead8', '#9cbfa8'],
+  ['#3a2430', '#f3ead8', '#f5bcb3'], ['#4a6a7a', '#f3ead8', '#f6d35f'], ['#e8606a', '#262222', '#3a2430'], ['#d7352a', '#f5efe2', '#f5efe2'], ['#e6d8bd', '#262222', '#d7352a']];
 function edPaper(dayK) {
   const old = document.getElementById('edcard'); if (old) old.remove();
   const ts = edibleTimes(), tk = todayKey(), d = fromKey(dayK), times = ts.filter(a => key(new Date(a)) === dayK).sort((a, b) => a - b);
@@ -16071,15 +16082,15 @@ function edPaper(dayK) {
   const SHEETS = [['#4a6a7a', 10, 22, 30, 32, 0, 'REST'], ['#3a2430', 15, 15, 66, 78, -.4, 'SOBRIETY'], ['#9cbfa8', 70, 18, 19, 30, 0, 'CALM'], ['#e8606a', 82, 27, 12, 39, 1, 'COURAGE'],
     ['#f5bcb3', 21, 6, 65, 80, 1.6, 'AMBITION'], ['#1f3326', 66, 37, 24, 38, 0, 'FOCUS'], ['#f6d35f', 6, 31, 64, 41, -2.2, 'GROWTH']];
   let n = Math.abs(dayK.split('-').reduce((a, x) => a * 31 + Number(x), 7)) % ED_FACTS.length;
+  const dayCol = Math.abs(dayK.split('-').reduce((a, x) => a * 17 + Number(x), 3)) % EDP_COLS.length;
   const el = document.createElement('div'); el.id = 'edcard'; el.className = 'edc edp';
   const scrib = t => { const w = t.split(' '), i = w.reduce((bi, x, j) => x.replace(/\W/g, '').length > w[bi].replace(/\W/g, '').length ? j : bi, 0); w[i] = '<span class="edp-s">' + w[i] + '</span>'; return w.join(' '); };
   const draw = () => {
-    el.innerHTML = '<div class="edp-pile">' + SHEETS.map(([c, x, y, w, h, r, t], i) => '<i style="--c:' + c + ';left:' + x + '%;top:' + y + '%;width:' + w + '%;height:' + h + '%;transform:rotate(' + r + 'deg)" class="' + (['#f5bcb3', '#f6d35f', '#9cbfa8'].includes(c) ? 'lt' : '') + '">' +
-        '<span>brick on… ' + t + '</span><b>' + esc(ED_FACTS[(n + i + 1) % ED_FACTS.length]) + '</b></i>').join('') +
+    el.innerHTML = '<div class="edp-one" style="--pc:' + EDP_COLS[dayCol][0] + ';--ink:' + EDP_COLS[dayCol][1] + ';--st:' + EDP_COLS[dayCol][2] + '">' +
       '<button type="button" class="edp-top"><span>brick on… ' + kind + ' · ' + when + '</span><p class="edp-f">' + scrib(esc(ED_FACTS[n])) + '</p>' +
       '<svg class="edp-stamp" viewBox="0 0 100 100" aria-hidden="true"><defs><path id="edpc" d="M50 50m-38 0a38 38 0 1 1 76 0a38 38 0 1 1-76 0"/></defs><circle cx="50" cy="50" r="46" fill="none" stroke="currentColor" stroke-width="2"/><circle cx="50" cy="50" r="30" fill="none" stroke="currentColor" stroke-width="1.5"/><text><textPath href="#edpc">ONE DAY AT A TIME · BRICK · SOBER DAYS ·</textPath></text></svg></button></div>' +
       (times.length ? '<button type="button" class="edp-un">Unmark this day</button>' : '') + '<button type="button" class="edp-x">Close</button><p class="edp-hint">tap the card for another</p>';
-    el.querySelector('.edp-top').addEventListener('click', e => { e.stopPropagation(); n = (n + 1) % ED_FACTS.length; draw(); });
+    el.querySelector('.edp-top').addEventListener('click', e => { e.stopPropagation(); n = (n + 1) % ED_FACTS.length; draw(); el.querySelector('.edp-top').classList.add('nx'); });
     el.querySelector('.edp-x').addEventListener('click', close);
     const un = el.querySelector('.edp-un'); if (un) un.addEventListener('click', () => { close(); edUnmark(dayK); });
   };
