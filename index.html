@@ -8079,6 +8079,19 @@ button:active .mf svg, button.on .mf svg { transform: scale(1.12) rotate(-4deg);
 .edp-hint { margin: 8px 0 0; font: 400 12px "Courier Prime", monospace; color: #8a7768; }
 @keyframes edpIn { from { opacity: 0; transform: translateY(30px); } }
 @keyframes edpTop { from { opacity: 0; transform: translateY(24px); } }
+
+/* goals & habits as folders */
+:root:root #view-home#view-home#view-home#view-home#view-home#view-home#view-home#view-home#view-home#view-home#view-home#view-home#view-home#view-home#view-home#view-home#view-home#view-home#view-home#view-home#view-home#view-home#view-home#view-home#view-home .hm-duo { margin-top: 44px !important; gap: 10px !important; }
+:root:root #view-home#view-home#view-home#view-home#view-home#view-home#view-home#view-home#view-home#view-home#view-home#view-home#view-home#view-home#view-home#view-home#view-home#view-home#view-home#view-home#view-home#view-home#view-home#view-home#view-home .hm-half { position: relative !important; overflow: visible !important; border: 0 !important; border-radius: 0 0 18px 18px !important; min-height: 78px !important; padding: 14px 16px !important; }
+:root:root #view-home#view-home#view-home#view-home#view-home#view-home#view-home#view-home#view-home#view-home#view-home#view-home#view-home#view-home#view-home#view-home#view-home#view-home#view-home#view-home#view-home#view-home#view-home#view-home#view-home .hm-half[data-goals] { --fb: #1D120E; --fg: #F3E5C2; background: #1D120E !important; }
+:root:root #view-home#view-home#view-home#view-home#view-home#view-home#view-home#view-home#view-home#view-home#view-home#view-home#view-home#view-home#view-home#view-home#view-home#view-home#view-home#view-home#view-home#view-home#view-home#view-home#view-home .hm-half[data-habs] { --fb: #7f97ad; --fg: #1D120E; background: #7f97ad !important; }
+:root:root #view-home#view-home#view-home#view-home#view-home#view-home#view-home#view-home#view-home#view-home#view-home#view-home#view-home#view-home#view-home#view-home#view-home#view-home#view-home#view-home#view-home#view-home#view-home#view-home#view-home .hm-half .hm-ftab { left: 0; top: -28px; height: 29px; padding: 0 26px; font-size: 11px; }
+:root:root #view-home#view-home#view-home#view-home#view-home#view-home#view-home#view-home#view-home#view-home#view-home#view-home#view-home#view-home#view-home#view-home#view-home#view-home#view-home#view-home#view-home#view-home#view-home#view-home#view-home .hm-half .hm-he { display: none !important; }
+:root:root #view-home#view-home#view-home#view-home#view-home#view-home#view-home#view-home#view-home#view-home#view-home#view-home#view-home#view-home#view-home#view-home#view-home#view-home#view-home#view-home#view-home#view-home#view-home#view-home#view-home .hm-half .hm-ht b { display: none; }
+:root:root #view-home#view-home#view-home#view-home#view-home#view-home#view-home#view-home#view-home#view-home#view-home#view-home#view-home#view-home#view-home#view-home#view-home#view-home#view-home#view-home#view-home#view-home#view-home#view-home#view-home .hm-half .hm-ht small { color: var(--fg) !important; opacity: .7; font-size: 13px !important; }
+:root:root #view-home#view-home#view-home#view-home#view-home#view-home#view-home#view-home#view-home#view-home#view-home#view-home#view-home#view-home#view-home#view-home#view-home#view-home#view-home#view-home#view-home#view-home#view-home#view-home#view-home .hm-half .hm-hv, :root:root #view-home#view-home#view-home#view-home#view-home#view-home#view-home#view-home#view-home#view-home#view-home#view-home#view-home#view-home#view-home#view-home#view-home#view-home#view-home#view-home#view-home#view-home#view-home#view-home#view-home .hm-half .hm-hv i { color: var(--fg) !important; }
+:root:root #view-home#view-home#view-home#view-home#view-home#view-home#view-home#view-home#view-home#view-home#view-home#view-home#view-home#view-home#view-home#view-home#view-home#view-home#view-home#view-home#view-home#view-home#view-home#view-home#view-home .hm-half .hm-hv { font-size: 28px !important; font-weight: 600 !important; }
+:root:root #view-home#view-home#view-home#view-home#view-home#view-home#view-home#view-home#view-home#view-home#view-home#view-home#view-home#view-home#view-home#view-home#view-home#view-home#view-home#view-home#view-home#view-home#view-home#view-home#view-home .hm-half .hm-hv i { opacity: .6; }
 </style>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Courier+Prime:wght@400;700&display=swap">
 </head>
@@ -8366,7 +8379,7 @@ button:active .mf svg, button.on .mf svg { transform: scale(1.12) rotate(-4deg);
     <button id="chat-clear" class="ch-clear" type="button" hidden>Start a new chat</button>
   </section>
 
-  <footer>Mr.O:16:36</footer>
+  <footer>Mr.O:16:40</footer>
 </div>
 
 <script>
@@ -19433,7 +19446,7 @@ function renderHome() {
   const wd = new Date().getDay(), mon = (wd === 0 || wd === 5 || wd === 6) ? mondayOf(shiftKey(planKey(), 7)) : mondayOf(planKey()), wdone = !!((state.weekPlans || {})[mon] || {}).appliedAt;
   const pill = (attr, big, small, label, on) => '<button type="button" class="hm-pill' + (on ? ' on' : '') + '" ' + attr + '><span class="hm-pb">' + big + '</span><span class="hm-pl">' + label + '</span><span class="hm-ps">' + small + '</span></button>';
   // goals and habits: one neat row, two halves
-  const half = (attr, e, name, val, sub) => '<button type="button" class="hm-half" ' + attr + '><span class="hm-he">' + e.replace(/\u{1F3AF}/u, '\u2691').replace(/\u2705/u, '\u2713') + '</span><span class="hm-ht"><b>' + name + '</b><small>' + sub + '</small></span><span class="hm-hv">' + val + '</span></button>';
+  const half = (attr, e, name, val, sub) => '<button type="button" class="hm-half" ' + attr + '><span class="hm-ftab">' + name.toUpperCase() + '</span><span class="hm-he">' + e.replace(/\u{1F3AF}/u, '\u2691').replace(/\u2705/u, '\u2713') + '</span><span class="hm-ht"><b>' + name + '</b><small>' + sub + '</small></span><span class="hm-hv">' + val + '</span></button>';
   const pills = '<div class="hm-duo">' +
     half('data-goals="1"', '\u{1F3AF}', 'Goals', all.length ? onT + '<i>/' + all.length + '</i>' : '+', all.length ? 'on track' : 'set them') +
     half('data-habs="1"', '\u2705', 'Habits', H.length ? dn + '<i>/' + H.length + '</i>' : '+', H.length ? 'today' : 'up to 3') +
