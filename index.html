@@ -7918,6 +7918,35 @@ html body .wrap.wrap { padding-bottom: calc(88px + env(safe-area-inset-bottom, 0
 .ec-row small { font-size: 18px !important; }
 .ec-grid span.had::after { content: ""; display: block; width: 30%; height: 30%; margin: 35% auto 0; border-radius: 50%; background: color-mix(in srgb, var(--ink) 55%, transparent); }
 #edcard .edc-card h2 { text-align: center !important; width: 100%; }
+
+/* ===== habits: a grid of tiles, then one up close ===== */
+#view-habits[data-hv="grid"] #food-edible, #view-habits[data-hv="grid"] #suggest-slot, #view-habits[data-hv="grid"] #habit-list,
+#view-habits[data-hv="habit"] #food-edible, #view-habits[data-hv="habit"] #suggest-slot, #view-habits[data-hv="habit"] #habit-list,
+#view-habits[data-hv="edibles"] #suggest-slot, #view-habits[data-hv="edibles"] #habit-list { display: none !important; }
+#view-habits[data-hv]:not([data-hv="grid"]) .pghead { display: none; }
+.hg { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
+.hg-t { --t: #D58198; display: flex; flex-direction: column; gap: 10px; padding: 12px; border-radius: 24px; border: 1px solid color-mix(in srgb, var(--t) 30%, transparent);
+  background: color-mix(in srgb, var(--t) 14%, #241712); color: var(--ink); font: inherit; text-align: left; cursor: pointer; min-width: 0; }
+.hg-n { font-size: 15px; font-weight: 600; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; padding: 2px 2px 0; }
+.hg-sq { display: grid; grid-template-columns: repeat(10, 1fr); gap: 3px; }
+.hg-sq i { aspect-ratio: 1; border-radius: 3px; background: color-mix(in srgb, var(--t) 14%, transparent); }
+.hg-sq i.on { background: var(--t); }
+.hg-sq i.now { box-shadow: 0 0 0 1.5px var(--ink); }
+.hg-b { display: block; width: 100%; padding: 10px; border: 0; border-radius: 16px; background: color-mix(in srgb, var(--t) 26%, transparent); color: var(--ink); font: 600 14px "Poppins", sans-serif; text-align: center; cursor: pointer; }
+.hg-b.done { background: color-mix(in srgb, var(--t) 40%, transparent); }
+span.hg-b { font-weight: 500; font-size: 13px; }
+.hg-add { align-items: center; justify-content: center; min-height: 160px; border-style: dashed; background: none; color: var(--muted); font-size: 30px; font-weight: 300; }
+.hg-add small { font-size: 13px; font-weight: 500; }
+.hg-new { justify-content: space-between; min-height: 160px; }
+.hg-new input { width: 100%; box-sizing: border-box; padding: 10px; border-radius: 12px; border: 1px solid var(--hair); background: var(--paper); color: var(--ink); font: inherit; font-size: 15px; }
+.hg-back { margin: 0 0 6px; padding: 6px 0; border: 0; background: none; color: var(--muted); font: 500 15px "Poppins", sans-serif; cursor: pointer; }
+.hb-one .hb-name { margin: 0; font-size: 16px; font-weight: 600; color: var(--t); }
+.hb-one .ec-grid span.sober { background: var(--t); }
+.hb-one .ec-grid span.today { background: none; box-shadow: inset 0 0 0 3px var(--t); }
+.hb-one .ec-grid span.today.tdone { background: var(--t); box-shadow: none; }
+.hb-one .ec-key .k1 { background: var(--t); } .hb-one .ec-key .k3 { background: none; box-shadow: inset 0 0 0 2px var(--t); }
+.hb-one .hb-ck { background: var(--t); }
+.hb-one .hb-ck.done { background: none; box-shadow: inset 0 0 0 1.5px var(--t); color: var(--ink); }
 </style>
 </head>
 <body>
@@ -8030,6 +8059,7 @@ html body .wrap.wrap { padding-bottom: calc(88px + env(safe-area-inset-bottom, 0
   <section id="view-habits" role="tabpanel" aria-labelledby="tab-habits">
     <header class="pghead"><h1>Habits</h1><span id="habits-sub"></span></header>
 
+    <div id="hb-grid"></div>
     <div id="food-edible"></div>
     <div id="suggest-slot"></div>
     <div id="habit-list"></div>
@@ -8203,7 +8233,7 @@ html body .wrap.wrap { padding-bottom: calc(88px + env(safe-area-inset-bottom, 0
     <button id="chat-clear" class="ch-clear" type="button" hidden>Start a new chat</button>
   </section>
 
-  <footer>Mr.O:15:19</footer>
+  <footer>Mr.O:15:22</footer>
 </div>
 
 <script>
@@ -8485,7 +8515,64 @@ function bestStreak(marks) {
   for (const k of ks) { run = prev && shiftKey(prev, 1) === k ? run + 1 : 1; best = Math.max(best, run); prev = k; }
   return best;
 }
+let habView = null, hbAdding = false;   // null = the grid, 'edibles' or a habit id = one habit up close
+const HB_TONES = ['#A89C70', '#D58198', '#9cb8a8', '#d9a77c', '#b79cd0', '#e2a9b3', '#8f9560'];
+const hbTone = (h, i) => HB_TONES[i % HB_TONES.length];
+function renderHabitGrid() {
+  const box = document.getElementById('hb-grid'); if (!box) return;
+  const sec = document.getElementById('view-habits'), tk = todayKey();
+  sec.dataset.hv = habView ? (habView === 'edibles' ? 'edibles' : 'habit') : 'grid';
+  const ts = edibleTimes(), eDays = new Set(ts.map(a => key(new Date(a)))), firstE = ts.length ? key(new Date(ts[ts.length - 1])) : tk;
+  const days = []; for (let i = 69; i >= 0; i--) days.push(shiftKey(tk, -i));
+  const squares = on => days.map(k => '<i class="' + (on(k) ? 'on' : '') + (k === tk ? ' now' : '') + '"></i>').join('');
+  const H = state.habits || [];
+  if (!habView) {
+    const lastE = ts[0], clear = lastE ? Math.round((fromKey(tk) - fromKey(key(new Date(lastE)))) / 86400000) : null;
+    let html = '<div class="hg">';
+    html += '<button type="button" class="hg-t" data-hv="edibles" style="--t:#A89C70"><span class="hg-n">\u{1F33F} Sober</span><span class="hg-sq">' + squares(k => k <= tk && k >= firstE && ts.length && !eDays.has(k)) + '</span>' +
+      '<span class="hg-b">' + (clear === null ? 'start tracking' : clear === 0 ? 'had one today' : '\u2713 ' + clear + ' day' + (clear === 1 ? '' : 's') + ' clear') + '</span></button>';
+    H.forEach((h, i) => { const M = new Set(h.marks || []), done = M.has(tk), st = streakOf(h.marks || []);
+      html += '<div class="hg-t" data-hv="' + h.id + '" style="--t:' + hbTone(h, i + 1) + '"><span class="hg-n">' + esc(h.name) + '</span><span class="hg-sq">' + squares(k => M.has(k)) + '</span>' +
+        '<button type="button" class="hg-b' + (done ? ' done' : '') + '" data-ck="' + h.id + '">' + (done ? '\u2713' + (st > 1 ? ' \u00d7 ' + st : '') : 'Check in') + '</button></div>'; });
+    const building = H.filter(h => (h.marks || []).length < HABIT_DAYS).length;
+    if (building < HABIT_MAX) html += hbAdding ? '<div class="hg-t hg-new"><input type="text" maxlength="40" placeholder="New habit"><button type="button" class="hg-b">Add</button></div>'
+                                              : '<button type="button" class="hg-t hg-add">+<small>New habit</small></button>';
+    box.innerHTML = html + '</div>';
+    box.querySelectorAll('[data-hv]').forEach(t => t.addEventListener('click', e => { if (e.target.closest('[data-ck]')) return; habView = t.dataset.hv; edMonth = 0; renderHabits(); window.scrollTo(0, 0); }));
+    box.querySelectorAll('[data-ck]').forEach(b => b.addEventListener('click', () => { const h = H.find(x => x.id === b.dataset.ck); if (!h) return;
+      const i = h.marks.indexOf(tk); if (i > -1) h.marks.splice(i, 1); else { h.marks.push(tk); if (typeof tickBurst === 'function') tickBurst(b.getBoundingClientRect()); } save(); renderHabits(); }));
+    const ad = box.querySelector('.hg-add'); if (ad) ad.addEventListener('click', () => { hbAdding = true; renderHabits(); const i = box.querySelector('.hg-new input'); if (i) i.focus(); });
+    const ni = box.querySelector('.hg-new input');
+    if (ni) { const go = () => { const v = ni.value.trim(); hbAdding = false; if (v) addHabit(cap(v)); else renderHabits(); };
+      box.querySelector('.hg-new button').addEventListener('click', go); ni.addEventListener('keydown', e => { if (e.key === 'Enter') go(); if (e.key === 'Escape') { hbAdding = false; renderHabits(); } }); }
+    return;
+  }
+  if (habView === 'edibles') { box.innerHTML = '<button type="button" class="hg-back">\u2039 Habits</button>'; box.querySelector('.hg-back').addEventListener('click', () => { habView = null; renderHabits(); }); return; }
+  // one habit, up close: the streak, and the month as circles
+  const hi = H.findIndex(x => x.id === habView), h = H[hi]; if (!h) { habView = null; return renderHabitGrid(); }
+  const M = new Set(h.marks || []), st = streakOf(h.marks || []), tone = hbTone(h, hi + 1);
+  const td0 = fromKey(tk), td = new Date(td0.getFullYear(), td0.getMonth() + edMonth, 1), y = td.getFullYear(), mo0 = td.getMonth(), dim = new Date(y, mo0 + 1, 0).getDate();
+  const lead = (new Date(y, mo0, 1).getDay() + 6) % 7, cells = Math.ceil((lead + dim) / 7) * 7, dow = (td0.getDay() + 6) % 7;
+  let grid = ['M', 'T', 'W', 'T', 'F', 'S', 'S'].map((x, i) => '<em class="' + (i === dow && !edMonth ? 'now' : '') + '">' + x + '</em>').join('');
+  let cnt = 0;
+  for (let i = 0; i < cells; i++) { const n = i - lead + 1; if (n < 1 || n > dim) { grid += '<span class="out"></span>'; continue; }
+    const k = y + '-' + String(mo0 + 1).padStart(2, '0') + '-' + String(n).padStart(2, '0'), on = M.has(k); if (on) cnt++;
+    grid += '<span data-hd="' + k + '" class="' + (k > tk ? 'fut' : on ? 'sober' : 'pre') + (k === tk ? ' today' + (on ? ' tdone' : '') : '') + '"></span>'; }
+  const done = M.has(tk);
+  box.innerHTML = '<button type="button" class="hg-back">\u2039 Habits</button><div class="ed-cal hb-one" style="--t:' + tone + '"><p class="hb-name">' + esc(h.name) + '</p><p class="ec-big">' + st + '</p>' +
+    '<div class="ec-row"><div><b>' + MONTHS[mo0].toUpperCase() + '</b><small>' + y + ' \u00b7 ' + cnt + ' day' + (cnt === 1 ? '' : 's') + ' done</small><span class="ec-nav"><button type="button" data-em="-1" aria-label="previous month">\u2039</button>' + (edMonth < 0 ? '<button type="button" data-em="1" aria-label="next month">\u203a</button>' : '') + '</span></div><span>day streak</span></div>' +
+    '<div class="ec-grid">' + grid + '</div><p class="ec-key"><i class="k1"></i>done <i class="k3"></i>today <span>tap a past day to change it</span></p>' +
+    '<div class="ec-acts"><button type="button" class="ec-had hb-ck' + (done ? ' done' : '') + '">' + (done ? '\u2713 Done today' : 'Check in today') + '</button><button type="button" class="ed-how hb-del">Remove habit</button></div></div>';
+  box.querySelector('.hg-back').addEventListener('click', () => { habView = null; renderHabits(); });
+  box.querySelectorAll('[data-em]').forEach(b => b.addEventListener('click', () => { edMonth = Math.min(0, edMonth + Number(b.dataset.em)); renderHabits(); }));
+  const flip = k => { const i = h.marks.indexOf(k); if (i > -1) h.marks.splice(i, 1); else h.marks.push(k); save(); renderHabits(); };
+  box.querySelector('.hb-ck').addEventListener('click', e => { if (!M.has(tk) && typeof tickBurst === 'function') tickBurst(e.currentTarget.getBoundingClientRect()); flip(tk); });
+  box.querySelectorAll('[data-hd]').forEach(c => c.addEventListener('click', () => { if (c.dataset.hd > tk) return; flip(c.dataset.hd); }));
+  box.querySelector('.hb-del').addEventListener('click', e => { const b = e.currentTarget; if (b.dataset.sure !== '1') { b.dataset.sure = '1'; b.textContent = 'Tap again to remove'; return; }
+    const gone = state.habits.splice(hi, 1)[0]; habView = null; save(); renderHabits(); offerUndo('"' + gone.name + '"', () => { state.habits.splice(hi, 0, gone); save(); renderHabits(); }); });
+}
 function renderHabits() {
+  try { renderHabitGrid(); } catch (e) { console.error(e); }
   try { renderEdibles(); } catch (e) { console.error(e); }
   renderSuggestion();
   const today = todayKey();
