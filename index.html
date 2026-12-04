@@ -8366,6 +8366,22 @@ html body .hb-one .hb-ck.hb-ck { color: #262222 !important; }
 .cy-g button.td { box-shadow: inset 0 0 0 1.5px #f5efe2; color: #f5efe2; font-weight: 700; }
 .cy-g button.td.on { box-shadow: inset 0 0 0 2px #f5efe2; }
 #view-life#view-life#view-life#view-life .hr-row:nth-child(7) { --hb: #262222; --hf: #f5efe2; --hs: #e0574c; }
+
+/* ===== plan blocks as cream cards ===== */
+#view-day#view-day#view-day#view-day#view-day#view-day#view-day#view-day#view-day#view-day#view-day#view-day#view-day#view-day #block-list .sheet { display: flex; flex-direction: column; gap: 8px; }
+#view-day#view-day#view-day#view-day#view-day#view-day#view-day#view-day#view-day#view-day#view-day#view-day#view-day#view-day #block-list .line[data-i]:not(.plan-row) { background: #f5efe2 !important; border: 0 !important; border-radius: 18px !important; color: #262222 !important; box-shadow: none !important; }
+#view-day#view-day#view-day#view-day#view-day#view-day#view-day#view-day#view-day#view-day#view-day#view-day#view-day#view-day #block-list .line[data-i].cur { background: #f5efe2 !important; box-shadow: inset 4px 0 0 #d7352a !important; }
+#view-day#view-day#view-day#view-day#view-day#view-day#view-day#view-day#view-day#view-day#view-day#view-day#view-day#view-day #block-list .line[data-i].done, #view-day#view-day#view-day#view-day#view-day#view-day#view-day#view-day#view-day#view-day#view-day#view-day#view-day#view-day #block-list .line[data-i].ticked { background: #e6d8bd !important; opacity: .75; }
+#view-day#view-day#view-day#view-day#view-day#view-day#view-day#view-day#view-day#view-day#view-day#view-day#view-day#view-day #block-list .line[data-i] .what, #view-day#view-day#view-day#view-day#view-day#view-day#view-day#view-day#view-day#view-day#view-day#view-day#view-day#view-day #block-list .line[data-i] .what-btn { color: #262222 !important; }
+#view-day#view-day#view-day#view-day#view-day#view-day#view-day#view-day#view-day#view-day#view-day#view-day#view-day#view-day #block-list .line[data-i] .at, #view-day#view-day#view-day#view-day#view-day#view-day#view-day#view-day#view-day#view-day#view-day#view-day#view-day#view-day #block-list .line[data-i] .at * { color: rgba(38,34,34,.6) !important; }
+#view-day#view-day#view-day#view-day#view-day#view-day#view-day#view-day#view-day#view-day#view-day#view-day#view-day#view-day #block-list .line[data-i] .how:not(.live) { color: rgba(38,34,34,.7) !important; border-left-color: rgba(38,34,34,.15) !important; }
+#view-day#view-day#view-day#view-day#view-day#view-day#view-day#view-day#view-day#view-day#view-day#view-day#view-day#view-day #block-list .line[data-i] .bin { color: rgba(38,34,34,.45) !important; }
+#view-day#view-day#view-day#view-day#view-day#view-day#view-day#view-day#view-day#view-day#view-day#view-day#view-day#view-day #block-list .line[data-i] .bemo { background: color-mix(in srgb, var(--bc, #bdb2a6) 30%, #e6d8bd) !important; }
+#view-day#view-day#view-day#view-day#view-day#view-day#view-day#view-day#view-day#view-day#view-day#view-day#view-day#view-day #block-list .line[data-i] .tick { border-color: rgba(38,34,34,.35) !important; background: transparent !important; }
+#view-day#view-day#view-day#view-day#view-day#view-day#view-day#view-day#view-day#view-day#view-day#view-day#view-day#view-day #block-list .line[data-i].cur .tick { border-color: #d7352a !important; }
+#view-day#view-day#view-day#view-day#view-day#view-day#view-day#view-day#view-day#view-day#view-day#view-day#view-day#view-day #block-list .line[data-i] .btitle { color: rgba(38,34,34,.6) !important; }
+#view-day#view-day#view-day#view-day#view-day#view-day#view-day#view-day#view-day#view-day#view-day#view-day#view-day#view-day #block-list .line[data-i] .tl-bar, #view-day#view-day#view-day#view-day#view-day#view-day#view-day#view-day#view-day#view-day#view-day#view-day#view-day#view-day #block-list .line[data-i] [class*="prog"] { background: rgba(38,34,34,.12) !important; }
+#view-day#view-day#view-day#view-day#view-day#view-day#view-day#view-day#view-day#view-day#view-day#view-day#view-day#view-day#view-day #block-list .line[data-i]:not(.plan-row) { padding-left: 12px !important; padding-right: 8px !important; }
 </style>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Courier+Prime:wght@400;700&display=swap">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Oswald:wght@500;600&display=swap">
@@ -8654,7 +8670,7 @@ html body .hb-one .hb-ck.hb-ck { color: #262222 !important; }
     <button id="chat-clear" class="ch-clear" type="button" hidden>Start a new chat</button>
   </section>
 
-  <footer>Mr.O:19:22</footer>
+  <footer>Mr.O:20:13</footer>
 </div>
 
 <script>
