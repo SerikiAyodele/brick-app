@@ -8459,6 +8459,26 @@ html:root body[data-view="day"], html:root body[data-view="day"] #sbar, html:roo
 #view-day#view-day#view-day#view-day#view-day#view-day#view-day#view-day#view-day#view-day#view-day#view-day#view-day#view-day#view-day#view-day#view-day#view-day#view-day #block-list .line[data-i].lt:not(.ticked) .tick { border-color: rgba(38,34,34,.35) !important; }
 #view-day#view-day#view-day#view-day#view-day#view-day#view-day#view-day#view-day#view-day#view-day#view-day#view-day#view-day#view-day#view-day#view-day#view-day#view-day #block-list .line[data-i].lt:not(.ticked) .bemo { background: rgba(255,255,255,.35) !important; }
 #view-day#view-day#view-day#view-day#view-day#view-day#view-day#view-day#view-day#view-day#view-day#view-day#view-day#view-day#view-day#view-day#view-day#view-day#view-day #block-list .line[data-i]:not(.lt):not(.ticked) .bemo { background: rgba(245,239,226,.12) !important; }
+html:has(body[data-view="day"]), html:has(body[data-view="life"] #view-life:not([hidden]) .hr-list) { background: #d7352a !important; }
+html:root body[data-view="day"] #view-day { min-height: 100dvh; }
+html:root body[data-view="life"]:has(#view-life:not([hidden]) .hr-list) #view-life { min-height: 100dvh; }
+#view-day#view-day#view-day#view-day#view-day#view-day#view-day#view-day#view-day#view-day#view-day#view-day#view-day#view-day#view-day#view-day#view-day#view-day#view-day .nd { margin: 6px 0 18px !important; }
+#view-day#view-day#view-day#view-day#view-day#view-day#view-day#view-day#view-day#view-day#view-day#view-day#view-day#view-day#view-day#view-day#view-day#view-day#view-day .nd-k { display: block !important; color: #f5efe2 !important; font: 700 30px/1.05 inherit !important; letter-spacing: -.02em; margin: 4px 0 16px !important; text-transform: none !important; opacity: 1 !important; }
+#view-day#view-day#view-day#view-day#view-day#view-day#view-day#view-day#view-day#view-day#view-day#view-day#view-day#view-day#view-day#view-day#view-day#view-day#view-day .nd-btns { display: flex !important; flex-direction: column; gap: 0 !important; background: none !important; border: 0 !important; overflow: visible !important; border-radius: 0 !important; }
+#view-day#view-day#view-day#view-day#view-day#view-day#view-day#view-day#view-day#view-day#view-day#view-day#view-day#view-day#view-day#view-day#view-day#view-day#view-day .nd-b { all: unset; box-sizing: border-box; cursor: pointer; display: grid !important; grid-template-columns: 52px 1fr 24px; grid-template-rows: auto auto; column-gap: 14px; align-items: center; padding: 22px 20px 34px !important; border-radius: 24px !important; min-height: 112px; box-shadow: 0 -10px 26px -14px rgba(0,0,0,.45) !important; position: relative; font-family: inherit; }
+#view-day#view-day#view-day#view-day#view-day#view-day#view-day#view-day#view-day#view-day#view-day#view-day#view-day#view-day#view-day#view-day#view-day#view-day#view-day .nd-b + .nd-b { margin-top: -22px !important; padding-bottom: 24px !important; }
+#view-day#view-day#view-day#view-day#view-day#view-day#view-day#view-day#view-day#view-day#view-day#view-day#view-day#view-day#view-day#view-day#view-day#view-day#view-day .nd-b.rt { background: #f5efe2 !important; color: #262222 !important; }
+#view-day#view-day#view-day#view-day#view-day#view-day#view-day#view-day#view-day#view-day#view-day#view-day#view-day#view-day#view-day#view-day#view-day#view-day#view-day .nd-b.oc2 { background: #262222 !important; color: #f5efe2 !important; }
+#view-day#view-day#view-day#view-day#view-day#view-day#view-day#view-day#view-day#view-day#view-day#view-day#view-day#view-day#view-day#view-day#view-day#view-day#view-day .nd-btns.one .nd-b.oc2 { padding-bottom: 24px !important; }
+#view-day#view-day#view-day#view-day#view-day#view-day#view-day#view-day#view-day#view-day#view-day#view-day#view-day#view-day#view-day#view-day#view-day#view-day#view-day .nd-b i { grid-row: 1 / 3; width: 52px; height: 52px; border-radius: 16px; display: grid !important; place-items: center; font-style: normal; font-size: 24px; background: #d7352a !important; color: #f5efe2 !important; }
+#view-day#view-day#view-day#view-day#view-day#view-day#view-day#view-day#view-day#view-day#view-day#view-day#view-day#view-day#view-day#view-day#view-day#view-day#view-day .nd-b.oc2 i { background: #f2c14e !important; color: #262222 !important; }
+#view-day#view-day#view-day#view-day#view-day#view-day#view-day#view-day#view-day#view-day#view-day#view-day#view-day#view-day#view-day#view-day#view-day#view-day#view-day .nd-b b { font: 700 20px/1.1 inherit !important; letter-spacing: -.01em; text-transform: none !important; color: inherit !important; align-self: end; }
+#view-day#view-day#view-day#view-day#view-day#view-day#view-day#view-day#view-day#view-day#view-day#view-day#view-day#view-day#view-day#view-day#view-day#view-day#view-day .nd-b small { display: block !important; grid-column: 2; font-size: 13px; opacity: .65; color: inherit !important; align-self: start; margin-top: 3px; text-transform: none !important; letter-spacing: 0 !important; }
+#view-day#view-day#view-day#view-day#view-day#view-day#view-day#view-day#view-day#view-day#view-day#view-day#view-day#view-day#view-day#view-day#view-day#view-day#view-day .nd-b::after { content: "→"; grid-column: 3; grid-row: 1 / 3; font-size: 20px; opacity: .55; }
+#view-day#view-day#view-day#view-day#view-day#view-day#view-day#view-day#view-day#view-day#view-day#view-day#view-day#view-day#view-day#view-day#view-day#view-day#view-day#view-day#view-day#view-day#view-day#view-day .nd-b > i { width: 52px !important; height: 52px !important; min-width: 52px; border-radius: 16px !important; display: grid !important; place-items: center !important; font-size: 24px !important; line-height: 1 !important; padding: 0 !important; margin: 0 !important; }
+#view-day#view-day#view-day#view-day#view-day#view-day#view-day#view-day#view-day#view-day#view-day#view-day#view-day#view-day#view-day#view-day#view-day#view-day#view-day#view-day#view-day#view-day#view-day#view-day .nd-b > b { font-family: inherit !important; font-weight: 700 !important; font-size: 20px !important; line-height: 1.1 !important; letter-spacing: -.01em !important; }
+#view-day#view-day#view-day#view-day#view-day#view-day#view-day#view-day#view-day#view-day#view-day#view-day#view-day#view-day#view-day#view-day#view-day#view-day#view-day#view-day#view-day#view-day#view-day#view-day .nd-k { font-family: inherit !important; font-weight: 700 !important; font-size: 28px !important; line-height: 1.05 !important; }
+#view-day#view-day#view-day#view-day#view-day#view-day#view-day#view-day#view-day#view-day#view-day#view-day#view-day#view-day#view-day#view-day#view-day#view-day#view-day#view-day#view-day#view-day#view-day#view-day .nd-b { font-family: inherit !important; }
 </style>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Courier+Prime:wght@400;700&display=swap">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Oswald:wght@500;600&display=swap">
@@ -8747,7 +8767,7 @@ html:root body[data-view="day"], html:root body[data-view="day"] #sbar, html:roo
     <button id="chat-clear" class="ch-clear" type="button" hidden>Start a new chat</button>
   </section>
 
-  <footer>Mr.O:20:46</footer>
+  <footer>Mr.O:20:51</footer>
 </div>
 
 <script>
@@ -11684,7 +11704,7 @@ function renderDayPick() {
   if (!day.blocks.length && viewDay >= planKey() && !(day.mode === 'outcomes')) {
     const L = lastWeekdayPlan(viewDay);
     html += '<div class="nd"><p class="nd-k">Start your ' + wdn + '</p><div class="nd-btns' + (L ? '' : ' one') + '">' +
-      (L ? '<button type="button" class="nd-b rt" data-nd="copy"><i>\u21BA</i><b>Last ' + wdn + '</b><small>last ' + wdn + ' \u00b7 ' + L.d.blocks.length + ' blocks</small></button>' : '') +
+      (L ? '<button type="button" class="nd-b rt" data-nd="copy"><i>\u21BA</i><b>Last ' + wdn + '</b><small>repeat its ' + L.d.blocks.length + ' blocks</small></button>' : '') +
       '<button type="button" class="nd-b oc2" data-nd="out"><i>\u25CE</i><b>Outcome day</b><small>write today\u2019s goals</small></button></div></div>';
   }
   box.innerHTML = html;
