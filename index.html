@@ -8962,7 +8962,7 @@ html:root body[data-view][data-view][data-view][data-view][data-view][data-view]
     <button id="chat-clear" class="ch-clear" type="button" hidden>Start a new chat</button>
   </section>
 
-  <footer>Mr.O:00:41</footer>
+  <footer>Mr.O:00:42</footer>
 </div>
 
 <script>
@@ -11932,7 +11932,7 @@ function renderDayPick() {
   if (day.mode === 'outcomes' || O.length) {
     const dn = O.filter(x => x.done).length;
     const pct = O.length ? Math.round(dn / O.length * 100) : 0, adding = !O.length || outcomeAdding || !!outcomeDraft;
-    const OCC = ['#f2b632', '#f07a62', '#f5efe2'], TK = [], left = O.filter(x => !x.done).length + (day.blocks || []).filter(b => !b.done && (b.label || '').trim()).length;
+    const OCC = ['#f2b632', '#f07a62', '#f5efe2'], TK = [], left = O.filter(x => !x.done).length;
     html += '<div class="oc oc3 oc4"><div class="oc-h">' + (!O.length && !day.blocks.length ? '<button type="button" class="oc-back">\u2190 Back</button>' : '') +
       '<div class="oc-ht"><b>Outcomes</b>' + (O.length ? '<small><em>' + dn + '</em>/' + O.length + '</small>' : '') + '</div></div>' +
       (O.length ? '<div class="oc-list">' + O.map((x, i) => '<div class="oc-card' + (x.done ? ' done' : '') + '" style="--oc:' + OCC[i % OCC.length] + '"><span class="oc-n">' + String(i + 1).padStart(2, '0') + '</span>' +
@@ -11962,9 +11962,8 @@ function renderDayPick() {
   { const m = box.querySelector('.oc-more'); if (m) m.addEventListener('click', () => { outcomeAdding = true; renderDay(); const n = document.querySelector('#day-pick .oc-add input'); if (n) n.focus(); }); }
   // focus on one outcome: the focus room works on it, and finishing the task there ticks it here
   // one focus room for the whole outcome day: it walks through the outcomes one at a time, ticking them here as you go
-  box.querySelectorAll('[data-ofall]').forEach(b => b.addEventListener('click', () => { // the day's blocks come along too: ticking one in the room ticks it on the plan
-    const bl = (day.blocks || []).filter(b => (b.label || '').trim()).map(b => ({ get text() { return (b.title || '').trim() || b.label; }, get done() { return !!b.done; }, set done(v) { b.done = v; }, todos: [], stepsLooked: true }));
-    const all = O.concat(bl); if (!all.some(x => !x.done)) return;
+  box.querySelectorAll('[data-ofall]').forEach(b => b.addEventListener('click', () => {
+    const all = O.slice(); if (!all.some(x => !x.done)) return;
     startRoom({ label: wdn, goals: all.slice().sort((a, b) => (a.done ? 1 : 0) - (b.done ? 1 : 0)), outcome: true }, Date.now() + 90 * 60000); }));
   const bk = box.querySelector('.oc-back'); if (bk) bk.addEventListener('click', () => { delete day.mode; outcomeDraft = ''; save(); renderDay(); });
   const ou = box.querySelector('[data-nd=out]');
