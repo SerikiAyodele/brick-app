@@ -8962,7 +8962,7 @@ html:root body[data-view][data-view][data-view][data-view][data-view][data-view]
     <button id="chat-clear" class="ch-clear" type="button" hidden>Start a new chat</button>
   </section>
 
-  <footer>Mr.O:00:37</footer>
+  <footer>Mr.O:00:38</footer>
 </div>
 
 <script>
@@ -11932,7 +11932,7 @@ function renderDayPick() {
   if (day.mode === 'outcomes' || O.length) {
     const dn = O.filter(x => x.done).length;
     const pct = O.length ? Math.round(dn / O.length * 100) : 0, adding = !O.length || outcomeAdding || !!outcomeDraft;
-    const OCC = ['#f2b632', '#f07a62', '#f5efe2'], TK = day.tasks || [], left = O.filter(x => !x.done).length + TK.filter(x => !x.done).length;
+    const OCC = ['#f2b632', '#f07a62', '#f5efe2'], TK = [], left = O.filter(x => !x.done).length + (day.blocks || []).filter(b => !b.done && (b.label || '').trim()).length;
     html += '<div class="oc oc3 oc4"><div class="oc-h">' + (!O.length && !day.blocks.length ? '<button type="button" class="oc-back">\u2190 Back</button>' : '') +
       '<div class="oc-ht"><b>Outcomes</b>' + (O.length ? '<small><em>' + dn + '</em>/' + O.length + '</small>' : '') + '</div></div>' +
       (O.length ? '<div class="oc-list">' + O.map((x, i) => '<div class="oc-card' + (x.done ? ' done' : '') + '" style="--oc:' + OCC[i % OCC.length] + '"><span class="oc-n">' + String(i + 1).padStart(2, '0') + '</span>' +
@@ -11943,10 +11943,7 @@ function renderDayPick() {
       (O.length < 5 ? (adding ? '<div class="oc-add"><input type="text" maxlength="100" placeholder="What do you want done today?"><button type="button" aria-label="add">Add</button></div>'
                               : '') : '') +
       '<div class="oc-pair">' + (O.length < 5 && !adding ? '<button type="button" class="oc-more"><i>+</i>Outcome</button>' : '') + '<button type="button" class="oc-blk"><i>+</i>Block</button></div>' +
-      // small tasks for the day: a plain checklist under the outcomes
-      '<div class="tk"><div class="tk-h"><b>Tasks</b>' + (TK.length ? '<small>' + TK.filter(x => x.done).length + '/' + TK.length + '</small>' : '') + '</div>' +
-      TK.map((x, i) => '<div class="tk-r' + (x.done ? ' done' : '') + '"><button type="button" class="tk-c" data-tt="' + i + '" aria-label="' + (x.done ? 'not done' : 'done') + '">' + (x.done ? '\u2713' : '') + '</button><span>' + esc(x.text) + '</span><button type="button" class="tk-x" data-tx="' + i + '" aria-label="remove">\u00d7</button></div>').join('') +
-      '<label class="tk-add"><i>+</i><input type="text" maxlength="100" placeholder="Add a task" enterkeyhint="done"></label></div>' + '</div>';
+      '</div>';
   }
   // a new day, empty: two quiet choices
   if (!day.blocks.length && viewDay >= planKey() && !(day.mode === 'outcomes')) {
@@ -11965,8 +11962,10 @@ function renderDayPick() {
   { const m = box.querySelector('.oc-more'); if (m) m.addEventListener('click', () => { outcomeAdding = true; renderDay(); const n = document.querySelector('#day-pick .oc-add input'); if (n) n.focus(); }); }
   // focus on one outcome: the focus room works on it, and finishing the task there ticks it here
   // one focus room for the whole outcome day: it walks through the outcomes one at a time, ticking them here as you go
-  box.querySelectorAll('[data-ofall]').forEach(b => b.addEventListener('click', () => { const all = O.concat(day.tasks || []); if (!all.some(x => !x.done)) return;
-    startRoom({ label: wdn + '\u2019s outcomes', goals: all.slice().sort((a, b) => (a.done ? 1 : 0) - (b.done ? 1 : 0)), outcome: true }, Date.now() + 90 * 60000); }));
+  box.querySelectorAll('[data-ofall]').forEach(b => b.addEventListener('click', () => { // the day's blocks come along too: ticking one in the room ticks it on the plan
+    const bl = (day.blocks || []).filter(b => (b.label || '').trim()).map(b => ({ get text() { return (b.title || '').trim() || b.label; }, get done() { return !!b.done; }, set done(v) { b.done = v; }, todos: [], stepsLooked: true }));
+    const all = O.concat(bl); if (!all.some(x => !x.done)) return;
+    startRoom({ label: wdn, goals: all.slice().sort((a, b) => (a.done ? 1 : 0) - (b.done ? 1 : 0)), outcome: true }, Date.now() + 90 * 60000); }));
   const bk = box.querySelector('.oc-back'); if (bk) bk.addEventListener('click', () => { delete day.mode; outcomeDraft = ''; save(); renderDay(); });
   const ou = box.querySelector('[data-nd=out]');
   if (ou) ou.addEventListener('click', () => { day.mode = 'outcomes'; day.outcomes = day.outcomes || []; save(); renderDay(); const i = document.querySelector('#day-pick .oc-add input'); if (i) i.focus(); });
