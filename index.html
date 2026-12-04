@@ -51,9 +51,9 @@
   --dash:   #dbc9b4;
   --hover:  #f7eee2;
 
-  --pink:   #d9718e;
-  --pink-d: #b9566f;
-  --pink-s: #fbe4ea;
+  --pink:   #e0574c;
+  --pink-d: #b02a20;
+  --pink-s: #f5efe2;
 
   --blue:   #86b9d9;
   --blue-s: #e3f0f8;
@@ -3982,9 +3982,9 @@ html body[data-view="day"] {
 #view-home .hm-now::after { content: ""; position: absolute; right: -40px; top: -40px; width: 150px; height: 150px; border-radius: 50%; background: radial-gradient(circle, color-mix(in srgb, var(--pink) 35%, transparent), transparent 70%); pointer-events: none; }
 #view-home .hm-now b { font-size: 26px; letter-spacing: -.3px; }
 #view-home .hm-now .hm-lbl, #view-home .hm-now .hm-sub, #view-home .hm-now .hm-prog { color: rgba(251, 241, 231, .72); }
-#view-home .hm-now.live .hm-lbl, #view-home .hm-now.empty .hm-sub { color: #f4b4c5; }
+#view-home .hm-now.live .hm-lbl, #view-home .hm-now.empty .hm-sub { color: #e89a90; }
 #view-home .hm-now .hm-bar { background: rgba(251, 241, 231, .16); }
-#view-home .hm-now .hm-bar u { background: #f4b4c5; }
+#view-home .hm-now .hm-bar u { background: #e89a90; }
 #view-home .hm-quick { margin: 0 0 10px; }
 #view-home .hq { min-height: 46px; border: none; background: var(--card); box-shadow: 0 1px 0 var(--hair), 0 6px 16px -12px rgba(59, 45, 37, .35); }
 #view-home .hq.due { background: color-mix(in srgb, var(--pink) 14%, var(--card)); }
@@ -4346,7 +4346,7 @@ body, body[data-view] { background-image: radial-gradient(color-mix(in srgb, var
   :root:not([data-theme="light"]) #view-home .hm-now.empty .hm-sub, :root:not([data-theme="light"]) #view-home .hm-now.live .hm-lbl { color: #ffc2d4 !important; }
 }
 
-#bugtoast { position: fixed; z-index: 100; left: 12px; right: 12px; top: calc(12px + env(safe-area-inset-top, 0px)); padding: 12px 14px; font: 500 14px/1.4 var(--display); color: #fff; background: #b9566f; border-radius: 14px; box-shadow: 0 10px 30px rgba(0, 0, 0, .25); overflow-wrap: anywhere; }
+#bugtoast { position: fixed; z-index: 100; left: 12px; right: 12px; top: calc(12px + env(safe-area-inset-top, 0px)); padding: 12px 14px; font: 500 14px/1.4 var(--display); color: #fff; background: #b02a20; border-radius: 14px; box-shadow: 0 10px 30px rgba(0, 0, 0, .25); overflow-wrap: anywhere; }
 
 .gl-steps { display: block; width: 100%; min-height: 32px; margin: -4px 0 6px; padding: 0 0 0 20px; text-align: left; font: 400 13px var(--display); color: var(--muted); background: none; border: none; cursor: pointer; }
 .gl-steps.none { color: color-mix(in srgb, var(--pink-d) 80%, var(--muted)); }
@@ -4456,7 +4456,7 @@ body, body[data-view] { background-image: radial-gradient(color-mix(in srgb, var
 :root, :root[data-theme="light"] {
   --paper: #ffffff; --card: #ffffff; --ink: #111111; --muted: #6e6e6e; --shade: #e9e9e9; --slot: #f4f4f4;
   --hair: #e6e6e6; --dash: #d4d4d4; --hover: #f5f5f5; --grid: transparent;
-  --pink: #e0789a; --pink-d: #c2557a; --pink-s: #fde8ef;
+  --pink: #e0574c; --pink-d: #b02a20; --pink-s: #f5efe2;
 }
 :root[data-theme="dark"] {
   --paper: #000000; --card: #111111; --ink: #f5f5f5; --muted: #9a9a9a; --shade: #222222; --slot: #1a1a1a;
@@ -6975,12 +6975,12 @@ body[data-view="day"] { background: radial-gradient(60rem 22rem at 50% -8rem, co
 
 /* plan inside a block (date, meeting) */
 .agp-bar { height: 8px; border-radius: 4px; background: color-mix(in srgb, var(--ink) 9%, transparent); overflow: hidden; margin: 4px 0 8px; }
-.agp-bar i { display: block; height: 100%; border-radius: 4px; background: linear-gradient(90deg, var(--pink), #d9718e); }
+.agp-bar i { display: block; height: 100%; border-radius: 4px; background: linear-gradient(90deg, var(--pink), #e0574c); }
 .agp-left { margin: 0 0 14px; font-size: 14px; color: var(--muted); }
 .agp-left b { color: var(--ink); }
 .agp-left.over b { color: #d9628a; }
 .agp-list { list-style: none; margin: 0 0 16px; padding: 0; display: flex; flex-direction: column; gap: 6px; }
-.agp-list li { display: flex; align-items: center; gap: 10px; min-height: 52px; padding: 0 12px; border-radius: 14px; background: color-mix(in srgb, #d9718e 9%, var(--card)); cursor: pointer; }
+.agp-list li { display: flex; align-items: center; gap: 10px; min-height: 52px; padding: 0 12px; border-radius: 14px; background: color-mix(in srgb, #e0574c 9%, var(--card)); cursor: pointer; }
 .agp-list li time { flex: none; width: 58px; font-size: 12px; color: var(--muted); font-variant-numeric: tabular-nums; }
 .agp-t { flex: none; width: 24px; height: 24px; padding: 0; font-size: 12px; color: #fff; background: none; border: 1.5px solid color-mix(in srgb, var(--ink) 30%, transparent); border-radius: 50%; cursor: pointer; }
 .agp-list li.done .agp-t { background: #A89C70; border-color: #A89C70; }
@@ -6999,7 +6999,7 @@ body[data-view="day"] { background: radial-gradient(60rem 22rem at 50% -8rem, co
 .agp-add { padding: 12px; border-radius: 16px; background: color-mix(in srgb, var(--ink) 4%, var(--card)); }
 .agp-ih { margin: 16px 2px 6px; font-size: 11px; font-weight: 600; letter-spacing: 1.2px; text-transform: uppercase; color: var(--muted); }
 .agp-ideas { display: flex; flex-wrap: wrap; gap: 6px; }
-.agp-ideas button { min-height: 36px; padding: 0 12px; font: 500 13px "Inter", system-ui, sans-serif; white-space: nowrap; color: var(--ink); background: color-mix(in srgb, #d9718e 10%, var(--card)); border: 0; border-radius: 999px; cursor: pointer; }
+.agp-ideas button { min-height: 36px; padding: 0 12px; font: 500 13px "Inter", system-ui, sans-serif; white-space: nowrap; color: var(--ink); background: color-mix(in srgb, #e0574c 10%, var(--card)); border: 0; border-radius: 999px; cursor: pointer; }
 .agp-ideas small { color: var(--muted); }
 .agp-done { margin-top: 16px; }
 .agp-grow { display: block; margin: -6px 0 14px; padding: 0; min-height: 32px; font: 600 13px "Inter", system-ui, sans-serif; color: var(--pink); background: none; border: 0; cursor: pointer; }
@@ -8236,6 +8236,30 @@ html:root .pghead h1, html:root .hp-title { font-family: "Oswald", "Bebas Neue",
 :root:root #view-home#view-home#view-home#view-home#view-home#view-home#view-home#view-home#view-home#view-home#view-home#view-home#view-home#view-home#view-home#view-home#view-home#view-home#view-home#view-home#view-home#view-home#view-home#view-home#view-home#view-home#view-home#view-home#view-home#view-home#view-home#view-home .hm-rows .hm-area[data-open="self"]   { background: #3a3333 !important; --fg: #f5efe2; --sub: #e89a90; }
 :root:root #view-home#view-home#view-home#view-home#view-home#view-home#view-home#view-home#view-home#view-home#view-home#view-home#view-home#view-home#view-home#view-home#view-home#view-home#view-home#view-home#view-home#view-home#view-home#view-home#view-home#view-home#view-home#view-home#view-home#view-home#view-home#view-home .hm-rows .hm-area .hm-an, :root:root #view-home#view-home#view-home#view-home#view-home#view-home#view-home#view-home#view-home#view-home#view-home#view-home#view-home#view-home#view-home#view-home#view-home#view-home#view-home#view-home#view-home#view-home#view-home#view-home#view-home#view-home#view-home#view-home#view-home#view-home#view-home#view-home .hm-rows .hm-area em, :root:root #view-home#view-home#view-home#view-home#view-home#view-home#view-home#view-home#view-home#view-home#view-home#view-home#view-home#view-home#view-home#view-home#view-home#view-home#view-home#view-home#view-home#view-home#view-home#view-home#view-home#view-home#view-home#view-home#view-home#view-home#view-home#view-home .hm-rows .hm-area em i { color: var(--fg) !important; }
 :root:root #view-home#view-home#view-home#view-home#view-home#view-home#view-home#view-home#view-home#view-home#view-home#view-home#view-home#view-home#view-home#view-home#view-home#view-home#view-home#view-home#view-home#view-home#view-home#view-home#view-home#view-home#view-home#view-home#view-home#view-home#view-home#view-home .hm-rows .hm-area small { color: var(--sub) !important; }
+
+/* ===== health page: overlapping cards on brick red ===== */
+html:root body:has(.hr-list), html:root body:has(.hr-list) #sbar { background: #d7352a !important; }
+#view-life#view-life#view-life#view-life .lf-back { color: #f5efe2 !important; }
+#view-life#view-life#view-life#view-life .hp-title { color: #f5efe2 !important; font: 600 38px/1 "Oswald", "Bebas Neue", "Arial Narrow", sans-serif !important; text-transform: uppercase; }
+#view-life#view-life#view-life#view-life .hr-list { gap: 0 !important; margin-top: 16px !important; }
+#view-life#view-life#view-life#view-life .hr-row { margin-top: -22px; border: 0 !important; border-radius: 22px 22px 0 0 !important; overflow: visible !important; box-shadow: 0 -10px 22px -14px rgba(0,0,0,.45); background: var(--hb) !important; padding-bottom: 22px; }
+#view-life#view-life#view-life#view-life .hr-row:first-child { margin-top: 0; }
+#view-life#view-life#view-life#view-life .hr-row:last-child { border-radius: 22px !important; padding-bottom: 0; }
+#view-life#view-life#view-life#view-life .hr-row::before { display: none !important; }
+#view-life#view-life#view-life#view-life .hr-row:nth-child(1) { --hb: #f5efe2; --hf: #262222; --hs: #d7352a; }
+#view-life#view-life#view-life#view-life .hr-row:nth-child(2) { --hb: #e6d8bd; --hf: #262222; --hs: #b02a20; }
+#view-life#view-life#view-life#view-life .hr-row:nth-child(3) { --hb: #262222; --hf: #f5efe2; --hs: #e0574c; }
+#view-life#view-life#view-life#view-life .hr-row:nth-child(4) { --hb: #3a3333; --hf: #f5efe2; --hs: #e89a90; }
+#view-life#view-life#view-life#view-life .hr-row:nth-child(5) { --hb: #f5efe2; --hf: #262222; --hs: #d7352a; }
+#view-life#view-life#view-life#view-life .hr-row:nth-child(6) { --hb: #e6d8bd; --hf: #262222; --hs: #b02a20; }
+#view-life#view-life#view-life#view-life .hr-main { color: var(--hf) !important; min-height: 84px !important; }
+#view-life#view-life#view-life#view-life .hr-ic { background: color-mix(in srgb, var(--hf) 10%, transparent) !important; }
+#view-life#view-life#view-life#view-life .hr-t b { color: var(--hf) !important; font: 600 22px/1.05 "Oswald", "Bebas Neue", "Arial Narrow", sans-serif !important; text-transform: uppercase; letter-spacing: .4px; }
+#view-life#view-life#view-life#view-life .hr-t small { color: var(--hs) !important; font-weight: 600 !important; }
+#view-life#view-life#view-life#view-life .hr-main em { color: var(--hf) !important; font: 500 36px/1 "Oswald", "Bebas Neue", "Arial Narrow", sans-serif !important; }
+#view-life#view-life#view-life#view-life .hr-main em i { color: var(--hf) !important; opacity: .55; font: 500 15px "Oswald", "Bebas Neue", "Arial Narrow", sans-serif !important; }
+#view-life#view-life#view-life#view-life .hr-w button { background: #d7352a !important; color: #f5efe2 !important; }
+#view-life#view-life#view-life#view-life .hr-w button[data-w="-1"] { background: color-mix(in srgb, var(--hf) 12%, transparent) !important; color: var(--hf) !important; }
 </style>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Courier+Prime:wght@400;700&display=swap">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Oswald:wght@500;600&display=swap">
@@ -8524,7 +8548,7 @@ html:root .pghead h1, html:root .hp-title { font-family: "Oswald", "Bebas Neue",
     <button id="chat-clear" class="ch-clear" type="button" hidden>Start a new chat</button>
   </section>
 
-  <footer>Mr.O:17:14</footer>
+  <footer>Mr.O:17:17</footer>
 </div>
 
 <script>
@@ -8771,7 +8795,7 @@ let compactDay = !!state.compact;
 
 /* =========== colours =========== */
 
-const PALETTE = ['#d9718e', '#86b9d9', '#e8c46a', '#93bf7f', '#a99bd4', '#e3a27a'];
+const PALETTE = ['#e0574c', '#86b9d9', '#e8c46a', '#93bf7f', '#a99bd4', '#e3a27a'];
 const colorFor = i => PALETTE[i % PALETTE.length];
 
 /* =========== habits =========== */
@@ -8871,7 +8895,7 @@ function renderHabits() {
   const card = h => {
     const marks = new Set(h.marks), n = streakOf(h.marks), done = marks.has(today), lockedIn = h.marks.length >= HABIT_DAYS;
     const week = lastSevenDays().map(d => { const k = key(d); return '<span class="hb-d' + (marks.has(k) ? ' on' : '') + (k === today ? ' now' : '') + '"><i></i>' + DAYS[d.getDay()][0] + '</span>'; }).join('');
-    return '<div class="hb-card' + (done ? ' done' : '') + '" data-h="' + h.id + '" style="--c:' + (h.color || '#d9718e') + '">' +
+    return '<div class="hb-card' + (done ? ' done' : '') + '" data-h="' + h.id + '" style="--c:' + (h.color || '#e0574c') + '">' +
       '<div class="hb-top"><div class="hb-fire"><b>' + n + '</b><span>' + (n ? '\u{1F525}' : '\u{1F331}') + '</span></div>' +
         '<button type="button" class="hb-name"><b></b><em class="hb-link"></em><small>' + (lockedIn ? 'locked in \u00b7 best ' + bestStreak(h.marks) : Math.min(h.marks.length, HABIT_DAYS) + ' of ' + HABIT_DAYS + ' days to automatic' + (bestStreak(h.marks) > n ? ' \u00b7 best ' + bestStreak(h.marks) : '')) + '</small></button>' +
         '<button type="button" class="hb-tick" aria-label="' + (done ? 'undo today' : 'done today') + '">\u2713</button></div>' +
@@ -13073,7 +13097,7 @@ document.getElementById('day-today').addEventListener('click', () => { viewDay =
 const MOODS = [
   { k: 'good',        e: '\u{1F642}', c: '#93bf7f' },
   { k: 'okay',        e: '\u{1F610}', c: '#86b9d9' },
-  { k: 'focused',     e: '\u{1F3AF}', c: '#d9718e' },
+  { k: 'focused',     e: '\u{1F3AF}', c: '#e0574c' },
   { k: 'unfocused',   e: '\u{1F635}\u200D\u{1F4AB}', c: '#9aa6b8' },
   { k: 'calm',        e: '\u{1F343}', c: '#93bf7f' },
   { k: 'tired',       e: '\u{1F634}', c: '#a99bd4' },
@@ -13131,11 +13155,11 @@ function moodFace(k) {
 const FEELINGS = [
   { k: 'Happy',   e: '\u2600\uFE0F', c: '#e8c46a', w: [['joyful', 'good'], ['grateful', 'good'], ['proud', 'good'], ['excited', 'good'], ['hopeful', 'good']] },
   { k: 'Calm',    e: '\u{1F343}', c: '#93bf7f', w: [['calm', 'calm'], ['content', 'calm'], ['relaxed', 'calm'], ['focused', 'focused'], ['safe', 'calm']] },
-  { k: 'Love',    e: '\u{1F497}', c: '#e38fa8', w: [['loved', 'good'], ['close', 'good'], ['tender', 'calm'], ['caring', 'good']] },
+  { k: 'Love',    e: '\u{1F497}', c: '#e89a90', w: [['loved', 'good'], ['close', 'good'], ['tender', 'calm'], ['caring', 'good']] },
   { k: 'Okay',    e: '\u2601\uFE0F', c: '#86b9d9', w: [['okay', 'okay'], ['neutral', 'okay'], ['meh', 'okay'], ['unfocused', 'unfocused']] },
   { k: 'Sad',     e: '\u{1F327}', c: '#a99bd4', w: [['sad', 'low'], ['lonely', 'low'], ['hurt', 'low'], ['disappointed', 'low'], ['empty', 'low']] },
   { k: 'Worried', e: '\u{1F300}', c: '#e3a27a', w: [['anxious', 'anxious'], ['stressed', 'stressed'], ['overwhelmed', 'stressed'], ['nervous', 'anxious'], ['insecure', 'anxious']] },
-  { k: 'Angry',   e: '\u{1F525}', c: '#d9718e', w: [['angry', 'stressed'], ['frustrated', 'stressed'], ['annoyed', 'stressed'], ['jealous', 'stressed'], ['resentful', 'stressed']] },
+  { k: 'Angry',   e: '\u{1F525}', c: '#e0574c', w: [['angry', 'stressed'], ['frustrated', 'stressed'], ['annoyed', 'stressed'], ['jealous', 'stressed'], ['resentful', 'stressed']] },
   { k: 'Tired',   e: '\u{1F319}', c: '#8a7768', w: [['tired', 'tired'], ['drained', 'tired'], ['bored', 'bored'], ['unmotivated', 'unmotivated'], ['restless', 'unfocused']] }
 ];
 // draws the picker into box; onPick(moodKey, word) when a word is chosen
@@ -13384,7 +13408,7 @@ function renderMoodLog() {
 
       const row = document.createElement('div');
       row.className = 'md-row';
-      row.style.setProperty('--c', found ? found.c : '#d9718e');
+      row.style.setProperty('--c', found ? found.c : '#e0574c');
       row.innerHTML = '<span class="md-t">' + clock(d.getHours() * 60 + d.getMinutes()) + '</span>' +
         '<span class="md-what"><b>' + (found ? found.e + ' ' : '') + esc(m.mood) + '</b>' +
         '<small' + (m.note ? ' class="priv"' : '') + '>' + (m.note ? esc(m.note) : 'add why') + '</small>' +
@@ -13945,7 +13969,7 @@ function renderStats() {
     if (!d || !d.blocks.length) continue;
     daysPlanned++; planned += d.blocks.length; done += d.blocks.filter(b => b.done).length;
   }
-  card('#e38fa8', 'Day plan', planned ? Math.round(done / planned * 100) : 0, '%',
+  card('#e89a90', 'Day plan', planned ? Math.round(done / planned * 100) : 0, '%',
     planned ? 'You finished <b>' + done + ' of the ' + planned + '</b> blocks you planned. You planned <b>' + daysPlanned + ' of ' + n + '</b> days.'
             : 'Nothing planned in ' + label + ' yet. Plan a day and this shows how much of it you finish.');
 
@@ -13960,7 +13984,7 @@ function renderStats() {
   if (state.habits.length) {
     const set = new Set(keys);
     const rows = state.habits.map(h => { const hit = h.marks.filter(m => set.has(m)).length;
-      return { name: h.name, v: hit, max: n, show: hit + ' / ' + n, c: h.color || '#d9718e' }; });
+      return { name: h.name, v: hit, max: n, show: hit + ' / ' + n, c: h.color || '#e0574c' }; });
     const best = [...rows].sort((x, y) => y.v - x.v)[0];
     card('#8fb7d8', 'Habits', null, '',
       'How many of the last <b>' + n + '</b> days you did each one. Best: <b>' + esc(best.name) + '</b>, ' + Math.round(best.v / n * 100) + '% of days.', bars(rows));
@@ -14034,7 +14058,7 @@ const MONEY_KINDS = [
   ['Food', /pepper|onion|juice|food|rice|meat|fish|egg|bread|market|grocer|shoprite|spar|restaurant|kitchen|chicken|suya|cafe|coffee|eat|chops|drinks|bukka/i, '#e3a27a'],
   ['Transport', /uber|bolt|taxi|fuel|petrol|filling|ride|transport|bus|okada|keke|parking|toll/i, '#86b9d9'],
   ['Bills', /airtime|data|mtn|glo|airtel|9mobile|dstv|gotv|electric|nepa|ikedc|ekedc|phcn|water bill|internet|spectranet|smile|starlink/i, '#a99bd4'],
-  ['Subscriptions', /netflix|spotify|apple|icloud|youtube|prime|showmax|chatgpt|claude|anthropic|notion|google|subscription/i, '#d9718e'],
+  ['Subscriptions', /netflix|spotify|apple|icloud|youtube|prime|showmax|chatgpt|claude|anthropic|notion|google|subscription/i, '#e0574c'],
   ['Health', /pharm|hospital|clinic|gym|fitness|drug|medic/i, '#A89C70'],
   ['Shopping', /jumia|konga|mall|store|shop|cloth|fashion|amazon|temu|shein/i, '#c9965a'],
   ['Transfers', /transfer|trf|to \w+|nip|ussd/i, '#9aa6b8']
@@ -14763,7 +14787,7 @@ const focusEd = () => setTimeout(() => { const i = document.querySelector('#mone
 
 // areas of life for budget lines, with a guess from the name
 const MN_AREAS = ['Health', 'Wealth', 'Love', 'Self'];
-const MN_AREA_C = { Health: '#A89C70', Wealth: '#c9965a', Love: '#d9718e', Self: '#86b9d9' };
+const MN_AREA_C = { Health: '#A89C70', Wealth: '#c9965a', Love: '#e0574c', Self: '#86b9d9' };
 function guessArea(name) {
   const n = String(name || '').toLowerCase();
   if (/gym|health|food|grocer|meal|pharm|drug|hospital|doctor|clinic|dental|vitamin|fruit|water/.test(n)) return 'Health';
@@ -18279,8 +18303,8 @@ function renderQuote() {
 }
 
 const MENU = [
-  { tab: 'life',   name: 'life',    blurb: 'health, wealth, love and self',      c: '#d9718e' },
-  { tab: 'day',    name: 'plan',  blurb: 'plan it in blocks, tick them off',   c: '#d9718e' },
+  { tab: 'life',   name: 'life',    blurb: 'health, wealth, love and self',      c: '#e0574c' },
+  { tab: 'day',    name: 'plan',  blurb: 'plan it in blocks, tick them off',   c: '#e0574c' },
   { tab: 'gym',    name: 'move',    blurb: 'mon, wed and fri sessions',          c: '#86b9d9' },
   { tab: 'food',   name: 'fuel',    blurb: 'what you ate and drank',             c: '#e3a27a' },
   { tab: 'mood',   name: 'health log', blurb: 'how you feel and why',    c: '#a99bd4' },
@@ -20029,7 +20053,7 @@ const AREAS = [
     eg: 'e.g. get stronger at the gym and stop feeling tired in the afternoon' },
   { k: 'wealth', c: '#d9a948', e: '\u{1F4B0}', name: 'Wealth', ask: 'What do you want for your money and career?',
     eg: 'e.g. grow my income, learn Go and get a better job' },
-  { k: 'love', c: '#e57a9c',   e: '\u{1F496}', name: 'Love',   ask: 'What do you want for your relationships?',
+  { k: 'love', c: '#e0574c',   e: '\u{1F496}', name: 'Love',   ask: 'What do you want for your relationships?',
     eg: 'e.g. spend more real time with my family and call my friends more' },
   { k: 'self', c: '#9b87d9',   e: '✨',    name: 'Self',   ask: 'What do you want for yourself, inside?',
     eg: 'e.g. read more, pray daily and feel calmer' }
