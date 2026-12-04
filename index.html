@@ -8320,6 +8320,10 @@ html, body { overflow-x: hidden !important; max-width: 100vw; }
 #view-day#view-day#view-day#view-day#view-day#view-day#view-day#view-day#view-day#view-day#view-day#view-day#view-day #block-list .line.cur[data-i] { border-color: rgba(245,239,226,.12) !important; box-shadow: inset 3px 0 0 #d7352a !important; background: rgba(245,239,226,.05) !important; }
 #view-day#view-day#view-day#view-day#view-day#view-day#view-day#view-day#view-day#view-day#view-day#view-day#view-day #block-list .line[data-i] .bemo { background: color-mix(in srgb, var(--bc, #bdb2a6) 22%, #322c2b) !important; box-shadow: none !important; }
 #view-day#view-day#view-day#view-day#view-day#view-day#view-day#view-day#view-day#view-day#view-day#view-day#view-day #block-list .line[data-i]:not(.cur):not(.done) { background: color-mix(in srgb, var(--bc, #bdb2a6) 5%, transparent) !important; }
+html body .ec-had.ec-had { color: #262222 !important; }
+html body .hb-one .hb-ck.hb-ck { color: #262222 !important; }
+.ec-grid span { -webkit-user-select: none; user-select: none; -webkit-touch-callout: none; }
+.ec-key span::after { content: "hold a day to unmark"; display: block; text-align: right; opacity: .7; }
 </style>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Courier+Prime:wght@400;700&display=swap">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Oswald:wght@500;600&display=swap">
@@ -8608,7 +8612,7 @@ html, body { overflow-x: hidden !important; max-width: 100vw; }
     <button id="chat-clear" class="ch-clear" type="button" hidden>Start a new chat</button>
   </section>
 
-  <footer>Mr.O:18:53</footer>
+  <footer>Mr.O:18:59</footer>
 </div>
 
 <script>
@@ -15934,10 +15938,24 @@ function renderEdibles() {
     const i = askFor.cue.indexOf(c); if (i > -1) askFor.cue.splice(i, 1); else askFor.cue.push(c);
     save(); renderEdibles();
   }));
-  box.querySelectorAll('[data-day]').forEach(c => c.addEventListener('click', () => {
-    if (c.classList.contains('fut')) return;
-    edCard('day', c.dataset.day);
-  }));
+  box.querySelectorAll('[data-day]').forEach(c => {
+    // hold a day you had one to unmark it (with undo); a tap opens the day
+    let hold = null, held = false;
+    const start = () => { held = false; clearTimeout(hold); if (!c.classList.contains('had')) return;
+      hold = setTimeout(() => { held = true; try { navigator.vibrate && navigator.vibrate(15); } catch {}
+        const k = c.dataset.day, of = x => key(new Date(x.at)) === k;
+        const goneF = state.food.filter(f => of(f) && entryKinds(f).includes('cannabis')), goneU = [];
+        state.food = state.food.filter(f => !goneF.includes(f));
+        (state.journeys || []).forEach(j => { const u = (j.uses || []).filter(of); if (u.length) { goneU.push([j, u]); j.uses = j.uses.filter(x => !of(x)); } });
+        save(); renderEdibles();
+        offerUndo('=Unmarked ' + fromKey(k).getDate() + ' ' + cap(MONTHS[fromKey(k).getMonth()]).slice(0, 3), () => { state.food.push(...goneF); state.food.sort((x, y) => y.at - x.at); goneU.forEach(([j, u]) => { j.uses = (j.uses || []).concat(u); }); save(); renderEdibles(); });
+      }, 550); };
+    const stop = () => clearTimeout(hold);
+    c.addEventListener('touchstart', start, { passive: true }); c.addEventListener('mousedown', start);
+    ['touchend', 'touchmove', 'touchcancel', 'mouseup', 'mouseleave'].forEach(ev => c.addEventListener(ev, stop));
+    c.addEventListener('contextmenu', e => e.preventDefault());
+    c.addEventListener('click', () => { if (held) { held = false; return; } if (c.classList.contains('fut')) return; edCard('day', c.dataset.day); });
+  });
   box.querySelectorAll('[data-ed]').forEach(b => b.addEventListener('click', () => {
     const v = b.dataset.ed;
     if (v === 'last') { const t = new Date(); t.setDate(t.getDate() - 1); t.setHours(21, 0, 0, 0); logEdible(Math.max(0, Math.round((now - t) / 60000))); }
