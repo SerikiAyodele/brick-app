@@ -8309,6 +8309,17 @@ html, body { overflow-x: hidden !important; max-width: 100vw; }
 :root:root #view-home#view-home#view-home#view-home#view-home#view-home#view-home#view-home#view-home#view-home#view-home#view-home#view-home#view-home#view-home#view-home#view-home#view-home#view-home#view-home#view-home#view-home#view-home#view-home#view-home#view-home#view-home#view-home#view-home#view-home#view-home#view-home#view-home#view-home#view-home#view-home#view-home .hm-rows .hm-area.hm-area:last-child { min-height: 104px !important; }
 :root:root #view-home#view-home#view-home#view-home#view-home#view-home#view-home#view-home#view-home#view-home#view-home#view-home#view-home#view-home#view-home#view-home#view-home#view-home#view-home#view-home#view-home#view-home#view-home#view-home#view-home#view-home#view-home#view-home#view-home#view-home#view-home#view-home#view-home#view-home#view-home#view-home#view-home .hm-duo .hm-half { min-height: 118px !important; }
 :root:root #view-home#view-home#view-home#view-home#view-home#view-home#view-home#view-home#view-home#view-home#view-home#view-home#view-home#view-home#view-home#view-home#view-home#view-home#view-home#view-home#view-home#view-home#view-home#view-home#view-home#view-home#view-home#view-home#view-home#view-home#view-home#view-home#view-home#view-home#view-home#view-home#view-home .hd { margin-bottom: 30px !important; }
+
+/* NOW: quiet, in the app's red */
+.now-line { gap: 6px !important; }
+.now-line .nl-dot { flex: none; width: 9px; height: 9px; border-radius: 50%; background: #d7352a; box-shadow: 0 0 0 3px rgba(215,53,42,.25); }
+.now-line .nl-dash { flex: 1; height: 0; border-top: 1px solid rgba(215,53,42,.75) !important; opacity: 1 !important; }
+.now-line .nl-tag { flex: none; padding: 0 !important; background: none !important; box-shadow: none !important; color: #e0574c !important; font: 600 11px "Inter", sans-serif !important; letter-spacing: .3px; }
+.now-line.in { flex-direction: row !important; left: 10px !important; right: auto !important; width: 26px; }
+.now-line.in .nl-dash, .now-line.in .nl-tag { display: none !important; }
+#view-day#view-day#view-day#view-day#view-day#view-day#view-day#view-day#view-day#view-day#view-day#view-day#view-day #block-list .line.cur[data-i] { border-color: rgba(245,239,226,.12) !important; box-shadow: inset 3px 0 0 #d7352a !important; background: rgba(245,239,226,.05) !important; }
+#view-day#view-day#view-day#view-day#view-day#view-day#view-day#view-day#view-day#view-day#view-day#view-day#view-day #block-list .line[data-i] .bemo { background: color-mix(in srgb, var(--bc, #bdb2a6) 22%, #322c2b) !important; box-shadow: none !important; }
+#view-day#view-day#view-day#view-day#view-day#view-day#view-day#view-day#view-day#view-day#view-day#view-day#view-day #block-list .line[data-i]:not(.cur):not(.done) { background: color-mix(in srgb, var(--bc, #bdb2a6) 5%, transparent) !important; }
 </style>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Courier+Prime:wght@400;700&display=swap">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Oswald:wght@500;600&display=swap">
@@ -8597,7 +8608,7 @@ html, body { overflow-x: hidden !important; max-width: 100vw; }
     <button id="chat-clear" class="ch-clear" type="button" hidden>Start a new chat</button>
   </section>
 
-  <footer>Mr.O:17:55</footer>
+  <footer>Mr.O:18:53</footer>
 </div>
 
 <script>
@@ -11468,7 +11479,7 @@ function placeNowLine() {
   if (viewDay !== planKey() || sortingDay) return;
   const d = state.days[viewDay]; if (!d || !d.blocks.length) return;
   const nm = planMin(viewDay), rows = [...document.querySelectorAll('#block-list .sheet .line[data-i]')]; if (!rows.length) return;
-  const tag = '<span class="nl-tag">NOW · ' + clock(nm) + '</span><i class="nl-dash"></i>';
+  const tag = '<i class="nl-dot"></i><i class="nl-dash"></i><span class="nl-tag">' + clock(nm) + '</span>';
   let at = toMins(d.start); const span = [];
   d.blocks.forEach((b, i) => { const len = Number(b.mins) || 60; span[i] = [at, at + len]; at += len; });
   const row = rows.find(rw => { const sp = span[Number(rw.dataset.i)]; return sp && nm >= sp[0] && nm < sp[1]; });
@@ -19219,12 +19230,12 @@ const CAL_H = 58;   // pixels per hour
 // colours like Google Calendar: one per kind of block
 function calColor(b) {
   const l = String((b && b.label) || '').toLowerCase();
-  if (b && b.meeting || /meet|sync|call|1:1|standup|stand-up|review|interview/.test(l)) return '#d9c79a';
+  if (b && b.meeting || /meet|sync|call|1:1|standup|stand-up|review|interview/.test(l)) return '#e6d8bd';
   if (b && b.workout || /gym|workout|run|walk|yoga|swim|pilates|stretch|train/.test(l)) return '#e0574c';
-  if (/breakfast|lunch|dinner|eat|meal|snack|cook/.test(l)) return '#A89C70';
-  if (/sleep|nap|rest|break|relax|wind ?down/.test(l)) return '#a8574f';
+  if (/breakfast|lunch|dinner|eat|meal|snack|cook/.test(l)) return '#d9c3a0';
+  if (/sleep|nap|rest|break|relax|wind ?down/.test(l)) return '#8a7f7a';
   if (/shower|bath|skin|hair|self ?care|get ready|pray|meditat/.test(l)) return '#e89a90';
-  if (/deep|focus|code|work|deploy|build|admin|email|project|study|read|write/.test(l)) return '#8f9560';
+  if (/deep|focus|code|work|deploy|build|admin|email|project|study|read|write/.test(l)) return '#f5efe2';
   return '#bdb2a6';
 }
 const calHour = hr => { const h = hr % 24; return (h % 12 || 12) + ' ' + (h < 12 ? 'AM' : 'PM'); };
