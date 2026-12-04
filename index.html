@@ -11878,7 +11878,7 @@ function renderDayPick() {
         '<span class="oc-tx"><b>' + esc(x.text) + '</b>' + (x.focused ? '<small>' + x.focused + ' min focused</small>' : '') + '</span>' +
         '<button type="button" class="oc-t" data-ot="' + i + '" aria-label="' + (x.done ? 'not done' : 'done') + '">' + (x.done ? '\u2713' : '') + '</button>' +
         '<button type="button" class="oc-x" data-ox="' + i + '" aria-label="remove">\u00d7</button></div>').join('') +
-        (left ? '<button type="button" class="oc-go" data-ofall="1"><span>Focus room</span><small>' + left + ' to go \u00b7 outcomes' + (TK.length ? ' and tasks' : '') + ' in one room</small><i>\u2192</i></button>' : '<div class="oc-go oc-all"><span>All done \u2728</span><small>' + O.length + ' outcome' + (O.length > 1 ? 's' : '') + ' finished</small></div>') + '</div>' : '') +
+        (left ? '<button type="button" class="oc-go" data-ofall="1"><span>Focus room</span><small>' + left + ' to go \u00b7 all in one room</small><i>\u2192</i></button>' : '<div class="oc-go oc-all"><span>All done \u2728</span><small>' + O.length + ' outcome' + (O.length > 1 ? 's' : '') + ' finished</small></div>') + '</div>' : '') +
       (O.length < 5 ? (adding ? '<div class="oc-add"><input type="text" maxlength="100" placeholder="What do you want done today?"><button type="button" aria-label="add">Add</button></div>'
                               : '<button type="button" class="oc-more"><i>+</i>Add an outcome</button>') : '') +
       // small tasks for the day: a plain checklist under the outcomes
