@@ -7979,6 +7979,8 @@ button:active .mf svg, button.on .mf svg { transform: scale(1.12) rotate(-4deg);
 .mw-next { border: 0; border-radius: 999px; padding: 9px 16px; background: rgba(255,255,255,.75); color: #2a1b16; font: 600 13px "Poppins", sans-serif; cursor: pointer; }
 #view-food .mw-h, #view-food .mw-day { text-transform: none !important; }
 .mw-tab.today b::after { content: "  \00b7  today" !important; white-space: pre; }
+#view-day#view-day#view-day#view-day#view-day#view-day#view-day#view-day#view-day#view-day #block-list .line[data-i]:not(.plan-row) { min-height: var(--bh, 60px) !important; align-items: start !important; padding-top: 12px !important; padding-bottom: 12px !important; box-sizing: border-box; }
+#view-day#view-day#view-day#view-day#view-day#view-day#view-day#view-day#view-day#view-day #block-list .line[data-i]:not(.plan-row) .tick { align-self: start !important; }
 </style>
 </head>
 <body>
@@ -8265,7 +8267,7 @@ button:active .mf svg, button.on .mf svg { transform: scale(1.12) rotate(-4deg);
     <button id="chat-clear" class="ch-clear" type="button" hidden>Start a new chat</button>
   </section>
 
-  <footer>Mr.O:15:33</footer>
+  <footer>Mr.O:15:34</footer>
 </div>
 
 <script>
@@ -11365,6 +11367,7 @@ function renderDay() {
     const row = document.createElement('div');
     row.className = 'line' + (b.done ? ' ticked' : '');
     row.dataset.i = i;
+    row.style.setProperty('--bh', Math.round(Math.min(230, 44 + len * 0.6)) + 'px');   // taller for longer blocks, like a calendar
 
     const when = document.createElement('div');
     when.className = 'at';
