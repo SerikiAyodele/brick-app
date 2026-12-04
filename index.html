@@ -8279,6 +8279,24 @@ html, body { overflow-x: hidden !important; max-width: 100vw; }
 #view-day#view-day#view-day#view-day .nd-b:active { background: rgba(245,239,226,.06) !important; }
 #view-day#view-day#view-day#view-day#view-day#view-day#view-day#view-day#view-day#view-day#view-day#view-day .bd2 .bd-add button, #view-day#view-day#view-day#view-day#view-day#view-day#view-day#view-day#view-day#view-day#view-day#view-day .oc3 .oc-add button, #view-day#view-day#view-day#view-day#view-day#view-day#view-day#view-day#view-day#view-day#view-day#view-day .lt-catch, #view-day#view-day#view-day#view-day#view-day#view-day#view-day#view-day#view-day#view-day#view-day#view-day #block-list .line .how.live { background: #d7352a !important; color: #f5efe2 !important; }
 #view-day#view-day#view-day#view-day#view-day#view-day#view-day#view-day#view-day#view-day#view-day#view-day .bd2 .bd-add button { font-weight: 700 !important; }
+
+/* ===== home top: the date, big, and now ===== */
+:root:root #view-home#view-home#view-home#view-home#view-home#view-home#view-home#view-home#view-home#view-home#view-home#view-home#view-home#view-home#view-home#view-home#view-home#view-home#view-home#view-home#view-home#view-home#view-home#view-home#view-home#view-home#view-home#view-home#view-home#view-home#view-home#view-home#view-home .pghead { display: none !important; }
+:root:root #view-home#view-home#view-home#view-home#view-home#view-home#view-home#view-home#view-home#view-home#view-home#view-home#view-home#view-home#view-home#view-home#view-home#view-home#view-home#view-home#view-home#view-home#view-home#view-home#view-home#view-home#view-home#view-home#view-home#view-home#view-home#view-home#view-home .hm-now.live, :root:root #view-home#view-home#view-home#view-home#view-home#view-home#view-home#view-home#view-home#view-home#view-home#view-home#view-home#view-home#view-home#view-home#view-home#view-home#view-home#view-home#view-home#view-home#view-home#view-home#view-home#view-home#view-home#view-home#view-home#view-home#view-home#view-home#view-home .hm-now:not(.hm-fresh):not(.hm-oc):not(.empty) { display: none !important; }
+.hd { display: flex; align-items: center; gap: 18px; margin: 6px 0 22px; color: #f5efe2; }
+.hd-l { flex: none; display: flex; flex-direction: column; }
+.hd-l small { font: 500 15px "Inter", Helvetica, sans-serif; opacity: .85; margin-bottom: 4px; }
+.hd-l b { font: 500 78px/0.92 "Oswald", "Bebas Neue", "Arial Narrow", sans-serif; letter-spacing: -1px; }
+.hd-div { flex: none; width: 1.5px; align-self: stretch; margin: 22px 0 6px; background: rgba(245,239,226,.5); }
+.hd-r { flex: 1; min-width: 0; display: flex; align-items: center; }
+.hd-now { display: flex; flex-direction: column; align-items: flex-start; gap: 2px; padding: 0; border: 0; background: none; color: #f5efe2; text-align: left; cursor: pointer; min-width: 0; }
+.hd-now small { font: 600 11px "Inter", sans-serif; letter-spacing: 2px; text-transform: uppercase; opacity: .7; }
+.hd-now b { font: 500 30px/1.05 "Oswald", "Bebas Neue", "Arial Narrow", sans-serif; text-transform: uppercase; max-width: 100%; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.hd-now span { font: 500 15px "Inter", sans-serif; opacity: .85; }
+.hd-now em { margin-top: 10px; font: 500 24px "Oswald", "Bebas Neue", "Arial Narrow", sans-serif; font-style: normal; }
+.hd-plus { width: 64px; height: 64px; border-radius: 50%; border: 0; background: rgba(245,239,226,.2); color: #f5efe2; font: 300 34px/1 "Inter", sans-serif; cursor: pointer; }
+.hd-plus:active { background: rgba(245,239,226,.32); }
+:root:root #view-home#view-home#view-home#view-home#view-home#view-home#view-home#view-home#view-home#view-home#view-home#view-home#view-home#view-home#view-home#view-home#view-home#view-home#view-home#view-home#view-home#view-home#view-home#view-home#view-home#view-home#view-home#view-home#view-home#view-home#view-home#view-home#view-home#view-home .hm-fresh { display: none !important; }
 </style>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Courier+Prime:wght@400;700&display=swap">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Oswald:wght@500;600&display=swap">
@@ -8567,7 +8585,7 @@ html, body { overflow-x: hidden !important; max-width: 100vw; }
     <button id="chat-clear" class="ch-clear" type="button" hidden>Start a new chat</button>
   </section>
 
-  <footer>Mr.O:17:28</footer>
+  <footer>Mr.O:17:50</footer>
 </div>
 
 <script>
@@ -18482,6 +18500,16 @@ function renderHomeRings() {
     bar.innerHTML = '<u style="width:' + (sc === null ? 0 : Math.max(4, sc)) + '%"></u>'; bar.title = sc === null ? 'no goals yet' : sc + '% of this week';
   });
 }
+// the top of Home: the date, big, and what you are doing now (or next, or a + to add)
+function homeDateHtml() {
+  const t = planKey(), d = state.days[t], now = new Date(), nm = planMin(t), dd = fromKey(t);
+  let cur = null, next = null;
+  if (d && d.blocks.length) { let at = toMins(d.start); for (const b of d.blocks) { const len = Number(b.mins) || 60; if (!b.done && !cur && nm >= at && nm < at + len) cur = { b, to: at + len }; else if (!b.done && !next && at > nm) next = { b, at }; at += len; } }
+  const right = cur ? '<button type="button" class="hd-now"><small>Now</small><b>' + esc(cur.b.label || 'Block') + '</b><span>until ' + clock(cur.to) + '</span><em>' + fmtIn((cur.to - nm) * 60000) + ' left</em></button>'
+    : next ? '<button type="button" class="hd-now"><small>Next</small><b>' + esc(next.b.label || 'Block') + '</b><span>at ' + clock(next.at) + '</span><em>in ' + fmtIn((next.at - nm) * 60000) + '</em></button>'
+    : '<button type="button" class="hd-plus" aria-label="add something to today">+</button>';
+  return '<div class="hd"><div class="hd-l"><small>' + cap(FULL[dd.getDay()]) + '</small><b>' + String(dd.getDate()).padStart(2, '0') + '.' + String(dd.getMonth() + 1).padStart(2, '0') + '</b><b>' + MONTHS[dd.getMonth()].slice(0, 3).toUpperCase() + '</b></div><i class="hd-div"></i><div class="hd-r">' + right + '</div></div>';
+}
 function renderHomeNow() {
   const box = document.getElementById('home-now');
   const t = planKey(), d = state.days[t];
@@ -18529,7 +18557,9 @@ function renderHomeNow() {
              '<span class="hm-sub">' + (done === total ? 'nice work' : 'tick off what you got through') + '</span>' + bar + '</button>';
     }
   }
-  box.innerHTML = html;
+  box.innerHTML = homeDateHtml() + html;
+  { const hp = box.querySelector('.hd-plus'); if (hp) hp.addEventListener('click', () => { viewDay = t; show('day'); window.scrollTo(0, 0); });
+    const hc = box.querySelector('.hd-now'); if (hc) hc.addEventListener('click', () => { const nb = nowWorkout(); if (nb) openWorkout(nb); else { viewDay = t; show('day'); } }); }
   if (fresh) {
     box.querySelectorAll('[data-hf]').forEach(b => b.addEventListener('click', () => {
       viewDay = t; const v = b.dataset.hf;
