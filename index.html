@@ -8382,6 +8382,23 @@ html body .hb-one .hb-ck.hb-ck { color: #262222 !important; }
 #view-day#view-day#view-day#view-day#view-day#view-day#view-day#view-day#view-day#view-day#view-day#view-day#view-day#view-day #block-list .line[data-i] .btitle { color: rgba(38,34,34,.6) !important; }
 #view-day#view-day#view-day#view-day#view-day#view-day#view-day#view-day#view-day#view-day#view-day#view-day#view-day#view-day #block-list .line[data-i] .tl-bar, #view-day#view-day#view-day#view-day#view-day#view-day#view-day#view-day#view-day#view-day#view-day#view-day#view-day#view-day #block-list .line[data-i] [class*="prog"] { background: rgba(38,34,34,.12) !important; }
 #view-day#view-day#view-day#view-day#view-day#view-day#view-day#view-day#view-day#view-day#view-day#view-day#view-day#view-day#view-day #block-list .line[data-i]:not(.plan-row) { padding-left: 12px !important; padding-right: 8px !important; }
+
+/* ===== plan: dark cards; the current one fills with cream as time passes ===== */
+#view-day#view-day#view-day#view-day#view-day#view-day#view-day#view-day#view-day#view-day#view-day#view-day#view-day#view-day#view-day#view-day #block-list .line[data-i]:not(.plan-row) { background: #322c2b !important; color: #f5efe2 !important; }
+#view-day#view-day#view-day#view-day#view-day#view-day#view-day#view-day#view-day#view-day#view-day#view-day#view-day#view-day#view-day#view-day #block-list .line[data-i].done, #view-day#view-day#view-day#view-day#view-day#view-day#view-day#view-day#view-day#view-day#view-day#view-day#view-day#view-day#view-day#view-day #block-list .line[data-i].ticked { background: #2b2626 !important; opacity: .6; }
+#view-day#view-day#view-day#view-day#view-day#view-day#view-day#view-day#view-day#view-day#view-day#view-day#view-day#view-day#view-day#view-day #block-list .line[data-i] .what, #view-day#view-day#view-day#view-day#view-day#view-day#view-day#view-day#view-day#view-day#view-day#view-day#view-day#view-day#view-day#view-day #block-list .line[data-i] .what-btn { color: #f5efe2 !important; }
+#view-day#view-day#view-day#view-day#view-day#view-day#view-day#view-day#view-day#view-day#view-day#view-day#view-day#view-day#view-day#view-day #block-list .line[data-i] .at, #view-day#view-day#view-day#view-day#view-day#view-day#view-day#view-day#view-day#view-day#view-day#view-day#view-day#view-day#view-day#view-day #block-list .line[data-i] .at * { color: rgba(245,239,226,.6) !important; }
+#view-day#view-day#view-day#view-day#view-day#view-day#view-day#view-day#view-day#view-day#view-day#view-day#view-day#view-day#view-day#view-day #block-list .line[data-i] .how:not(.live) { color: rgba(245,239,226,.7) !important; border-left-color: rgba(245,239,226,.15) !important; }
+#view-day#view-day#view-day#view-day#view-day#view-day#view-day#view-day#view-day#view-day#view-day#view-day#view-day#view-day#view-day#view-day #block-list .line[data-i] .bin { color: rgba(245,239,226,.4) !important; }
+#view-day#view-day#view-day#view-day#view-day#view-day#view-day#view-day#view-day#view-day#view-day#view-day#view-day#view-day#view-day#view-day #block-list .line[data-i] .bemo { background: color-mix(in srgb, var(--bc, #bdb2a6) 22%, #3a3333) !important; }
+#view-day#view-day#view-day#view-day#view-day#view-day#view-day#view-day#view-day#view-day#view-day#view-day#view-day#view-day#view-day#view-day #block-list .line[data-i] .tick { border-color: rgba(245,239,226,.35) !important; }
+#view-day#view-day#view-day#view-day#view-day#view-day#view-day#view-day#view-day#view-day#view-day#view-day#view-day#view-day#view-day#view-day #block-list .line[data-i].cur { background: linear-gradient(90deg, #f5efe2 0 var(--tp, 0%), #322c2b var(--tp, 0%) 100%) !important; box-shadow: inset 4px 0 0 #d7352a !important; transition: background .6s; }
+#view-day#view-day#view-day#view-day#view-day#view-day#view-day#view-day#view-day#view-day#view-day#view-day#view-day#view-day#view-day#view-day #block-list .line[data-i].cur .what, #view-day#view-day#view-day#view-day#view-day#view-day#view-day#view-day#view-day#view-day#view-day#view-day#view-day#view-day#view-day#view-day #block-list .line[data-i].cur .what-btn, #view-day#view-day#view-day#view-day#view-day#view-day#view-day#view-day#view-day#view-day#view-day#view-day#view-day#view-day#view-day#view-day #block-list .line[data-i].cur .at { color: #f5efe2 !important; mix-blend-mode: difference; }
+#view-day#view-day#view-day#view-day#view-day#view-day#view-day#view-day#view-day#view-day#view-day#view-day#view-day#view-day#view-day#view-day #block-list .line[data-i].cur .at * { color: inherit !important; }
+#view-day#view-day#view-day#view-day#view-day#view-day#view-day#view-day#view-day#view-day#view-day#view-day#view-day#view-day#view-day#view-day #block-list .line[data-i].cur .tick { border-color: #d7352a !important; }
+#view-day#view-day#view-day#view-day#view-day#view-day#view-day#view-day#view-day#view-day#view-day#view-day#view-day#view-day#view-day#view-day #block-list .line[data-i].cur [class*="prog"], #view-day#view-day#view-day#view-day#view-day#view-day#view-day#view-day#view-day#view-day#view-day#view-day#view-day#view-day#view-day#view-day #block-list .line[data-i].cur .tl-bar { display: none !important; }
+#view-day#view-day#view-day#view-day#view-day#view-day#view-day#view-day#view-day#view-day#view-day#view-day#view-day#view-day#view-day#view-day#view-day #block-list .line[data-i].cur > *:not(.now-line) { z-index: auto !important; isolation: auto !important; }
+#view-day#view-day#view-day#view-day#view-day#view-day#view-day#view-day#view-day#view-day#view-day#view-day#view-day#view-day#view-day#view-day#view-day #block-list .line[data-i].cur .mid, #view-day#view-day#view-day#view-day#view-day#view-day#view-day#view-day#view-day#view-day#view-day#view-day#view-day#view-day#view-day#view-day#view-day #block-list .line[data-i].cur .at { isolation: auto !important; z-index: auto !important; }
 </style>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Courier+Prime:wght@400;700&display=swap">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Oswald:wght@500;600&display=swap">
@@ -8670,7 +8687,7 @@ html body .hb-one .hb-ck.hb-ck { color: #262222 !important; }
     <button id="chat-clear" class="ch-clear" type="button" hidden>Start a new chat</button>
   </section>
 
-  <footer>Mr.O:20:13</footer>
+  <footer>Mr.O:20:16</footer>
 </div>
 
 <script>
@@ -11558,7 +11575,7 @@ function placeNowLine() {
   d.blocks.forEach((b, i) => { const len = Number(b.mins) || 60; span[i] = [at, at + len]; at += len; });
   const row = rows.find(rw => { const sp = span[Number(rw.dataset.i)]; return sp && nm >= sp[0] && nm < sp[1]; });
   const el = document.createElement('div'); el.className = 'now-line'; el.innerHTML = tag;
-  if (row) { const sp = span[Number(row.dataset.i)]; el.classList.add('in'); el.style.top = Math.round((nm - sp[0]) / (sp[1] - sp[0]) * 100) + '%'; row.appendChild(el); return; }
+  if (row) { const sp = span[Number(row.dataset.i)]; row.style.setProperty('--tp', Math.max(2, Math.min(100, (nm - sp[0]) / (sp[1] - sp[0]) * 100)).toFixed(1) + '%'); el.classList.add('in'); el.style.top = Math.round((nm - sp[0]) / (sp[1] - sp[0]) * 100) + '%'; row.appendChild(el); return; }
   const next = rows.find(rw => { const sp = span[Number(rw.dataset.i)]; return sp && sp[0] > nm; });
   if (next) next.parentNode.insertBefore(el, next); else rows[rows.length - 1].after(el);
 }
