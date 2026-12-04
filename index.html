@@ -7912,6 +7912,12 @@ html body .wrap.wrap { padding-bottom: calc(88px + env(safe-area-inset-bottom, 0
 .ed-cal .ed-when button { font-size: 12px !important; padding: 4px 2px !important; }
 .ed-cal .ed-foot { margin-top: 0 !important; padding-top: 0 !important; }
 .ed-cal .ed-now { margin: 0 0 16px !important; }
+
+.ec-nav { display: inline-flex; gap: 4px; margin-top: 8px; }
+.ec-nav button { width: 34px; height: 34px; border-radius: 50%; border: 1px solid var(--hair); background: none; color: var(--ink); font-size: 18px; line-height: 1; cursor: pointer; }
+.ec-row small { font-size: 18px !important; }
+.ec-grid span.had::after { content: ""; display: block; width: 30%; height: 30%; margin: 35% auto 0; border-radius: 50%; background: color-mix(in srgb, var(--ink) 55%, transparent); }
+#edcard .edc-card h2 { text-align: center !important; width: 100%; }
 </style>
 </head>
 <body>
@@ -8197,7 +8203,7 @@ html body .wrap.wrap { padding-bottom: calc(88px + env(safe-area-inset-bottom, 0
     <button id="chat-clear" class="ch-clear" type="button" hidden>Start a new chat</button>
   </section>
 
-  <footer>Mr.O:15:18</footer>
+  <footer>Mr.O:15:19</footer>
 </div>
 
 <script>
@@ -15201,6 +15207,7 @@ function logEdible(minsAgo) {
   if (typeof offerUndo === 'function') offerUndo('=Edible logged', () => { state.food = state.food.filter(x => x !== f); save(); renderFood(); });
 }
 let edSel = null;   // the calendar day you tapped
+let edMonth = 0;    // 0 = this month, -1 = last month ...
 /* ---- edibles: questions, and a kind card over a blurred page ---- */
 const ED_Q = [
   { k: 'since', q: 'How long have you been taking edibles?', a: ['Under 3 months', '3 to 12 months', '1 to 3 years', 'Over 3 years'] },
@@ -15344,9 +15351,10 @@ function renderEdibles() {
                : edSel < first ? 'before you started tracking' : edSel === tk ? 'none so far' : 'sober day \u{1F33F}') + '</p>';
   }
   // the month as circles: filled = a sober day, a ring = a day you had one, rose = today, faint = still to come
-  const td = fromKey(tk), y = td.getFullYear(), mo0 = td.getMonth(), dim = new Date(y, mo0 + 1, 0).getDate();
+  const td0 = fromKey(tk), td = new Date(td0.getFullYear(), td0.getMonth() + edMonth, 1), y = td.getFullYear(), mo0 = td.getMonth(), dim = new Date(y, mo0 + 1, 0).getDate();
+  const monthHad = Object.keys(perDay).filter(k => k.startsWith(y + '-' + String(mo0 + 1).padStart(2, '0'))).length;
   const lead = (new Date(y, mo0, 1).getDay() + 6) % 7, cells = Math.ceil((lead + dim) / 7) * 7;
-  let grid = ['M', 'T', 'W', 'T', 'F', 'S', 'S'].map((x, i) => '<em class="' + (i === dow ? 'now' : '') + '">' + x + '</em>').join('');
+  let grid = ['M', 'T', 'W', 'T', 'F', 'S', 'S'].map((x, i) => '<em class="' + (i === dow && !edMonth ? 'now' : '') + '">' + x + '</em>').join('');
   for (let i = 0; i < cells; i++) {
     const n = i - lead + 1;
     if (n < 1 || n > dim) { grid += '<span class="out"></span>'; continue; }
@@ -15358,7 +15366,7 @@ function renderEdibles() {
   box.innerHTML = '<div class="ed-card ed-cal">' +
     (state.edibleQs ? '' : '<button type="button" class="ed-qs">\u{1F4AC} <span><b>Tell brick about your habit</b><small>5 quick questions, so I can help kindly</small></span><i>›</i></button>') +
     '<p class="ec-big ed-last" role="button" tabindex="0">' + bigN + '</p>' +
-    '<div class="ec-row"><div><b>' + MONTHS[mo0].toUpperCase() + '</b><small>' + y + '</small></div><span>' + (!last ? 'no edibles logged' : daysAgo === 0 ? 'had one today' : 'day' + (daysAgo === 1 ? '' : 's') + ' clear') + '</span></div>' +
+    '<div class="ec-row"><div><b>' + MONTHS[mo0].toUpperCase() + '</b><small>' + y + (edMonth ? ' \u00b7 had one on ' + monthHad + ' day' + (monthHad === 1 ? '' : 's') : '') + '</small><span class="ec-nav"><button type="button" data-em="-1" aria-label="previous month">\u2039</button>' + (edMonth < 0 ? '<button type="button" data-em="1" aria-label="next month">\u203a</button>' : '') + '</span></div><span>' + (!last ? 'no edibles logged' : daysAgo === 0 ? 'had one today' : 'day' + (daysAgo === 1 ? '' : 's') + ' clear') + '</span></div>' +
     nowLine +
     (askFor ? '' : '<div class="ec-grid">' + grid + '</div>' +
       '<p class="ec-key"><i class="k1"></i>sober <i class="k2"></i>had one <i class="k3"></i>today <span>' + wk + ' this week · ' + trend + '</span></p>') +
@@ -15370,6 +15378,7 @@ function renderEdibles() {
   { const q = box.querySelector('.ed-qs'); if (q) q.addEventListener('click', () => edQuestions(0)); }
   box.querySelector('.ed-last').addEventListener('click', () => edCard('now'));
   { const hw = box.querySelector('.ed-how'); if (hw) hw.addEventListener('click', () => edCard('now')); }
+  box.querySelectorAll('[data-em]').forEach(b => b.addEventListener('click', () => { edMonth = Math.min(0, edMonth + Number(b.dataset.em)); renderEdibles(); }));
   box.querySelectorAll('[data-cue]').forEach(b => b.addEventListener('click', () => {
     const c = b.dataset.cue;
     if (!c) { edAsk = null; renderEdibles(); return; }
