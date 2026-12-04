@@ -7880,6 +7880,38 @@ html body .wrap.wrap { padding-bottom: calc(88px + env(safe-area-inset-bottom, 0
 :root:root #view-home#view-home#view-home#view-home#view-home#view-home#view-home#view-home#view-home#view-home#view-home#view-home#view-home#view-home#view-home#view-home#view-home#view-home#view-home#view-home#view-home#view-home#view-home .hm-fb button { padding: 8px 11px !important; font-size: 13px !important; white-space: nowrap; }
 :root:root #view-home#view-home#view-home#view-home#view-home#view-home#view-home#view-home#view-home#view-home#view-home#view-home#view-home#view-home#view-home#view-home#view-home#view-home#view-home#view-home#view-home#view-home#view-home .hm-fresh b { margin-bottom: 10px !important; font-size: 17px !important; }
 :root:root #view-home#view-home#view-home#view-home#view-home#view-home#view-home#view-home#view-home#view-home#view-home#view-home#view-home#view-home#view-home#view-home#view-home#view-home#view-home#view-home#view-home#view-home#view-home .hm-rows .hm-area.hm-area { min-height: 70px !important; flex-basis: 70px !important; }
+
+/* ===== edibles: big number and a month of circles ===== */
+#view-habits .ed-cal { padding: 6px 2px 4px !important; background: none !important; border: 0 !important; box-shadow: none !important; }
+.ec-big { margin: 4px 0 0 !important; font: 800 128px/0.9 "Poppins", system-ui, sans-serif !important; letter-spacing: -6px; color: var(--ink); cursor: pointer; }
+.ec-row { display: flex; align-items: flex-end; justify-content: space-between; margin: 10px 0 22px; }
+.ec-row b { display: block; font-size: 26px; font-weight: 700; letter-spacing: .5px; line-height: 1.1; }
+.ec-row small { display: block; font-size: 22px; font-weight: 400; color: var(--muted); line-height: 1.15; }
+.ec-row > span { font-size: 20px; font-weight: 600; color: var(--muted); }
+.ec-grid { display: grid; grid-template-columns: repeat(7, 1fr); gap: 6px; }
+.ec-grid em { font-style: normal; text-align: center; font-size: 10px; font-weight: 600; color: var(--muted); margin-bottom: 2px; }
+.ec-grid em.now { color: var(--pink); }
+.ec-grid span { aspect-ratio: 1; border-radius: 50%; background: color-mix(in srgb, var(--ink) 16%, transparent); cursor: pointer; transition: transform .15s; }
+.ec-grid span:active { transform: scale(.9); }
+.ec-grid span.sober { background: var(--ink); }
+.ec-grid span.had { background: none; box-shadow: inset 0 0 0 2px color-mix(in srgb, var(--ink) 55%, transparent); }
+.ec-grid span.pre { background: color-mix(in srgb, var(--ink) 9%, transparent); }
+.ec-grid span.today { background: var(--pink); box-shadow: none; }
+.ec-grid span.today.had { background: none; box-shadow: inset 0 0 0 3px var(--pink); }
+.ec-grid span.fut { background: color-mix(in srgb, var(--ink) 16%, transparent); cursor: default; }
+.ec-grid span.out { background: none; box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--ink) 14%, transparent); cursor: default; }
+.ec-key { display: flex; flex-wrap: wrap; align-items: center; gap: 6px; margin: 14px 0 0; font-size: 12px; color: var(--muted); }
+.ec-key i { display: inline-block; width: 10px; height: 10px; border-radius: 50%; margin-left: 4px; }
+.ec-key i:first-child { margin-left: 0; }
+.ec-key .k1 { background: var(--ink); } .ec-key .k2 { box-shadow: inset 0 0 0 1.5px var(--muted); } .ec-key .k3 { background: var(--pink); }
+.ec-key span { margin-left: auto; }
+.ec-acts { display: flex; align-items: center; gap: 10px; margin-top: 20px; }
+.ec-had { padding: 12px 20px; border: 0; border-radius: 999px; background: var(--ink); color: #2a1b16; font: 600 15px "Poppins", sans-serif; cursor: pointer; }
+.ed-cal .ed-how { margin: 0 !important; background: none !important; color: var(--muted) !important; padding: 8px 4px !important; }
+.ed-cal .ed-when { justify-content: flex-start !important; gap: 10px !important; margin-top: 8px !important; font-size: 12px; color: var(--muted); }
+.ed-cal .ed-when button { font-size: 12px !important; padding: 4px 2px !important; }
+.ed-cal .ed-foot { margin-top: 0 !important; padding-top: 0 !important; }
+.ed-cal .ed-now { margin: 0 0 16px !important; }
 </style>
 </head>
 <body>
@@ -8165,7 +8197,7 @@ html body .wrap.wrap { padding-bottom: calc(88px + env(safe-area-inset-bottom, 0
     <button id="chat-clear" class="ch-clear" type="button" hidden>Start a new chat</button>
   </section>
 
-  <footer>Mr.O:09:42</footer>
+  <footer>Mr.O:15:18</footer>
 </div>
 
 <script>
@@ -15311,16 +15343,30 @@ function renderEdibles() {
     dayLine = '<p class="ed-day"><b>' + name + '</b> ' + (times.length ? times.map(a => { const x = new Date(a); return clock(x.getHours() * 60 + x.getMinutes()); }).join(', ')
                : edSel < first ? 'before you started tracking' : edSel === tk ? 'none so far' : 'sober day \u{1F33F}') + '</p>';
   }
-  box.innerHTML = '<div class="ed-card"><div class="ed-top"><span>\u{1F33F} Edibles</span></div>' +
-    (state.edibleQs ? '' : '<button type="button" class="ed-qs">\u{1F4AC} <span><b>Tell brick about your habit</b><small>5 quick questions, so I can help kindly</small></span><i>\u203a</i></button>') +
-    '<p class="ed-last" role="button" tabindex="0">' + big + (last ? '<small>' + wk + ' this week \u00b7 ' + trend + '</small>' : '<small>Tap the button each time you have one.</small>') + '</p>' +
+  // the month as circles: filled = a sober day, a ring = a day you had one, rose = today, faint = still to come
+  const td = fromKey(tk), y = td.getFullYear(), mo0 = td.getMonth(), dim = new Date(y, mo0 + 1, 0).getDate();
+  const lead = (new Date(y, mo0, 1).getDay() + 6) % 7, cells = Math.ceil((lead + dim) / 7) * 7;
+  let grid = ['M', 'T', 'W', 'T', 'F', 'S', 'S'].map((x, i) => '<em class="' + (i === dow ? 'now' : '') + '">' + x + '</em>').join('');
+  for (let i = 0; i < cells; i++) {
+    const n = i - lead + 1;
+    if (n < 1 || n > dim) { grid += '<span class="out"></span>'; continue; }
+    const k = y + '-' + String(mo0 + 1).padStart(2, '0') + '-' + String(n).padStart(2, '0'), c = perDay[k] || 0;
+    const cls = k === tk ? 'today' + (c ? ' had' : '') : k > tk ? 'fut' : c ? 'had' : k >= first && ts.length ? 'sober' : 'pre';
+    grid += '<span data-day="' + k + '" class="' + cls + '" title="' + n + '"></span>';
+  }
+  const bigN = last ? String(daysAgo) : '–';
+  box.innerHTML = '<div class="ed-card ed-cal">' +
+    (state.edibleQs ? '' : '<button type="button" class="ed-qs">\u{1F4AC} <span><b>Tell brick about your habit</b><small>5 quick questions, so I can help kindly</small></span><i>›</i></button>') +
+    '<p class="ec-big ed-last" role="button" tabindex="0">' + bigN + '</p>' +
+    '<div class="ec-row"><div><b>' + MONTHS[mo0].toUpperCase() + '</b><small>' + y + '</small></div><span>' + (!last ? 'no edibles logged' : daysAgo === 0 ? 'had one today' : 'day' + (daysAgo === 1 ? '' : 's') + ' clear') + '</span></div>' +
     nowLine +
-    (askFor ? '' : '<button type="button" class="ed-how">\u{1FAB7} How is my body doing? <i>\u203a</i></button><div class="ed-strip">' + strip + '</div>' + dayLine) +
+    (askFor ? '' : '<div class="ec-grid">' + grid + '</div>' +
+      '<p class="ec-key"><i class="k1"></i>sober <i class="k2"></i>had one <i class="k3"></i>today <span>' + wk + ' this week · ' + trend + '</span></p>') +
     '<div class="ed-foot">' + (askFor ? '<div class="ed-ask"><p>What led to it? <small>tap any</small></p><div>' +
       ED_CUES.map(c => '<button type="button" data-cue="' + esc(c) + '" class="' + ((askFor.cue || []).includes(c) ? 'on' : '') + '">' + esc(c) + '</button>').join('') +
       '</div><button type="button" class="ed-done" data-cue="">Done</button></div>'
-    : '<button type="button" class="ed-go" data-ed="0">I had one</button>' +
-    '<div class="ed-when"><button type="button" data-ed="60">1h ago</button><button type="button" data-ed="180">3h ago</button><button type="button" data-ed="last">last night</button></div>') + '</div></div>';
+    : '<div class="ec-acts"><button type="button" class="ec-had" data-ed="0">I had one</button><button type="button" class="ed-how">How is my body? ›</button></div>' +
+      '<div class="ed-when">earlier: <button type="button" data-ed="60">1h ago</button><button type="button" data-ed="180">3h ago</button><button type="button" data-ed="last">last night</button></div>') + '</div></div>';
   { const q = box.querySelector('.ed-qs'); if (q) q.addEventListener('click', () => edQuestions(0)); }
   box.querySelector('.ed-last').addEventListener('click', () => edCard('now'));
   { const hw = box.querySelector('.ed-how'); if (hw) hw.addEventListener('click', () => edCard('now')); }
