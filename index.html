@@ -8004,6 +8004,15 @@ button:active .mf svg, button.on .mf svg { transform: scale(1.12) rotate(-4deg);
 .mw-ideas p { margin: 2px 0 12px; font-size: 12px; font-weight: 600; }
 .mw-ideas ul { list-style: none; margin: 0; padding: 0; }
 .mw-ideas button { display: block; width: 100%; padding: 9px 4px; border: 0; background: none; color: #1d1412; font: 500 14px "Poppins", sans-serif; text-align: left; cursor: pointer; }
+
+/* numbered days */
+.ec-grid span:not(.out) { display: grid; place-items: center; font: 600 13px "Poppins", sans-serif; color: color-mix(in srgb, var(--ink) 55%, transparent); }
+.ec-grid span.sober, .ec-grid span.today { color: #2a1b16; }
+.ec-grid span.had { color: var(--ink); }
+.ec-grid span.had::after { display: none !important; }
+.ec-grid span.today.had { color: var(--ink); }
+.hb-one .ec-grid span.today:not(.tdone) { color: var(--ink); }
+.ec-grid span.fut { color: color-mix(in srgb, var(--ink) 35%, transparent); }
 </style>
 </head>
 <body>
@@ -8290,7 +8299,7 @@ button:active .mf svg, button.on .mf svg { transform: scale(1.12) rotate(-4deg);
     <button id="chat-clear" class="ch-clear" type="button" hidden>Start a new chat</button>
   </section>
 
-  <footer>Mr.O:15:36</footer>
+  <footer>Mr.O:15:46</footer>
 </div>
 
 <script>
@@ -8614,7 +8623,7 @@ function renderHabitGrid() {
   let cnt = 0;
   for (let i = 0; i < cells; i++) { const n = i - lead + 1; if (n < 1 || n > dim) { grid += '<span class="out"></span>'; continue; }
     const k = y + '-' + String(mo0 + 1).padStart(2, '0') + '-' + String(n).padStart(2, '0'), on = M.has(k); if (on) cnt++;
-    grid += '<span data-hd="' + k + '" class="' + (k > tk ? 'fut' : on ? 'sober' : 'pre') + (k === tk ? ' today' + (on ? ' tdone' : '') : '') + '"></span>'; }
+    grid += '<span data-hd="' + k + '" class="' + (k > tk ? 'fut' : on ? 'sober' : 'pre') + (k === tk ? ' today' + (on ? ' tdone' : '') : '') + '">' + n + '</span>'; }
   const done = M.has(tk);
   box.innerHTML = '<button type="button" class="hg-back">\u2039 Habits</button><div class="ed-cal hb-one" style="--t:' + tone + '"><p class="hb-name">' + esc(h.name) + '</p><p class="ec-big">' + st + '</p>' +
     '<div class="ec-row"><div><b>' + MONTHS[mo0].toUpperCase() + '</b><small>' + y + ' \u00b7 ' + cnt + ' day' + (cnt === 1 ? '' : 's') + ' done</small><span class="ec-nav"><button type="button" data-em="-1" aria-label="previous month">\u2039</button>' + (edMonth < 0 ? '<button type="button" data-em="1" aria-label="next month">\u203a</button>' : '') + '</span></div><span>day streak</span></div>' +
@@ -15546,7 +15555,7 @@ function renderEdibles() {
     if (n < 1 || n > dim) { grid += '<span class="out"></span>'; continue; }
     const k = y + '-' + String(mo0 + 1).padStart(2, '0') + '-' + String(n).padStart(2, '0'), c = perDay[k] || 0;
     const cls = k === tk ? 'today' + (c ? ' had' : '') : k > tk ? 'fut' : c ? 'had' : k >= first && ts.length ? 'sober' : 'pre';
-    grid += '<span data-day="' + k + '" class="' + cls + '" title="' + n + '"></span>';
+    grid += '<span data-day="' + k + '" class="' + cls + '">' + n + '</span>';
   }
   const bigN = last ? String(daysAgo) : '–';
   box.innerHTML = '<div class="ed-card ed-cal">' +
