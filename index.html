@@ -8013,6 +8013,16 @@ button:active .mf svg, button.on .mf svg { transform: scale(1.12) rotate(-4deg);
 .ec-grid span.today.had { color: var(--ink); }
 .hb-one .ec-grid span.today:not(.tdone) { color: var(--ink); }
 .ec-grid span.fut { color: color-mix(in srgb, var(--ink) 35%, transparent); }
+
+/* NOW banner */
+#view-day#view-day#view-day#view-day#view-day#view-day#view-day#view-day#view-day#view-day#view-day #block-list .line[data-i] { position: relative !important; }
+.now-line { position: relative; display: flex; align-items: center; gap: 8px; margin: 6px 0; pointer-events: none; z-index: 3; }
+.now-line.in { position: absolute; left: 0; right: 0; margin: 0; transform: translateY(-50%); }
+.nl-tag { flex: none; padding: 3px 8px; border-radius: 8px; background: #A89C70; color: #2a1b16; font: 700 10px "Poppins", sans-serif; letter-spacing: .6px; white-space: nowrap; box-shadow: 0 2px 6px rgba(0,0,0,.3); }
+.nl-dash { flex: 1; height: 0; border-top: 2px dashed #A89C70; }
+.now-line.in { flex-direction: row-reverse; z-index: 0; }
+.now-line.in .nl-dash { opacity: .75; }
+#view-day #block-list .line[data-i] > *:not(.now-line) { position: relative; z-index: 1; }
 </style>
 </head>
 <body>
@@ -8299,7 +8309,7 @@ button:active .mf svg, button.on .mf svg { transform: scale(1.12) rotate(-4deg);
     <button id="chat-clear" class="ch-clear" type="button" hidden>Start a new chat</button>
   </section>
 
-  <footer>Mr.O:15:46</footer>
+  <footer>Mr.O:16:16</footer>
 </div>
 
 <script>
@@ -11163,6 +11173,22 @@ function renderDayGoal() {
   box.querySelector('.dg-skip').addEventListener('click', () => { if (dayGoalEditing) dayGoalEditing = false; else day.goalSkip = true; save(); renderDayGoal(); });
 }
 
+
+// NOW: a dashed line across the plan at the current time; inside the current block it sits at the right height
+function placeNowLine() {
+  document.querySelectorAll('.now-line').forEach(x => x.remove());
+  if (viewDay !== planKey() || sortingDay) return;
+  const d = state.days[viewDay]; if (!d || !d.blocks.length) return;
+  const nm = planMin(viewDay), rows = [...document.querySelectorAll('#block-list .sheet .line[data-i]')]; if (!rows.length) return;
+  const tag = '<span class="nl-tag">NOW · ' + clock(nm) + '</span><i class="nl-dash"></i>';
+  let at = toMins(d.start); const span = [];
+  d.blocks.forEach((b, i) => { const len = Number(b.mins) || 60; span[i] = [at, at + len]; at += len; });
+  const row = rows.find(rw => { const sp = span[Number(rw.dataset.i)]; return sp && nm >= sp[0] && nm < sp[1]; });
+  const el = document.createElement('div'); el.className = 'now-line'; el.innerHTML = tag;
+  if (row) { const sp = span[Number(row.dataset.i)]; el.classList.add('in'); el.style.top = Math.round((nm - sp[0]) / (sp[1] - sp[0]) * 100) + '%'; row.appendChild(el); return; }
+  const next = rows.find(rw => { const sp = span[Number(rw.dataset.i)]; return sp && sp[0] > nm; });
+  if (next) next.parentNode.insertBefore(el, next); else rows[rows.length - 1].after(el);
+}
 let planToolsOpen = false;
 /* ---- a new day: tap + on the things you usually do, then Done ----
    'every day' is what is in most of your recent days; the weekday list is what you do on that day of the week. */
@@ -11399,7 +11425,7 @@ function renderDay() {
     const row = document.createElement('div');
     row.className = 'line' + (b.done ? ' ticked' : '');
     row.dataset.i = i;
-    row.style.setProperty('--bh', Math.round(Math.min(230, 44 + len * 0.6)) + 'px');   // taller for longer blocks, like a calendar
+    row.style.setProperty('--bh', Math.round(Math.min(150, 58 + len * 0.45)) + 'px');   // taller for longer blocks, like a calendar
 
     const when = document.createElement('div');
     when.className = 'at';
@@ -18926,7 +18952,7 @@ function renderDayCal() {
 }
 {
   const baseRender = renderDay;
-  renderDay = function () { const r = baseRender.apply(this, arguments); try { renderDayCal(); } catch (e) { console.error(e); } try { renderOverrun(); } catch (e) { console.error(e); } try { renderFuel(); } catch (e) { console.error(e); } try { renderLate(); renderTook(); } catch (e) { console.error(e); } try { stageDay(); } catch (e) { console.error(e); } try { renderWeekNudge(); } catch (e) { console.error(e); } return r; };
+  renderDay = function () { const r = baseRender.apply(this, arguments); try { renderDayCal(); } catch (e) { console.error(e); } try { renderOverrun(); } catch (e) { console.error(e); } try { renderFuel(); } catch (e) { console.error(e); } try { renderLate(); renderTook(); } catch (e) { console.error(e); } try { stageDay(); } catch (e) { console.error(e); } try { placeNowLine(); } catch (e) { console.error(e); } try { renderWeekNudge(); } catch (e) { console.error(e); } return r; };
   const ei = document.getElementById('endat');
   if (ei) ei.addEventListener('change', () => { const d = dayFor(viewDay); if (ei.value) d.end = ei.value; else delete d.end; save(); renderDay(); });
   document.querySelectorAll('#dv-seg [data-dv]').forEach(b => b.addEventListener('click', () => {
