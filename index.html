@@ -8324,6 +8324,24 @@ html body .ec-had.ec-had { color: #262222 !important; }
 html body .hb-one .hb-ck.hb-ck { color: #262222 !important; }
 .ec-grid span { -webkit-user-select: none; user-select: none; -webkit-touch-callout: none; }
 .ec-key span::after { content: "hold a day to unmark"; display: block; text-align: right; opacity: .7; }
+
+/* habit tiles: a small version of the close-up */
+#view-habits .hg-t.hg-m { --t: #f5efe2; background: #2d2828 !important; border: 1px solid rgba(245,239,226,.1) !important; gap: 8px; padding: 14px 12px 12px; }
+#view-habits .hg-m .hg-n { font-size: 13px; font-weight: 600; color: rgba(245,239,226,.75); }
+.hg-top { display: flex; align-items: flex-end; gap: 8px; }
+.hg-top b { font: 800 46px/0.85 "Poppins", sans-serif; letter-spacing: -2px; color: #f5efe2; }
+.hg-top small { font: 600 10px/1.25 "Inter", sans-serif; letter-spacing: 1px; color: rgba(245,239,226,.6); padding-bottom: 2px; }
+.mm { display: grid; grid-template-columns: repeat(7, 1fr); gap: 3px; margin-top: 4px; }
+.mm i { aspect-ratio: 1; border-radius: 50%; background: rgba(245,239,226,.12); }
+.mm i.on { background: #f5efe2; }
+.mm i.had { background: none; box-shadow: inset 0 0 0 1.3px rgba(245,239,226,.6); }
+.mm i.now { background: #d7352a; box-shadow: none; }
+.mm i.now.had { background: none; box-shadow: inset 0 0 0 1.6px #d7352a; }
+.mm i.out { background: none; box-shadow: inset 0 0 0 1px rgba(245,239,226,.07); }
+.mm i.fut { background: rgba(245,239,226,.12); }
+#view-habits .hg-m .hg-b { background: rgba(245,239,226,.1) !important; color: #f5efe2 !important; font-size: 13px; padding: 9px; }
+#view-habits .hg-m .hg-b.done { background: #d7352a !important; }
+#view-habits .hg-add { min-height: 0 !important; }
 </style>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Courier+Prime:wght@400;700&display=swap">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Oswald:wght@500;600&display=swap">
@@ -8612,7 +8630,7 @@ html body .hb-one .hb-ck.hb-ck { color: #262222 !important; }
     <button id="chat-clear" class="ch-clear" type="button" hidden>Start a new chat</button>
   </section>
 
-  <footer>Mr.O:18:59</footer>
+  <footer>Mr.O:19:02</footer>
 </div>
 
 <script>
@@ -8897,6 +8915,16 @@ function bestStreak(marks) {
 let habView = null, hbAdding = false;   // null = the grid, 'edibles' or a habit id = one habit up close
 const HB_TONES = ['#A89C70', '#e0574c', '#9cb8a8', '#d9a77c', '#b79cd0', '#e89a90', '#8f9560'];
 const hbTone = (h, i) => HB_TONES[i % HB_TONES.length];
+// a small month of circles for a tile: state(k) -> 'on' | 'had' | '' ; today ringed in red
+function miniMonth(state) {
+  const tk = todayKey(), td = fromKey(tk), y = td.getFullYear(), m = td.getMonth(), dim = new Date(y, m + 1, 0).getDate();
+  const lead = (new Date(y, m, 1).getDay() + 6) % 7; let h = '';
+  for (let i = 0; i < Math.ceil((lead + dim) / 7) * 7; i++) { const n = i - lead + 1;
+    if (n < 1 || n > dim) { h += '<i class="out"></i>'; continue; }
+    const k = y + '-' + String(m + 1).padStart(2, '0') + '-' + String(n).padStart(2, '0');
+    h += '<i class="' + (k > tk ? 'fut' : state(k)) + (k === tk ? ' now' : '') + '"></i>'; }
+  return '<span class="mm">' + h + '</span>';
+}
 function renderHabitGrid() {
   const box = document.getElementById('hb-grid'); if (!box) return;
   const sec = document.getElementById('view-habits'), tk = todayKey();
@@ -8908,10 +8936,11 @@ function renderHabitGrid() {
   if (!habView) {
     const lastE = ts[0], clear = lastE ? Math.round((fromKey(tk) - fromKey(key(new Date(lastE)))) / 86400000) : null;
     let html = '<div class="hg">';
-    html += '<button type="button" class="hg-t" data-hv="edibles" style="--t:#A89C70"><span class="hg-n">\u{1F33F} Sober</span><span class="hg-sq">' + squares(k => k <= tk && k >= firstE && ts.length && !eDays.has(k)) + '</span>' +
+    const mon = MONTHS[fromKey(tk).getMonth()].slice(0, 3).toUpperCase();
+    html += '<button type="button" class="hg-t hg-m" data-hv="edibles"><span class="hg-n">Sober</span><span class="hg-top"><b>' + (clear === null ? '\u2013' : clear) + '</b><small>' + mon + '<br>days clear</small></span>' + miniMonth(k => eDays.has(k) ? 'had' : (ts.length && k >= firstE && k < tk ? 'on' : '')) +
       '<span class="hg-b">' + (clear === null ? 'start tracking' : clear === 0 ? 'had one today' : '\u2713 ' + clear + ' day' + (clear === 1 ? '' : 's') + ' clear') + '</span></button>';
     H.forEach((h, i) => { const M = new Set(h.marks || []), done = M.has(tk), st = streakOf(h.marks || []);
-      html += '<div class="hg-t" data-hv="' + h.id + '" style="--t:' + hbTone(h, i + 1) + '"><span class="hg-n">' + esc(h.name) + '</span><span class="hg-sq">' + squares(k => M.has(k)) + '</span>' +
+      html += '<div class="hg-t hg-m" data-hv="' + h.id + '"><span class="hg-n">' + esc(h.name) + '</span><span class="hg-top"><b>' + st + '</b><small>' + MONTHS[fromKey(tk).getMonth()].slice(0, 3).toUpperCase() + '<br>day streak</small></span>' + miniMonth(k => M.has(k) ? 'on' : '') +
         '<button type="button" class="hg-b' + (done ? ' done' : '') + '" data-ck="' + h.id + '">' + (done ? '\u2713' + (st > 1 ? ' \u00d7 ' + st : '') : 'Check in') + '</button></div>'; });
     const building = H.filter(h => (h.marks || []).length < HABIT_DAYS).length;
     if (building < HABIT_MAX) html += hbAdding ? '<div class="hg-t hg-new"><input type="text" maxlength="40" placeholder="New habit"><button type="button" class="hg-b">Add</button></div>'
