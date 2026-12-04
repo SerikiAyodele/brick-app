@@ -8540,6 +8540,7 @@ html:root body[data-view="day"] #sbar { z-index: 9000 !important; }
 #edcard.edp .edp-one .edp-stamp { left: auto; right: 22px; bottom: -34px; width: 120px; color: var(--st); }
 #edcard.edp .edp-one .edp-top.nx { animation: edpNext .4s cubic-bezier(.2,.8,.3,1) both; }
 @keyframes edpNext { from { opacity: 0; transform: translateX(40px) rotate(3deg); } to { opacity: 1; transform: rotate(-1.2deg); } }
+#edcard .edp-un.edp-mk { background: #262222; }
 </style>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Courier+Prime:wght@400;700&display=swap">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Oswald:wght@500;600&display=swap">
@@ -8828,7 +8829,7 @@ html:root body[data-view="day"] #sbar { z-index: 9000 !important; }
     <button id="chat-clear" class="ch-clear" type="button" hidden>Start a new chat</button>
   </section>
 
-  <footer>Mr.O:22:23</footer>
+  <footer>Mr.O:22:24</footer>
 </div>
 
 <script>
@@ -16089,10 +16090,15 @@ function edPaper(dayK) {
     el.innerHTML = '<div class="edp-one" style="--pc:' + EDP_COLS[dayCol][0] + ';--ink:' + EDP_COLS[dayCol][1] + ';--st:' + EDP_COLS[dayCol][2] + '">' +
       '<button type="button" class="edp-top"><span>brick on… ' + kind + ' · ' + when + '</span><p class="edp-f">' + scrib(esc(ED_FACTS[n])) + '</p>' +
       '<svg class="edp-stamp" viewBox="0 0 100 100" aria-hidden="true"><defs><path id="edpc" d="M50 50m-38 0a38 38 0 1 1 76 0a38 38 0 1 1-76 0"/></defs><circle cx="50" cy="50" r="46" fill="none" stroke="currentColor" stroke-width="2"/><circle cx="50" cy="50" r="30" fill="none" stroke="currentColor" stroke-width="1.5"/><text><textPath href="#edpc">ONE DAY AT A TIME · BRICK · SOBER DAYS ·</textPath></text></svg></button></div>' +
-      (times.length ? '<button type="button" class="edp-un">Unmark this day</button>' : '') + '<button type="button" class="edp-x">Close</button><p class="edp-hint">tap the card for another</p>';
+      (times.length ? '<button type="button" class="edp-un">Unmark this day</button>' : dayK <= tk ? '<button type="button" class="edp-un edp-mk">I had one this day</button>' : '') + '<button type="button" class="edp-x">Close</button><p class="edp-hint">tap the card for another</p>';
     el.querySelector('.edp-top').addEventListener('click', e => { e.stopPropagation(); n = (n + 1) % ED_FACTS.length; draw(); el.querySelector('.edp-top').classList.add('nx'); });
     el.querySelector('.edp-x').addEventListener('click', close);
-    const un = el.querySelector('.edp-un'); if (un) un.addEventListener('click', () => { close(); edUnmark(dayK); });
+    const un = el.querySelector('.edp-un'); if (un) un.addEventListener('click', () => { close();
+      if (!un.classList.contains('edp-mk')) return edUnmark(dayK);
+      // mark a past day: an edible at 8pm that day (or now, if that is still ahead today)
+      const at = fromKey(dayK); at.setHours(20, 0, 0, 0); const f = { id: Date.now() + '', at: Math.min(at.getTime(), Date.now()), what: 'Edible', infused: true, meal: 'snack' };
+      state.food.push(f); state.food.sort((a, b) => b.at - a.at); save(); renderEdibles();
+      offerUndo('=Marked ' + fromKey(dayK).getDate() + ' ' + cap(MONTHS[fromKey(dayK).getMonth()]).slice(0, 3), () => { state.food = state.food.filter(x => x !== f); save(); renderEdibles(); }); });
   };
   const close = () => { el.classList.add('out'); setTimeout(() => el.remove(), 220); };
   el.addEventListener('click', e => { if (e.target === el || e.target.classList.contains('edp-pile')) close(); });
