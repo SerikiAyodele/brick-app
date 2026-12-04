@@ -8342,6 +8342,30 @@ html body .hb-one .hb-ck.hb-ck { color: #262222 !important; }
 #view-habits .hg-m .hg-b { background: rgba(245,239,226,.1) !important; color: #f5efe2 !important; font-size: 13px; padding: 9px; }
 #view-habits .hg-m .hg-b.done { background: #d7352a !important; }
 #view-habits .hg-add { min-height: 0 !important; }
+
+/* ===== cycle ===== */
+.cy-page .bpg-body { padding-bottom: 40px; }
+.cy-sum { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; margin: 4px 0 16px; }
+.cy-sum > div { padding: 12px; border-radius: 16px; background: #322c2b; }
+.cy-sum b { display: block; font: 600 26px/1 "Oswald", sans-serif; color: #f5efe2; }
+.cy-sum small { font-size: 11px; color: var(--muted); }
+.cy-sum p { grid-column: 1 / -1; margin: 0; padding: 14px; border-radius: 16px; background: #322c2b; font-size: 14px; line-height: 1.5; }
+.cy-yr { display: flex; align-items: center; justify-content: center; gap: 18px; margin: 4px 0 8px; }
+.cy-yr b { font: 600 22px "Oswald", sans-serif; letter-spacing: 1px; }
+.cy-yr button { width: 34px; height: 34px; border-radius: 50%; border: 1px solid var(--hair); background: none; color: var(--ink); font-size: 18px; cursor: pointer; }
+.cy-key { display: flex; justify-content: center; align-items: center; gap: 6px; margin: 0 0 14px; font-size: 12px; color: var(--muted); }
+.cy-key i { width: 10px; height: 10px; border-radius: 50%; margin-left: 6px; } .cy-key .k1 { background: #d7352a; } .cy-key .k2 { box-shadow: inset 0 0 0 1.5px #e0574c; } .cy-key .k3 { box-shadow: inset 0 0 0 1.5px #f5efe2; }
+.cy-yrgrid { display: grid; grid-template-columns: repeat(2, 1fr); gap: 18px 14px; }
+.cy-m b { display: block; margin-bottom: 6px; font: 600 14px "Oswald", sans-serif; letter-spacing: 1px; text-transform: uppercase; color: #f5efe2; }
+.cy-g { display: grid; grid-template-columns: repeat(7, 1fr); gap: 2px; }
+.cy-g span, .cy-g button { aspect-ratio: 1; }
+.cy-g button { padding: 0; border: 0; border-radius: 50%; background: none; color: rgba(245,239,226,.7); font: 500 10px "Inter", sans-serif; cursor: pointer; }
+.cy-g button.on { background: #d7352a; color: #f5efe2; }
+.cy-g button.st { font-weight: 800; }
+.cy-g button.pr { box-shadow: inset 0 0 0 1.2px rgba(224,87,76,.8); color: #e89a90; }
+.cy-g button.td { box-shadow: inset 0 0 0 1.5px #f5efe2; color: #f5efe2; font-weight: 700; }
+.cy-g button.td.on { box-shadow: inset 0 0 0 2px #f5efe2; }
+#view-life#view-life#view-life#view-life .hr-row:nth-child(7) { --hb: #262222; --hf: #f5efe2; --hs: #e0574c; }
 </style>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Courier+Prime:wght@400;700&display=swap">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Oswald:wght@500;600&display=swap">
@@ -8630,7 +8654,7 @@ html body .hb-one .hb-ck.hb-ck { color: #262222 !important; }
     <button id="chat-clear" class="ch-clear" type="button" hidden>Start a new chat</button>
   </section>
 
-  <footer>Mr.O:19:02</footer>
+  <footer>Mr.O:19:22</footer>
 </div>
 
 <script>
@@ -8691,7 +8715,7 @@ const OLD = 'paper.by.mia.v1';
 
 const blank = { dayRoutines: {}, habits: [], days: {}, moods: [], ideas: [], gym: {}, gymEdits: {}, food: [], order: [], compact: false, dismissed: [],
                 goal: null, goal2: null, goalText: '', life: {}, grocery: [], gymSets: {}, gymPlan: {}, gymLog: [],
-                penalties: [], penaltyLink: '', goalSetAt: 0, goalUnlockUntil: 0, sleep: [], routine: null, trainProfile: null, groceryLog: [], journeys: [], money: [], meals: {}, grocBudget: {}, prices: {}, moneyPlan: null, imported: [], grocLists: [], people: [], monthGoals: {}, habitsCleared: 1, habitsOld: [], dump: [], forest: [], weekPlans: {}, dayTemplates: {}, selfWeeks: {}, edibleQs: null };
+                penalties: [], penaltyLink: '', goalSetAt: 0, goalUnlockUntil: 0, sleep: [], routine: null, trainProfile: null, groceryLog: [], journeys: [], money: [], meals: {}, grocBudget: {}, prices: {}, moneyPlan: null, imported: [], grocLists: [], people: [], monthGoals: {}, habitsCleared: 1, habitsOld: [], dump: [], forest: [], weekPlans: {}, dayTemplates: {}, selfWeeks: {}, edibleQs: null, periods: [] };
 
 function load() {
   try {
@@ -8743,6 +8767,7 @@ function load() {
         weekPlans: (d.weekPlans && typeof d.weekPlans === 'object') ? d.weekPlans : {},
         dayTemplates: (d.dayTemplates && typeof d.dayTemplates === 'object') ? d.dayTemplates : {},
         selfWeeks: (d.selfWeeks && typeof d.selfWeeks === 'object') ? d.selfWeeks : {},
+        periods: Array.isArray(d.periods) ? d.periods : [],
         edibleQs: (d.edibleQs && typeof d.edibleQs === 'object') ? d.edibleQs : null,
         dayRoutines: (d.dayRoutines && typeof d.dayRoutines === 'object') ? d.dayRoutines : {}
       };
@@ -20818,6 +20843,48 @@ function wireSkin(box) {
     skinSave(L); skinSide = side; renderLife();
   }));
 }
+
+/* ---- cycle: tap a date to mark the start of a period; the year at a glance ---- */
+const PERIOD_DAYS = 5;
+function cycleInfo() {
+  const P = (state.periods || []).slice().sort(), tk = todayKey();
+  const past = P.filter(k => k <= tk), last = past[past.length - 1] || null;
+  const gaps = []; for (let i = 1; i < P.length; i++) { const g = Math.round((fromKey(P[i]) - fromKey(P[i - 1])) / 864e5); if (g >= 18 && g <= 45) gaps.push(g); }
+  const len = gaps.length ? Math.round(gaps.slice(-6).reduce((a, b) => a + b, 0) / Math.min(6, gaps.length)) : 28;
+  const day = last ? Math.round((fromKey(tk) - fromKey(last)) / 864e5) + 1 : 0;
+  const next = last ? shiftKey(last, len * Math.max(1, Math.ceil(day / len))) : null;
+  return { P, last, len, day, next, inDays: next ? Math.round((fromKey(next) - fromKey(tk)) / 864e5) : null, known: gaps.length };
+}
+let cycleYear = null;
+function cyclePage() {
+  if (!cycleYear) cycleYear = fromKey(todayKey()).getFullYear();
+  const el = bigPage('Cycle', 'tap a date to mark the start of a period'); el.classList.add('cy-page');
+  const draw = () => {
+    const C = cycleInfo(), tk = todayKey(), on = new Set(), pred = new Set();
+    for (const k of C.P) for (let i = 0; i < PERIOD_DAYS; i++) on.add(shiftKey(k, i));
+    if (C.last) { let k = C.next; for (let n = 0; n < 12 && k; n++) { if (!C.P.includes(k)) for (let i = 0; i < PERIOD_DAYS; i++) pred.add(shiftKey(k, i)); k = shiftKey(k, C.len); } }
+    const starts = new Set(C.P);
+    let months = '';
+    for (let m = 0; m < 12; m++) {
+      const dim = new Date(cycleYear, m + 1, 0).getDate(), lead = (new Date(cycleYear, m, 1).getDay() + 6) % 7;
+      let g = '';
+      for (let i = 0; i < lead; i++) g += '<span></span>';
+      for (let n = 1; n <= dim; n++) { const k = cycleYear + '-' + String(m + 1).padStart(2, '0') + '-' + String(n).padStart(2, '0');
+        g += '<button type="button" data-cy="' + k + '" class="' + (starts.has(k) ? 'st ' : '') + (on.has(k) ? 'on' : pred.has(k) ? 'pr' : '') + (k === tk ? ' td' : '') + '">' + n + '</button>'; }
+      months += '<div class="cy-m"><b>' + cap(MONTHS[m]) + '</b><div class="cy-g">' + g + '</div></div>';
+    }
+    el.querySelector('.bpg-body').innerHTML =
+      '<div class="cy-sum">' + (C.last ? '<div><b>Day ' + C.day + '</b><small>of your cycle</small></div><div><b>' + (C.inDays <= 0 ? 'Now' : C.inDays + 'd') + '</b><small>next period' + (C.next ? ' · ' + fromKey(C.next).getDate() + ' ' + cap(MONTHS[fromKey(C.next).getMonth()]).slice(0, 3) : '') + '</small></div><div><b>' + C.len + 'd</b><small>' + (C.known ? 'average cycle' : 'cycle (until you log 2)') + '</small></div>'
+                     : '<p>Tap the day your last period started. brick shades ' + PERIOD_DAYS + ' days and predicts the next ones.</p>') + '</div>' +
+      '<div class="cy-yr"><button type="button" data-y="-1">‹</button><b>' + cycleYear + '</b><button type="button" data-y="1">›</button></div>' +
+      '<p class="cy-key"><i class="k1"></i>period <i class="k2"></i>predicted <i class="k3"></i>today</p><div class="cy-yrgrid">' + months + '</div>';
+    el.querySelectorAll('[data-cy]').forEach(b => b.addEventListener('click', () => { const k = b.dataset.cy, P = state.periods || (state.periods = []), i = P.indexOf(k);
+      if (i > -1) P.splice(i, 1); else P.push(k); save(); draw(); try { renderLife(); } catch {} }));
+    el.querySelectorAll('[data-y]').forEach(b => b.addEventListener('click', () => { cycleYear += Number(b.dataset.y); draw(); }));
+  };
+  draw();
+  setTimeout(() => { const t = el.querySelector('.cy-g .td'); if (t) t.closest('.cy-m').scrollIntoView({ block: 'center' }); }, 120);
+}
 function healthPage(box) {
   const tk = todayKey(), sl = sleepOn(tk), sm = sl ? sleepMins(sl) : 0;
   const W = waterToday().length, g = tileFor('gym'), f = tileFor('food');
@@ -20831,6 +20898,7 @@ function healthPage(box) {
       '<span class="hr-w">' + (W ? '<button type="button" data-w="-1" aria-label="one glass less">−</button>' : '') + '<button type="button" data-w="1" aria-label="one more glass">+</button></span>') +
     row('gym', '#b02a20', '\u{1F3C3}‍♀️', 'Move', esc(g.cap || ''), g.big + (g.unit ? '<i>' + esc(g.unit) + '</i>' : ''), g.frac != null ? g.frac * 100 : 0) +
     row('food', '#8f9560', '\u{1F37D}️', 'Fuel', esc(f.cap || ''), f.big + (f.unit ? '<i>' + esc(f.unit) + '</i>' : ''), 0) +
+    (() => { const C = cycleInfo(); return row('cycle', '#d7352a', '\u{1FA78}', 'Cycle', C.last ? (C.next ? 'next period ' + (C.inDays <= 0 ? 'due now' : 'in ' + C.inDays + ' day' + (C.inDays === 1 ? '' : 's')) : 'day ' + C.day) : 'tap a date to start tracking', C.last ? 'D' + C.day : '+', C.last ? Math.min(100, C.day / C.len * 100) : 0); })() +
     row('checkin', '#e89a90', lm ? lm.e : '⚡', 'Energy', lm ? 'you feel ' + lm.k : 'how do you feel?', lm ? '' : '+', lm ? 100 : 0) +
     row('mood', '#a8574f', '\u{1FA7A}', 'Health log', 'moods, notes and patterns', '›', 0) +
     '</div>' + skinHtml();
@@ -20840,6 +20908,7 @@ function healthPage(box) {
     const h = b.dataset.h;
     if (h === 'sleep') return quickSheet('sleep');
     if (h === 'checkin') return quickSheet('mood');
+    if (h === 'cycle') return cyclePage();
     if (h === 'water') return;
     show(h); window.scrollTo(0, 0);
   }));
