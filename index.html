@@ -7947,6 +7947,13 @@ span.hg-b { font-weight: 500; font-size: 13px; }
 .hb-one .ec-key .k1 { background: var(--t); } .hb-one .ec-key .k3 { background: none; box-shadow: inset 0 0 0 2px var(--t); }
 .hb-one .hb-ck { background: var(--t); }
 .hb-one .hb-ck.done { background: none; box-shadow: inset 0 0 0 1.5px var(--t); color: var(--ink); }
+
+/* mood characters */
+.mf { display: inline-grid !important; place-items: center; font-size: 0 !important; line-height: 0; }
+.mf svg { width: 44px; height: 44px; display: block; filter: drop-shadow(0 4px 8px rgba(0,0,0,.25)); transition: transform .2s cubic-bezier(.3,1.6,.5,1); }
+button:active .mf svg, button.on .mf svg { transform: scale(1.12) rotate(-4deg); }
+.fp-head .mf svg { width: 34px; height: 34px; }
+.fp-fams button, .fxm-grid button, .ma-grid button, .hmm-row button { display: flex !important; flex-direction: column; align-items: center; gap: 6px; background: none !important; border: 0 !important; box-shadow: none !important; font-size: 12px !important; text-transform: capitalize; }
 </style>
 </head>
 <body>
@@ -8233,7 +8240,7 @@ span.hg-b { font-weight: 500; font-size: 13px; }
     <button id="chat-clear" class="ch-clear" type="button" hidden>Start a new chat</button>
   </section>
 
-  <footer>Mr.O:15:22</footer>
+  <footer>Mr.O:15:32</footer>
 </div>
 
 <script>
@@ -10497,7 +10504,7 @@ function roomMood(open) {
   });
   return;
   sh.innerHTML = '<div class="fxm-top"><b>How do you feel?</b><button type="button" class="fxm-x" aria-label="not now">✕</button></div><div class="fxm-grid">' + MOODS.map(m =>
-    '<button type="button" data-m="' + m.k + '" style="--c:' + m.c + '"><span>' + m.e + '</span>' + m.k + '</button>').join('') + '</div>';
+    '<button type="button" data-m="' + m.k + '" style="--c:' + m.c + '"><span class="mf">' + moodFace(m.k) + '</span>' + m.k + '</button>').join('') + '</div>';
   sh.hidden = false;
   sh.querySelector('.fxm-x').addEventListener('click', () => { sh.hidden = true; if (focus) focus.moodSnooze = Date.now(); });
   sh.querySelectorAll('[data-m]').forEach(b => b.addEventListener('click', () => {
@@ -12776,6 +12783,47 @@ const MOODS = [
   { k: 'low',         e: '\u{1F327}', c: '#a99bd4' }
 ];
 
+
+/* ---- mood characters: a bold shape with a little face for every mood ---- */
+const MF_SHAPE = {
+  circle: '<circle cx="50" cy="50" r="46"/>',
+  flower: '<path d="M50 8c9 0 15 8 15 15 7-4 17-2 21 6s0 17-6 21c6 4 10 13 6 21s-14 10-21 6c0 8-6 15-15 15s-15-7-15-15c-7 4-17 2-21-6s0-17 6-21c-6-4-10-13-6-21s14-10 21-6c0-7 6-15 15-15z"/>',
+  pill: '<rect x="6" y="18" width="88" height="64" rx="32"/>',
+  squircle: '<path d="M50 6c34 0 44 10 44 44s-10 44-44 44S6 84 6 50 16 6 50 6z"/>',
+  tri: '<path d="M50 10c4 0 7 2 9 6l33 60c4 8-1 16-10 16H18c-9 0-14-8-10-16l33-60c2-4 5-6 9-6z"/>',
+  hex: '<path d="M30 10h40c4 0 7 2 9 5l15 30c2 3 2 7 0 10L79 85c-2 3-5 5-9 5H30c-4 0-7-2-9-5L6 55c-2-3-2-7 0-10l15-30c2-3 5-5 9-5z"/>',
+  dome: '<path d="M10 92V50a40 40 0 0 1 80 0v42z"/>',
+  wave: '<path d="M10 22c0-8 6-12 13-12s10 6 14 6 7-6 13-6 9 6 13 6 7-6 14-6 13 4 13 12v56c0 8-6 12-13 12s-10-6-14-6-7 6-13 6-9-6-13-6-7 6-14 6-13-4-13-12z"/>',
+  drop: '<path d="M50 6C66 30 88 46 88 66a38 38 0 0 1-76 0C12 46 34 30 50 6z"/>',
+  moon: '<path d="M92 50a42 42 0 1 1-50-41 32 32 0 0 0 50 41z"/>'
+};
+const MF_FACE = {
+  joy: '<path d="M30 44q6-6 12 0M58 44q6-6 12 0"/><path d="M32 58q18 16 36 0"/>',
+  calm: '<path d="M30 46q6 5 12 0M58 46q6 5 12 0"/><path d="M42 62q8 5 16 0"/>',
+  okay: '<circle cx="36" cy="46" r="4" fill="#1d1412" stroke="none"/><circle cx="64" cy="46" r="4" fill="#1d1412" stroke="none"/><path d="M40 64h20"/>',
+  focus: '<path d="M28 42h14M58 42h14"/><circle cx="35" cy="50" r="4" fill="#1d1412" stroke="none"/><circle cx="65" cy="50" r="4" fill="#1d1412" stroke="none"/><path d="M42 64q8 4 16 0"/>',
+  dizzy: '<circle cx="36" cy="46" r="9" fill="#fff" stroke="none"/><circle cx="64" cy="46" r="9" fill="#fff" stroke="none"/><path d="M33 46a3 3 0 1 1 3 3M61 46a3 3 0 1 1 3 3" stroke-width="2.5"/><path d="M42 66q8-4 16 0"/>',
+  sleepy: '<path d="M20 58q5 4 10 0M38 62q5 4 10 0"/><path d="M30 74h8"/><path d="M74 14h8l-8 8h8" stroke-width="2.5"/>',
+  bored: '<circle cx="36" cy="44" r="10" fill="#fff" stroke="none"/><circle cx="64" cy="44" r="10" fill="#fff" stroke="none"/><circle cx="38" cy="40" r="5" fill="#1d1412" stroke="none"/><circle cx="66" cy="40" r="5" fill="#1d1412" stroke="none"/><path d="M42 66h16"/>',
+  flat: '<path d="M30 48h12M58 48h12"/><path d="M42 64h16"/>',
+  stressed: '<path d="M28 40l12 6-12 6M72 40l-12 6 12 6"/><path d="M42 66h16"/>',
+  anxious: '<circle cx="36" cy="48" r="8" fill="#fff" stroke="none"/><circle cx="64" cy="48" r="8" fill="#fff" stroke="none"/><circle cx="36" cy="49" r="3.5" fill="#1d1412" stroke="none"/><circle cx="64" cy="49" r="3.5" fill="#1d1412" stroke="none"/><path d="M28 34l12 4M72 34l-12 4"/><path d="M40 68q5-5 10 0t10 0"/>',
+  sad: '<path d="M30 48q6 4 12 0M58 48q6 4 12 0"/><path d="M40 68q10-8 20 0"/><path d="M36 54v8" stroke="#9fd3ff" stroke-width="4"/>',
+  love: '<path d="M30 44q6-6 12 0M58 44q6-6 12 0"/><path d="M34 58q16 14 32 0"/><circle cx="26" cy="56" r="5" fill="#ff8fb8" stroke="none"/><circle cx="74" cy="56" r="5" fill="#ff8fb8" stroke="none"/>',
+  angry: '<path d="M28 38l14 6M72 38l-14 6"/><circle cx="37" cy="50" r="4" fill="#1d1412" stroke="none"/><circle cx="63" cy="50" r="4" fill="#1d1412" stroke="none"/><path d="M40 68q10-6 20 0"/>'
+};
+const MF = {
+  good: ['circle', '#ff9ec4', 'joy'], okay: ['pill', '#7cc4ff', 'okay'], focused: ['hex', '#4f7dff', 'focus'], unfocused: ['wave', '#9aa6c8', 'dizzy'],
+  calm: ['squircle', '#6fd3a5', 'calm'], tired: ['moon', '#b79cff', 'sleepy'], bored: ['circle', '#2fa36b', 'bored'], unmotivated: ['dome', '#a8896f', 'flat'],
+  stressed: ['tri', '#ff8a3d', 'stressed'], anxious: ['drop', '#ffc23d', 'anxious'], low: ['dome', '#5aa9ff', 'sad'],
+  Happy: ['flower', '#ff7eb6', 'joy'], Calm: ['squircle', '#6fd3a5', 'calm'], Love: ['circle', '#ff9ec4', 'love'], Okay: ['pill', '#7cc4ff', 'okay'],
+  Sad: ['dome', '#5aa9ff', 'sad'], Worried: ['drop', '#ffc23d', 'anxious'], Angry: ['squircle', '#ff5a3c', 'angry'], Tired: ['moon', '#b79cff', 'sleepy']
+};
+function moodFace(k) {
+  const f = MF[k] || MF.okay;
+  return '<svg viewBox="0 0 100 100" aria-hidden="true"><g fill="' + f[1] + '">' + MF_SHAPE[f[0]] + '</g><g fill="none" stroke="#1d1412" stroke-width="4" stroke-linecap="round" stroke-linejoin="round">' + MF_FACE[f[2]] + '</g></svg>';
+}
+
 /* ---- feelings: every kind of emotion, in two calm steps ----
    first one of 8 families, then the exact word. each word maps to one of
    the mood types above, so stats and history keep working. */
@@ -12794,9 +12842,9 @@ function feelPicker(box, onPick) {
   const draw = fam => {
     const F = FEELINGS.find(x => x.k === fam);
     box.innerHTML = F
-      ? '<div class="fp-head"><button type="button" class="fp-back" aria-label="back">\u2190</button><span>' + F.e + '</span><b>' + F.k + '</b></div>' +
+      ? '<div class="fp-head"><button type="button" class="fp-back" aria-label="back">\u2190</button><span class="mf">' + moodFace(F.k) + '</span><b>' + F.k + '</b></div>' +
         '<div class="fp-words">' + F.w.map(([w, m]) => '<button type="button" data-w="' + w + '" data-m="' + m + '" style="--c:' + F.c + '">' + w + '</button>').join('') + '</div>'
-      : '<div class="fp-fams">' + FEELINGS.map(f => '<button type="button" data-f="' + f.k + '" style="--c:' + f.c + '"><span>' + f.e + '</span>' + f.k + '</button>').join('') + '</div>';
+      : '<div class="fp-fams">' + FEELINGS.map(f => '<button type="button" data-f="' + f.k + '" style="--c:' + f.c + '"><span class="mf">' + moodFace(f.k) + '</span>' + f.k + '</button>').join('') + '</div>';
     box.querySelectorAll('[data-f]').forEach(b => b.addEventListener('click', () => draw(b.dataset.f)));
     const bk = box.querySelector('.fp-back'); if (bk) bk.addEventListener('click', () => draw(null));
     box.querySelectorAll('[data-w]').forEach(b => b.addEventListener('click', () => { b.classList.add('on'); onPick(b.dataset.m, b.dataset.w); }));
@@ -12865,7 +12913,7 @@ function askMoodAfter(b, anyDay) {
   el.className = 'ma';
   el.innerHTML = '<div class="ma-top"><b>How do you feel?</b><button type="button" class="ma-x" aria-label="not now">✕</button></div>' +
     '<small>after ' + esc(b.label || 'that') + '</small>' +
-    '<div class="ma-grid">' + MOODS.map(m => '<button type="button" data-m="' + m.k + '" style="--c:' + m.c + '"><span>' + m.e + '</span>' + m.k + '</button>').join('') + '</div>';
+    '<div class="ma-grid">' + MOODS.map(m => '<button type="button" data-m="' + m.k + '" style="--c:' + m.c + '"><span class="mf">' + moodFace(m.k) + '</span>' + m.k + '</button>').join('') + '</div>';
   document.body.appendChild(el);
   requestAnimationFrame(() => el.classList.add('in'));
   const close = () => { el.classList.remove('in'); setTimeout(() => el.remove(), 300); };
@@ -18343,7 +18391,7 @@ function renderMoodRow(box) {
   row.innerHTML = '<div class="hmm-head"><b>' + (due ? 'How are you now?' : 'Feeling ' + last.mood + ' ' + (lm ? lm.e : '')) + '</b>' +
     '<span>' + (last ? (due ? 'last: ' + last.mood + ', ' + agoText(Date.now() - last.at) + ' ago' : 'next check-in in ' + agoText(last.at + MOOD_EVERY - Date.now())) : 'no check-ins yet') + '</span>' +
     '<button type="button" class="hmm-hist">History ›</button></div>' +
-    (due ? '<div class="hmm-row">' + MOODS.map(m => '<button type="button" data-mood="' + m.k + '" style="--c:' + m.c + '" aria-label="' + m.k + '"><span>' + m.e + '</span>' + m.k + '</button>').join('') + '</div>' : '');
+    (due ? '<div class="hmm-row">' + MOODS.map(m => '<button type="button" data-mood="' + m.k + '" style="--c:' + m.c + '" aria-label="' + m.k + '"><span class="mf">' + moodFace(m.k) + '</span>' + m.k + '</button>').join('') + '</div>' : '');
   row.querySelector('.hmm-hist').addEventListener('click', () => { show('mood'); window.scrollTo(0, 0); });
   row.querySelector('.hmm-head').addEventListener('click', e => { if (!due && !e.target.closest('button')) { row.classList.add('due'); renderMoodPick(row); } });
   row.querySelectorAll('[data-mood]').forEach(b => b.addEventListener('click', () => logHomeMood(b.dataset.mood)));
@@ -18352,7 +18400,7 @@ function renderMoodRow(box) {
 // tapping the row when it is not due still lets you log
 function renderMoodPick(row) {
   if (row.querySelector('.hmm-row')) return;
-  row.insertAdjacentHTML('beforeend', '<div class="hmm-row">' + MOODS.map(m => '<button type="button" data-mood="' + m.k + '" style="--c:' + m.c + '"><span>' + m.e + '</span>' + m.k + '</button>').join('') + '</div>');
+  row.insertAdjacentHTML('beforeend', '<div class="hmm-row">' + MOODS.map(m => '<button type="button" data-mood="' + m.k + '" style="--c:' + m.c + '"><span class="mf">' + moodFace(m.k) + '</span>' + m.k + '</button>').join('') + '</div>');
   row.querySelectorAll('[data-mood]').forEach(b => b.addEventListener('click', () => logHomeMood(b.dataset.mood)));
 }
 function logHomeMood(k) {
