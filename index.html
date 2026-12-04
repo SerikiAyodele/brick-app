@@ -8525,6 +8525,11 @@ html:root body[data-view="life"]:has(#view-life:not([hidden]) .hr-list) #view-li
 #focus#focus#focus .fx-dump { color: #f5efe2 !important; background: rgba(245,239,226,.1) !important; border-color: rgba(245,239,226,.16) !important; }
 #focus#focus#focus#focus .fl { background: #1a1615 !important; }
 #focus#focus#focus#focus::before { background: radial-gradient(50% 34% at 50% 92%, rgba(215,53,42,.16), transparent 70%) !important; }
+html:root body[data-view="day"] #sbar { z-index: 9000 !important; }
+#view-day#view-day#view-day#view-day#view-day#view-day#view-day#view-day#view-day#view-day#view-day#view-day#view-day#view-day#view-day#view-day#view-day#view-day#view-day#view-day .oc-go { all: unset; box-sizing: border-box; cursor: pointer; display: grid; grid-template-columns: 1fr auto; align-items: center; width: 100%; margin: 4px 0 12px; padding: 16px 20px; border-radius: 22px; background: #f5efe2; color: #262222; box-shadow: 0 14px 30px -16px rgba(0,0,0,.5); font-family: inherit; }
+#view-day#view-day#view-day#view-day#view-day#view-day#view-day#view-day#view-day#view-day#view-day#view-day#view-day#view-day#view-day#view-day#view-day#view-day#view-day#view-day .oc-go span { font-weight: 700; font-size: 18px; letter-spacing: -.01em; }
+#view-day#view-day#view-day#view-day#view-day#view-day#view-day#view-day#view-day#view-day#view-day#view-day#view-day#view-day#view-day#view-day#view-day#view-day#view-day#view-day .oc-go small { grid-row: 2; font-size: 13px; opacity: .6; margin-top: 2px; }
+#view-day#view-day#view-day#view-day#view-day#view-day#view-day#view-day#view-day#view-day#view-day#view-day#view-day#view-day#view-day#view-day#view-day#view-day#view-day#view-day .oc-go i { grid-row: 1 / 3; grid-column: 2; width: 44px; height: 44px; border-radius: 50%; display: grid; place-items: center; font-style: normal; font-size: 20px; background: #d7352a; color: #f5efe2; }
 </style>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Courier+Prime:wght@400;700&display=swap">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Oswald:wght@500;600&display=swap">
@@ -8813,7 +8818,7 @@ html:root body[data-view="life"]:has(#view-life:not([hidden]) .hr-list) #view-li
     <button id="chat-clear" class="ch-clear" type="button" hidden>Start a new chat</button>
   </section>
 
-  <footer>Mr.O:21:34</footer>
+  <footer>Mr.O:21:36</footer>
 </div>
 
 <script>
@@ -11075,7 +11080,7 @@ function closeFocus() {
   flowSound(false);
   // no check-ins while you focus, so ask as you come out if one is due
   if (focus) { const fb = focus.b; setTimeout(() => { try { askMoodAfter({ label: fb.label || 'your focus' }, true); } catch {} }, 600); }
-  if (focus && focus.b.outcome && focus.b.goals && focus.b.goals[0]) { const o = focus.b.goals[0], m = Math.round((Date.now() - focus.start) / 60000); if (m > 0) { o.focused = (o.focused || 0) + m; save(); } }
+  if (focus && focus.b.outcome && focus.b.goals && focus.b.goals[0]) { const o = focus.b.goals.find(g => !g.done) || focus.b.goals[focus.b.goals.length - 1], m = Math.round((Date.now() - focus.start) / 60000); if (m > 0) { o.focused = (o.focused || 0) + m; save(); } }
   if (focus) clearInterval(focus.timer);
   focus = null;
   const el = document.getElementById('focus');
@@ -11784,7 +11789,8 @@ function renderDayPick() {
       (O.length ? '<i class="oc-bar"><u style="width:' + pct + '%"></u></i>' : '') +
       (O.length ? '<div class="oc-list">' + O.map((x, i) => '<div class="oc-card' + (x.done ? ' done' : '') + '"><button type="button" class="oc-t" data-ot="' + i + '" aria-label="' + (x.done ? 'not done' : 'done') + '">' + (x.done ? '✓' : '') + '</button>' +
         '<span class="oc-tx"><b>' + esc(x.text) + '</b>' + (x.focused ? '<small>' + x.focused + ' min focused</small>' : '') + '</span>' +
-        (x.done ? '' : '<button type="button" class="oc-f" data-of="' + i + '">Focus</button>') + '<button type="button" class="oc-x" data-ox="' + i + '" aria-label="remove">×</button></div>').join('') + '</div>' : '') +
+'<button type="button" class="oc-x" data-ox="' + i + '" aria-label="remove">×</button></div>').join('') + '</div>' : '') +
+      (O.some(x => !x.done) ? '<button type="button" class="oc-go" data-ofall="1"><span>Focus room</span><small>' + O.filter(x => !x.done).length + ' to go \u00b7 one at a time</small><i>\u2192</i></button>' : '') +
       (O.length < 5 ? (adding ? '<div class="oc-add"><input type="text" maxlength="100" placeholder="What do you want done today?"><button type="button" aria-label="add">Add</button></div>'
                               : '<button type="button" class="oc-more">+ Add an outcome</button>') : '') + '</div>';
   }
@@ -11804,8 +11810,9 @@ function renderDayPick() {
     offerUndo('=Copied last ' + wdn, () => { day.blocks = []; delete day.mode; save(); renderDay(); }); });
   { const m = box.querySelector('.oc-more'); if (m) m.addEventListener('click', () => { outcomeAdding = true; renderDay(); const n = document.querySelector('#day-pick .oc-add input'); if (n) n.focus(); }); }
   // focus on one outcome: the focus room works on it, and finishing the task there ticks it here
-  box.querySelectorAll('[data-of]').forEach(b => b.addEventListener('click', () => { const x = O[Number(b.dataset.of)]; if (!x) return;
-    startRoom({ label: 'Focus', title: x.text, goals: [x], outcome: true }, Date.now() + 50 * 60000); }));
+  // one focus room for the whole outcome day: it walks through the outcomes one at a time, ticking them here as you go
+  box.querySelectorAll('[data-ofall]').forEach(b => b.addEventListener('click', () => { const G = O.filter(x => !x.done); if (!G.length) return;
+    startRoom({ label: wdn + '\u2019s outcomes', goals: G, outcome: true }, Date.now() + 90 * 60000); }));
   const bk = box.querySelector('.oc-back'); if (bk) bk.addEventListener('click', () => { delete day.mode; outcomeDraft = ''; save(); renderDay(); });
   const ou = box.querySelector('[data-nd=out]');
   if (ou) ou.addEventListener('click', () => { day.mode = 'outcomes'; day.outcomes = day.outcomes || []; save(); renderDay(); const i = document.querySelector('#day-pick .oc-add input'); if (i) i.focus(); });
