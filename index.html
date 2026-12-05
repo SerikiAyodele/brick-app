@@ -9147,7 +9147,7 @@ html:root body[data-view][data-view][data-view][data-view][data-view][data-view]
     <button id="chat-clear" class="ch-clear" type="button" hidden>Start a new chat</button>
   </section>
 
-  <footer>Mr.O:11:25</footer>
+  <footer>Mr.O:11:28</footer>
 </div>
 
 <script>
@@ -23421,7 +23421,11 @@ setInterval(() => {
   }
 }, 30000);
 
-try { show(localStorage.getItem(KEY + '.tab') || 'home'); } catch { show('home'); }
+// the app always opens on Home; coming back after a while lands there too
+show('home');
+{ let hidAt = 0; document.addEventListener('visibilitychange', () => {
+    if (document.hidden) { hidAt = Date.now(); return; }
+    if (hidAt && Date.now() - hidAt > 10 * 60000 && !document.querySelector('.focus:not([hidden])')) { lifeOpen = null; show('home'); window.scrollTo(0, 0); } }); }
 applyShow();
 </script>
 
