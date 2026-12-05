@@ -9320,7 +9320,7 @@ html:root body[data-view][data-view][data-view][data-view][data-view][data-view]
     <button id="chat-clear" class="ch-clear" type="button" hidden>Start a new chat</button>
   </section>
 
-  <footer>Mr.O:13:22</footer>
+  <footer>Mr.O:13:56</footer>
 </div>
 
 <script>
@@ -21859,9 +21859,9 @@ function wealthPage(box) {
     '<div class="wk-rows">' + NW.map(row).join('') + '</div>' +
     (wcAdding ? '<div class="wc-add on"><input type="text" maxlength="24" placeholder="Category name"><div class="wc-kinds"><button type="button" data-k="spend" class="on">Spending</button><button type="button" data-k="asset">Asset</button><button type="button" data-k="debt">Debt</button></div><button type="button" class="wc-ok2">Add</button></div>'
               : '<button type="button" class="wc-add"><i>+</i>Add a category</button>') +
-    '<button type="button" class="wc-wallet">Wallet<small>budget, spending and income</small><i>›</i></button>' + sheet;
+    sheet;
   box.querySelector('.lf-back').addEventListener('click', () => { lifeOpen = null; show('home'); window.scrollTo(0, 0); });
-  box.querySelector('.wc-wallet').addEventListener('click', () => { show('money'); window.scrollTo(0, 0); });
+
   box.querySelectorAll('[data-wc]').forEach(el => {
     const c = C.find(x => x.id === el.dataset.wc);
     el.querySelector('.wk-b').addEventListener('click', () => {
