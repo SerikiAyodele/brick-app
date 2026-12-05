@@ -8859,6 +8859,16 @@ html:root body[data-view][data-view][data-view][data-view][data-view][data-view]
 #view-life#view-life#view-life#view-life#view-life#view-life .wz-ph button { display: flex; align-items: center; gap: 10px; border: 0; background: none; color: #f5efe2; font: 500 14px "Poppins", sans-serif; padding: 8px 0; }
 #view-life#view-life#view-life#view-life#view-life#view-life .wz-ph img { width: 34px; height: 34px; border-radius: 10px; object-fit: cover; }
 #view-life#view-life#view-life#view-life#view-life#view-life .wz-ph .wz-phx { color: rgba(245,239,226,.55); }
+#view-life#view-life#view-life#view-life#view-life#view-life .wk-rows { display: flex; flex-direction: column; gap: 10px; margin-bottom: 14px; }
+#view-life#view-life#view-life#view-life#view-life#view-life .wk-row { all: unset; box-sizing: border-box; cursor: pointer; display: flex; align-items: center; gap: 14px; padding: 16px; border-radius: 20px; background: #521a20; color: #f5efe2; }
+#view-life#view-life#view-life#view-life#view-life#view-life .wk-rl { flex: 1; min-width: 0; display: flex; flex-direction: column; }
+#view-life#view-life#view-life#view-life#view-life#view-life .wk-rl small { display: flex; align-items: center; gap: 8px; font-size: 12px; font-weight: 600; letter-spacing: .14em; text-transform: uppercase; color: rgba(245,239,226,.65); }
+#view-life#view-life#view-life#view-life#view-life#view-life .wk-rl small i { width: 8px; height: 8px; border-radius: 50%; }
+#view-life#view-life#view-life#view-life#view-life#view-life .wk-rl b { margin-top: 10px; font: 700 26px/1 "Oswald", "Poppins", sans-serif; }
+#view-life#view-life#view-life#view-life#view-life#view-life .wk-rl em { margin-top: 6px; font-style: normal; font-size: 12.5px; color: rgba(245,239,226,.5); }
+#view-life#view-life#view-life#view-life#view-life#view-life .wk-th { flex: none; width: 96px; height: 76px; border-radius: 14px; overflow: hidden; background: var(--c); display: grid; place-items: center; }
+#view-life#view-life#view-life#view-life#view-life#view-life .wk-th img { width: 100%; height: 100%; object-fit: cover; }
+#view-life#view-life#view-life#view-life#view-life#view-life .wk-th i { font-style: normal; font-size: 34px; }
 </style>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Courier+Prime:wght@400;700&display=swap">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Oswald:wght@500;600&display=swap">
@@ -9147,7 +9157,7 @@ html:root body[data-view][data-view][data-view][data-view][data-view][data-view]
     <button id="chat-clear" class="ch-clear" type="button" hidden>Start a new chat</button>
   </section>
 
-  <footer>Mr.O:11:28</footer>
+  <footer>Mr.O:11:30</footer>
 </div>
 
 <script>
@@ -21625,7 +21635,11 @@ function wealthPage(box) {
     (budAll ? '<div class="wz-seg">' + seg + '</div>' : '') +
     '<div class="wk-stack">' + SP.map(c => card(c, C.indexOf(c))).join('') + '</div>' +
     '<div class="wz-h"><b>Own &amp; owe</b></div>' +
-    '<div class="wk-nw">' + NW.map(c => card(c, C.indexOf(c))).join('') + '</div>' +
+    '<div class="wk-rows">' + NW.map(c => { const i = C.indexOf(c), col = WC_COLS[i % WC_COLS.length], v = Number(c.val) || 0,
+        ic = WC_IC[c.id] || (c.kind === 'asset' ? '\u{1F4C8}' : '\u{1F4B3}');
+      return '<button type="button" class="wk-row" data-wr="' + c.id + '"><span class="wk-rl"><small><i style="background:' + col + '"></i>' + esc(c.name) + '</small>' +
+        '<b>' + (c.kind === 'debt' && v ? '−' : '') + mnNaira(v) + '</b><em>' + (c.kind === 'asset' ? 'what you own' : c.kind === 'debt' ? 'what you owe' : '') + '</em></span>' +
+        '<span class="wk-th" style="--c:' + col + '">' + (c.img ? '<img alt="" src="' + c.img + '">' : '<i>' + ic + '</i>') + '</span></button>'; }).join('') + '</div>' +
     (wcAdding ? '<div class="wc-add on"><input type="text" maxlength="24" placeholder="Category name"><div class="wc-kinds"><button type="button" data-k="spend" class="on">Spending</button><button type="button" data-k="asset">Asset</button><button type="button" data-k="debt">Debt</button></div><button type="button" class="wc-ok2">Add</button></div>'
               : '<button type="button" class="wc-add"><i>+</i>Add a category</button>') +
     '<button type="button" class="wc-wallet">Wallet<small>budget, spending and income</small><i>›</i></button>' + sheet;
@@ -21652,6 +21666,7 @@ function wealthPage(box) {
       r.readAsDataURL(f); });
     const phx = sh.querySelector('.wz-phx'); if (phx) phx.addEventListener('click', () => { delete ec.img; save(); renderLife(); });
     if (!ec.img) setTimeout(() => i.focus(), 60); }
+  box.querySelectorAll('[data-wr]').forEach(b => b.addEventListener('click', () => { wcEdit = b.dataset.wr; renderLife(); }));
   const ad = box.querySelector('.wc-add');
   if (!wcAdding) ad.addEventListener('click', () => { wcAdding = true; renderLife(); const i = document.querySelector('.wc-add input'); if (i) i.focus(); });
   else {
