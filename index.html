@@ -9316,7 +9316,7 @@ html:root body[data-view][data-view][data-view][data-view][data-view][data-view]
     <button id="chat-clear" class="ch-clear" type="button" hidden>Start a new chat</button>
   </section>
 
-  <footer>Mr.O:13:00</footer>
+  <footer>Mr.O:13:17</footer>
 </div>
 
 <script>
@@ -21790,7 +21790,7 @@ function wealthPage(box) {
   // a spend card with no value of its own uses the Wallet budget lines that belong to it
   const wb = {}; try { for (const L of linesFor(ymOf(Date.now()))) { const k = wcOf({ desc: L.name }); if (k) wb[k] = (wb[k] || 0) + (Number(L.amount) || 0); } } catch {}
   // left can be set by hand: the difference is kept for this month and spending still counts down from it
-  const ymNow = ymOf(Date.now()), adjOf = c => Number((c.adj || {})[ymNow]) || 0;
+  const ymNow = ymOf(Date.now()), adjOf = c => 0;   // left is always budget minus spent
   const budOf = c => c.kind === 'spend' && !(Number(c.val) > 0) ? (wb[c.id] || 0) : (Number(c.val) || 0);
   const latest = (state.money || []).filter(x => x.bal !== null && x.bal !== undefined).sort((a, b) => b.at - a.at)[0];
   const cash = latest ? latest.bal : 0;
@@ -21858,9 +21858,12 @@ function wealthPage(box) {
   if (ec) { const sh = box.querySelector('.wz-sh'), i = sh.querySelector('input'), close = () => { wcEdit = null; renderLife(); };
     const li = sh.querySelector('.wz-left input'), num = el => Number(String(el.value).replace(/[^\d.]/g, '')) || 0, lf0 = li ? li.value : '';
     sh.querySelectorAll('input[inputmode]').forEach(el => el.addEventListener('input', () => { const n = String(el.value).replace(/[^\d]/g, ''); el.value = n ? Number(n).toLocaleString('en-US') : ''; }));
-    const go = () => { ec.val = num(i);
-      if (li && li.value !== lf0) { const base = budOf(ec) - (sp[ec.id] || 0); ec.adj = ec.adj || {}; ec.adj[ymNow] = num(li) - base; }
-      save(); close(); };
+    // budget and left move together as you type: left = budget − spent, always
+    const spx = sp[ec.id] || 0, fmt = n => n ? Math.abs(n).toLocaleString('en-US') : '0';
+    if (li) { const ls = sh.querySelector('.wz-left span');
+      i.addEventListener('input', () => { const l = num(i) - spx; li.value = fmt(l); ls.textContent = l < 0 ? '−₦' : '₦'; });
+      li.addEventListener('input', () => { i.value = (num(li) + spx).toLocaleString('en-US'); ls.textContent = '₦'; }); }
+    const go = () => { ec.val = num(i); if (ec.adj) delete ec.adj; save(); close(); };
     sh.querySelector('.wz-save').addEventListener('click', go); i.addEventListener('keydown', e => { if (e.key === 'Enter') go(); });
     sh.querySelector('.wz-shb').addEventListener('click', close);
     const see = sh.querySelector('.wz-see'); if (see) see.addEventListener('click', () => { wcEdit = null; moneyTab = 'spend'; moneyCat = ec.id; show('money'); window.scrollTo(0, 0); });
