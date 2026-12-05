@@ -8938,6 +8938,10 @@ html:root body[data-view][data-view][data-view][data-view][data-view][data-view]
 #view-life#view-life#view-life#view-life#view-life#view-life#view-life#view-life#view-life .wk-th { width: 84px !important; height: 84px !important; aspect-ratio: 1; border-radius: 16px; }
 #view-life#view-life#view-life#view-life#view-life#view-life#view-life#view-life#view-life .wk-th img { width: 100%; height: 100%; object-fit: cover; image-rendering: auto; }
 #view-life#view-life#view-life#view-life#view-life#view-life#view-life#view-life#view-life .wz-ph img { width: 44px; height: 44px; }
+#view-life#view-life#view-life#view-life#view-life#view-life#view-life#view-life#view-life .wk-rl b .wk-lf { font: 500 12px "Poppins", sans-serif; letter-spacing: .04em; margin-left: 6px; opacity: .6; font-style: normal; }
+#view-life#view-life#view-life#view-life#view-life#view-life#view-life#view-life#view-life .wk-rl b.neg { color: #f07a62; }
+#view-life#view-life#view-life#view-life#view-life#view-life#view-life#view-life#view-life .wk-two { display: flex; gap: 16px; margin-top: 8px; font-size: 12px; color: rgba(245,239,226,.55); }
+#view-life#view-life#view-life#view-life#view-life#view-life#view-life#view-life#view-life .wk-two b { margin: 0 !important; font: 600 12.5px "Poppins", sans-serif !important; color: rgba(245,239,226,.9); }
 </style>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Courier+Prime:wght@400;700&display=swap">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Oswald:wght@500;600&display=swap">
@@ -9226,7 +9230,7 @@ html:root body[data-view][data-view][data-view][data-view][data-view][data-view]
     <button id="chat-clear" class="ch-clear" type="button" hidden>Start a new chat</button>
   </section>
 
-  <footer>Mr.O:11:56</footer>
+  <footer>Mr.O:12:02</footer>
 </div>
 
 <script>
@@ -21721,11 +21725,12 @@ function wealthPage(box) {
   };
   // every category is a pocket row: label, amount, a line about it, picture on the right
   const row = c => { const i = C.indexOf(c), col = WC_COLS[i % WC_COLS.length], isSp = c.kind === 'spend', val = budOf(c), spent = sp[c.id] || 0, left = val - spent;
-    const v = isSp ? (val || spent) : (Number(c.val) || 0), ic = WC_IC[c.id] || (c.kind === 'asset' ? '\u{1F4C8}' : c.kind === 'debt' ? '\u{1F4B3}' : '\u{1F3F7}️');
-    const sub = isSp ? (val ? shortNaira(spent) + ' spent · ' + (left < 0 ? 'over by ' + shortNaira(-left) : shortNaira(left) + ' left') : shortNaira(spent) + ' spent · tap to set a budget') : c.kind === 'asset' ? 'what you own' : 'what you owe';
+    const v = isSp ? left : (Number(c.val) || 0), ic = WC_IC[c.id] || (c.kind === 'asset' ? '\u{1F4C8}' : c.kind === 'debt' ? '\u{1F4B3}' : '\u{1F3F7}️');
+    const sub = isSp ? (val ? '' : 'tap to set a budget') : c.kind === 'asset' ? 'what you own' : 'what you owe';
+    const two = isSp ? '<span class="wk-two"><span>Budget <b>' + mnNaira(val) + '</b></span><span>Spent <b>' + mnNaira(spent) + '</b></span></span>' : '';
     const bar = isSp && val ? '<i class="wk-rb' + (left < 0 ? ' over' : '') + '"><u style="width:' + Math.min(100, Math.round(spent / val * 100)) + '%;background:' + col + '"></u></i>' : '';
     return '<button type="button" class="wk-row" data-wr="' + c.id + '"><span class="wk-rl"><small><i style="background:' + col + '"></i>' + esc(c.name) + '</small>' +
-      '<b>' + (c.kind === 'debt' && v ? '−' : '') + mnNaira(v) + '</b>' + bar + '<em>' + sub + '</em></span>' +
+      '<b' + (isSp && left < 0 ? ' class="neg"' : '') + '>' + ((c.kind === 'debt' && v) || v < 0 ? '−' : '') + mnNaira(Math.abs(v)) + (isSp ? '<i class="wk-lf">' + (left < 0 ? 'over' : 'left') + '</i>' : '') + '</b>' + bar + two + (sub ? '<em>' + sub + '</em>' : '') + '</span>' +
       '<span class="wk-th" style="--c:' + col + '">' + (c.img ? '<img alt="" src="' + c.img + '">' : '<i>' + ic + '</i>') + '</span></button>'; };
   const ec = wcEdit && C.find(c => c.id === wcEdit);
   const sheet = ec ? (() => { const v = budOf(ec), i = C.indexOf(ec), col = WC_COLS[i % WC_COLS.length], isSp = ec.kind === 'spend';
