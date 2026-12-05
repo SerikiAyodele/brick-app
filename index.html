@@ -9013,6 +9013,7 @@ html:root body[data-view][data-view][data-view][data-view][data-view][data-view]
 .wz-lb button { position: absolute; top: calc(14px + env(safe-area-inset-top, 0px)); right: 16px; width: 44px; height: 44px; border-radius: 50%; border: 0; background: rgba(245,239,226,.14); color: #f5efe2; font: 400 28px/1 "Poppins", sans-serif; }
 #view-life#view-life#view-life#view-life#view-life#view-life#view-life#view-life#view-life#view-life#view-life#view-life#view-life#view-life .wc-add:not(.on) { display: inline-flex !important; width: auto !important; margin: 4px 0 18px 4px !important; padding: 8px 2px !important; border: 0 !important; border-radius: 0 !important; background: none !important; box-shadow: none !important; gap: 8px !important; font: 500 13.5px "Poppins", sans-serif !important; color: rgba(245,239,226,.55) !important; }
 #view-life#view-life#view-life#view-life#view-life#view-life#view-life#view-life#view-life#view-life#view-life#view-life#view-life#view-life .wc-add:not(.on) i { width: 20px !important; height: 20px !important; font-size: 14px !important; background: rgba(245,239,226,.12) !important; color: rgba(245,239,226,.8) !important; }
+#view-life#view-life#view-life#view-life#view-life#view-life#view-life#view-life#view-life#view-life#view-life#view-life#view-life#view-life .wz-rst { margin-left: 8px; padding: 3px 10px; border: 0; border-radius: 10px; background: rgba(217,183,122,.18); color: #d9b77a; font: 500 12px "Poppins", sans-serif; }
 </style>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Courier+Prime:wght@400;700&display=swap">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Oswald:wght@500;600&display=swap">
@@ -9309,7 +9310,7 @@ html:root body[data-view][data-view][data-view][data-view][data-view][data-view]
     <button id="chat-clear" class="ch-clear" type="button" hidden>Start a new chat</button>
   </section>
 
-  <footer>Mr.O:12:47</footer>
+  <footer>Mr.O:12:54</footer>
 </div>
 
 <script>
@@ -21807,7 +21808,7 @@ function wealthPage(box) {
   // every category is a pocket row: label, amount, a line about it, picture on the right
   const row = c => { const i = C.indexOf(c), col = WC_COLS[i % WC_COLS.length], isSp = c.kind === 'spend', val = budOf(c), spent = sp[c.id] || 0, left = val - spent + adjOf(c);
     const v = isSp ? left : (Number(c.val) || 0), ic = WC_IC[c.id] || (c.kind === 'asset' ? '\u{1F4C8}' : c.kind === 'debt' ? '\u{1F4B3}' : '\u{1F3F7}️');
-    const sub = isSp ? (val ? '' : 'tap to set a budget') : c.kind === 'asset' ? 'what you own' : 'what you owe';
+    const sub = isSp ? (val ? (adjOf(c) ? 'left set by you · tap to reset' : '') : 'tap to set a budget') : c.kind === 'asset' ? 'what you own' : 'what you owe';
     const two = isSp ? '<span class="wk-two"><span>Budget <b>' + mnNaira(val) + '</b></span><span>Spent <b>' + mnNaira(spent) + '</b></span></span>' : '';
     const bar = isSp && val ? '<i class="wk-rb' + (left < 0 ? ' over' : '') + '"><u style="width:' + Math.min(100, Math.round(spent / val * 100)) + '%;background:' + col + '"></u></i>' : '';
     return '<button type="button" class="wk-row" data-wr="' + c.id + '"><span class="wk-rl"><small><i style="background:' + col + '"></i>' + esc(c.name) + '</small>' +
@@ -21818,7 +21819,7 @@ function wealthPage(box) {
     return '<div class="wz-sh"><div class="wz-shb"></div><div class="wz-shc" style="--c:' + col + '"><i class="wz-grab"></i><small>' + esc(ec.name) + '</small>' +
       '<p>' + (isSp ? 'Monthly budget' : ec.kind === 'asset' ? 'What you own' : 'What you owe') + '</p>' +
       '<label><span>₦</span><input type="text" inputmode="numeric" value="' + (v ? v.toLocaleString('en-US') : '') + '" placeholder="0"></label>' +
-      (isSp ? (() => { const lf = v - (sp[ec.id] || 0) + adjOf(ec); return '<p class="wz-l2">Left this month</p><label class="wz-left"><span>' + (lf < 0 ? '−₦' : '₦') + '</span><input type="text" inputmode="numeric" value="' + Math.abs(lf).toLocaleString('en-US') + '" placeholder="0"></label>'; })() : '') +
+      (isSp ? (() => { const lf = v - (sp[ec.id] || 0) + adjOf(ec); return '<p class="wz-l2">Left this month' + (adjOf(ec) ? ' <button type="button" class="wz-rst">Reset to ' + shortNaira(v) + ' − ' + shortNaira(sp[ec.id] || 0) + '</button>' : '') + '</p><label class="wz-left"><span>' + (lf < 0 ? '−₦' : '₦') + '</span><input type="text" inputmode="numeric" value="' + Math.abs(lf).toLocaleString('en-US') + '" placeholder="0"></label>'; })() : '') +
       '<button type="button" class="wz-save">Save</button>' +
       '<div class="wz-ph"><button type="button" class="wz-phb"><span class="wz-pv' + (ec.img ? ' has' : '') + '"' + (ec.img ? ' style="background-image:url(' + ec.img + ')"' : '') + '>' + (ec.img ? '' : '<svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M4 8h3l2-3h6l2 3h3v11H4z"/><circle cx="12" cy="13" r="3.5"/></svg>') + '</span>' +
         '<span class="wz-pt"><b>' + (ec.img ? 'Change photo' : 'Add a photo') + '</b><small>' + (ec.img ? 'pick a new one' : 'make this card yours') + '</small></span><i>›</i></button>' +
@@ -21857,6 +21858,7 @@ function wealthPage(box) {
     sh.querySelector('.wz-shb').addEventListener('click', close);
     const see = sh.querySelector('.wz-see'); if (see) see.addEventListener('click', () => { wcEdit = null; moneyTab = 'spend'; moneyCat = ec.id; show('money'); window.scrollTo(0, 0); });
     const del = sh.querySelector('.wz-del'); if (del) del.addEventListener('click', () => { const k = C.indexOf(ec); C.splice(k, 1); wcEdit = null; save(); renderLife(); offerUndo('"' + ec.name + '"', () => { C.splice(k, 0, ec); save(); renderLife(); }); });
+    const rst = sh.querySelector('.wz-rst'); if (rst) rst.addEventListener('click', () => { if (ec.adj) delete ec.adj[ymNow]; save(); renderLife(); });
     const fi = sh.querySelector('input[type=file]');
     sh.querySelector('.wz-phb').addEventListener('click', () => fi.click());
     fi.addEventListener('change', () => { const f = fi.files && fi.files[0]; if (!f) return; const r = new FileReader();
