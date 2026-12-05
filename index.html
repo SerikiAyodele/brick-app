@@ -8831,6 +8831,34 @@ html:root body[data-view][data-view][data-view][data-view][data-view][data-view]
 #view-life#view-life#view-life#view-life#view-life#view-life .wz-row { display: flex; justify-content: space-between; margin-top: 14px; }
 #view-life#view-life#view-life#view-life#view-life#view-life .wz-row button { border: 0; background: none; color: rgba(245,239,226,.75); font: 500 14px "Poppins", sans-serif; padding: 8px 0; }
 #view-life#view-life#view-life#view-life#view-life#view-life .wz-row .wz-del { color: #f07a62; }
+#view-life#view-life#view-life#view-life#view-life#view-life .wk-stack { margin-bottom: 30px; }
+#view-life#view-life#view-life#view-life#view-life#view-life .wk { position: relative; overflow: hidden; height: 172px; border-radius: 26px; background: var(--c); color: #f5efe2; box-shadow: 0 -10px 24px -12px rgba(0,0,0,.55); }
+#view-life#view-life#view-life#view-life#view-life#view-life .wk.lt { color: #262222; }
+#view-life#view-life#view-life#view-life#view-life#view-life .wk-stack .wk:first-child { box-shadow: 0 10px 30px -18px rgba(0,0,0,.6); }
+#view-life#view-life#view-life#view-life#view-life#view-life .wk-stack .wk + .wk { margin-top: -62px; }
+#view-life#view-life#view-life#view-life#view-life#view-life .wk-stack .wk:last-child { height: auto; min-height: 140px; }
+#view-life#view-life#view-life#view-life#view-life#view-life .wk-img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; }
+#view-life#view-life#view-life#view-life#view-life#view-life .wk.ph::after { content: ""; position: absolute; inset: 0; background: linear-gradient(180deg, rgba(20,6,8,.72) 0%, rgba(20,6,8,.35) 55%, rgba(20,6,8,.1) 100%); pointer-events: none; }
+#view-life#view-life#view-life#view-life#view-life#view-life .wk-deco { position: absolute; right: -10px; bottom: -22px; font-size: 120px; line-height: 1; font-style: normal; opacity: .22; transform: rotate(-12deg); pointer-events: none; filter: saturate(0); }
+#view-life#view-life#view-life#view-life#view-life#view-life .wk-b { all: unset; box-sizing: border-box; position: relative; z-index: 2; display: flex; flex-direction: column; width: 100%; height: 100%; padding: 20px 22px; cursor: pointer; }
+#view-life#view-life#view-life#view-life#view-life#view-life .wk-top { display: flex; align-items: center; justify-content: space-between; gap: 12px; }
+#view-life#view-life#view-life#view-life#view-life#view-life .wk-n { font: 600 17px/1.2 "Poppins", sans-serif; }
+#view-life#view-life#view-life#view-life#view-life#view-life .wk-a { font: 700 30px/1 "Oswald", "Poppins", sans-serif; letter-spacing: .005em; white-space: nowrap; }
+#view-life#view-life#view-life#view-life#view-life#view-life .wk-bar { display: block; height: 5px; margin-top: 14px; border-radius: 3px; background: color-mix(in srgb, currentColor 20%, transparent); overflow: hidden; }
+#view-life#view-life#view-life#view-life#view-life#view-life .wk-bar u { display: block; height: 100%; border-radius: 3px; background: currentColor; }
+#view-life#view-life#view-life#view-life#view-life#view-life .wk.over .wk-bar u { background: #f5efe2; }
+#view-life#view-life#view-life#view-life#view-life#view-life .wk.lt.over .wk-bar u { background: #d7352a; }
+#view-life#view-life#view-life#view-life#view-life#view-life .wk-s { margin-top: 9px; font-size: 13px; opacity: .75; }
+#view-life#view-life#view-life#view-life#view-life#view-life .wk-nw { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; margin-bottom: 14px; }
+#view-life#view-life#view-life#view-life#view-life#view-life .wk-nw .wk { height: 150px; box-shadow: 0 16px 30px -22px rgba(0,0,0,.7); }
+#view-life#view-life#view-life#view-life#view-life#view-life .wk-nw .wk-top { flex-direction: column; align-items: flex-start; justify-content: flex-start; gap: 0; height: 100%; }
+#view-life#view-life#view-life#view-life#view-life#view-life .wk-nw .wk-a { margin-top: auto; font-size: 28px; }
+#view-life#view-life#view-life#view-life#view-life#view-life .wk-nw .wk-s { display: none; }
+#view-life#view-life#view-life#view-life#view-life#view-life .wk-nw .wk-deco { font-size: 90px; }
+#view-life#view-life#view-life#view-life#view-life#view-life .wz-ph { display: flex; align-items: center; justify-content: space-between; margin-top: 12px; }
+#view-life#view-life#view-life#view-life#view-life#view-life .wz-ph button { display: flex; align-items: center; gap: 10px; border: 0; background: none; color: #f5efe2; font: 500 14px "Poppins", sans-serif; padding: 8px 0; }
+#view-life#view-life#view-life#view-life#view-life#view-life .wz-ph img { width: 34px; height: 34px; border-radius: 10px; object-fit: cover; }
+#view-life#view-life#view-life#view-life#view-life#view-life .wz-ph .wz-phx { color: rgba(245,239,226,.55); }
 </style>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Courier+Prime:wght@400;700&display=swap">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Oswald:wght@500;600&display=swap">
@@ -9119,7 +9147,7 @@ html:root body[data-view][data-view][data-view][data-view][data-view][data-view]
     <button id="chat-clear" class="ch-clear" type="button" hidden>Start a new chat</button>
   </section>
 
-  <footer>Mr.O:11:12</footer>
+  <footer>Mr.O:11:25</footer>
 </div>
 
 <script>
@@ -21564,15 +21592,18 @@ function wealthPage(box) {
   const spent = Object.values(sp).reduce((a, n) => a + n, 0), total = cash + assets - debt;
   const mon = cap(MONTHS[new Date().getMonth()]);
   const card = (c, i) => {
-    const spent = sp[c.id] || 0, val = budOf(c), col = WC_COLS[i % WC_COLS.length];
-    const lt = ['#f2b632', '#f07a62', '#f5efe2', '#e6d8bd'].includes(col), isSp = c.kind === 'spend';
+    const spent = sp[c.id] || 0, val = budOf(c), col = WC_COLS[i % WC_COLS.length], isSp = c.kind === 'spend';
+    const lt = !c.img && ['#f2b632', '#f07a62', '#f5efe2', '#e6d8bd'].includes(col);
     // the big number is exactly what was set; spending only shows underneath
     const big = isSp ? (val || spent) : val, left = val - spent;
-    const sub = isSp ? (val ? mnNaira(spent) + ' spent · ' + (left < 0 ? 'over by ' + mnNaira(-left) : shortNaira(left) + ' left') : mnNaira(spent) + ' spent · tap to set a budget')
+    const sub = isSp ? (val ? shortNaira(spent) + ' spent · ' + (left < 0 ? 'over by ' + shortNaira(-left) : shortNaira(left) + ' left') : shortNaira(spent) + ' spent · tap to set a budget')
                      : c.kind === 'asset' ? 'what you own' : 'what you owe';
-    const bar = isSp && val ? '<i class="wc-bar"><u style="width:' + Math.min(100, Math.round(spent / val * 100)) + '%"></u></i>' : '';
-    return '<div class="wc' + (lt ? ' lt' : '') + '" style="--c:' + col + '" data-wc="' + c.id + '"><button type="button" class="wc-main"><span class="wc-n">' + esc(c.name.toUpperCase()) + '</span>' +
-      (isSp && val ? '<em class="wc-k">budget</em>' : '') + '<b class="wc-a">' + (c.kind === 'debt' && big ? '−' : '') + mnNaira(big) + '</b><small class="wc-s">' + sub + '</small>' + bar + '</button></div>';
+    const bar = isSp && val ? '<i class="wk-bar"><u style="width:' + Math.min(100, Math.round(spent / val * 100)) + '%"></u></i>' : '';
+    const ic = WC_IC[c.id] || (c.kind === 'asset' ? '\u{1F4C8}' : c.kind === 'debt' ? '\u{1F4B3}' : '\u{1F3F7}️');
+    return '<div class="wk' + (lt ? ' lt' : '') + (c.img ? ' ph' : '') + (isSp && left < 0 && val ? ' over' : '') + '" style="--c:' + col + '" data-wc="' + c.id + '">' +
+      (c.img ? '<img class="wk-img" alt="" src="' + c.img + '">' : '<em class="wk-deco">' + ic + '</em>') +
+      '<button type="button" class="wk-b"><span class="wk-top"><span class="wk-n">' + esc(c.name) + '</span>' +
+      '<b class="wk-a">' + (c.kind === 'debt' && big ? '−' : '') + mnNaira(big) + '</b></span>' + bar + '<small class="wk-s">' + sub + '</small></button></div>';
   };
   const ec = wcEdit && C.find(c => c.id === wcEdit);
   const sheet = ec ? (() => { const v = budOf(ec), i = C.indexOf(ec), col = WC_COLS[i % WC_COLS.length], isSp = ec.kind === 'spend';
@@ -21580,6 +21611,8 @@ function wealthPage(box) {
       '<p>' + (isSp ? 'Monthly budget' : ec.kind === 'asset' ? 'What you own' : 'What you owe') + '</p>' +
       '<label><span>₦</span><input type="text" inputmode="numeric" value="' + (v ? v.toLocaleString('en-US') : '') + '" placeholder="0"></label>' +
       '<button type="button" class="wz-save">Save</button>' +
+      '<div class="wz-ph"><button type="button" class="wz-phb">' + (ec.img ? '<img alt="" src="' + ec.img + '">Change photo' : '\u{1F4F7} Add a photo') + '</button>' +
+      (ec.img ? '<button type="button" class="wz-phx">Remove photo</button>' : '') + '<input type="file" accept="image/*" hidden></div>' +
       '<div class="wz-row">' + (isSp ? '<button type="button" class="wz-see">See spending ›</button>' : '<span></span>') +
       (['food', 'clothing', 'shelter', 'extras', 'assets', 'debt'].includes(ec.id) ? '' : '<button type="button" class="wz-del">Remove</button>') + '</div></div></div>'; })() : '';
   const SP = C.filter(c => c.kind === 'spend'), NW = C.filter(c => c.kind !== 'spend');
@@ -21590,9 +21623,9 @@ function wealthPage(box) {
     '<div class="wz-pills"><span><i style="background:#f5efe2"></i>Cash<em>' + shortNaira(cash) + '</em></span><span><i style="background:#3f7a5a"></i>Assets<em>' + shortNaira(assets) + '</em></span><span><i style="background:#d7352a"></i>Debt<em>' + shortNaira(debt) + '</em></span></div></div>' +
     '<div class="wz-h"><b>' + mon + ' spending</b><span>' + shortNaira(spAll) + (budAll ? ' of ' + shortNaira(budAll) : '') + '</span></div>' +
     (budAll ? '<div class="wz-seg">' + seg + '</div>' : '') +
-    '<div class="wc-list wz-stack">' + SP.map(c => card(c, C.indexOf(c))).join('') + '</div>' +
+    '<div class="wk-stack">' + SP.map(c => card(c, C.indexOf(c))).join('') + '</div>' +
     '<div class="wz-h"><b>Own &amp; owe</b></div>' +
-    '<div class="wz-nw">' + NW.map(c => card(c, C.indexOf(c))).join('') + '</div>' +
+    '<div class="wk-nw">' + NW.map(c => card(c, C.indexOf(c))).join('') + '</div>' +
     (wcAdding ? '<div class="wc-add on"><input type="text" maxlength="24" placeholder="Category name"><div class="wc-kinds"><button type="button" data-k="spend" class="on">Spending</button><button type="button" data-k="asset">Asset</button><button type="button" data-k="debt">Debt</button></div><button type="button" class="wc-ok2">Add</button></div>'
               : '<button type="button" class="wc-add"><i>+</i>Add a category</button>') +
     '<button type="button" class="wc-wallet">Wallet<small>budget, spending and income</small><i>›</i></button>' + sheet;
@@ -21600,7 +21633,7 @@ function wealthPage(box) {
   box.querySelector('.wc-wallet').addEventListener('click', () => { show('money'); window.scrollTo(0, 0); });
   box.querySelectorAll('[data-wc]').forEach(el => {
     const c = C.find(x => x.id === el.dataset.wc);
-    el.querySelector('.wc-main').addEventListener('click', () => {
+    el.querySelector('.wk-b').addEventListener('click', () => {
       wcEdit = c.id; renderLife(); });
   });
   if (ec) { const sh = box.querySelector('.wz-sh'), i = sh.querySelector('input'), close = () => { wcEdit = null; renderLife(); };
@@ -21610,7 +21643,15 @@ function wealthPage(box) {
     sh.querySelector('.wz-shb').addEventListener('click', close);
     const see = sh.querySelector('.wz-see'); if (see) see.addEventListener('click', () => { wcEdit = null; moneyTab = 'spend'; moneyCat = ec.id; show('money'); window.scrollTo(0, 0); });
     const del = sh.querySelector('.wz-del'); if (del) del.addEventListener('click', () => { const k = C.indexOf(ec); C.splice(k, 1); wcEdit = null; save(); renderLife(); offerUndo('"' + ec.name + '"', () => { C.splice(k, 0, ec); save(); renderLife(); }); });
-    setTimeout(() => i.focus(), 60); }
+    const fi = sh.querySelector('input[type=file]');
+    sh.querySelector('.wz-phb').addEventListener('click', () => fi.click());
+    fi.addEventListener('change', () => { const f = fi.files && fi.files[0]; if (!f) return; const r = new FileReader();
+      r.onload = () => { const im = new Image(); im.onload = () => { const k = Math.min(1, 900 / Math.max(im.width, im.height)), cv = document.createElement('canvas');
+        cv.width = Math.round(im.width * k); cv.height = Math.round(im.height * k); cv.getContext('2d').drawImage(im, 0, 0, cv.width, cv.height);
+        ec.img = cv.toDataURL('image/jpeg', .72); try { save(); } catch { delete ec.img; } renderLife(); }; im.src = r.result; };
+      r.readAsDataURL(f); });
+    const phx = sh.querySelector('.wz-phx'); if (phx) phx.addEventListener('click', () => { delete ec.img; save(); renderLife(); });
+    if (!ec.img) setTimeout(() => i.focus(), 60); }
   const ad = box.querySelector('.wc-add');
   if (!wcAdding) ad.addEventListener('click', () => { wcAdding = true; renderLife(); const i = document.querySelector('.wc-add input'); if (i) i.focus(); });
   else {
