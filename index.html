@@ -10051,7 +10051,7 @@ html:root:root:root:root:root:root:root:root:root body[data-view][data-view][dat
     <button id="chat-clear" class="ch-clear" type="button" hidden>Start a new chat</button>
   </section>
 
-  <footer>Mr.O:16:21</footer>
+  <footer>Mr.O:16:22</footer>
 </div>
 
 <script>
@@ -21337,7 +21337,7 @@ function areaLive(k) {
     try { const lt = (state.money || []).filter(x => x.bal !== null && x.bal !== undefined).sort((a, b) => b.at - a.at)[0];
       const C = wealthCats(), sum = k => C.filter(c => c.kind === k).reduce((a, c) => a + (Number(c.val) || 0), 0);
       const tot = (lt ? lt.bal : 0) + sum('asset') - sum('debt');
-      if (lt || sum('asset') || sum('debt')) return { big: (tot < 0 ? '\u2212' : '') + shortNaira(Math.abs(tot)), cap: 'your total' }; } catch {}
+      if (lt || sum('asset') || sum('debt')) return { big: (tot < 0 ? '\u2212' : '') + mnNaira(Math.abs(tot)), cap: 'your total' }; } catch {}
     if (!bud) return { big: '\u2013', cap: 'set a budget' };
     const sp = (state.money || []).filter(x => x.dir === 'DR' && ymOf(x.at) === cur).reduce((a, x) => a + x.amt, 0);
     return { big: shortNaira(bud - sp), cap: 'left this month' };
