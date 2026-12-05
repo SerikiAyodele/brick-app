@@ -8778,6 +8778,25 @@ html:root body[data-view="life"]:has(#view-life:not([hidden]) .wc-list) #view-li
 #view-life#view-life#view-life#view-life .wz-nw .wc-ed input { flex-basis: 100%; }
 #view-life#view-life#view-life#view-life .wc-add { border-radius: 18px; background: transparent; border: 1.5px dashed rgba(245,239,226,.25); padding: 16px; }
 #view-life#view-life#view-life#view-life .wc-add.on { border-style: solid; background: #262222; }
+#view-life#view-life#view-life#view-life#view-life .wz-stack .wc + .wc { margin-top: -20px; }
+#view-life#view-life#view-life#view-life#view-life .wc-main { display: flex !important; flex-direction: column; align-items: stretch; gap: 0; padding: 24px 24px 26px !important; text-align: left; }
+#view-life#view-life#view-life#view-life#view-life .wz-stack .wc:not(:last-child) .wc-main { padding-bottom: 46px !important; }
+#view-life#view-life#view-life#view-life#view-life .wc-n { font-size: 12px; letter-spacing: .18em; opacity: .75; align-self: auto !important; }
+#view-life#view-life#view-life#view-life#view-life .wc-k { display: none; }
+#view-life#view-life#view-life#view-life#view-life .wc-a { margin-top: 14px; font: 700 40px/1 "Oswald", "Poppins", sans-serif !important; letter-spacing: 0; align-self: auto !important; }
+#view-life#view-life#view-life#view-life#view-life .wz-nw .wc-a { font-size: 28px !important; margin-top: 12px; }
+#view-life#view-life#view-life#view-life#view-life .wc-s { margin-top: 10px !important; font-size: 13px; opacity: .7; }
+#view-life#view-life#view-life#view-life#view-life .wc-bar { display: block; margin-top: 18px !important; height: 6px; }
+#view-life#view-life#view-life#view-life#view-life .wc:has(.wc-ed) { z-index: 5; }
+#view-life#view-life#view-life#view-life#view-life .wc-ed { display: grid !important; grid-template-columns: 1fr auto; gap: 10px; padding: 0 24px 30px !important; }
+#view-life#view-life#view-life#view-life#view-life .wz-stack .wc:not(:last-child) .wc-ed { padding-bottom: 46px !important; }
+#view-life#view-life#view-life#view-life#view-life .wc-ed > span { display: none; }
+#view-life#view-life#view-life#view-life#view-life .wc-ed input { grid-column: 1 / -1; height: 52px !important; font-size: 20px !important; padding: 0 16px !important; }
+#view-life#view-life#view-life#view-life#view-life .wc-ed .wc-ok { height: 48px !important; padding: 0 26px !important; }
+#view-life#view-life#view-life#view-life#view-life .wc-ed .wc-see, #view-life#view-life#view-life#view-life#view-life .wc-ed .wc-del { justify-self: start; grid-row: 2; grid-column: 1; height: 48px !important; padding: 0 !important; }
+#view-life#view-life#view-life#view-life#view-life .wz-nw .wc-main { padding: 20px !important; min-height: 130px !important; }
+#view-life#view-life#view-life#view-life#view-life .wz-nw .wc-ed { padding: 0 20px 20px !important; }
+#view-life#view-life#view-life#view-life#view-life .wc-main > * { align-self: stretch !important; text-align: left; }
 </style>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Courier+Prime:wght@400;700&display=swap">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Oswald:wght@500;600&display=swap">
@@ -9066,7 +9085,7 @@ html:root body[data-view="life"]:has(#view-life:not([hidden]) .wc-list) #view-li
     <button id="chat-clear" class="ch-clear" type="button" hidden>Start a new chat</button>
   </section>
 
-  <footer>Mr.O:10:19</footer>
+  <footer>Mr.O:10:24</footer>
 </div>
 
 <script>
@@ -21501,6 +21520,9 @@ function wealthSpend() {
 }
 function wealthPage(box) {
   const C = wealthCats(), sp = wealthSpend();
+  // a spend card with no value of its own uses the Wallet budget lines that belong to it
+  const wb = {}; try { for (const L of linesFor(ymOf(Date.now()))) { const k = wcOf({}, L); if (k) wb[k] = (wb[k] || 0) + (Number(L.amount) || 0); } } catch {}
+  const budOf = c => c.kind === 'spend' && !(Number(c.val) > 0) ? (wb[c.id] || 0) : (Number(c.val) || 0);
   const latest = (state.money || []).filter(x => x.bal !== null && x.bal !== undefined).sort((a, b) => b.at - a.at)[0];
   const cash = latest ? latest.bal : 0;
   const assets = C.filter(c => c.kind === 'asset').reduce((a, c) => a + (Number(c.val) || 0), 0);
@@ -21508,21 +21530,21 @@ function wealthPage(box) {
   const spent = Object.values(sp).reduce((a, n) => a + n, 0), total = cash + assets - debt;
   const mon = cap(MONTHS[new Date().getMonth()]);
   const card = (c, i) => {
-    const spent = sp[c.id] || 0, val = Number(c.val) || 0, col = WC_COLS[i % WC_COLS.length];
+    const spent = sp[c.id] || 0, val = budOf(c), col = WC_COLS[i % WC_COLS.length];
     const lt = ['#f2b632', '#f07a62', '#f5efe2', '#e6d8bd'].includes(col), isSp = c.kind === 'spend';
     // the big number is exactly what was set; spending only shows underneath
     const big = isSp ? (val || spent) : val, left = val - spent;
     const sub = isSp ? (val ? mnNaira(spent) + ' spent · ' + (left < 0 ? 'over by ' + mnNaira(-left) : shortNaira(left) + ' left') : mnNaira(spent) + ' spent · tap to set a budget')
                      : c.kind === 'asset' ? 'what you own' : 'what you owe';
     const bar = isSp && val ? '<i class="wc-bar"><u style="width:' + Math.min(100, Math.round(spent / val * 100)) + '%"></u></i>' : '';
-    const ed = wcEdit === c.id ? '<div class="wc-ed"><span>₦</span><input type="text" inputmode="numeric" value="' + (val || '') + '" placeholder="' + (isSp ? 'Budget' : 'Value') + '"><button type="button" class="wc-ok">Save</button>' +
+    const ed = wcEdit === c.id ? '<div class="wc-ed"><span>₦</span><input type="text" inputmode="numeric" value="' + (val ? val.toLocaleString('en-US') : '') + '" placeholder="' + (isSp ? 'Monthly budget' : 'Value') + '"><button type="button" class="wc-ok">Save</button>' +
       (isSp ? '<button type="button" class="wc-see">Spending ›</button>' : '') +
       (['food', 'clothing', 'shelter', 'extras', 'assets', 'debt'].includes(c.id) ? '' : '<button type="button" class="wc-del">Remove</button>') + '</div>' : '';
     return '<div class="wc' + (lt ? ' lt' : '') + '" style="--c:' + col + '" data-wc="' + c.id + '"><button type="button" class="wc-main"><span class="wc-n">' + esc(c.name.toUpperCase()) + '</span>' +
-      '<b class="wc-a">' + (c.kind === 'debt' && big ? '−' : '') + mnNaira(big) + '</b><small class="wc-s">' + sub + '</small>' + bar + '</button>' + ed + '</div>';
+      (isSp && val ? '<em class="wc-k">budget</em>' : '') + '<b class="wc-a">' + (c.kind === 'debt' && big ? '−' : '') + mnNaira(big) + '</b><small class="wc-s">' + sub + '</small>' + bar + '</button>' + ed + '</div>';
   };
   const SP = C.filter(c => c.kind === 'spend'), NW = C.filter(c => c.kind !== 'spend');
-  const budAll = SP.reduce((a, c) => a + (Number(c.val) || 0), 0), spAll = SP.reduce((a, c) => a + (sp[c.id] || 0), 0);
+  const budAll = SP.reduce((a, c) => a + budOf(c), 0), spAll = SP.reduce((a, c) => a + (sp[c.id] || 0), 0);
   const seg = budAll ? '<u style="width:' + Math.min(100, spAll / budAll * 100) + '%"></u>' : '';
   box.innerHTML = '<button type="button" class="lf-back">← Home</button>' +
     '<div class="wz-hero"><small>Your total</small><b>' + (total < 0 ? '−' : '') + mnNaira(Math.abs(total)) + '</b>' +
