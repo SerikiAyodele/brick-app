@@ -10117,6 +10117,8 @@ html:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:
 html:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root body #hm2#hm2#hm2#hm2#hm2#hm2#hm2#hm2#hm2#hm2#hm2#hm2#hm2#hm2#hm2#hm2#hm2#hm2#hm2#hm2#hm2#hm2#hm2#hm2#hm2#hm2#hm2#hm2#hm2#hm2 .h2-q{padding:8px 12px 6px!important}
 html body .wrap{min-height:100lvh}
 html:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root body #hm2#hm2#hm2#hm2#hm2#hm2#hm2#hm2#hm2#hm2#hm2#hm2#hm2#hm2#hm2#hm2#hm2#hm2#hm2#hm2#hm2#hm2#hm2#hm2#hm2#hm2#hm2#hm2#hm2#hm2 .h2-nm small{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+#nowplay.over{--rkf:transparent!important}
+#nowplay.over .np-r{background:#e8968c!important}
 </style>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Courier+Prime:wght@400;700&display=swap">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Oswald:wght@500;600&display=swap">
@@ -10420,7 +10422,7 @@ html:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:
     <button id="chat-clear" class="ch-clear" type="button" hidden>Start a new chat</button>
   </section>
 
-  <footer>Mr.O:23:21</footer>
+  <footer>Mr.O:23:50</footer>
 </div>
 
 <script>
@@ -13440,7 +13442,7 @@ function npUpdate() {
   np.style.setProperty('--pp', f); np.classList.toggle('over', f >= 1);
   np.querySelector('.np-e').textContent = blockEmoji(b);
   np.querySelector('.np-m b').textContent = b.label || 'Task';
-  np.querySelector('.np-m small').textContent = minsLabel(Number(b.mins) || 60) + ' · since ' + clockOf(b.startAt);
+  np.querySelector('.np-m small').textContent = hmLen(Number(b.mins) || 60) + ' planned · since ' + clockOf(b.startAt);
   np.querySelector('.np-t').textContent = runClock(b.startAt);
   if (!sp) { const w = document.querySelector('.wrap'); if (w) { const x = document.createElement('div'); x.id = 'np-space'; x.style.height = '76px'; w.appendChild(x); } }
   else if (sp.parentNode.lastElementChild !== sp) sp.parentNode.appendChild(sp);
@@ -21775,7 +21777,7 @@ function areaExtra(k) {
 /* Home: greeting, what you are on now, four cards, a quote. built fresh each time. */
 let hm2Q = null;
 function hm2Fit() {
-  const b = document.getElementById('hm2'), t = document.querySelector('.tabs'); if (!b || !t) return;
+  const b = document.getElementById('hm2'), t = document.querySelector('.tabs'); if (!b || !t || document.body.dataset.view !== 'home' || !b.offsetHeight) return;
   const top = t.getBoundingClientRect().top; if (top > 0) b.style.height = Math.round(top) + 'px';
   // fit: show the tasks of today that fit, then hand any space left to the cards so nothing sits empty
   const g = b.querySelector('.h2-grid'), td = b.querySelector('.h2-td'), q = b.querySelector('.h2-q'); if (!g || !q) return;
@@ -21786,7 +21788,7 @@ function hm2Fit() {
     td.querySelectorAll('.h2-ti').forEach(x => { if (x.getBoundingClientRect().bottom > r.bottom - 12) x.style.display = 'none'; else shown++; });
     if (!shown && td.querySelectorAll('.h2-ti').length) td.style.setProperty('display', 'none', 'important');
     td.style.setProperty('flex', 'none', 'important'); }
-  const last = [...b.children].filter(x => x !== q && x.offsetParent !== null).pop();
+  const last = [...b.children].filter(x => x !== q && x.offsetParent !== null).pop(); if (!last) return;
   const gap = q.getBoundingClientRect().top - last.getBoundingClientRect().bottom - 2;
   if (gap > 2) setRows([base[0] + gap * .4, base[1] + gap * .4, base[2] + gap * .2]);
 }
