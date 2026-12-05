@@ -10165,7 +10165,7 @@ html[data-lux="ivory"] body{--barbg:#3d0f14}
     <button id="chat-clear" class="ch-clear" type="button" hidden>Start a new chat</button>
   </section>
 
-  <footer>Mr.O:18:05</footer>
+  <footer>Mr.O:18:08</footer>
 </div>
 
 <script>
@@ -21531,7 +21531,10 @@ function renderHome() {
       if (d === 'v') at(R.left - G.left + R.width * f - 36, R.bottom - G.top); else at(R.right - G.left, R.top - G.top + R.height * f - 32);
       const n = document.createElement('u'); n.style.backgroundColor = st.getPropertyValue('--pc').trim() || st.backgroundColor; if (st.backgroundImage !== 'none') { n.style.backgroundImage = st.backgroundImage; n.style.backgroundSize = R.width + 'px ' + R.height + 'px'; n.style.backgroundPosition = d === 'v' ? 'center bottom' : 'right center'; }
       o.appendChild(n); g.appendChild(o); }); } catch {} };
-  setTimeout(pzDraw, 0); setTimeout(pzDraw, 400);
+  setTimeout(pzDraw, 0); setTimeout(pzDraw, 400); setTimeout(pzDraw, 1500);
+  // redraw whenever any card changes size (fonts, the screen height, a chip arriving), so the tabs always sit on the seams
+  try { const g = slot.querySelector('.hm-areas'); if (g && window.ResizeObserver) { let raf = 0; const ro = new ResizeObserver(() => { cancelAnimationFrame(raf); raf = requestAnimationFrame(pzDraw); });
+    g.querySelectorAll('.hm-area').forEach(c => ro.observe(c)); ro.observe(g); } } catch {}
   if (!window.__pzRs) { window.__pzRs = 1; addEventListener('resize', () => { const sl = document.getElementById('menu'); if (sl && !document.getElementById('view-home').hidden) renderHome(); }); }
   slot.querySelectorAll('.hm-area em').forEach(e => { const n = e.textContent.length; if (n > 9) e.classList.add('xl'); else if (n > 6) e.classList.add('lg'); });
   if (!document.body.dataset.hmPlayed) setTimeout(() => { document.body.dataset.hmPlayed = '1'; }, 2200);
