@@ -9936,6 +9936,7 @@ html[data-tint="sage"]:root:root:root:root:root:root:root:root:root:root:root:ro
 #lensheet.lz .lz-stop i{width:11px;height:11px;border-radius:3px;background:#e8b7c0}
 #view-day #day-undo:not(:disabled){display:inline-flex!important}
 html body #view-day .daynav #day-undo{align-items:center!important;justify-content:center!important;line-height:1!important;padding:0!important;font-size:17px!important;vertical-align:middle!important}
+html body #view-day #block-list .line .took{display:none!important}
 </style>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Courier+Prime:wght@400;700&display=swap">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Oswald:wght@500;600&display=swap">
@@ -20907,6 +20908,7 @@ function renderLate() {
 }
 // real vs planned on ticked blocks, and the time each one really took
 function renderTook() {
+  return;   // no 'took x' text on the cards
   const d = state.days[viewDay]; if (!d) return;
   d.blocks.forEach((b, i) => { if (!b.done || !b.took) return; const m = Number(b.mins) || 60; if (Math.abs(b.took - m) < 5) return;
     const mid = document.querySelector('#block-list .line[data-i="' + i + '"] .mid'); if (!mid || mid.querySelector('.took')) return;
