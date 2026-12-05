@@ -9316,7 +9316,7 @@ html:root body[data-view][data-view][data-view][data-view][data-view][data-view]
     <button id="chat-clear" class="ch-clear" type="button" hidden>Start a new chat</button>
   </section>
 
-  <footer>Mr.O:13:17</footer>
+  <footer>Mr.O:13:19</footer>
 </div>
 
 <script>
@@ -21790,8 +21790,16 @@ function wealthPage(box) {
   // a spend card with no value of its own uses the Wallet budget lines that belong to it
   const wb = {}; try { for (const L of linesFor(ymOf(Date.now()))) { const k = wcOf({ desc: L.name }); if (k) wb[k] = (wb[k] || 0) + (Number(L.amount) || 0); } } catch {}
   // left can be set by hand: the difference is kept for this month and spending still counts down from it
-  const ymNow = ymOf(Date.now()), adjOf = c => 0;   // left is always budget minus spent
+  const ymNow = ymOf(Date.now()), adjOf = c => 0;
+  // left can be set by hand; payments sorted into the card after that keep counting it down. spent = budget − left
+  const leftOf = c => { const L = c.leftSet; if (!L || L.ym !== ymNow) return null;
+    const after = (state.money || []).filter(x => x.dir === 'DR' && x.at > L.at && ymOf(x.at) === ymNow && wcOf(x) === c.id).reduce((a, x) => a + (Number(x.amt) || 0), 0);
+    return L.v - after; };
   const budOf = c => c.kind === 'spend' && !(Number(c.val) > 0) ? (wb[c.id] || 0) : (Number(c.val) || 0);
+  for (const c of C) if (c.kind === 'spend') {
+    // an older hand-set left (kept as an adjustment) becomes a set left
+    const ad = Number((c.adj || {})[ymNow]); if (ad && !(c.leftSet && c.leftSet.ym === ymNow)) { c.leftSet = { ym: ymNow, v: budOf(c) - (sp[c.id] || 0) + ad, at: Date.now() }; delete c.adj; save(); }
+    const l = leftOf(c); if (l !== null) sp[c.id] = budOf(c) - l; }
   const latest = (state.money || []).filter(x => x.bal !== null && x.bal !== undefined).sort((a, b) => b.at - a.at)[0];
   const cash = latest ? latest.bal : 0;
   const assets = C.filter(c => c.kind === 'asset').reduce((a, c) => a + (Number(c.val) || 0), 0);
@@ -21860,10 +21868,9 @@ function wealthPage(box) {
     sh.querySelectorAll('input[inputmode]').forEach(el => el.addEventListener('input', () => { const n = String(el.value).replace(/[^\d]/g, ''); el.value = n ? Number(n).toLocaleString('en-US') : ''; }));
     // budget and left move together as you type: left = budget − spent, always
     const spx = sp[ec.id] || 0, fmt = n => n ? Math.abs(n).toLocaleString('en-US') : '0';
-    if (li) { const ls = sh.querySelector('.wz-left span');
-      i.addEventListener('input', () => { const l = num(i) - spx; li.value = fmt(l); ls.textContent = l < 0 ? '−₦' : '₦'; });
-      li.addEventListener('input', () => { i.value = (num(li) + spx).toLocaleString('en-US'); ls.textContent = '₦'; }); }
-    const go = () => { ec.val = num(i); if (ec.adj) delete ec.adj; save(); close(); };
+    const go = () => { ec.val = num(i); if (ec.adj) delete ec.adj;
+      if (li && li.value !== lf0) ec.leftSet = { ym: ymNow, v: num(li), at: Date.now() };
+      save(); close(); };
     sh.querySelector('.wz-save').addEventListener('click', go); i.addEventListener('keydown', e => { if (e.key === 'Enter') go(); });
     sh.querySelector('.wz-shb').addEventListener('click', close);
     const see = sh.querySelector('.wz-see'); if (see) see.addEventListener('click', () => { wcEdit = null; moneyTab = 'spend'; moneyCat = ec.id; show('money'); window.scrollTo(0, 0); });
