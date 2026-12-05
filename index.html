@@ -8943,6 +8943,15 @@ html:root body[data-view][data-view][data-view][data-view][data-view][data-view]
 #view-life#view-life#view-life#view-life#view-life#view-life#view-life#view-life#view-life .wk-two { display: flex; gap: 16px; margin-top: 8px; font-size: 12px; color: rgba(245,239,226,.55); }
 #view-life#view-life#view-life#view-life#view-life#view-life#view-life#view-life#view-life .wk-two b { margin: 0 !important; font: 600 12.5px "Poppins", sans-serif !important; color: rgba(245,239,226,.9); }
 #view-life#view-life#view-life#view-life#view-life#view-life#view-life#view-life#view-life#view-life .wk-th.has { background-size: cover !important; background-position: center !important; background-repeat: no-repeat !important; }
+#view-life#view-life#view-life#view-life#view-life#view-life#view-life#view-life#view-life#view-life .wz-ph { flex-direction: column; align-items: stretch; gap: 6px; margin-top: 14px; }
+#view-life#view-life#view-life#view-life#view-life#view-life#view-life#view-life#view-life#view-life .wz-ph .wz-phb { display: flex; align-items: center; gap: 14px; width: 100%; padding: 10px 14px 10px 10px; border-radius: 18px; background: rgba(245,239,226,.06); border: 1px solid rgba(245,239,226,.08); text-align: left; }
+#view-life#view-life#view-life#view-life#view-life#view-life#view-life#view-life#view-life#view-life .wz-pv { flex: none; width: 56px; height: 56px; border-radius: 14px; display: grid; place-items: center; border: 1.5px dashed color-mix(in srgb, var(--c) 70%, transparent); color: var(--c); background: color-mix(in srgb, var(--c) 12%, transparent); }
+#view-life#view-life#view-life#view-life#view-life#view-life#view-life#view-life#view-life#view-life .wz-pv.has { border: 0; background-size: cover; background-position: center; }
+#view-life#view-life#view-life#view-life#view-life#view-life#view-life#view-life#view-life#view-life .wz-pt { flex: 1; display: flex; flex-direction: column; gap: 3px; }
+#view-life#view-life#view-life#view-life#view-life#view-life#view-life#view-life#view-life#view-life .wz-pt b { font: 600 15px "Poppins", sans-serif; color: #f5efe2; }
+#view-life#view-life#view-life#view-life#view-life#view-life#view-life#view-life#view-life#view-life .wz-pt small { font-size: 12.5px; color: rgba(245,239,226,.5); letter-spacing: 0; text-transform: none; font-weight: 400; }
+#view-life#view-life#view-life#view-life#view-life#view-life#view-life#view-life#view-life#view-life .wz-phb > i { font-style: normal; font-size: 20px; color: rgba(245,239,226,.45); }
+#view-life#view-life#view-life#view-life#view-life#view-life#view-life#view-life#view-life#view-life .wz-ph .wz-phx { align-self: flex-start; padding: 6px 4px; font-size: 13px; }
 </style>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Courier+Prime:wght@400;700&display=swap">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Oswald:wght@500;600&display=swap">
@@ -9231,7 +9240,7 @@ html:root body[data-view][data-view][data-view][data-view][data-view][data-view]
     <button id="chat-clear" class="ch-clear" type="button" hidden>Start a new chat</button>
   </section>
 
-  <footer>Mr.O:12:05</footer>
+  <footer>Mr.O:12:20</footer>
 </div>
 
 <script>
@@ -21739,7 +21748,8 @@ function wealthPage(box) {
       '<p>' + (isSp ? 'Monthly budget' : ec.kind === 'asset' ? 'What you own' : 'What you owe') + '</p>' +
       '<label><span>₦</span><input type="text" inputmode="numeric" value="' + (v ? v.toLocaleString('en-US') : '') + '" placeholder="0"></label>' +
       '<button type="button" class="wz-save">Save</button>' +
-      '<div class="wz-ph"><button type="button" class="wz-phb">' + (ec.img ? '<img alt="" src="' + ec.img + '">Change photo' : '\u{1F4F7} Add a photo') + '</button>' +
+      '<div class="wz-ph"><button type="button" class="wz-phb"><span class="wz-pv' + (ec.img ? ' has' : '') + '"' + (ec.img ? ' style="background-image:url(' + ec.img + ')"' : '') + '>' + (ec.img ? '' : '<svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M4 8h3l2-3h6l2 3h3v11H4z"/><circle cx="12" cy="13" r="3.5"/></svg>') + '</span>' +
+        '<span class="wz-pt"><b>' + (ec.img ? 'Change photo' : 'Add a photo') + '</b><small>' + (ec.img ? 'pick a new one' : 'make this card yours') + '</small></span><i>›</i></button>' +
       (ec.img ? '<button type="button" class="wz-phx">Remove photo</button>' : '') + '<input type="file" accept="image/*" hidden></div>' +
       '<div class="wz-row">' + (isSp ? '<button type="button" class="wz-see">See spending ›</button>' : '<span></span>') +
       (['food', 'clothing', 'shelter', 'extras', 'assets', 'debt'].includes(ec.id) ? '' : '<button type="button" class="wz-del">Remove</button>') + '</div></div></div>'; })() : '';
