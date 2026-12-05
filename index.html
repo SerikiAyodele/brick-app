@@ -8952,6 +8952,9 @@ html:root body[data-view][data-view][data-view][data-view][data-view][data-view]
 #view-life#view-life#view-life#view-life#view-life#view-life#view-life#view-life#view-life#view-life .wz-pt small { font-size: 12.5px; color: rgba(245,239,226,.5); letter-spacing: 0; text-transform: none; font-weight: 400; }
 #view-life#view-life#view-life#view-life#view-life#view-life#view-life#view-life#view-life#view-life .wz-phb > i { font-style: normal; font-size: 20px; color: rgba(245,239,226,.45); }
 #view-life#view-life#view-life#view-life#view-life#view-life#view-life#view-life#view-life#view-life .wz-ph .wz-phx { align-self: flex-start; padding: 6px 4px; font-size: 13px; }
+#view-life#view-life#view-life#view-life#view-life#view-life#view-life#view-life#view-life#view-life .wz-l2 { margin: 18px 0 8px !important; }
+#view-life#view-life#view-life#view-life#view-life#view-life#view-life#view-life#view-life#view-life .wz-left input { font-size: 32px !important; }
+#view-life#view-life#view-life#view-life#view-life#view-life#view-life#view-life#view-life#view-life .wz-left span { font-size: 26px !important; }
 </style>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Courier+Prime:wght@400;700&display=swap">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Oswald:wght@500;600&display=swap">
@@ -9240,7 +9243,7 @@ html:root body[data-view][data-view][data-view][data-view][data-view][data-view]
     <button id="chat-clear" class="ch-clear" type="button" hidden>Start a new chat</button>
   </section>
 
-  <footer>Mr.O:12:20</footer>
+  <footer>Mr.O:12:22</footer>
 </div>
 
 <script>
@@ -21712,6 +21715,8 @@ function wealthPage(box) {
   const C = wealthCats(), sp = wealthSpend();
   // a spend card with no value of its own uses the Wallet budget lines that belong to it
   const wb = {}; try { for (const L of linesFor(ymOf(Date.now()))) { const k = wcOf({}, L); if (k) wb[k] = (wb[k] || 0) + (Number(L.amount) || 0); } } catch {}
+  // left can be set by hand: the difference is kept for this month and spending still counts down from it
+  const ymNow = ymOf(Date.now()), adjOf = c => Number((c.adj || {})[ymNow]) || 0;
   const budOf = c => c.kind === 'spend' && !(Number(c.val) > 0) ? (wb[c.id] || 0) : (Number(c.val) || 0);
   const latest = (state.money || []).filter(x => x.bal !== null && x.bal !== undefined).sort((a, b) => b.at - a.at)[0];
   const cash = latest ? latest.bal : 0;
@@ -21734,7 +21739,7 @@ function wealthPage(box) {
       '<b class="wk-a">' + (c.kind === 'debt' && big ? '−' : '') + mnNaira(big) + '</b></span>' + bar + '<small class="wk-s">' + sub + '</small></button></div>';
   };
   // every category is a pocket row: label, amount, a line about it, picture on the right
-  const row = c => { const i = C.indexOf(c), col = WC_COLS[i % WC_COLS.length], isSp = c.kind === 'spend', val = budOf(c), spent = sp[c.id] || 0, left = val - spent;
+  const row = c => { const i = C.indexOf(c), col = WC_COLS[i % WC_COLS.length], isSp = c.kind === 'spend', val = budOf(c), spent = sp[c.id] || 0, left = val - spent + adjOf(c);
     const v = isSp ? left : (Number(c.val) || 0), ic = WC_IC[c.id] || (c.kind === 'asset' ? '\u{1F4C8}' : c.kind === 'debt' ? '\u{1F4B3}' : '\u{1F3F7}️');
     const sub = isSp ? (val ? '' : 'tap to set a budget') : c.kind === 'asset' ? 'what you own' : 'what you owe';
     const two = isSp ? '<span class="wk-two"><span>Budget <b>' + mnNaira(val) + '</b></span><span>Spent <b>' + mnNaira(spent) + '</b></span></span>' : '';
@@ -21747,6 +21752,7 @@ function wealthPage(box) {
     return '<div class="wz-sh"><div class="wz-shb"></div><div class="wz-shc" style="--c:' + col + '"><i class="wz-grab"></i><small>' + esc(ec.name) + '</small>' +
       '<p>' + (isSp ? 'Monthly budget' : ec.kind === 'asset' ? 'What you own' : 'What you owe') + '</p>' +
       '<label><span>₦</span><input type="text" inputmode="numeric" value="' + (v ? v.toLocaleString('en-US') : '') + '" placeholder="0"></label>' +
+      (isSp ? (() => { const lf = v - (sp[ec.id] || 0) + adjOf(ec); return '<p class="wz-l2">Left this month</p><label class="wz-left"><span>' + (lf < 0 ? '−₦' : '₦') + '</span><input type="text" inputmode="numeric" value="' + Math.abs(lf).toLocaleString('en-US') + '" placeholder="0"></label>'; })() : '') +
       '<button type="button" class="wz-save">Save</button>' +
       '<div class="wz-ph"><button type="button" class="wz-phb"><span class="wz-pv' + (ec.img ? ' has' : '') + '"' + (ec.img ? ' style="background-image:url(' + ec.img + ')"' : '') + '>' + (ec.img ? '' : '<svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M4 8h3l2-3h6l2 3h3v11H4z"/><circle cx="12" cy="13" r="3.5"/></svg>') + '</span>' +
         '<span class="wz-pt"><b>' + (ec.img ? 'Change photo' : 'Add a photo') + '</b><small>' + (ec.img ? 'pick a new one' : 'make this card yours') + '</small></span><i>›</i></button>' +
@@ -21776,8 +21782,11 @@ function wealthPage(box) {
       wcEdit = c.id; renderLife(); });
   });
   if (ec) { const sh = box.querySelector('.wz-sh'), i = sh.querySelector('input'), close = () => { wcEdit = null; renderLife(); };
-    i.addEventListener('input', () => { const n = String(i.value).replace(/[^\d]/g, ''); i.value = n ? Number(n).toLocaleString('en-US') : ''; });
-    const go = () => { ec.val = Number(String(i.value).replace(/[^\d.]/g, '')) || 0; save(); close(); };
+    const li = sh.querySelector('.wz-left input'), num = el => Number(String(el.value).replace(/[^\d.]/g, '')) || 0, lf0 = li ? li.value : '';
+    sh.querySelectorAll('input[inputmode]').forEach(el => el.addEventListener('input', () => { const n = String(el.value).replace(/[^\d]/g, ''); el.value = n ? Number(n).toLocaleString('en-US') : ''; }));
+    const go = () => { ec.val = num(i);
+      if (li && li.value !== lf0) { const base = budOf(ec) - (sp[ec.id] || 0); ec.adj = ec.adj || {}; ec.adj[ymNow] = num(li) - base; }
+      save(); close(); };
     sh.querySelector('.wz-save').addEventListener('click', go); i.addEventListener('keydown', e => { if (e.key === 'Enter') go(); });
     sh.querySelector('.wz-shb').addEventListener('click', close);
     const see = sh.querySelector('.wz-see'); if (see) see.addEventListener('click', () => { wcEdit = null; moneyTab = 'spend'; moneyCat = ec.id; show('money'); window.scrollTo(0, 0); });
