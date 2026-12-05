@@ -8808,6 +8808,29 @@ html:root, html:root:has(body) { background: #3d0f14 !important; }
 html:root body[data-view][data-view][data-view][data-view][data-view][data-view][data-view], html:root body[data-view][data-view][data-view][data-view][data-view][data-view][data-view] #sbar, html:root body[data-view][data-view][data-view][data-view][data-view][data-view][data-view] .wrap > section[id^="view-"] { background: #3d0f14 !important; }
 html:root body[data-view][data-view][data-view][data-view][data-view][data-view][data-view] .wrap > section[id^="view-"] { min-height: 100dvh; }
 html:root body[data-view][data-view][data-view][data-view][data-view][data-view][data-view] #view-habits .hg-t { background: #521a20 !important; }
+#view-life#view-life#view-life#view-life#view-life#view-life .wz-stack .wc + .wc { margin-top: -44px; }
+#view-life#view-life#view-life#view-life#view-life#view-life .wz-stack .wc:not(:last-child) .wc-main { padding-bottom: 66px !important; }
+#view-life#view-life#view-life#view-life#view-life#view-life .wz-stack .wc { box-shadow: 0 -8px 18px -10px rgba(0,0,0,.45) !important; }
+#view-life#view-life#view-life#view-life#view-life#view-life .wz-stack .wc:first-child { box-shadow: none !important; }
+#view-life#view-life#view-life#view-life#view-life#view-life .wz-sh { position: fixed; inset: 0; z-index: 9000; display: flex; flex-direction: column; justify-content: flex-end; }
+#view-life#view-life#view-life#view-life#view-life#view-life .wz-shb { position: absolute; inset: 0; background: rgba(20,4,6,.6); backdrop-filter: blur(4px); -webkit-backdrop-filter: blur(4px); animation: wzF .2s ease-out; }
+#view-life#view-life#view-life#view-life#view-life#view-life .wz-shc { position: relative; padding: 14px 24px calc(28px + env(safe-area-inset-bottom, 0px)); border-radius: 28px 28px 0 0; background: #2a080c; color: #f5efe2; border-top: 6px solid var(--c); animation: wzU .28s cubic-bezier(.2,.9,.3,1); }
+@keyframes wzU { from { transform: translateY(100%); } }
+@keyframes wzF { from { opacity: 0; } }
+#view-life#view-life#view-life#view-life#view-life#view-life .wz-grab { display: block; width: 40px; height: 4px; margin: 0 auto 18px; border-radius: 2px; background: rgba(245,239,226,.25); }
+#view-life#view-life#view-life#view-life#view-life#view-life .wz-shc small { display: block; font-size: 12px; font-weight: 600; letter-spacing: .18em; text-transform: uppercase; color: var(--c); }
+#view-life#view-life#view-life#view-life#view-life#view-life .wz-shc p { margin: 6px 0 18px; font-size: 14px; color: rgba(245,239,226,.6); }
+#view-life#view-life#view-life#view-life#view-life#view-life .wz-shc label { display: flex; align-items: baseline; gap: 6px; padding-bottom: 10px; border-bottom: 2px solid rgba(245,239,226,.18); }
+#view-life#view-life#view-life#view-life#view-life#view-life .wz-shc label span { font: 700 34px/1 "Oswald", "Poppins", sans-serif; opacity: .5; }
+#view-life#view-life#view-life#view-life#view-life#view-life .wz-shc input { flex: 1; min-width: 0; border: 0; outline: 0; background: none; color: #f5efe2; font: 700 44px/1.1 "Oswald", "Poppins", sans-serif; padding: 0; }
+#view-life#view-life#view-life#view-life#view-life#view-life .wz-shc input::placeholder { color: rgba(245,239,226,.25); }
+#view-life#view-life#view-life#view-life#view-life#view-life .wz-save { display: block; width: 100%; height: 54px; margin-top: 22px; border: 0; border-radius: 16px; background: var(--c); color: #262222; font: 600 16px "Poppins", sans-serif; }
+#view-life#view-life#view-life#view-life#view-life#view-life .wz-shc[style*="#6b1d24"] .wz-save, #view-life#view-life#view-life#view-life#view-life#view-life .wz-shc[style*="#3f7a5a"] .wz-save, #view-life#view-life#view-life#view-life#view-life#view-life .wz-shc[style*="#d7352a"] .wz-save { color: #f5efe2; }
+#view-life#view-life#view-life#view-life#view-life#view-life .wz-shc[style*="#262222"] { --c: #f5efe2; }
+#view-life#view-life#view-life#view-life#view-life#view-life .wz-shc[style*="#6b1d24"] { --c: #e89a90; }
+#view-life#view-life#view-life#view-life#view-life#view-life .wz-row { display: flex; justify-content: space-between; margin-top: 14px; }
+#view-life#view-life#view-life#view-life#view-life#view-life .wz-row button { border: 0; background: none; color: rgba(245,239,226,.75); font: 500 14px "Poppins", sans-serif; padding: 8px 0; }
+#view-life#view-life#view-life#view-life#view-life#view-life .wz-row .wz-del { color: #f07a62; }
 </style>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Courier+Prime:wght@400;700&display=swap">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Oswald:wght@500;600&display=swap">
@@ -9096,7 +9119,7 @@ html:root body[data-view][data-view][data-view][data-view][data-view][data-view]
     <button id="chat-clear" class="ch-clear" type="button" hidden>Start a new chat</button>
   </section>
 
-  <footer>Mr.O:10:30</footer>
+  <footer>Mr.O:11:12</footer>
 </div>
 
 <script>
@@ -21548,12 +21571,17 @@ function wealthPage(box) {
     const sub = isSp ? (val ? mnNaira(spent) + ' spent · ' + (left < 0 ? 'over by ' + mnNaira(-left) : shortNaira(left) + ' left') : mnNaira(spent) + ' spent · tap to set a budget')
                      : c.kind === 'asset' ? 'what you own' : 'what you owe';
     const bar = isSp && val ? '<i class="wc-bar"><u style="width:' + Math.min(100, Math.round(spent / val * 100)) + '%"></u></i>' : '';
-    const ed = wcEdit === c.id ? '<div class="wc-ed"><span>₦</span><input type="text" inputmode="numeric" value="' + (val ? val.toLocaleString('en-US') : '') + '" placeholder="' + (isSp ? 'Monthly budget' : 'Value') + '"><button type="button" class="wc-ok">Save</button>' +
-      (isSp ? '<button type="button" class="wc-see">Spending ›</button>' : '') +
-      (['food', 'clothing', 'shelter', 'extras', 'assets', 'debt'].includes(c.id) ? '' : '<button type="button" class="wc-del">Remove</button>') + '</div>' : '';
     return '<div class="wc' + (lt ? ' lt' : '') + '" style="--c:' + col + '" data-wc="' + c.id + '"><button type="button" class="wc-main"><span class="wc-n">' + esc(c.name.toUpperCase()) + '</span>' +
-      (isSp && val ? '<em class="wc-k">budget</em>' : '') + '<b class="wc-a">' + (c.kind === 'debt' && big ? '−' : '') + mnNaira(big) + '</b><small class="wc-s">' + sub + '</small>' + bar + '</button>' + ed + '</div>';
+      (isSp && val ? '<em class="wc-k">budget</em>' : '') + '<b class="wc-a">' + (c.kind === 'debt' && big ? '−' : '') + mnNaira(big) + '</b><small class="wc-s">' + sub + '</small>' + bar + '</button></div>';
   };
+  const ec = wcEdit && C.find(c => c.id === wcEdit);
+  const sheet = ec ? (() => { const v = budOf(ec), i = C.indexOf(ec), col = WC_COLS[i % WC_COLS.length], isSp = ec.kind === 'spend';
+    return '<div class="wz-sh"><div class="wz-shb"></div><div class="wz-shc" style="--c:' + col + '"><i class="wz-grab"></i><small>' + esc(ec.name) + '</small>' +
+      '<p>' + (isSp ? 'Monthly budget' : ec.kind === 'asset' ? 'What you own' : 'What you owe') + '</p>' +
+      '<label><span>₦</span><input type="text" inputmode="numeric" value="' + (v ? v.toLocaleString('en-US') : '') + '" placeholder="0"></label>' +
+      '<button type="button" class="wz-save">Save</button>' +
+      '<div class="wz-row">' + (isSp ? '<button type="button" class="wz-see">See spending ›</button>' : '<span></span>') +
+      (['food', 'clothing', 'shelter', 'extras', 'assets', 'debt'].includes(ec.id) ? '' : '<button type="button" class="wz-del">Remove</button>') + '</div></div></div>'; })() : '';
   const SP = C.filter(c => c.kind === 'spend'), NW = C.filter(c => c.kind !== 'spend');
   const budAll = SP.reduce((a, c) => a + budOf(c), 0), spAll = SP.reduce((a, c) => a + (sp[c.id] || 0), 0);
   const seg = budAll ? '<u style="width:' + Math.min(100, spAll / budAll * 100) + '%"></u>' : '';
@@ -21567,20 +21595,22 @@ function wealthPage(box) {
     '<div class="wz-nw">' + NW.map(c => card(c, C.indexOf(c))).join('') + '</div>' +
     (wcAdding ? '<div class="wc-add on"><input type="text" maxlength="24" placeholder="Category name"><div class="wc-kinds"><button type="button" data-k="spend" class="on">Spending</button><button type="button" data-k="asset">Asset</button><button type="button" data-k="debt">Debt</button></div><button type="button" class="wc-ok2">Add</button></div>'
               : '<button type="button" class="wc-add"><i>+</i>Add a category</button>') +
-    '<button type="button" class="wc-wallet">Wallet<small>budget, spending and income</small><i>›</i></button>';
+    '<button type="button" class="wc-wallet">Wallet<small>budget, spending and income</small><i>›</i></button>' + sheet;
   box.querySelector('.lf-back').addEventListener('click', () => { lifeOpen = null; show('home'); window.scrollTo(0, 0); });
   box.querySelector('.wc-wallet').addEventListener('click', () => { show('money'); window.scrollTo(0, 0); });
   box.querySelectorAll('[data-wc]').forEach(el => {
     const c = C.find(x => x.id === el.dataset.wc);
     el.querySelector('.wc-main').addEventListener('click', () => {
-      wcEdit = wcEdit === c.id ? null : c.id; renderLife(); const i = document.querySelector('.wc-ed input'); if (i) i.focus(); });
-    const ok = el.querySelector('.wc-ok');
-    if (ok) { const i = el.querySelector('.wc-ed input'); const go = () => { c.val = Number(String(i.value).replace(/[^\d.]/g, '')) || 0; wcEdit = null; save(); renderLife(); };
-      ok.addEventListener('click', go); i.addEventListener('keydown', e => { if (e.key === 'Enter') go(); }); }
-    const see = el.querySelector('.wc-see'); if (see) see.addEventListener('click', () => { wcEdit = null; moneyTab = 'spend'; moneyCat = c.id; show('money'); window.scrollTo(0, 0); });
-    const del = el.querySelector('.wc-del');
-    if (del) del.addEventListener('click', () => { const k = C.indexOf(c); C.splice(k, 1); wcEdit = null; save(); renderLife(); offerUndo('"' + c.name + '"', () => { C.splice(k, 0, c); save(); renderLife(); }); });
+      wcEdit = c.id; renderLife(); });
   });
+  if (ec) { const sh = box.querySelector('.wz-sh'), i = sh.querySelector('input'), close = () => { wcEdit = null; renderLife(); };
+    i.addEventListener('input', () => { const n = String(i.value).replace(/[^\d]/g, ''); i.value = n ? Number(n).toLocaleString('en-US') : ''; });
+    const go = () => { ec.val = Number(String(i.value).replace(/[^\d.]/g, '')) || 0; save(); close(); };
+    sh.querySelector('.wz-save').addEventListener('click', go); i.addEventListener('keydown', e => { if (e.key === 'Enter') go(); });
+    sh.querySelector('.wz-shb').addEventListener('click', close);
+    const see = sh.querySelector('.wz-see'); if (see) see.addEventListener('click', () => { wcEdit = null; moneyTab = 'spend'; moneyCat = ec.id; show('money'); window.scrollTo(0, 0); });
+    const del = sh.querySelector('.wz-del'); if (del) del.addEventListener('click', () => { const k = C.indexOf(ec); C.splice(k, 1); wcEdit = null; save(); renderLife(); offerUndo('"' + ec.name + '"', () => { C.splice(k, 0, ec); save(); renderLife(); }); });
+    setTimeout(() => i.focus(), 60); }
   const ad = box.querySelector('.wc-add');
   if (!wcAdding) ad.addEventListener('click', () => { wcAdding = true; renderLife(); const i = document.querySelector('.wc-add input'); if (i) i.focus(); });
   else {
