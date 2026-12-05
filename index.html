@@ -8869,6 +8869,11 @@ html:root body[data-view][data-view][data-view][data-view][data-view][data-view]
 #view-life#view-life#view-life#view-life#view-life#view-life .wk-th { flex: none; width: 96px; height: 76px; border-radius: 14px; overflow: hidden; background: var(--c); display: grid; place-items: center; }
 #view-life#view-life#view-life#view-life#view-life#view-life .wk-th img { width: 100%; height: 100%; object-fit: cover; }
 #view-life#view-life#view-life#view-life#view-life#view-life .wk-th i { font-style: normal; font-size: 34px; }
+#view-life#view-life#view-life#view-life#view-life#view-life .wk-sp { margin-bottom: 30px; }
+#view-life#view-life#view-life#view-life#view-life#view-life .wk-rb { display: block; height: 4px; margin-top: 10px; border-radius: 2px; background: rgba(245,239,226,.12); overflow: hidden; max-width: 200px; }
+#view-life#view-life#view-life#view-life#view-life#view-life .wk-rb u { display: block; height: 100%; border-radius: 2px; }
+#view-life#view-life#view-life#view-life#view-life#view-life .wk-rb.over u { background: #f07a62 !important; }
+#view-life#view-life#view-life#view-life#view-life#view-life .wk-th { height: 84px !important; }
 </style>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Courier+Prime:wght@400;700&display=swap">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Oswald:wght@500;600&display=swap">
@@ -9157,7 +9162,7 @@ html:root body[data-view][data-view][data-view][data-view][data-view][data-view]
     <button id="chat-clear" class="ch-clear" type="button" hidden>Start a new chat</button>
   </section>
 
-  <footer>Mr.O:11:30</footer>
+  <footer>Mr.O:11:34</footer>
 </div>
 
 <script>
@@ -21558,7 +21563,7 @@ function selfPage(box) {
 }
 /* ---- Wealth: your total, then a card per category (Mia, 2026-12-05) ----
    spend cards add up this month's spending by what it was for; assets and debt are values you set */
-const WC_COLS = ['#f2b632', '#f07a62', '#f5efe2', '#6b1d24', '#3f7a5a', '#d7352a', '#262222', '#e6d8bd'];
+const WC_COLS = ['#f2b632', '#f07a62', '#f5efe2', '#a89c70', '#3f7a5a', '#d7352a', '#262222', '#e6d8bd'];
 const WC_RX = { food: /food|grocer|meal|eat|restaurant|lunch|dinner|breakfast|snack|chop|kitchen|market/i,
   clothing: /cloth|shoe|fashion|wear|dress|shirt|tailor|bag|hair|wig|nail/i,
   shelter: /rent|house|home|light|electric|nepa|water bill|internet|wifi|data|gas|bill|repair|clean|laundry|estate|dstv|gotv/i };
@@ -21615,6 +21620,14 @@ function wealthPage(box) {
       '<button type="button" class="wk-b"><span class="wk-top"><span class="wk-n">' + esc(c.name) + '</span>' +
       '<b class="wk-a">' + (c.kind === 'debt' && big ? '−' : '') + mnNaira(big) + '</b></span>' + bar + '<small class="wk-s">' + sub + '</small></button></div>';
   };
+  // every category is a pocket row: label, amount, a line about it, picture on the right
+  const row = c => { const i = C.indexOf(c), col = WC_COLS[i % WC_COLS.length], isSp = c.kind === 'spend', val = budOf(c), spent = sp[c.id] || 0, left = val - spent;
+    const v = isSp ? (val || spent) : (Number(c.val) || 0), ic = WC_IC[c.id] || (c.kind === 'asset' ? '\u{1F4C8}' : c.kind === 'debt' ? '\u{1F4B3}' : '\u{1F3F7}️');
+    const sub = isSp ? (val ? shortNaira(spent) + ' spent · ' + (left < 0 ? 'over by ' + shortNaira(-left) : shortNaira(left) + ' left') : shortNaira(spent) + ' spent · tap to set a budget') : c.kind === 'asset' ? 'what you own' : 'what you owe';
+    const bar = isSp && val ? '<i class="wk-rb' + (left < 0 ? ' over' : '') + '"><u style="width:' + Math.min(100, Math.round(spent / val * 100)) + '%;background:' + col + '"></u></i>' : '';
+    return '<button type="button" class="wk-row" data-wr="' + c.id + '"><span class="wk-rl"><small><i style="background:' + col + '"></i>' + esc(c.name) + '</small>' +
+      '<b>' + (c.kind === 'debt' && v ? '−' : '') + mnNaira(v) + '</b>' + bar + '<em>' + sub + '</em></span>' +
+      '<span class="wk-th" style="--c:' + col + '">' + (c.img ? '<img alt="" src="' + c.img + '">' : '<i>' + ic + '</i>') + '</span></button>'; };
   const ec = wcEdit && C.find(c => c.id === wcEdit);
   const sheet = ec ? (() => { const v = budOf(ec), i = C.indexOf(ec), col = WC_COLS[i % WC_COLS.length], isSp = ec.kind === 'spend';
     return '<div class="wz-sh"><div class="wz-shb"></div><div class="wz-shc" style="--c:' + col + '"><i class="wz-grab"></i><small>' + esc(ec.name) + '</small>' +
@@ -21633,13 +21646,9 @@ function wealthPage(box) {
     '<div class="wz-pills"><span><i style="background:#f5efe2"></i>Cash<em>' + shortNaira(cash) + '</em></span><span><i style="background:#3f7a5a"></i>Assets<em>' + shortNaira(assets) + '</em></span><span><i style="background:#d7352a"></i>Debt<em>' + shortNaira(debt) + '</em></span></div></div>' +
     '<div class="wz-h"><b>' + mon + ' spending</b><span>' + shortNaira(spAll) + (budAll ? ' of ' + shortNaira(budAll) : '') + '</span></div>' +
     (budAll ? '<div class="wz-seg">' + seg + '</div>' : '') +
-    '<div class="wk-stack">' + SP.map(c => card(c, C.indexOf(c))).join('') + '</div>' +
+    '<div class="wk-rows wk-sp">' + SP.map(row).join('') + '</div>' +
     '<div class="wz-h"><b>Own &amp; owe</b></div>' +
-    '<div class="wk-rows">' + NW.map(c => { const i = C.indexOf(c), col = WC_COLS[i % WC_COLS.length], v = Number(c.val) || 0,
-        ic = WC_IC[c.id] || (c.kind === 'asset' ? '\u{1F4C8}' : '\u{1F4B3}');
-      return '<button type="button" class="wk-row" data-wr="' + c.id + '"><span class="wk-rl"><small><i style="background:' + col + '"></i>' + esc(c.name) + '</small>' +
-        '<b>' + (c.kind === 'debt' && v ? '−' : '') + mnNaira(v) + '</b><em>' + (c.kind === 'asset' ? 'what you own' : c.kind === 'debt' ? 'what you owe' : '') + '</em></span>' +
-        '<span class="wk-th" style="--c:' + col + '">' + (c.img ? '<img alt="" src="' + c.img + '">' : '<i>' + ic + '</i>') + '</span></button>'; }).join('') + '</div>' +
+    '<div class="wk-rows">' + NW.map(row).join('') + '</div>' +
     (wcAdding ? '<div class="wc-add on"><input type="text" maxlength="24" placeholder="Category name"><div class="wc-kinds"><button type="button" data-k="spend" class="on">Spending</button><button type="button" data-k="asset">Asset</button><button type="button" data-k="debt">Debt</button></div><button type="button" class="wc-ok2">Add</button></div>'
               : '<button type="button" class="wc-add"><i>+</i>Add a category</button>') +
     '<button type="button" class="wc-wallet">Wallet<small>budget, spending and income</small><i>›</i></button>' + sheet;
