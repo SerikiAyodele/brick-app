@@ -8935,6 +8935,9 @@ html:root body[data-view][data-view][data-view][data-view][data-view][data-view]
 :root:root:root #view-home#view-home#view-home#view-home#view-home#view-home#view-home#view-home#view-home#view-home#view-home#view-home#view-home#view-home#view-home#view-home#view-home#view-home#view-home#view-home#view-home#view-home#view-home#view-home#view-home#view-home#view-home#view-home#view-home#view-home#view-home#view-home#view-home#view-home#view-home#view-home#view-home#view-home#view-home#view-home .hm-half[data-goals] { background: #a89c70 !important; --fg: #2a080c; }
 :root:root:root #view-home#view-home#view-home#view-home#view-home#view-home#view-home#view-home#view-home#view-home#view-home#view-home#view-home#view-home#view-home#view-home#view-home#view-home#view-home#view-home#view-home#view-home#view-home#view-home#view-home#view-home#view-home#view-home#view-home#view-home#view-home#view-home#view-home#view-home#view-home#view-home#view-home#view-home#view-home#view-home .hm-half[data-goals] .hm-ht small { color: #3d0f14 !important; opacity: .75 !important; }
 :root:root:root #view-home#view-home#view-home#view-home#view-home#view-home#view-home#view-home#view-home#view-home#view-home#view-home#view-home#view-home#view-home#view-home#view-home#view-home#view-home#view-home#view-home#view-home#view-home#view-home#view-home#view-home#view-home#view-home#view-home#view-home#view-home#view-home#view-home#view-home#view-home#view-home#view-home#view-home#view-home#view-home .hm-half[data-habs] { background: #f5efe2 !important; --fg: #3d0f14; }
+#view-life#view-life#view-life#view-life#view-life#view-life#view-life#view-life#view-life .wk-th { width: 84px !important; height: 84px !important; aspect-ratio: 1; border-radius: 16px; }
+#view-life#view-life#view-life#view-life#view-life#view-life#view-life#view-life#view-life .wk-th img { width: 100%; height: 100%; object-fit: cover; image-rendering: auto; }
+#view-life#view-life#view-life#view-life#view-life#view-life#view-life#view-life#view-life .wz-ph img { width: 44px; height: 44px; }
 </style>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Courier+Prime:wght@400;700&display=swap">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Oswald:wght@500;600&display=swap">
@@ -9223,7 +9226,7 @@ html:root body[data-view][data-view][data-view][data-view][data-view][data-view]
     <button id="chat-clear" class="ch-clear" type="button" hidden>Start a new chat</button>
   </section>
 
-  <footer>Mr.O:11:55</footer>
+  <footer>Mr.O:11:56</footer>
 </div>
 
 <script>
@@ -21766,9 +21769,11 @@ function wealthPage(box) {
     const fi = sh.querySelector('input[type=file]');
     sh.querySelector('.wz-phb').addEventListener('click', () => fi.click());
     fi.addEventListener('change', () => { const f = fi.files && fi.files[0]; if (!f) return; const r = new FileReader();
-      r.onload = () => { const im = new Image(); im.onload = () => { const k = Math.min(1, 900 / Math.max(im.width, im.height)), cv = document.createElement('canvas');
-        cv.width = Math.round(im.width * k); cv.height = Math.round(im.height * k); cv.getContext('2d').drawImage(im, 0, 0, cv.width, cv.height);
-        ec.img = cv.toDataURL('image/jpeg', .72); try { save(); } catch { delete ec.img; } renderLife(); }; im.src = r.result; };
+      r.onload = () => { const im = new Image(); im.onload = () => { // a centred square, sharp enough for retina screens
+        const side = Math.min(im.width, im.height), out = Math.min(720, side), cv = document.createElement('canvas'), g = cv.getContext('2d');
+        cv.width = cv.height = out; g.imageSmoothingEnabled = true; g.imageSmoothingQuality = 'high';
+        g.drawImage(im, (im.width - side) / 2, (im.height - side) / 2, side, side, 0, 0, out, out);
+        ec.img = cv.toDataURL('image/jpeg', .9); try { save(); } catch { delete ec.img; } renderLife(); }; im.src = r.result; };
       r.readAsDataURL(f); });
     const phx = sh.querySelector('.wz-phx'); if (phx) phx.addEventListener('click', () => { delete ec.img; save(); renderLife(); });
     if (!ec.img) setTimeout(() => i.focus(), 60); }
