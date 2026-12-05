@@ -9320,7 +9320,7 @@ html:root body[data-view][data-view][data-view][data-view][data-view][data-view]
     <button id="chat-clear" class="ch-clear" type="button" hidden>Start a new chat</button>
   </section>
 
-  <footer>Mr.O:13:56</footer>
+  <footer>Mr.O:14:04</footer>
 </div>
 
 <script>
@@ -21877,7 +21877,7 @@ function wealthPage(box) {
       save(); close(); };
     sh.querySelector('.wz-save').addEventListener('click', go); i.addEventListener('keydown', e => { if (e.key === 'Enter') go(); });
     sh.querySelector('.wz-shb').addEventListener('click', close);
-    const see = sh.querySelector('.wz-see'); if (see) see.addEventListener('click', () => { wcEdit = null; moneyTab = 'spend'; moneyCat = ec.id; show('money'); window.scrollTo(0, 0); });
+    const see = sh.querySelector('.wz-see'); if (see) see.addEventListener('click', () => { wcEdit = null; wzSpend = true; wzOpen = null; renderLife(); window.scrollTo(0, 0); });
     const del = sh.querySelector('.wz-del'); if (del) del.addEventListener('click', () => { const k = C.indexOf(ec); C.splice(k, 1); wcEdit = null; save(); renderLife(); offerUndo('"' + ec.name + '"', () => { C.splice(k, 0, ec); save(); renderLife(); }); });
     const rst = sh.querySelector('.wz-rst'); if (rst) rst.addEventListener('click', () => { if (ec.adj) delete ec.adj[ymNow]; save(); renderLife(); });
     const fi = sh.querySelector('input[type=file]');
@@ -22832,6 +22832,8 @@ function updateNowPill() {
 setInterval(updateNowPill, 15000);
 
 function show(which) {
+  // the old Wallet page is gone: anything that pointed at it opens the spending list in Wealth
+  if (which === 'money') { lifeOpen = 'wealth'; wzSpend = true; wzOpen = null; which = 'life'; }
   for (const k in TABS) {
     const [tab, view] = TABS[k];
     const on = (k === which);
