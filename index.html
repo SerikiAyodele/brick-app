@@ -8942,6 +8942,7 @@ html:root body[data-view][data-view][data-view][data-view][data-view][data-view]
 #view-life#view-life#view-life#view-life#view-life#view-life#view-life#view-life#view-life .wk-rl b.neg { color: #f07a62; }
 #view-life#view-life#view-life#view-life#view-life#view-life#view-life#view-life#view-life .wk-two { display: flex; gap: 16px; margin-top: 8px; font-size: 12px; color: rgba(245,239,226,.55); }
 #view-life#view-life#view-life#view-life#view-life#view-life#view-life#view-life#view-life .wk-two b { margin: 0 !important; font: 600 12.5px "Poppins", sans-serif !important; color: rgba(245,239,226,.9); }
+#view-life#view-life#view-life#view-life#view-life#view-life#view-life#view-life#view-life#view-life .wk-th.has { background-size: cover !important; background-position: center !important; background-repeat: no-repeat !important; }
 </style>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Courier+Prime:wght@400;700&display=swap">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Oswald:wght@500;600&display=swap">
@@ -9230,7 +9231,7 @@ html:root body[data-view][data-view][data-view][data-view][data-view][data-view]
     <button id="chat-clear" class="ch-clear" type="button" hidden>Start a new chat</button>
   </section>
 
-  <footer>Mr.O:12:02</footer>
+  <footer>Mr.O:12:05</footer>
 </div>
 
 <script>
@@ -21731,7 +21732,7 @@ function wealthPage(box) {
     const bar = isSp && val ? '<i class="wk-rb' + (left < 0 ? ' over' : '') + '"><u style="width:' + Math.min(100, Math.round(spent / val * 100)) + '%;background:' + col + '"></u></i>' : '';
     return '<button type="button" class="wk-row" data-wr="' + c.id + '"><span class="wk-rl"><small><i style="background:' + col + '"></i>' + esc(c.name) + '</small>' +
       '<b' + (isSp && left < 0 ? ' class="neg"' : '') + '>' + ((c.kind === 'debt' && v) || v < 0 ? '−' : '') + mnNaira(Math.abs(v)) + (isSp ? '<i class="wk-lf">' + (left < 0 ? 'over' : 'left') + '</i>' : '') + '</b>' + bar + two + (sub ? '<em>' + sub + '</em>' : '') + '</span>' +
-      '<span class="wk-th" style="--c:' + col + '">' + (c.img ? '<img alt="" src="' + c.img + '">' : '<i>' + ic + '</i>') + '</span></button>'; };
+      '<span class="wk-th' + (c.img ? ' has' : '') + '" style="--c:' + col + (c.img ? ';background-image:url(' + c.img + ')' : '') + '">' + (c.img ? '' : '<i>' + ic + '</i>') + '</span></button>'; };
   const ec = wcEdit && C.find(c => c.id === wcEdit);
   const sheet = ec ? (() => { const v = budOf(ec), i = C.indexOf(ec), col = WC_COLS[i % WC_COLS.length], isSp = ec.kind === 'spend';
     return '<div class="wz-sh"><div class="wz-shb"></div><div class="wz-shc" style="--c:' + col + '"><i class="wz-grab"></i><small>' + esc(ec.name) + '</small>' +
