@@ -10148,7 +10148,7 @@ html:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:
     <button id="chat-clear" class="ch-clear" type="button" hidden>Start a new chat</button>
   </section>
 
-  <footer>Mr.O:17:58</footer>
+  <footer>Mr.O:17:59</footer>
 </div>
 
 <script>
@@ -10294,7 +10294,7 @@ function save() {
 let cloudTimer = null, cloudState = '';
 const cloudPass = () => { try { return localStorage.getItem(AI_PASS_KEY) || ''; } catch { return ''; } };
 const localAt = () => { try { return Number(localStorage.getItem(KEY + '.at')) || 0; } catch { return 0; } };
-function cloudSoon() { if (!cloudPass()) return; clearTimeout(cloudTimer); cloudTimer = setTimeout(cloudPush, 4000); }
+function cloudSoon() { if (!cloudPass()) return; try { if (!localStorage.getItem(KEY + '.synced')) return; } catch {} clearTimeout(cloudTimer); cloudTimer = setTimeout(cloudPush, 4000); }
 async function cloudPush() {
   const pass = cloudPass(); if (!pass) return;
   try {
@@ -10302,6 +10302,7 @@ async function cloudPush() {
     const r = await fetch(AI_URL + '/api/sync/put', { method: 'POST', headers: { 'Content-Type': 'application/json', 'X-Brick-Pass': pass }, body: JSON.stringify({ at, data: JSON.stringify(state) }) });
     if (r.status === 409) { const o = await r.json(); cloudAdopt(o); return; }   // another device saved later: take that copy
     cloudState = r.ok ? 'saved ' + clockOf(Date.now()) : 'not saved';
+    if (r.ok) try { localStorage.setItem(KEY + '.synced', '1'); } catch {}
   } catch { cloudState = 'offline'; }
 }
 function cloudAdopt(o) {
@@ -10317,7 +10318,9 @@ async function cloudPull() {
     if (r.status === 401) { try { localStorage.removeItem(AI_PASS_KEY); } catch {} aiPassSheet(true); return; }
     if (!r.ok) return;
     const o = await r.json();
-    if (o && o.data && o.at > localAt()) cloudAdopt(o);     // the cloud copy is newer: use it
+    // a phone that has never synced (new install, or Safari) always takes the cloud copy first, so it can never wipe it
+    let fresh = true; try { fresh = !localStorage.getItem(KEY + '.synced'); } catch {}
+    if (o && o.data && (fresh || o.at > localAt())) { try { localStorage.setItem(KEY + '.synced', '1'); } catch {} cloudAdopt(o); }
     else cloudPush();                                       // this phone is newer (or the cloud is empty): send it
   } catch {}
 }
