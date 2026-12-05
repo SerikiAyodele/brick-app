@@ -8738,6 +8738,10 @@ html:root body[data-view="money"][data-view][data-view][data-view][data-view][da
 html:root body[data-view="money"][data-view][data-view][data-view][data-view][data-view][data-view] .mn-tabs { background: rgba(245,239,226,.06) !important; }
 html:root body[data-view="money"] #view-money { min-height: 100dvh; }
 html:root body[data-view="life"]:has(#view-life:not([hidden]) .wc-list) #view-life { min-height: 100dvh; }
+#view-life#view-life#view-life .wc-bar { grid-column: 1 / -1; display: block; height: 4px; margin-top: 12px; border-radius: 2px; background: color-mix(in srgb, currentColor 18%, transparent); overflow: hidden; }
+#view-life#view-life#view-life .wc-bar u { display: block; height: 100%; background: currentColor; border-radius: 2px; }
+#view-life#view-life#view-life .wc-ed { flex-wrap: wrap; }
+#view-life#view-life#view-life .wc-ed .wc-see { background: transparent !important; color: inherit !important; text-decoration: underline; padding: 0 6px !important; }
 </style>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Courier+Prime:wght@400;700&display=swap">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Oswald:wght@500;600&display=swap">
@@ -9026,7 +9030,7 @@ html:root body[data-view="life"]:has(#view-life:not([hidden]) .wc-list) #view-li
     <button id="chat-clear" class="ch-clear" type="button" hidden>Start a new chat</button>
   </section>
 
-  <footer>Mr.O:09:50</footer>
+  <footer>Mr.O:09:51</footer>
 </div>
 
 <script>
@@ -21465,13 +21469,15 @@ function wealthPage(box) {
   const spent = Object.values(sp).reduce((a, n) => a + n, 0), total = cash + assets - debt;
   const mon = cap(MONTHS[new Date().getMonth()]);
   const card = (c, i) => {
-    const amt = c.kind === 'spend' ? sp[c.id] || 0 : Number(c.val) || 0, col = WC_COLS[i % WC_COLS.length];
+    const spent = sp[c.id] || 0, bud = Number(c.val) || 0, amt = c.kind === 'spend' ? (bud ? bud - spent : spent) : bud, col = WC_COLS[i % WC_COLS.length];
     const lt = ['#f2b632', '#f07a62', '#f5efe2', '#e6d8bd'].includes(col);
-    const sub = c.kind === 'spend' ? 'spent in ' + mon : c.kind === 'asset' ? 'what you own' : 'what you owe';
-    const ed = wcEdit === c.id ? '<div class="wc-ed"><span>₦</span><input type="text" inputmode="numeric" value="' + (amt || '') + '" placeholder="0"><button type="button" class="wc-ok">Save</button>' +
+    const sub = c.kind === 'spend' ? (bud ? (amt < 0 ? 'over by ' + mnNaira(-amt) : 'left of ' + mnNaira(bud)) + ' · ' + mnNaira(spent) + ' spent' : mnNaira(spent) + ' spent · tap to set a budget') : c.kind === 'asset' ? 'what you own' : 'what you owe';
+    const bar = c.kind === 'spend' && bud ? '<i class="wc-bar"><u style="width:' + Math.min(100, Math.round(spent / bud * 100)) + '%"></u></i>' : '';
+    const ed = wcEdit === c.id ? '<div class="wc-ed"><span>₦</span><input type="text" inputmode="numeric" value="' + (bud || '') + '" placeholder="' + (c.kind === 'spend' ? 'Budget' : 'Value') + '"><button type="button" class="wc-ok">Save</button>' +
+      (c.kind === 'spend' ? '<button type="button" class="wc-see">Spending ›</button>' : '') +
       (['food', 'clothing', 'shelter', 'extras', 'assets', 'debt'].includes(c.id) ? '' : '<button type="button" class="wc-del">Remove</button>') + '</div>' : '';
     return '<div class="wc' + (lt ? ' lt' : '') + (i === 0 ? ' first' : '') + '" style="--c:' + col + '" data-wc="' + c.id + '"><button type="button" class="wc-main"><span class="wc-n">' + esc(c.name.toUpperCase()) + '</span>' +
-      '<b class="wc-a">' + (c.kind === 'debt' && amt ? '−' : '') + mnNaira(amt) + '</b><small class="wc-s">' + sub + '</small></button>' + ed + '</div>';
+      '<b class="wc-a">' + ((c.kind === 'debt' && amt) || amt < 0 ? '−' : '') + mnNaira(Math.abs(amt)) + '</b><small class="wc-s">' + sub + '</small>' + bar + '</button>' + ed + '</div>';
   };
   box.innerHTML = '<button type="button" class="lf-back">← Home</button>' +
     '<div class="wt-top"><small>Your total</small><b>' + (total < 0 ? '−' : '') + mnNaira(Math.abs(total)) + '</b>' +
@@ -21485,11 +21491,11 @@ function wealthPage(box) {
   box.querySelectorAll('[data-wc]').forEach(el => {
     const c = C.find(x => x.id === el.dataset.wc);
     el.querySelector('.wc-main').addEventListener('click', () => {
-      if (c.kind === 'spend') { moneyTab = 'spend'; moneyCat = c.id; show('money'); window.scrollTo(0, 0); return; }
       wcEdit = wcEdit === c.id ? null : c.id; renderLife(); const i = document.querySelector('.wc-ed input'); if (i) i.focus(); });
     const ok = el.querySelector('.wc-ok');
     if (ok) { const i = el.querySelector('.wc-ed input'); const go = () => { c.val = Number(String(i.value).replace(/[^\d.]/g, '')) || 0; wcEdit = null; save(); renderLife(); };
       ok.addEventListener('click', go); i.addEventListener('keydown', e => { if (e.key === 'Enter') go(); }); }
+    const see = el.querySelector('.wc-see'); if (see) see.addEventListener('click', () => { wcEdit = null; moneyTab = 'spend'; moneyCat = c.id; show('money'); window.scrollTo(0, 0); });
     const del = el.querySelector('.wc-del');
     if (del) del.addEventListener('click', () => { const k = C.indexOf(c); C.splice(k, 1); wcEdit = null; save(); renderLife(); offerUndo('"' + c.name + '"', () => { C.splice(k, 0, c); save(); renderLife(); }); });
   });
