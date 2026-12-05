@@ -10194,7 +10194,7 @@ html[data-tint="sage"]:root:root:root:root:root:root:root:root:root:root:root:ro
     <button id="chat-clear" class="ch-clear" type="button" hidden>Start a new chat</button>
   </section>
 
-  <footer>Mr.O:18:12</footer>
+  <footer>Mr.O:18:13</footer>
 </div>
 
 <script>
@@ -13195,7 +13195,7 @@ function playRows() {
     } else {
       row.classList.add('pl-idle');
       btn.setAttribute('aria-label', 'start ' + (b.label || 'task') + ' now'); btn.innerHTML = '<svg viewBox="0 0 24 24" width="14" height="14"><path d="M8 5.5v13l10.5-6.5z" fill="currentColor"/></svg>';
-      btn.addEventListener('click', e => { e.stopPropagation(); d.blocks.forEach(x => { if (x !== b && x.startAt && !x.done) playStop(x); }); b.startAt = Date.now(); d.touched = true; save(); renderDay(); });
+      btn.addEventListener('click', e => { e.stopPropagation(); d.blocks.forEach(x => { if (x !== b && x.startAt && !x.done) playStop(x); }); const lastEnd = Math.max(0, ...d.blocks.filter(x => x !== b && x.endAt && x.endAt <= Date.now()).map(x => x.endAt)); b.startAt = lastEnd || Date.now(); d.touched = true; save(); renderDay(); });
     }
     const bin = row.querySelector('.bin'); if (bin) row.insertBefore(btn, bin); else row.appendChild(btn);
   });
