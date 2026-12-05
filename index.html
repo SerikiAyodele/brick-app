@@ -9862,6 +9862,10 @@ html:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:
 html[data-tint="sage"] body{--barbg:#1d2228}
 html[data-lux="pop"] body{--barbg:#23190E}
 html[data-lux="ivory"] body{--barbg:#3d0f14}
+
+html:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root body[data-view][data-view][data-view][data-view][data-view][data-view][data-view][data-view][data-view][data-view][data-view][data-view][data-view][data-view][data-view][data-view][data-view][data-view][data-view][data-view][data-view][data-view][data-view][data-view][data-view][data-view][data-view][data-view][data-view][data-view][data-view][data-view][data-view][data-view] .tabs{z-index:75!important}
+html:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root body[data-view][data-view][data-view][data-view][data-view][data-view][data-view][data-view][data-view][data-view][data-view][data-view][data-view][data-view][data-view][data-view][data-view][data-view][data-view][data-view][data-view][data-view][data-view][data-view][data-view][data-view][data-view][data-view][data-view][data-view][data-view][data-view][data-view][data-view] .w3,html:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root body[data-view][data-view][data-view][data-view][data-view][data-view][data-view][data-view][data-view][data-view][data-view][data-view][data-view][data-view][data-view][data-view][data-view][data-view][data-view][data-view][data-view][data-view][data-view][data-view][data-view][data-view][data-view][data-view][data-view][data-view][data-view][data-view][data-view][data-view] .ma,html:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root body[data-view][data-view][data-view][data-view][data-view][data-view][data-view][data-view][data-view][data-view][data-view][data-view][data-view][data-view][data-view][data-view][data-view][data-view][data-view][data-view][data-view][data-view][data-view][data-view][data-view][data-view][data-view][data-view][data-view][data-view][data-view][data-view][data-view][data-view] .fr-w3{z-index:80!important}
+html:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root body[data-view][data-view][data-view][data-view][data-view][data-view][data-view][data-view][data-view][data-view][data-view][data-view][data-view][data-view][data-view][data-view][data-view][data-view][data-view][data-view][data-view][data-view][data-view][data-view][data-view][data-view][data-view][data-view][data-view][data-view][data-view][data-view][data-view][data-view] .bpg{padding-bottom:calc(96px + env(safe-area-inset-bottom,0px))!important}
 </style>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Courier+Prime:wght@400;700&display=swap">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Oswald:wght@500;600&display=swap">
@@ -10165,7 +10169,7 @@ html[data-lux="ivory"] body{--barbg:#3d0f14}
     <button id="chat-clear" class="ch-clear" type="button" hidden>Start a new chat</button>
   </section>
 
-  <footer>Mr.O:18:08</footer>
+  <footer>Mr.O:18:09</footer>
 </div>
 
 <script>
@@ -23919,7 +23923,7 @@ function show(which) {
   try { localStorage.setItem(KEY + '.tab', which); } catch {}
 }
 
-for (const k in TABS) TABS[k][0].addEventListener('click', () => { show(k); window.scrollTo(0, 0); });
+for (const k in TABS) TABS[k][0].addEventListener('click', () => { document.querySelectorAll('#bigpage').forEach(x => x.remove()); show(k); window.scrollTo(0, 0); });
 
 // the small text on the right of each page title
 function fillHeads() {
