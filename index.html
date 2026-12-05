@@ -10034,7 +10034,7 @@ html:root:root:root:root:root:root:root:root:root body #view-day#view-day#view-d
     <button id="chat-clear" class="ch-clear" type="button" hidden>Start a new chat</button>
   </section>
 
-  <footer>Mr.O:16:09</footer>
+  <footer>Mr.O:16:17</footer>
 </div>
 
 <script>
@@ -21316,8 +21316,11 @@ function areaLive(k) {
   }
   if (k === 'wealth') {
     const cur = ymOf(Date.now()), B = linesFor(cur), bud = B.reduce((a, b) => a + b.amount, 0);
-    { const lt = (state.money || []).filter(x => x.bal !== null && x.bal !== undefined).sort((a, b) => b.at - a.at)[0];
-      if (lt && ymOf(lt.at) === cur) return { big: shortNaira(lt.bal), cap: 'left to spend' }; }
+    // the same number the Wealth page leads with: cash in the bank + what you own − what you owe
+    try { const lt = (state.money || []).filter(x => x.bal !== null && x.bal !== undefined).sort((a, b) => b.at - a.at)[0];
+      const C = wealthCats(), sum = k => C.filter(c => c.kind === k).reduce((a, c) => a + (Number(c.val) || 0), 0);
+      const tot = (lt ? lt.bal : 0) + sum('asset') - sum('debt');
+      if (lt || sum('asset') || sum('debt')) return { big: (tot < 0 ? '\u2212' : '') + shortNaira(Math.abs(tot)), cap: 'your total' }; } catch {}
     if (!bud) return { big: '\u2013', cap: 'set a budget' };
     const sp = (state.money || []).filter(x => x.dir === 'DR' && ymOf(x.at) === cur).reduce((a, x) => a + x.amt, 0);
     return { big: shortNaira(bud - sp), cap: 'left this month' };
