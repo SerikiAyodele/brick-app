@@ -10051,7 +10051,7 @@ html:root:root:root:root:root:root:root:root:root body[data-view][data-view][dat
     <button id="chat-clear" class="ch-clear" type="button" hidden>Start a new chat</button>
   </section>
 
-  <footer>Mr.O:16:22</footer>
+  <footer>Mr.O:16:23</footer>
 </div>
 
 <script>
@@ -10245,6 +10245,7 @@ function fromKey(k) { const [y,m,d] = k.split('-').map(Number); return new Date(
 function shiftKey(k, by) { const d = fromKey(k); d.setDate(d.getDate() + by); return key(d); }
 
 let state = load();
+try { setTimeout(() => { cleanMoney(); save(); }, 0); } catch {}
 // sleep comes from the Sleep block in your plan: bring today's saved times in line
 setTimeout(() => {
   try {
@@ -15646,7 +15647,7 @@ function parseAlert(text) {
            || t.match(/(?:NGN|₦)\s*([\d,]+(?:\.\d{1,2})?)\s*(DR|CR)?/i);
   if (!amt) return null;
   let dir = (amt[2] || '').toUpperCase();
-  if (!dir) dir = /\b(credit|cr|received|inflow)\b/i.test(t) ? 'CR' : /\b(debit|dr|spent|withdraw|purchase|pos)\b/i.test(t) ? 'DR' : 'DR';
+  if (!dir) dir = /\b(credit|cr|received|inflow|refund|reversal)\b/i.test(t) ? 'CR' : /\b(debit|dr|spent|withdraw|purchase|pos)\b/i.test(t) ? 'DR' : 'DR';
   if (dir.startsWith('C')) dir = 'CR'; else dir = 'DR';
   const desc = ((t.match(/(?:desc|description|narration|details?)\s*[:=]\s*([^\n]+)/i) || [])[1] || '').split(/\s+(?:bal|balance|avail(?:able)?|date|time|acct|account|amt)\s*[:=]/i)[0].trim();   // one-line texts: stop at the next label
   const bal = (t.match(/(?:bal|balance|avail(?:able)?\s*bal)\s*[:=]?\s*(?:NGN|N|₦)?\s*(-?[\d,]+(?:\.\d{1,2})?)/i) || [])[1];
@@ -15681,16 +15682,44 @@ function moneyKind(tx) {
 const kindColor = k => (MONEY_KINDS.find(x => x[0] === k) || [0, 0, '#b3a08f'])[2];
 const mnNaira = n => '₦' + Math.round(n).toLocaleString();
 
+// one message can hold more than one bank text (two arrive together): read each
+function addAlerts(text, src) {
+  const parts = String(text || '').split(/(?=\bAcct\s*:)/i).map(x => x.trim()).filter(Boolean);
+  const L = parts.length > 1 ? parts : [text];
+  let n = 0; for (const p of L) if (addAlert(p, src)) n++;
+  return n;
+}
+// the same text sent twice by the bank has the same balance: keep one.
+// money in or out is checked against the balance before it, so a refund is never counted as spending.
+function cleanMoney() {
+  const M = state.money || []; if (!M.length) return;
+  const seen = new Set(), keep = [];
+  for (const x of M.slice().sort((a, b) => a.at - b.at)) {
+    const k = x.bal !== null && x.bal !== undefined ? [x.acct || '', x.amt, x.dir, x.bal].join('|') : null;
+    if (k && seen.has(k)) continue; if (k) seen.add(k); keep.push(x);
+  }
+  const B = keep.filter(x => x.bal !== null && x.bal !== undefined);
+  for (const x of B) {
+    if (x.dirSet) continue;   // sorted by hand: leave it
+    const prior = B.filter(o => o !== x && o.at <= x.at && x.at - o.at < 3 * 86400000 && (o.acct || '') === (x.acct || ''));
+    const cr = prior.some(o => Math.abs(o.bal + x.amt - x.bal) < 1), dr = prior.some(o => Math.abs(o.bal - x.amt - x.bal) < 1);
+    if (cr && !dr) x.dir = 'CR'; else if (dr && !cr) x.dir = 'DR';
+  }
+  if (keep.length !== M.length || keep.some(x => !M.includes(x))) {}
+  state.money = keep.sort((a, b) => b.at - a.at);
+}
 function addAlert(text, src) {
   const tx = parseAlert(text);
   if (!tx) return null;
   if (!state.money) state.money = [];
   // the same alert twice (pasted again, or sent twice) is kept once
-  const dup = state.money.find(x => x.amt === tx.amt && x.dir === tx.dir && Math.abs(x.at - tx.at) < 60000 && x.desc === tx.desc);
+  const dup = state.money.find(x => x.amt === tx.amt && ((x.dir === tx.dir && Math.abs(x.at - tx.at) < 60000 && x.desc === tx.desc) ||
+    (tx.bal !== null && x.bal === tx.bal && (x.acct || '') === (tx.acct || ''))));
   if (dup) return dup;
   const it = { id: Date.now() + '' + Math.random().toString(36).slice(2, 5), ...tx, src: src || 'paste' };
   state.money.push(it);
   state.money.sort((a, b) => b.at - a.at);
+  try { cleanMoney(); } catch {}
   save();
   return it;
 }
@@ -15730,7 +15759,7 @@ async function syncInbox(quiet) {
       let added = null;
       if ((it.title || '').trim() === 'brick-import') { try { added = importMoney(JSON.parse(it.body || '{}')) ? {} : null; } catch { added = null; } }
       else if ((it.title || '').trim() === 'brick-health') { try { added = importHealth(JSON.parse(it.body || '{}')) ? {} : null; } catch { added = null; } }
-      else { added = addAlert(it.body || it.title || '', 'sms'); if (!added) missAlert(it.body || it.title || ''); }
+      else { added = addAlerts(it.body || it.title || '', 'sms'); if (!added) missAlert(it.body || it.title || ''); }
       // done with it either way: an unreadable one stays closed so it is not read again
       await fetch('https://api.github.com/repos/' + INBOX_REPO + '/issues/' + it.number, {
         method: 'PATCH', headers: { ...h, 'Content-Type': 'application/json' },
@@ -15759,7 +15788,7 @@ async function syncAlerts(quiet) {
     if (!r.ok) { inboxNote = 'The server said ' + r.status + '. Try again soon.'; return 0; }
     const o = await r.json(), L = (o && o.alerts) || [];
     if (!L.length) { if (!quiet) inboxNote = 'Nothing new yet.'; return 0; }
-    for (const a of L) { if (addAlert(a.text, 'sms')) n++; else missAlert(a.text); }
+    for (const a of L) { const k = addAlerts(a.text, 'sms'); if (k) n += k; else missAlert(a.text); }
     await fetch(AI_URL + '/api/alert/ack', { method: 'POST', headers: H, body: JSON.stringify({ ids: L.map(a => a.id) }) });
     alertsSeen += n; if (n) inboxNote = n + ' new from your bank texts';
   } catch (e) { inboxNote = 'Could not reach the server (' + (e && e.message || 'no signal') + ').'; }
