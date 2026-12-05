@@ -10420,7 +10420,7 @@ html:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:
     <button id="chat-clear" class="ch-clear" type="button" hidden>Start a new chat</button>
   </section>
 
-  <footer>Mr.O:23:20</footer>
+  <footer>Mr.O:23:21</footer>
 </div>
 
 <script>
@@ -21774,10 +21774,22 @@ function areaExtra(k) {
 }
 /* Home: greeting, what you are on now, four cards, a quote. built fresh each time. */
 let hm2Q = null;
-function hm2Fit() { const b = document.getElementById('hm2'), t = document.querySelector('.tabs'); if (!b || !t) return; const top = t.getBoundingClientRect().top; if (top > 0) b.style.height = Math.round(top) + 'px'; 
-  const td = b.querySelector('.h2-td'); if (td) { const r = td.getBoundingClientRect(); td.classList.toggle('tiny', r.height < 64);
-    td.querySelectorAll('.h2-ti').forEach(x => { x.style.visibility = ''; }); td.querySelectorAll('.h2-ti').forEach(x => { if (x.getBoundingClientRect().bottom > r.bottom - 10) x.style.visibility = 'hidden'; });
-    if (![...td.querySelectorAll('.h2-ti')].some(x => !x.style.visibility)) td.classList.add('tiny'); } }
+function hm2Fit() {
+  const b = document.getElementById('hm2'), t = document.querySelector('.tabs'); if (!b || !t) return;
+  const top = t.getBoundingClientRect().top; if (top > 0) b.style.height = Math.round(top) + 'px';
+  // fit: show the tasks of today that fit, then hand any space left to the cards so nothing sits empty
+  const g = b.querySelector('.h2-grid'), td = b.querySelector('.h2-td'), q = b.querySelector('.h2-q'); if (!g || !q) return;
+  const base = [108, 124, 64], setRows = r => g.style.setProperty('grid-template-rows', r.map(x => Math.round(x) + 'px').join(' '), 'important');
+  setRows(base);
+  if (td) { td.style.removeProperty('display'); td.style.removeProperty('flex'); td.querySelectorAll('.h2-ti').forEach(x => { x.style.display = ''; });
+    const r = td.getBoundingClientRect(); let shown = 0;
+    td.querySelectorAll('.h2-ti').forEach(x => { if (x.getBoundingClientRect().bottom > r.bottom - 12) x.style.display = 'none'; else shown++; });
+    if (!shown && td.querySelectorAll('.h2-ti').length) td.style.setProperty('display', 'none', 'important');
+    td.style.setProperty('flex', 'none', 'important'); }
+  const last = [...b.children].filter(x => x !== q && x.offsetParent !== null).pop();
+  const gap = q.getBoundingClientRect().top - last.getBoundingClientRect().bottom - 2;
+  if (gap > 2) setRows([base[0] + gap * .4, base[1] + gap * .4, base[2] + gap * .2]);
+}
 function h2Today() {
   // the rest of today, as many as fit
   const tk = planKey(), d = state.days[tk], B = d && d.blocks ? d.blocks : []; if (!B.length) return '';
