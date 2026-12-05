@@ -9014,6 +9014,12 @@ html:root body[data-view][data-view][data-view][data-view][data-view][data-view]
 #view-life#view-life#view-life#view-life#view-life#view-life#view-life#view-life#view-life#view-life#view-life#view-life#view-life#view-life .wc-add:not(.on) { display: inline-flex !important; width: auto !important; margin: 4px 0 18px 4px !important; padding: 8px 2px !important; border: 0 !important; border-radius: 0 !important; background: none !important; box-shadow: none !important; gap: 8px !important; font: 500 13.5px "Poppins", sans-serif !important; color: rgba(245,239,226,.55) !important; }
 #view-life#view-life#view-life#view-life#view-life#view-life#view-life#view-life#view-life#view-life#view-life#view-life#view-life#view-life .wc-add:not(.on) i { width: 20px !important; height: 20px !important; font-size: 14px !important; background: rgba(245,239,226,.12) !important; color: rgba(245,239,226,.8) !important; }
 #view-life#view-life#view-life#view-life#view-life#view-life#view-life#view-life#view-life#view-life#view-life#view-life#view-life#view-life .wz-rst { margin-left: 8px; padding: 3px 10px; border: 0; border-radius: 10px; background: rgba(217,183,122,.18); color: #d9b77a; font: 500 12px "Poppins", sans-serif; }
+#view-life#view-life#view-life#view-life#view-life#view-life#view-life#view-life#view-life#view-life#view-life#view-life#view-life#view-life#view-life .wk-rows { gap: 12px; }
+#view-life#view-life#view-life#view-life#view-life#view-life#view-life#view-life#view-life#view-life#view-life#view-life#view-life#view-life#view-life .wk-row { padding: 20px 18px 20px 20px; border-radius: 22px; gap: 16px; }
+#view-life#view-life#view-life#view-life#view-life#view-life#view-life#view-life#view-life#view-life#view-life#view-life#view-life#view-life#view-life .wk-rl b { margin-top: 12px; font-size: 26px; }
+#view-life#view-life#view-life#view-life#view-life#view-life#view-life#view-life#view-life#view-life#view-life#view-life#view-life#view-life#view-life .wk-rb { margin-top: 12px; height: 4px; }
+#view-life#view-life#view-life#view-life#view-life#view-life#view-life#view-life#view-life#view-life#view-life#view-life#view-life#view-life#view-life .wk-two { margin-top: 12px; }
+#view-life#view-life#view-life#view-life#view-life#view-life#view-life#view-life#view-life#view-life#view-life#view-life#view-life#view-life#view-life .wk-rl em { margin-top: 8px; }
 </style>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Courier+Prime:wght@400;700&display=swap">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Oswald:wght@500;600&display=swap">
@@ -9310,7 +9316,7 @@ html:root body[data-view][data-view][data-view][data-view][data-view][data-view]
     <button id="chat-clear" class="ch-clear" type="button" hidden>Start a new chat</button>
   </section>
 
-  <footer>Mr.O:12:54</footer>
+  <footer>Mr.O:13:00</footer>
 </div>
 
 <script>
@@ -21724,13 +21730,14 @@ function wealthCats() {
   if (!state.wealthTrim) { state.wealthCats = state.wealthCats.filter(c => ['food', 'clothing', 'shelter', 'extras', 'assets', 'debt'].includes(c.id)); state.wealthTrim = 1; save(); }
   return state.wealthCats;
 }
-function wcOf(x, L) {
-  // which spend card a transaction belongs to
+function wcOf(x) {
+  // which spend card a payment belongs to: what you picked, else what the alert says, else a line you put it on, else Extras
   const C = wealthCats().filter(c => c.kind === 'spend');
   if (x.wcat && C.some(c => c.id === x.wcat)) return x.wcat;
-  if (L === undefined) L = txLine(x);
-  const t = String((L && L.name) || '') + ' ' + String(x.what || x.desc || '');
-  for (const c of C) { if (c.id === 'extras') continue; const rx = WC_RX[c.id] || new RegExp(c.name.replace(/[^a-z ]/gi, '').trim() || '^$', 'i'); if (rx.test(t)) return c.id; }
+  const rx = c => WC_RX[c.id] || new RegExp(c.name.replace(/[^a-z ]/gi, '').trim() || '^$', 'i');
+  const d = String(x.what || x.desc || '');
+  for (const c of C) if (c.id !== 'extras' && rx(c).test(d)) return c.id;
+  if (x.line || (x.split && x.split.length)) { const L = txLine(x); if (L) for (const c of C) if (c.id !== 'extras' && rx(c).test(L.name)) return c.id; }
   return C.find(c => c.id === 'extras') ? 'extras' : C.length ? C[C.length - 1].id : null;
 }
 const WC_IC = { food: '\u{1F37D}\uFE0F', clothing: '\u{1F457}', shelter: '\u{1F3E0}', extras: '\u2728' };
@@ -21740,7 +21747,7 @@ function wealthSpend() {
   const C = wealthCats().filter(c => c.kind === 'spend'), cur = ymOf(Date.now()), out = {};
   C.forEach(c => { out[c.id] = 0; });
   for (const x of (state.money || [])) if (x.dir === 'DR' && ymOf(x.at) === cur)
-    for (const { L, amt } of txParts(x)) { const k = wcOf(x, L); if (k && out[k] !== undefined) out[k] += amt; }
+    { const k = wcOf(x); if (k && out[k] !== undefined) out[k] += Number(x.amt) || 0; }
   return out;
 }
 // Spending: only money out this month. Tap one and it says where it thinks it goes; Other opens every category.
@@ -21781,7 +21788,7 @@ function wealthPage(box) {
   if (wzSpend) return wealthSpendPage(box);
   const C = wealthCats(), sp = wealthSpend();
   // a spend card with no value of its own uses the Wallet budget lines that belong to it
-  const wb = {}; try { for (const L of linesFor(ymOf(Date.now()))) { const k = wcOf({}, L); if (k) wb[k] = (wb[k] || 0) + (Number(L.amount) || 0); } } catch {}
+  const wb = {}; try { for (const L of linesFor(ymOf(Date.now()))) { const k = wcOf({ desc: L.name }); if (k) wb[k] = (wb[k] || 0) + (Number(L.amount) || 0); } } catch {}
   // left can be set by hand: the difference is kept for this month and spending still counts down from it
   const ymNow = ymOf(Date.now()), adjOf = c => Number((c.adj || {})[ymNow]) || 0;
   const budOf = c => c.kind === 'spend' && !(Number(c.val) > 0) ? (wb[c.id] || 0) : (Number(c.val) || 0);
@@ -21808,7 +21815,7 @@ function wealthPage(box) {
   // every category is a pocket row: label, amount, a line about it, picture on the right
   const row = c => { const i = C.indexOf(c), col = WC_COLS[i % WC_COLS.length], isSp = c.kind === 'spend', val = budOf(c), spent = sp[c.id] || 0, left = val - spent + adjOf(c);
     const v = isSp ? left : (Number(c.val) || 0), ic = WC_IC[c.id] || (c.kind === 'asset' ? '\u{1F4C8}' : c.kind === 'debt' ? '\u{1F4B3}' : '\u{1F3F7}️');
-    const sub = isSp ? (val ? (adjOf(c) ? 'left set by you · tap to reset' : '') : 'tap to set a budget') : c.kind === 'asset' ? 'what you own' : 'what you owe';
+    const sub = isSp ? (val ? '' : 'tap to set a budget') : c.kind === 'asset' ? 'what you own' : 'what you owe';
     const two = isSp ? '<span class="wk-two"><span>Budget <b>' + mnNaira(val) + '</b></span><span>Spent <b>' + mnNaira(spent) + '</b></span></span>' : '';
     const bar = isSp && val ? '<i class="wk-rb' + (left < 0 ? ' over' : '') + '"><u style="width:' + Math.min(100, Math.round(spent / val * 100)) + '%;background:' + col + '"></u></i>' : '';
     return '<button type="button" class="wk-row" data-wr="' + c.id + '"><span class="wk-rl"><small><i style="background:' + col + '"></i>' + esc(c.name) + '</small>' +
