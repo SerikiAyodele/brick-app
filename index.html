@@ -8742,6 +8742,33 @@ html:root body[data-view="life"]:has(#view-life:not([hidden]) .wc-list) #view-li
 #view-life#view-life#view-life .wc-bar u { display: block; height: 100%; background: currentColor; border-radius: 2px; }
 #view-life#view-life#view-life .wc-ed { flex-wrap: wrap; }
 #view-life#view-life#view-life .wc-ed .wc-see { background: transparent !important; color: inherit !important; text-decoration: underline; padding: 0 6px !important; }
+#view-life#view-life#view-life#view-life .wt-wal { position: relative; margin: 22px 0 30px; padding-top: 46px; }
+#view-life#view-life#view-life#view-life .wt-cd { position: absolute; height: 110px; border-radius: 16px; box-shadow: 0 -6px 14px -8px rgba(0,0,0,.35); }
+#view-life#view-life#view-life#view-life .wt-cd.c1 { background: #f5efe2; top: 4px; left: 12%; right: 12%; --r: -3deg; transform: rotate(-3deg); }
+#view-life#view-life#view-life#view-life .wt-cd.c2 { background: #f07a62; top: 16px; left: 6%; right: 18%; --r: 2deg; transform: rotate(2deg); }
+#view-life#view-life#view-life#view-life .wt-cd.c3 { background: #f2b632; top: 28px; left: 16%; right: 5%; --r: -1deg; transform: rotate(-1deg); }
+#view-life#view-life#view-life#view-life .wt-wal.go .wt-cd { animation: wtUp .9s cubic-bezier(.2,1.3,.4,1) both; }
+#view-life#view-life#view-life#view-life .wt-wal.go .wt-cd.c1 { animation-delay: .1s; }
+#view-life#view-life#view-life#view-life .wt-wal.go .wt-cd.c2 { animation-delay: .22s; }
+#view-life#view-life#view-life#view-life .wt-wal.go .wt-cd.c3 { animation-delay: .34s; }
+@keyframes wtUp { from { transform: translateY(90px) rotate(0deg); } to { transform: translateY(0) rotate(var(--r)); } }
+#view-life#view-life#view-life#view-life .wt-pk { position: relative; z-index: 2; padding: 26px 22px 22px; border-radius: 26px; background: linear-gradient(160deg, #2e2928, #1f1b1a); box-shadow: 0 -10px 24px -12px rgba(0,0,0,.6), 0 24px 40px -24px rgba(0,0,0,.8); overflow: hidden; }
+#view-life#view-life#view-life#view-life .wt-pk::before { content: ""; position: absolute; inset: 9px; border: 1.5px dashed rgba(245,239,226,.12); border-radius: 19px; pointer-events: none; }
+#view-life#view-life#view-life#view-life .wt-wal.go .wt-pk { animation: wtPk .6s ease-out both; }
+@keyframes wtPk { from { transform: translateY(14px); opacity: 0; } }
+#view-life#view-life#view-life#view-life .wt-pk small { display: block; font-size: 12px; letter-spacing: .16em; text-transform: uppercase; color: rgba(245,239,226,.6); font-weight: 600; }
+#view-life#view-life#view-life#view-life .wt-pk b { display: block; margin-top: 8px; font: 700 46px/1 "Oswald", "Poppins", sans-serif; color: #f5efe2; font-variant-numeric: tabular-nums; }
+#view-life#view-life#view-life#view-life .wt-pk p { display: flex; gap: 16px; margin: 14px 0 0; font-size: 12.5px; color: rgba(245,239,226,.55); }
+#view-life#view-life#view-life#view-life .wt-pk p em { font-style: normal; color: #f5efe2; font-weight: 600; }
+#view-life#view-life#view-life#view-life .wt-clasp { position: absolute; right: 0; top: 50%; width: 50px; height: 44px; margin-top: -22px; border-radius: 22px 0 0 22px; background: #3a3333; box-shadow: inset 0 0 0 1.5px rgba(245,239,226,.08); }
+#view-life#view-life#view-life#view-life .wt-clasp::after { content: ""; position: absolute; left: 15px; top: 50%; width: 12px; height: 12px; margin-top: -6px; border-radius: 50%; background: #f2b632; box-shadow: 0 0 10px rgba(242,182,50,.6); }
+#view-life#view-life#view-life#view-life .wt-top { display: none; }
+#view-life#view-life#view-life#view-life .wc-list { border-radius: 0 !important; overflow: visible !important; box-shadow: none !important; background: none !important; }
+#view-life#view-life#view-life#view-life .wc { position: relative; border-radius: 26px 26px 0 0; box-shadow: 0 -12px 24px -14px rgba(0,0,0,.55); }
+#view-life#view-life#view-life#view-life .wc + .wc { margin-top: -24px; }
+#view-life#view-life#view-life#view-life .wc .wc-main { padding-bottom: 40px !important; }
+#view-life#view-life#view-life#view-life .wc-add { position: relative; margin-top: -24px; padding: 40px 20px 22px !important; border-radius: 26px !important; background: #262222 !important; color: #f5efe2 !important; box-shadow: 0 -12px 24px -14px rgba(0,0,0,.55); }
+@media (prefers-reduced-motion: reduce) { #view-life#view-life#view-life#view-life .wt-wal.go .wt-cd, #view-life#view-life#view-life#view-life .wt-wal.go .wt-pk { animation: none; } }
 </style>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Courier+Prime:wght@400;700&display=swap">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Oswald:wght@500;600&display=swap">
@@ -9030,7 +9057,7 @@ html:root body[data-view="life"]:has(#view-life:not([hidden]) .wc-list) #view-li
     <button id="chat-clear" class="ch-clear" type="button" hidden>Start a new chat</button>
   </section>
 
-  <footer>Mr.O:09:51</footer>
+  <footer>Mr.O:09:56</footer>
 </div>
 
 <script>
@@ -9145,6 +9172,7 @@ function load() {
         selfWeeks: (d.selfWeeks && typeof d.selfWeeks === 'object') ? d.selfWeeks : {},
         periods: Array.isArray(d.periods) ? d.periods : [],
         wealthCats: Array.isArray(d.wealthCats) ? d.wealthCats : null,
+        wealthTrim: d.wealthTrim || 0,
         edibleQs: (d.edibleQs && typeof d.edibleQs === 'object') ? d.edibleQs : null,
         dayRoutines: (d.dayRoutines && typeof d.dayRoutines === 'object') ? d.dayRoutines : {}
       };
@@ -21434,11 +21462,13 @@ const WC_COLS = ['#f2b632', '#f07a62', '#f5efe2', '#2c3850', '#3f7a5a', '#d7352a
 const WC_RX = { food: /food|grocer|meal|eat|restaurant|lunch|dinner|breakfast|snack|chop|kitchen|market/i,
   clothing: /cloth|shoe|fashion|wear|dress|shirt|tailor|bag|hair|wig|nail/i,
   shelter: /rent|house|home|light|electric|nepa|water bill|internet|wifi|data|gas|bill|repair|clean|laundry|estate|dstv|gotv/i };
-let wcEdit = null, wcAdding = false;
+let wcEdit = null, wcAdding = false, wtAnimAt = 0;
 function wealthCats() {
   if (!state.wealthCats) state.wealthCats = [
     { id: 'food', name: 'Food', kind: 'spend' }, { id: 'clothing', name: 'Clothing', kind: 'spend' }, { id: 'shelter', name: 'Shelter', kind: 'spend' },
     { id: 'extras', name: 'Extras', kind: 'spend' }, { id: 'assets', name: 'Assets', kind: 'asset', val: 0 }, { id: 'debt', name: 'Debt', kind: 'debt', val: 0 }];
+  // only the six named categories stay (2026-12-05): anything else added before goes
+  if (!state.wealthTrim) { state.wealthCats = state.wealthCats.filter(c => ['food', 'clothing', 'shelter', 'extras', 'assets', 'debt'].includes(c.id)); state.wealthTrim = 1; save(); }
   return state.wealthCats;
 }
 function wcOf(x, L) {
@@ -21479,14 +21509,21 @@ function wealthPage(box) {
     return '<div class="wc' + (lt ? ' lt' : '') + (i === 0 ? ' first' : '') + '" style="--c:' + col + '" data-wc="' + c.id + '"><button type="button" class="wc-main"><span class="wc-n">' + esc(c.name.toUpperCase()) + '</span>' +
       '<b class="wc-a">' + ((c.kind === 'debt' && amt) || amt < 0 ? '−' : '') + mnNaira(Math.abs(amt)) + '</b><small class="wc-s">' + sub + '</small>' + bar + '</button>' + ed + '</div>';
   };
+  const anim = Date.now() - wtAnimAt > 8000; if (anim) wtAnimAt = Date.now();
   box.innerHTML = '<button type="button" class="lf-back">← Home</button>' +
-    '<div class="wt-top"><small>Your total</small><b>' + (total < 0 ? '−' : '') + mnNaira(Math.abs(total)) + '</b>' +
-    '<p><span>cash <em>' + shortNaira(cash) + '</em></span><span>assets <em>' + shortNaira(assets) + '</em></span><span>debt <em>' + shortNaira(debt) + '</em></span><span>spent <em>' + shortNaira(spent) + '</em></span></p></div>' +
+    // the total sits in a wallet; three cards slide up out of it and the number counts up
+    '<div class="wt-wal' + (anim ? ' go' : '') + '"><i class="wt-cd c1"></i><i class="wt-cd c2"></i><i class="wt-cd c3"></i>' +
+    '<div class="wt-pk"><small>Your total</small><b class="wt-num">' + (total < 0 && !anim ? '−' : '') + mnNaira(anim ? 0 : Math.abs(total)) + '</b>' +
+    '<p><span>cash <em>' + shortNaira(cash) + '</em></span><span>assets <em>' + shortNaira(assets) + '</em></span><span>debt <em>' + shortNaira(debt) + '</em></span></p><i class="wt-clasp"></i></div></div>' +
     '<div class="wc-list">' + C.map(card).join('') +
     (wcAdding ? '<div class="wc-add on"><input type="text" maxlength="24" placeholder="Category name"><div class="wc-kinds"><button type="button" data-k="spend" class="on">Spending</button><button type="button" data-k="asset">Asset</button><button type="button" data-k="debt">Debt</button></div><button type="button" class="wc-ok2">Add</button></div>'
               : '<button type="button" class="wc-add"><i>+</i>Add a category</button>') + '</div>' +
     '<button type="button" class="wc-wallet">Wallet<small>budget, spending and income</small><i>›</i></button>';
   box.querySelector('.lf-back').addEventListener('click', () => { lifeOpen = null; show('home'); window.scrollTo(0, 0); });
+  if (anim) { const el = box.querySelector('.wt-num'), T = total, t0 = performance.now() + 350, D = 1300;
+    const step = now => { const k = Math.max(0, Math.min(1, (now - t0) / D)), e = 1 - Math.pow(1 - k, 4), v = Math.round(T * e);
+      el.textContent = (v < 0 ? '−' : '') + mnNaira(Math.abs(v)); if (k < 1 && el.isConnected) requestAnimationFrame(step); };
+    requestAnimationFrame(step); }
   box.querySelector('.wc-wallet').addEventListener('click', () => { show('money'); window.scrollTo(0, 0); });
   box.querySelectorAll('[data-wc]').forEach(el => {
     const c = C.find(x => x.id === el.dataset.wc);
