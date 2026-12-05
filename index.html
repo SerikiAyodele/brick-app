@@ -18,9 +18,10 @@
     var a = 'blue';
     try { a = localStorage.getItem('paper.by.mia.v2.accent') || 'blue'; } catch (e) {}
     document.documentElement.setAttribute('data-accent', a);
-    document.documentElement.style.background = '#262222';
+    var bgc = '#3d0f14'; try { if (localStorage.getItem('brick.lux') === 'pop') bgc = '#23190E'; } catch (e) {}
+    document.documentElement.style.background = bgc;
     var m = document.querySelector('meta[name=theme-color]');
-    if (m) m.setAttribute('content', '#262222');
+    if (m) m.setAttribute('content', bgc);
     var sb = document.querySelector('meta[name=apple-mobile-web-app-status-bar-style]');
     if (sb) sb.setAttribute('content', 'black-translucent');
   })();
@@ -9603,6 +9604,9 @@ html:root:root:root:root:root:root:root body[data-view] #view-day#view-day#view-
 html:root:root:root:root:root:root:root body[data-view] #view-day#view-day#view-day#view-day#view-day#view-day#view-day#view-day#view-day#view-day#view-day#view-day#view-day#view-day#view-day#view-day#view-day#view-day#view-day#view-day#view-day#view-day#view-day#view-day#view-day#view-day#view-day#view-day#view-day#view-day#view-day#view-day#view-day#view-day#view-day#view-day#view-day#view-day#view-day#view-day#view-day#view-day#view-day#view-day#view-day#view-day#view-day#view-day#view-day#view-day#view-day#view-day#view-day#view-day#view-day#view-day#view-day#view-day#view-day#view-day#view-day#view-day#view-day#view-day#view-day#view-day#view-day#view-day#view-day#view-day#view-day#view-day#view-day#view-day#view-day#view-day#view-day#view-day#view-day#view-day#view-day#view-day#view-day#view-day#view-day#view-day#view-day#view-day#view-day#view-day#view-day#view-day#view-day#view-day#view-day#view-day#view-day#view-day#view-day#view-day#view-day#view-day#view-day#view-day#view-day#view-day#view-day#view-day#view-day#view-day #dump-slot .bd{margin-top:14px!important;margin-bottom:0!important}
 html:root:root:root:root:root:root:root body[data-view] #view-day#view-day#view-day#view-day#view-day#view-day#view-day#view-day#view-day#view-day#view-day#view-day#view-day#view-day#view-day#view-day#view-day#view-day#view-day#view-day#view-day#view-day#view-day#view-day#view-day#view-day#view-day#view-day#view-day#view-day#view-day#view-day#view-day#view-day#view-day#view-day#view-day#view-day#view-day#view-day#view-day#view-day#view-day#view-day#view-day#view-day#view-day#view-day#view-day#view-day#view-day#view-day#view-day#view-day#view-day#view-day#view-day#view-day#view-day#view-day#view-day#view-day#view-day#view-day#view-day#view-day#view-day#view-day#view-day#view-day#view-day#view-day#view-day#view-day#view-day#view-day#view-day#view-day#view-day#view-day#view-day#view-day#view-day#view-day#view-day#view-day#view-day#view-day#view-day#view-day#view-day#view-day#view-day#view-day#view-day#view-day#view-day#view-day#view-day#view-day#view-day#view-day#view-day#view-day#view-day#view-day#view-day#view-day#view-day#view-day #total,html:root:root:root:root:root:root:root body[data-view] #view-day#view-day#view-day#view-day#view-day#view-day#view-day#view-day#view-day#view-day#view-day#view-day#view-day#view-day#view-day#view-day#view-day#view-day#view-day#view-day#view-day#view-day#view-day#view-day#view-day#view-day#view-day#view-day#view-day#view-day#view-day#view-day#view-day#view-day#view-day#view-day#view-day#view-day#view-day#view-day#view-day#view-day#view-day#view-day#view-day#view-day#view-day#view-day#view-day#view-day#view-day#view-day#view-day#view-day#view-day#view-day#view-day#view-day#view-day#view-day#view-day#view-day#view-day#view-day#view-day#view-day#view-day#view-day#view-day#view-day#view-day#view-day#view-day#view-day#view-day#view-day#view-day#view-day#view-day#view-day#view-day#view-day#view-day#view-day#view-day#view-day#view-day#view-day#view-day#view-day#view-day#view-day#view-day#view-day#view-day#view-day#view-day#view-day#view-day#view-day#view-day#view-day#view-day#view-day#view-day#view-day#view-day#view-day#view-day#view-day #clockline{margin:0!important}
 html:root:root:root:root:root:root:root body[data-view="day"] .wrap{padding-bottom:calc(64px + max(10px, calc(env(safe-area-inset-bottom, 0px) - 12px)) + 14px)!important}
+/* the strip under the page matches the page */
+html:root:root:root:root:root:root:root:root, html:root:root:root:root:root:root:root:root body { background-color: #3d0f14 !important; }
+html[data-lux="pop"]:root:root:root:root:root:root:root:root, html[data-lux="pop"]:root:root:root:root:root:root:root:root body { background-color: #23190E !important; }
 </style>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Courier+Prime:wght@400;700&display=swap">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Oswald:wght@500;600&display=swap">
@@ -9900,7 +9904,7 @@ html:root:root:root:root:root:root:root body[data-view="day"] .wrap{padding-bott
     <button id="chat-clear" class="ch-clear" type="button" hidden>Start a new chat</button>
   </section>
 
-  <footer>Mr.O:15:28</footer>
+  <footer>Mr.O:15:45</footer>
 </div>
 
 <script>
@@ -24288,6 +24292,8 @@ setInterval(() => {
 
 // style: velvet (default), ivory or the colour cards
 { const setLux = v => { document.documentElement.dataset.lux = v; try { localStorage.setItem('brick.lux', v); } catch {}
+    const bgc = v === 'pop' ? '#23190E' : '#3d0f14'; document.documentElement.style.background = bgc;
+    const tm = document.querySelector('meta[name=theme-color]'); if (tm) tm.setAttribute('content', bgc);
     document.querySelectorAll('#lux-seg [data-lux]').forEach(b => b.classList.toggle('on', b.dataset.lux === v)); };
   let v0 = 'velvet'; try { v0 = localStorage.getItem('brick.lux') || 'velvet'; } catch {}
   setLux(v0); document.querySelectorAll('#lux-seg [data-lux]').forEach(b => b.addEventListener('click', () => setLux(b.dataset.lux))); }
