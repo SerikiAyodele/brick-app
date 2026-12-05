@@ -10511,7 +10511,7 @@ html:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:
     <button id="chat-clear" class="ch-clear" type="button" hidden>Start a new chat</button>
   </section>
 
-  <footer>Mr.O:00:17</footer>
+  <footer>Mr.O:00:20</footer>
 </div>
 
 <script>
@@ -21918,7 +21918,9 @@ function hm2Fit() {
     // what is left: breathing room between the sections, not one card blown up
     const secs = [g, ...b.querySelectorAll('.h2-gl')].filter(x => x.offsetParent !== null); const sp = Math.min(rest / (secs.length + 1), 14), left = rest - sp * (secs.length + 1);
     secs.forEach(x => x.style.setProperty('margin-top', (10 + sp) + 'px', 'important'));
-    q.style.setProperty('margin-top', (sp + left) + 'px', 'important'); }
+    q.style.setProperty('margin-top', sp + 'px', 'important');
+    // still room: hand it back to the cards, spread so none gets huge
+    if (left > 1) setRows([base[0] + w + left * .3, base[1] + hh + left * .5, base[2] + sf + left * .2]); }
 }
 function h2Today() {
   // the rest of today, as many as fit
@@ -21933,7 +21935,8 @@ function h2Goals() {
     (L.length ? L.map(x => '<span class="h2-gi' + (x.done ? ' d' : '') + '"><i>' + (x.done ? '✓' : '') + '</i>' + esc(x.text) + '</span>').join('') : '<span class="h2-gi e"><i>+</i>Set up to three goals for the week</span>') + '</button>';
 }
 function h2Habits() {
-  const H = (state.habits || []).filter(h => h && h.name).slice(0, 3); if (!H.length) return '';
+  const H = (state.habits || []).filter(h => h && h.name).slice(0, 3);
+  if (!H.length) return '<button type="button" class="h2-gl h2-hb" data-habs="1"><span class="h2-glh"><b>Habits</b><small>none yet</small></span><span class="h2-gi e"><i>+</i>Start a small daily habit</span></button>';
   const tk = todayKey(), wk = mondayOf(tk), wd = Array.from({ length: 7 }, (_, n) => shiftKey(wk, n)), dn = H.filter(h => (h.marks || []).includes(tk)).length;
   return '<div class="h2-gl h2-hb"><span class="h2-glh"><b>Habits today</b><small>' + dn + ' of ' + H.length + '</small></span>' +
     H.map(h => { const M = new Set(h.marks || []), on = M.has(tk);
@@ -22000,6 +22003,7 @@ function renderHome2() {
   box.querySelectorAll('[data-goals]').forEach(b => b.addEventListener('click', () => { window.wtTab = 'week'; show('goals'); window.scrollTo(0, 0); }));
   box.querySelectorAll('[data-go]').forEach(b => b.addEventListener('click', () => { viewDay = planKey(); show('day'); window.scrollTo(0, 0);
     if (b.dataset.go === 'run') { const dd = state.days[planKey()], j = dd ? dd.blocks.findIndex(x => x.startAt && !x.done) : -1; if (j >= 0) { customFor = j; renderDay(); } } }));
+  box.querySelectorAll('[data-habs]').forEach(b => b.addEventListener('click', () => { show('habits'); window.scrollTo(0, 0); }));
   box.querySelectorAll('[data-hck]').forEach(b => b.addEventListener('click', () => { const h = (state.habits || []).find(x => x.id === b.dataset.hck); if (!h) return; h.marks = h.marks || [];
     const t = todayKey(), i = h.marks.indexOf(t); if (i > -1) h.marks.splice(i, 1); else { h.marks.push(t); try { tickBurst(b.getBoundingClientRect()); } catch {} } save(); renderHome2(); }));
   const qb = box.querySelector('.h2-q');
