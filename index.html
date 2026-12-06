@@ -10432,6 +10432,11 @@ html:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:
 
 #addsheet .ab-at label { display: inline-flex; align-items: center; gap: 8px; }
 #addsheet .ab-at-in { width: auto; min-height: 34px; padding: 0 12px; font: 600 15px "Outfit", system-ui, sans-serif; color: var(--ink); background: color-mix(in srgb, var(--ink) 7%, var(--card)); border: 0; border-radius: 12px; cursor: pointer; }
+
+#addsheet .ab-used { display: flex; gap: 8px; overflow-x: auto; margin: -6px -20px 16px; padding: 0 20px; scrollbar-width: none; }
+#addsheet .ab-used::-webkit-scrollbar { display: none; }
+#addsheet .ab-used button { flex: 0 0 auto; min-height: 38px; padding: 0 16px; font: 600 15px "Outfit", system-ui, sans-serif; color: var(--ink); background: color-mix(in srgb, var(--ink) 6%, var(--card)); border: 0; border-radius: 12px; cursor: pointer; }
+#addsheet .ab-used button.on { color: var(--card); background: var(--ink); }
 </style>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Courier+Prime:wght@400;700&display=swap">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Oswald:wght@500;600&display=swap">
@@ -10735,7 +10740,7 @@ html:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:
     <button id="chat-clear" class="ch-clear" type="button" hidden>Start a new chat</button>
   </section>
 
-  <footer>Mr.O:20:18</footer>
+  <footer>Mr.O:22:26</footer>
 </div>
 
 <script>
@@ -13274,6 +13279,16 @@ function undoDay() {
 const QUICK_LENGTHS = [15, 30, 45, 60, 90, 120];
 
 // how long you usually give a block with this name, from past days
+function usedLengths(label, n) {   // lengths you have planned before: this task first, then any task
+  const name = String(label || '').trim().toLowerCase(), mine = {}, all = {};
+  for (const k in state.days) for (const x of (state.days[k].blocks || [])) {
+    const m = Number(x.mins); if (!(m > 0) || m > 24 * 60 || x.label === 'Free time') continue;
+    all[m] = (all[m] || 0) + 1; if (String(x.label || '').trim().toLowerCase() === name) mine[m] = (mine[m] || 0) + 1;
+  }
+  const top = o => Object.keys(o).map(Number).sort((a, b) => o[b] - o[a]);
+  const out = [...top(mine)]; for (const m of top(all)) { if (out.length >= n) break; if (!out.includes(m)) out.push(m); }
+  return out.slice(0, n).sort((a, b) => a - b);
+}
 function usualLength(label) {
   const name = String(label || '').trim().toLowerCase();
   if (!name) return null;
@@ -15430,6 +15445,7 @@ function addBlockSheet(preset, insertAt) {
         (outcomeField(pick.label) === 'goals' ? '<input type="text" class="ab-goal ab-title2" maxlength="60" placeholder="Title (optional), e.g. Zart campaign" aria-label="title">' : '') + '<h2>How long?</h2>' +
         '<div class="ab-dur ab-sel"><label><select class="ab-h" aria-label="hours">' + Array.from({ length: 25 }, (_, h) => '<option value="' + h + '">' + h + '</option>').join('') + '</select><span>hr</span></label>' +
         '<label><select class="ab-m" aria-label="minutes">' + Array.from({ length: 60 }, (_, m) => '<option value="' + m + '">' + m + '</option>').join('') + '</select><span>min</span></label></div>' +
+        (() => { const L = usedLengths(pick.label, 6); return L.length ? '<div class="ab-used">' + L.map(m => '<button type="button" data-um="' + m + '">' + minsLabel(m) + '</button>').join('') + '</div>' : ''; })() +
         (() => { const u = Number.isInteger(insertAt) ? null : usualStart(pick.label), sl = u === null ? null : slotFor(day.blocks, day.start, u);
           pick.sug = sl && sl.i < day.blocks.length ? sl : null; if (pick.where === undefined) pick.where = 'end'; return ''; })() +
         '<p class="wk2-ends ab-sum"><label><input type="time" class="ab-st" step="60" aria-label="start time"></label><i>\u2192</i><label><input type="time" class="ab-end" step="60" aria-label="end time"></label></p>' +
@@ -15455,9 +15471,10 @@ function addBlockSheet(preset, insertAt) {
     if (!abd) el.querySelectorAll('[data-m]').forEach(b => b.addEventListener('click', () => add(Number(b.dataset.m))));
     if (abd) { let cur = usualLength(pick.label) || pick.mins || 60;
       const hS = el.querySelector('.ab-h'), mS = el.querySelector('.ab-m'), sI = el.querySelector('.ab-st'), eI = el.querySelector('.ab-end');
-      const paintT = () => { cur = Math.max(1, Math.min(24 * 60, cur)); hS.value = String(Math.floor(cur / 60)); mS.value = String(cur % 60); const s0 = abStart(); sI.value = hhmm(((s0 % 1440) + 1440) % 1440); eI.value = hhmm((((s0 + cur) % 1440) + 1440) % 1440); };
+      const paintT = () => { cur = Math.max(1, Math.min(24 * 60, cur)); el.querySelectorAll('[data-um]').forEach(x => x.classList.toggle('on', Number(x.dataset.um) === cur)); hS.value = String(Math.floor(cur / 60)); mS.value = String(cur % 60); const s0 = abStart(); sI.value = hhmm(((s0 % 1440) + 1440) % 1440); eI.value = hhmm((((s0 + cur) % 1440) + 1440) % 1440); };
       const fromSel = () => { cur = Number(hS.value) * 60 + Number(mS.value); if (cur < 1) cur = 1; paintT(); };
       hS.addEventListener('change', fromSel); mS.addEventListener('change', fromSel);
+      el.querySelectorAll('[data-um]').forEach(x => x.addEventListener('click', () => { cur = Number(x.dataset.um); paintT(); }));
       sI.addEventListener('change', () => { if (!sI.value) return; pick.at = toMins(sI.value); pick.where = 'pick'; paintT(); });
       eI.addEventListener('change', () => { if (!eI.value) return; let d = toMins(eI.value) - (((abStart() % 1440) + 1440) % 1440); if (d <= 0) d += 1440; cur = d; paintT(); });
       paintT();
