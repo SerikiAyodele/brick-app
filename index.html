@@ -10455,6 +10455,17 @@ html:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:
 #lensheet.lz .lz-cap{margin:0 2px 8px!important;font-size:10.5px!important;letter-spacing:.16em;text-transform:uppercase;opacity:.45;text-align:left}
 #lensheet.lz .lz-s .lz-end{margin-top:22px}
 #lensheet.lz .lz-s .lz-fx{margin:4px 0 16px!important}
+
+#lensheet.lz .lz-bigsel{display:inline-flex!important;align-items:baseline;gap:6px}
+#lensheet.lz .lz-bigsel label{display:inline-flex;align-items:baseline;cursor:pointer}
+#lensheet.lz .lz-bigsel select{-webkit-appearance:none;appearance:none;background:none;border:0;outline:0;padding:0;margin:0;color:var(--lzI)!important;font:600 54px/1 "Oswald",sans-serif!important;text-align:right;text-align-last:right;cursor:pointer}
+#lensheet.lz .lz-bigsel i{font:600 30px/1 "Oswald",sans-serif;font-style:normal;opacity:.55;margin-left:2px}
+#lensheet.lz .lz-tl label b{display:inline-block;padding:6px 14px;border-radius:12px;background:rgba(255,255,255,.06);border-bottom:0!important;margin-top:4px}
+#lensheet.lz .lz-plus{display:grid;grid-template-columns:repeat(4,1fr);gap:8px;margin:0 0 4px}
+#lensheet.lz .lz-plus button{all:unset;box-sizing:border-box;height:44px;border-radius:14px;background:rgba(255,255,255,.06);text-align:center;font:600 15px "Poppins",sans-serif;cursor:pointer;-webkit-tap-highlight-color:transparent}
+#lensheet.lz .lz-plus button.on{background:var(--lzA);color:#1c2229!important}
+#lensheet.lz .lz-plus button:disabled{opacity:.3;cursor:default}
+#lensheet.lz .lz-s .lz-cap{margin:18px 2px 8px!important;text-align:center;text-transform:none!important;letter-spacing:.02em!important;font-size:12.5px!important}
 </style>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Courier+Prime:wght@400;700&display=swap">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Oswald:wght@500;600&display=swap">
@@ -10758,7 +10769,7 @@ html:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:
     <button id="chat-clear" class="ch-clear" type="button" hidden>Start a new chat</button>
   </section>
 
-  <footer>Mr.O:23:19</footer>
+  <footer>Mr.O:23:24</footer>
 </div>
 
 <script>
@@ -13335,19 +13346,25 @@ function runSheet(b) {
   let st = b.startAt, tick = 0, en = null;   // en: when it ended, null while it is still going
   const close = () => { clearInterval(tick); el.remove(); customFor = null; renderDay(); };
   const endT = () => en || Date.now(), fix = v => Math.min(endT() - 60000, v);
+  const prev = day.blocks.filter(x => x !== b && x.endAt && x.endAt <= Date.now()).sort((p, q) => q.endAt - p.endAt)[0];
+  const base = prev ? prev.endAt : b.startAt;   // the +5 … +30 picks count from when the last task ended
   const dur = ms => { const m = Math.max(0, Math.floor((endT() - ms) / 60000)); return m < 60 ? m + 'm' : Math.floor(m / 60) + 'h ' + String(m % 60).padStart(2, '0') + 'm'; };
   const hm = ms => { const d = new Date(ms); return String(d.getHours()).padStart(2, '0') + ':' + String(d.getMinutes()).padStart(2, '0'); };
   const ck = ms => { const d = new Date(ms); return clock(d.getHours() * 60 + d.getMinutes()); };
   el.innerHTML = '<div class="w3-back"></div><div class="w3-sheet lz-s" role="dialog" aria-modal="true" aria-label="Running"><span class="w3-grab"></span>' +
     '<p class="lz-name">' + esc(blockEmoji(b)) + ' ' + esc(name || 'This task') + '</p>' +
-    '<div class="lz-dial"><button type="button" class="lz-pm" data-d="5" aria-label="5 minutes less">−</button><b class="lz-big"></b><button type="button" class="lz-pm" data-d="-5" aria-label="5 minutes more">+</button></div>' +
+    '<div class="lz-dial"><button type="button" class="lz-pm" data-d="5" aria-label="5 minutes less">−</button><span class="lz-big lz-bigsel"><label><select class="lz-dh" aria-label="hours">' + Array.from({ length: 24 }, (_, h) => '<option value="' + h + '">' + h + '</option>').join('') + '</select><i>h</i></label><label><select class="lz-dm" aria-label="minutes">' + Array.from({ length: 60 }, (_, m) => '<option value="' + m + '">' + String(m).padStart(2, '0') + '</option>').join('') + '</select><i>m</i></label></span><button type="button" class="lz-pm" data-d="-5" aria-label="5 minutes more">+</button></div>' +
     '<p class="lz-fx"></p>' +
     '<div class="lz-tl"><label class="lz-sl"><small>started</small><b class="lz-st"></b><input type="time" aria-label="started at, tap to change"></label><i></i><label class="lz-un"><small>ended</small><b class="lz-en">now</b><input type="time" aria-label="ended at, tap to change"></label></div>' +
+    '<p class="lz-cap">' + (prev ? 'After ' + esc((prev.label || 'last').trim()) + ' · ' + ck(base) : 'From ' + ck(base)) + '</p>' +
+    '<div class="lz-plus">' + [5, 10, 15, 30].map(m => '<button type="button" data-p="' + m + '"' + (base + m * 60000 >= Date.now() ? ' disabled' : '') + '>+' + m + 'm</button>').join('') + '</div>' +
     '<button type="button" class="lz-save lz-end">Stop now</button><button type="button" class="lz-rm">Remove task</button></div>';
-  const big = el.querySelector('.lz-big'), sb = el.querySelector('.lz-st'), sin = el.querySelector('.lz-sl input'), fx = el.querySelector('.lz-fx'),
+  const dh = el.querySelector('.lz-dh'), dm = el.querySelector('.lz-dm'), big = el.querySelector('.lz-big'), sb = el.querySelector('.lz-st'), sin = el.querySelector('.lz-sl input'), fx = el.querySelector('.lz-fx'),
     eb = el.querySelector('.lz-en'), ein = el.querySelector('.lz-un input'), go = el.querySelector('.lz-end');
   const keep = () => { if (b.startAt !== st) { b.startAt = st; day.touched = true; save(); } };
-  const paint = () => { big.textContent = dur(st); sb.textContent = ck(st);
+  const paint = () => { const rm0 = Math.max(0, Math.floor((endT() - st) / 60000));
+    if (document.activeElement !== dh) dh.value = String(Math.min(23, Math.floor(rm0 / 60))); if (document.activeElement !== dm) dm.value = String(rm0 % 60); sb.textContent = ck(st);
+    el.querySelectorAll('[data-p]').forEach(x => x.classList.toggle('on', Math.abs(base + Number(x.dataset.p) * 60000 - st) < 60000));
     if (document.activeElement !== sin) sin.value = hm(st);
     const left = Math.round(plan - (endT() - st) / 60000);
     fx.textContent = 'planned ' + minsLabel(plan) + (left >= 0 ? '' : ' · ' + minsLabel(-left) + ' over');
@@ -13356,9 +13373,12 @@ function runSheet(b) {
   const toMs = v => { const [h, m] = v.split(':').map(Number), d = new Date(); d.setHours(h, m, 0, 0); let t = d.getTime(); if (t > Date.now() + 60000) t -= 86400000; return t; };
   el.querySelector('.w3-back').addEventListener('click', close);
   el.querySelectorAll('[data-d]').forEach(x => x.addEventListener('click', () => { st = fix(st + Number(x.dataset.d) * 60000); keep(); paint(); }));
+  const fromDur = () => { st = fix(endT() - (Number(dh.value) * 60 + Number(dm.value)) * 60000); keep(); paint(); };
+  dh.addEventListener('change', fromDur); dm.addEventListener('change', fromDur);
+  el.querySelectorAll('[data-p]').forEach(x => x.addEventListener('click', () => { st = fix(base + Number(x.dataset.p) * 60000); keep(); paint(); }));
   const wheel = () => { if (!/^\d{2}:\d{2}/.test(sin.value)) return; st = fix(toMs(sin.value)); keep(); paint(); };
   sin.addEventListener('change', wheel); sin.addEventListener('input', wheel);
-  const ewheel = () => { if (!/^\d{2}:\d{2}/.test(ein.value)) return; const v = toMs(ein.value); en = v >= Date.now() - 60000 ? null : Math.max(st + 60000, v); paint(); };
+  const ewheel = () => { if (!/^\d{2}:\d{2}/.test(ein.value)) return; const v = toMs(ein.value); en = v >= Date.now() - 60000 || v <= st ? null : v; paint(); };   // a time still ahead, or before it started, means now
   ein.addEventListener('change', ewheel); ein.addEventListener('input', ewheel);
   go.addEventListener('click', () => { b.startAt = st; playStop(b); if (en) { b.endAt = b.doneAt = en; b.took = Math.max(1, Math.round((en - st) / 60000)); } day.touched = true; playNext(b); save(); close(); });
   const rm = el.querySelector('.lz-rm');
