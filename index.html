@@ -10769,7 +10769,7 @@ html:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:
     <button id="chat-clear" class="ch-clear" type="button" hidden>Start a new chat</button>
   </section>
 
-  <footer>Mr.O:23:56</footer>
+  <footer>Mr.O:00:03</footer>
 </div>
 
 <script>
@@ -14225,9 +14225,12 @@ function renderDay() {
       }
 
       if (b.done) {
-        // stepping back also clears everything after it
+        // stepping back also clears everything after it. today, the one you untick picks up
+        // where it was and keeps counting; anything started after it goes back to waiting
+        const resume = viewDay === tk && !!b.startAt;
         for (let j = i; j < day.blocks.length; j++) {
           const bl = day.blocks[j];
+          if (resume) { if (j === i) { delete bl.endAt; delete bl.took; delete bl.doneAt; } else if (bl.startAt) { delete bl.startAt; delete bl.endAt; delete bl.took; delete bl.doneAt; } }
           if (!bl.done) continue;
           bl.done = false;
           const hj = habitNamed(bl.label);
