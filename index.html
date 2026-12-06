@@ -10769,7 +10769,7 @@ html:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:
     <button id="chat-clear" class="ch-clear" type="button" hidden>Start a new chat</button>
   </section>
 
-  <footer>Mr.O:23:24</footer>
+  <footer>Mr.O:23:55</footer>
 </div>
 
 <script>
@@ -15488,7 +15488,7 @@ function addBlockSheet(preset, insertAt) {
         (outcomeField(pick.label) === 'goals' ? '<input type="text" class="ab-goal ab-title2" maxlength="60" placeholder="Title (optional), e.g. Zart campaign" aria-label="title">' : '') + '<h2>How long?</h2>' +
         '<div class="ab-dur ab-sel"><label><select class="ab-h" aria-label="hours">' + Array.from({ length: 25 }, (_, h) => '<option value="' + h + '">' + h + '</option>').join('') + '</select><span>hr</span></label>' +
         '<label><select class="ab-m" aria-label="minutes">' + Array.from({ length: 60 }, (_, m) => '<option value="' + m + '">' + m + '</option>').join('') + '</select><span>min</span></label></div>' +
-        (() => { const L = usedLengths(pick.label, 6); return L.length ? '<div class="ab-used">' + L.map(m => '<button type="button" data-um="' + m + '">' + minsLabel(m) + '</button>').join('') + '</div>' : ''; })() +
+        (() => { const L = [...new Set([5, 10, 15, 30, ...usedLengths(pick.label, 8).filter(m => m !== 60)])].slice(0, 6).sort((a, b) => a - b); return L.length ? '<div class="ab-used">' + L.map(m => '<button type="button" data-um="' + m + '">' + minsLabel(m) + '</button>').join('') + '</div>' : ''; })() +
         (() => { const u = Number.isInteger(insertAt) ? null : usualStart(pick.label), sl = u === null ? null : slotFor(day.blocks, day.start, u);
           pick.sug = sl && sl.i < day.blocks.length ? sl : null; if (pick.where === undefined) pick.where = 'end'; return ''; })() +
         '<p class="wk2-ends ab-sum"><label><input type="time" class="ab-st" step="60" aria-label="start time"></label><i>\u2192</i><label><input type="time" class="ab-end" step="60" aria-label="end time"></label></p>' +
