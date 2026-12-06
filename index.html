@@ -10769,7 +10769,7 @@ html:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:
     <button id="chat-clear" class="ch-clear" type="button" hidden>Start a new chat</button>
   </section>
 
-  <footer>Mr.O:23:55</footer>
+  <footer>Mr.O:23:56</footer>
 </div>
 
 <script>
@@ -13841,7 +13841,10 @@ function playRows() {
       { const bo = blocksOf(viewDay)[i], mid = row.querySelector('.mid'); if (mid) { mid.querySelectorAll('.pl-when').forEach(x => x.remove()); const w = document.createElement('span'); w.className = 'pl-when';
           plWhen(w, i, b.startAt && b.endAt ? clockOf(b.startAt) + ' \u2013 ' + clockOf(b.endAt) : bo ? clock(bo.from) + ' \u2013 ' + clock(bo.to) : '');
           const bt = mid.querySelector('.btitle'); if (bt) { w.textContent = ' \u00b7 ' + w.textContent; bt.appendChild(w); } else mid.appendChild(w); } } if (b.startAt && b.endAt) { row.classList.add('pl-real'); setAt(clockOf(b.startAt), clockOf(b.endAt)); } return; }
-    if (!today) return;
+    if (!today) {   // other days: no play, but the start and end still show under the name
+      const bo = blocksOf(viewDay)[i], mid = row.querySelector('.mid'); if (bo && mid) { mid.querySelectorAll('.pl-when').forEach(x => x.remove()); const w = document.createElement('span'); w.className = 'pl-when'; plWhen(w, i, clock(bo.from) + ' \u2013 ' + clock(bo.to));
+        const bt = mid.querySelector('.btitle'); if (bt) { w.textContent = ' \u00b7 ' + w.textContent; bt.appendChild(w); } else mid.appendChild(w); }
+      return; }
     const btn = document.createElement('button'); btn.type = 'button'; btn.className = 'pbtn';
     if (b.startAt) {
       row.classList.add('pl-run'); const pm = (Number(b.mins) || 60) * 60000;
