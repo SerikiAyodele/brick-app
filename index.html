@@ -10646,7 +10646,7 @@ html:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:
     <button id="chat-clear" class="ch-clear" type="button" hidden>Start a new chat</button>
   </section>
 
-  <footer>Mr.O:03:35</footer>
+  <footer>Mr.O:03:36</footer>
 </div>
 
 <script>
@@ -13258,7 +13258,8 @@ function lengthPicker(b, from, len) {
   const day = dayFor(viewDay), idx = day.blocks.indexOf(b), name = (b.label || '').trim(), usual = usualLength(b.label);
   const today = viewDay === planKey(), dayMs = fromKey(viewDay).getTime();
   const running = today && b.startAt && !b.done;
-  const st = running ? Math.floor((b.startAt - dayMs) / 60000) : from;   // a running task counts from when you pressed play
+  let st = running ? Math.floor((b.startAt - dayMs) / 60000) : from;   // a running task counts from when you pressed play
+  const st0 = st;
   const nowM = today ? Math.round((Date.now() - dayMs) / 60000) : null;
   let m = len;
   const clamp = x => Math.max(5, Math.min(1440, Math.round(x / 5) * 5));
@@ -13275,12 +13276,13 @@ function lengthPicker(b, from, len) {
   el.innerHTML = '<div class="w3-back"></div><div class="w3-sheet lz-s" role="dialog" aria-modal="true" aria-label="How long"><span class="w3-grab"></span>' +
     '<p class="lz-name">' + esc(blockEmoji(b)) + ' ' + esc(name || 'This task') + (running ? ' <em>running</em>' : '') + '</p>' +
     '<div class="lz-dial"><button type="button" class="lz-pm" data-d="-5" aria-label="5 minutes less">−</button><b class="lz-big"></b><button type="button" class="lz-pm" data-d="5" aria-label="5 minutes more">+</button></div>' +
-    '<div class="lz-tl"><span><small>' + (running ? 'started' : 'starts') + '</small><b>' + clock(st) + '</b></span><i></i><label><small>ends</small><b class="lz-end"></b><input type="time" step="300" aria-label="ends at, tap to pick"></label></div>' +
+    '<div class="lz-tl"><label class="lz-st"><small>' + (running ? 'started' : 'starts') + '</small><b class="lz-stb">' + clock(st) + '</b><input type="time" step="300" aria-label="starts at, tap to pick"></label><i></i><label><small>ends</small><b class="lz-end"></b><input type="time" step="300" aria-label="ends at, tap to pick"></label></div>' +
     '<p class="lz-fx"></p>' +
     '<div class="lz-picks">' + picks.map(([t, v], k) => '<button type="button" data-k="' + k + '"><b>' + minsLabel(v) + '</b>' + (t ? '<small>' + esc(t) + '</small>' : '') + '</button>').join('') + '</div>' +
     '<div class="lz-acts">' + (running ? '<button type="button" class="lz-stop"><i></i>Stop now</button>' : '') + '<button type="button" class="lz-save">Save</button></div><button type="button" class="lz-rm">Remove task</button></div>';
-  const big = el.querySelector('.lz-big'), endB = el.querySelector('.lz-end'), ein = el.querySelector('.lz-tl input'), fx = el.querySelector('.lz-fx');
-  const paint = () => { big.textContent = minsLabel(m); endB.textContent = clock(st + m);
+  const big = el.querySelector('.lz-big'), endB = el.querySelector('.lz-end'), ein = el.querySelector('.lz-tl label:not(.lz-st) input'), fx = el.querySelector('.lz-fx');
+  const sin = el.querySelector('.lz-st input'), stB = el.querySelector('.lz-stb');
+  const paint = () => { big.textContent = minsLabel(m); endB.textContent = clock(st + m); stB.textContent = clock(st); if (document.activeElement !== sin) sin.value = hm(st);
     if (document.activeElement !== ein) ein.value = hm(st + m);
     el.querySelectorAll('[data-k]').forEach(x => x.classList.toggle('on', picks[Number(x.dataset.k)][1] === m));
     const nx = day.blocks.slice(idx + 1).find(x => !x.done); let t = '';
@@ -13293,7 +13295,17 @@ function lengthPicker(b, from, len) {
   el.querySelectorAll('[data-k]').forEach(x => x.addEventListener('click', () => { m = picks[Number(x.dataset.k)][1]; paint(); }));
   const fromWheel = () => { if (!/^\d{2}:\d{2}/.test(ein.value)) return; let v = toMins(ein.value) - (st % 1440); if (v <= 0) v += 1440; m = clamp(v); paint(); };
   ein.addEventListener('change', fromWheel); ein.addEventListener('input', fromWheel);
-  el.querySelector('.lz-save').addEventListener('click', () => { if (b.done && m > (Number(b.mins) || 60)) { b.done = false; b.early = false; } b.mins = m; save(); close(); });
+  // a new start keeps the length: the end moves with it
+  const fromStart = () => { if (!/^\d{2}:\d{2}/.test(sin.value)) return; st = toMins(sin.value); paint(); };
+  sin.addEventListener('change', fromStart); sin.addEventListener('input', fromStart);
+  const applyStart = () => { if (st === st0) return;
+    if (running) { b.startAt = dayMs + st * 60000; return; }
+    if (idx <= 0) { day.start = hm(st); return; }
+    // later tasks follow the one before: stretch or shrink that one so this starts when you said
+    const bo = blocksOf(viewDay), pv = day.blocks[idx - 1], pf = bo[idx - 1] ? bo[idx - 1].from : null;
+    if (pf != null) { const nl = st - pf; if (nl >= 5) pv.mins = Math.round(nl); else { pv.mins = 5; } }
+  };
+  el.querySelector('.lz-save').addEventListener('click', () => { applyStart(); if (b.done && m > (Number(b.mins) || 60)) { b.done = false; b.early = false; } b.mins = m; save(); close(); });
   const sp = el.querySelector('.lz-stop'); if (sp) sp.addEventListener('click', () => { playStop(b); day.touched = true; save(); close(); });
   const rm = el.querySelector('.lz-rm');
   rm.addEventListener('click', () => {
@@ -13619,6 +13631,7 @@ function placeNowLine() {
   d.blocks.forEach((b, i) => { const len = Number(b.mins) || 60; span[i] = [at, at + len]; at += len; });
   const row = rows.find(rw => { const sp = span[Number(rw.dataset.i)]; return sp && nm >= sp[0] && nm < sp[1]; });
   const el = document.createElement('div'); el.className = 'now-line'; el.innerHTML = tag;
+  if (row) { row.parentNode.insertBefore(el, row); return; }
   if (row) { const sp = span[Number(row.dataset.i)]; row.style.setProperty('--tp', Math.max(2, Math.min(100, (nm - sp[0]) / (sp[1] - sp[0]) * 100)).toFixed(1) + '%'); el.classList.add('in'); el.style.top = Math.round((nm - sp[0]) / (sp[1] - sp[0]) * 100) + '%'; row.appendChild(el); return; }
   const next = rows.find(rw => { const sp = span[Number(rw.dataset.i)]; return sp && sp[0] > nm; });
   if (next) next.parentNode.insertBefore(el, next); else rows[rows.length - 1].after(el);
