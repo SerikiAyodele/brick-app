@@ -10676,7 +10676,7 @@ html:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:
     <button id="chat-clear" class="ch-clear" type="button" hidden>Start a new chat</button>
   </section>
 
-  <footer>Mr.O:06:43</footer>
+  <footer>Mr.O:06:44</footer>
 </div>
 
 <script>
@@ -13270,7 +13270,7 @@ function runSheet(b) {
     let v = d.getTime(); if (v > Date.now() + 60000) v -= 86400000; st = fix(v); paint(); };
   sin.addEventListener('change', wheel); sin.addEventListener('input', wheel);
   el.querySelector('.lz-save').addEventListener('click', () => { b.startAt = st; day.touched = true; save(); close(); });
-  el.querySelector('.lz-stop').addEventListener('click', () => { b.startAt = st; playStop(b); day.touched = true; save(); close(); });
+  el.querySelector('.lz-stop').addEventListener('click', () => { b.startAt = st; playStop(b); day.touched = true; playNext(b); save(); close(); });
   const rm = el.querySelector('.lz-rm');
   rm.addEventListener('click', () => { if (rm.dataset.sure !== '1') { rm.dataset.sure = '1'; rm.textContent = 'Tap again to remove'; return; }
     const at = day.blocks.indexOf(b); if (at >= 0) day.blocks.splice(at, 1); save(); clearInterval(tick); el.remove(); customFor = null; renderDay(); renderHabits(); });
@@ -13336,7 +13336,7 @@ function lengthPicker(b, from, len) {
     if (pf != null) { const nl = st - pf; if (nl >= 5) pv.mins = Math.round(nl); else { pv.mins = 5; } }
   };
   el.querySelector('.lz-save').addEventListener('click', () => { applyStart(); if (b.done && m > (Number(b.mins) || 60)) { b.done = false; b.early = false; } b.mins = m; save(); close(); });
-  const sp = el.querySelector('.lz-stop'); if (sp) sp.addEventListener('click', () => { playStop(b); day.touched = true; save(); close(); });
+  const sp = el.querySelector('.lz-stop'); if (sp) sp.addEventListener('click', () => { playStop(b); day.touched = true; playNext(b); save(); close(); });
   const rm = el.querySelector('.lz-rm');
   rm.addEventListener('click', () => {
     if (rm.dataset.sure !== '1') { rm.dataset.sure = '1'; rm.textContent = 'Tap again to remove'; return; }
@@ -13698,6 +13698,13 @@ function planBar() {
 { const _rd = renderDay; renderDay = function () { const r = _rd.apply(this, arguments); try { planBar(); } catch (e) {} try { playRows(); } catch (e) {} return r; }; }
 /* ---- play a task: ▶ starts it now, ■ ends it now. the real times are kept, nothing to add or take away ---- */
 function playStop(b) { b.endAt = Date.now(); b.done = true; b.doneAt = b.endAt; b.took = Math.max(1, Math.round((b.endAt - b.startAt) / 60000)); }
+// when you stop a task today, the next one starts on its own
+function playNext(b) {
+  if (viewDay !== planKey()) return; const d = state.days[viewDay]; if (!d || !d.blocks) return;
+  if (d.blocks.some(x => x.startAt && !x.done)) return;
+  const i = d.blocks.indexOf(b), nx = d.blocks.find((x, j) => j > i && !x.done && !x.startAt);
+  if (nx) { nx.startAt = Date.now(); d.touched = true; }
+}
 function playRows() {
   const d = state.days[viewDay], bl = document.getElementById('block-list'); if (!d || !d.blocks || !bl) return;
   const today = viewDay === planKey(), ago = ms => { const m = Math.max(0, Math.round((Date.now() - ms) / 60000)); return m < 60 ? m + 'm' : Math.floor(m / 60) + 'h ' + (m % 60) + 'm'; };
@@ -14061,8 +14068,10 @@ function renderDay() {
         hold = setTimeout(() => {
           hold = null; tick.classList.remove('holding'); tick._held = true;
           try { navigator.vibrate && navigator.vibrate(15); } catch {}
+          const wasRun = !!b.startAt && !b.done;
           b.mins = Math.max(5, nowMin - from);
           b.done = true; b.early = true;
+          if (wasRun) { try { if (!b.endAt) playStop(b); playNext(b); } catch (e) {} }
           if (h && !h.marks.includes(viewDay)) h.marks.push(viewDay);
           justTicked = i;
           const r0 = tick.getBoundingClientRect();
@@ -14102,9 +14111,11 @@ function renderDay() {
           }
         }
       } else {
+        const wasRunning = !!b.startAt;
         b.done = true;
         if (h && !h.marks.includes(viewDay)) h.marks.push(viewDay);
         justTicked = i;               // so the render can animate it
+        if (wasRunning) { try { if (!b.endAt) playStop(b); playNext(b); } catch (e) {} }
       }
 
       const r0 = tick.getBoundingClientRect();
