@@ -10429,6 +10429,9 @@ html:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:
 #addsheet .ab-sum { display: flex; align-items: center; justify-content: center; gap: 10px; }
 #addsheet .ab-sum label { display: block; }
 #addsheet .ab-sum input { width: auto; min-height: 44px; padding: 0 14px; font: 600 19px "Outfit", system-ui, sans-serif; color: var(--ink); background: color-mix(in srgb, var(--ink) 6%, var(--card)); border: 0; border-radius: 14px; cursor: pointer; }
+
+#addsheet .ab-at label { display: inline-flex; align-items: center; gap: 8px; }
+#addsheet .ab-at-in { width: auto; min-height: 34px; padding: 0 12px; font: 600 15px "Outfit", system-ui, sans-serif; color: var(--ink); background: color-mix(in srgb, var(--ink) 7%, var(--card)); border: 0; border-radius: 12px; cursor: pointer; }
 </style>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Courier+Prime:wght@400;700&display=swap">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Oswald:wght@500;600&display=swap">
@@ -10732,7 +10735,7 @@ html:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:
     <button id="chat-clear" class="ch-clear" type="button" hidden>Start a new chat</button>
   </section>
 
-  <footer>Mr.O:20:12</footer>
+  <footer>Mr.O:20:18</footer>
 </div>
 
 <script>
@@ -15359,6 +15362,7 @@ function addBlockSheet(preset, insertAt) {
   let pick = preset ? { label: preset } : null;
   const close = () => el.remove();
   // where the new block goes: a time you choose, the end of the day (default), or your usual time
+  let atPref = null;   // a start time chosen on the first step
   const abStart = () => pick.where === 'usual' && pick.sug ? pick.sug.at : pick.where === 'pick' && Number.isFinite(pick.at) ? (pick.at > endOfDay ? pick.at : slotFor(day.blocks, day.start, pick.at).at) : endOfDay;
   const add = mins => {
     const b = { label: pick.label, mins, done: false };
@@ -15414,10 +15418,11 @@ function addBlockSheet(preset, insertAt) {
       if (!rk) push({ t: 'Morning routine', e: '\u2600\uFE0F', sub: routineGet('am') ? 'routine' : 'make one', rt: 'am' });
       if (rk !== 'pm') push({ t: 'Evening routine', e: '\u{1F319}', sub: routineGet('pm') ? 'routine' : 'make one', rt: 'pm' });
       el._pool = pool;
-      html += '<h2>Add a task</h2><p class="ab-at">Starts at ' + clock(endOfDay) + '</p>' +
+      html += '<h2>Add a task</h2><p class="ab-at"><label>Starts at <input type="time" class="ab-at-in" step="60" value="' + hhmm(Number.isFinite(atPref) ? atPref : endOfDay) + '" aria-label="start time"></label></p>' +
         '<div class="abx"><input type="text" id="abx-in" maxlength="60" autocomplete="off" placeholder="What is it?" aria-label="block name"><button type="button" id="abx-go">Next</button></div>' +
         '<ul class="abx-list" id="abx-list"></ul>';
     } else {
+      if (Number.isFinite(atPref) && pick.where === undefined) { pick.where = 'pick'; pick.at = atPref; }
       const usual = usualLength(pick.label) || pick.mins || null;
       let opts = [5, 15, 30, 45, 60, 90, 120, 180];
       if (usual && !opts.includes(usual)) opts = [...opts, usual].sort((a, b) => a - b);
@@ -15458,6 +15463,8 @@ function addBlockSheet(preset, insertAt) {
       paintT();
       el.querySelector('.ab-add').addEventListener('click', () => add(cur)); }
     const bk = el.querySelector('.fp-back'); if (bk) bk.addEventListener('click', () => { if (pick) pick = null; else step = null; draw(); });
+    const ati = el.querySelector('.ab-at-in');
+    if (ati) ati.addEventListener('change', () => { if (!ati.value) return; const v = toMins(ati.value); atPref = v === endOfDay ? null : v; });
     const bx = el.querySelector('#abx-in');
     if (bx) {
       const list = el.querySelector('#abx-list'), P = el._pool || [];
