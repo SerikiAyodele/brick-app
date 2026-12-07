@@ -10899,7 +10899,7 @@ html:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:
     <button id="chat-clear" class="ch-clear" type="button" hidden>Start a new chat</button>
   </section>
 
-  <footer>Mr.O:20:59</footer>
+  <footer>Mr.O:21:03</footer>
 </div>
 
 <script>
@@ -13455,7 +13455,7 @@ function usualLength(label) {
   for (const k in state.days) {
     if (k === viewDay) continue;
     for (const x of (state.days[k].blocks || [])) {
-      if (String(x.label || '').trim().toLowerCase() === name) { const m = x.took ? Math.round(x.took / 5) * 5 : x.mins; count[m] = (count[m] || 0) + (x.took ? 2 : 1); }   // what it really took counts double
+      if (String(x.label || '').trim().toLowerCase() === name) { const ok = x.took && x.took >= 2 && x.took <= Math.max(3 * (Number(x.mins) || 60), 60), m = ok ? Math.round(x.took / 5) * 5 : x.mins; count[m] = (count[m] || 0) + (ok ? 2 : 1); }   // what it really took counts double
     }
   }
   const best = Object.entries(count).sort((a, b) => b[1] - a[1])[0];
@@ -13535,7 +13535,7 @@ function lengthPicker(b, from, len) {
   const day = dayFor(viewDay), idx = day.blocks.indexOf(b), name = (b.label || '').trim(), usual = usualLength(b.label);
   const today = viewDay === planKey(), dayMs = fromKey(viewDay).getTime();
   const running = today && b.startAt && !b.done;
-  const real = !running && b.startAt && b.endAt;   // done with real times: edit what really happened
+  const real = !running && realRun(b);   // done with real times: edit what really happened
   if (real) len = Math.max(1, Math.round((b.endAt - b.startAt) / 60000));
   let st = running || real ? Math.floor((b.startAt - dayMs) / 60000) : from;   // a running task counts from when you pressed play
   const st0 = st;
@@ -13547,7 +13547,7 @@ function lengthPicker(b, from, len) {
   const add = (t, v) => { v = clamp(v); if (v !== len && !picks.some(p => p[1] === v) && picks.length < 4) picks.push([t, v]); };
   if (running && nowM - st >= 5) { add('Until now', nowM - st); add('+15 from now', nowM - st + 15); }
   if (usual) add('Usual', usual);
-  { let last = null; for (let n = 1; n <= 30 && !last; n++) for (const x of ((state.days[shiftKey(viewDay, -n)] || {}).blocks || [])) if (x.took && (x.label || '').trim().toLowerCase() === name.toLowerCase()) last = x.took;
+  { let last = null; for (let n = 1; n <= 30 && !last; n++) for (const x of ((state.days[shiftKey(viewDay, -n)] || {}).blocks || [])) if (x.took && x.took <= Math.max(3 * (Number(x.mins) || 60), 60) && (x.label || '').trim().toLowerCase() === name.toLowerCase()) last = x.took;
     if (last) add('Last time', last); }
   { let at2 = from + len; for (let j = idx + 1; j < day.blocks.length; j++) { const x = day.blocks[j]; if (x.fixedAt) { add('Until ' + (x.label || 'next'), toMins(x.fixedAt) - st); break; } at2 += Number(x.mins) || 60; } }
   [30, 60, 90, 120].forEach(v => add('', v));
@@ -13953,6 +13953,8 @@ function planBar() {
 }
 { const _rd = renderDay; renderDay = function () { const r = _rd.apply(this, arguments); try { planBar(); } catch (e) {} try { playRows(); } catch (e) {} return r; }; }
 /* ---- play a task: ▶ starts it now, ■ ends it now. the real times are kept, nothing to add or take away ---- */
+// real times only count when the task actually ran: at least 2 minutes, and not in the future
+function realRun(b) { return !!(b && b.startAt && b.endAt && b.endAt - b.startAt >= 120000 && b.endAt <= Date.now() + 60000); }
 function playStop(b) { b.endAt = Date.now(); b.done = true; b.doneAt = b.endAt; b.took = Math.max(1, Math.round((b.endAt - b.startAt) / 60000)); }
 // when you stop a task today, the next one starts on its own
 function playNext(b) {
@@ -13978,8 +13980,8 @@ function playRows() {
     row.classList.remove('pl-run', 'pl-idle', 'pl-real', 'pl-done');
     if (b.done) { row.classList.add('pl-done');
       { const bo = blocksOf(viewDay)[i], mid = row.querySelector('.mid'); if (mid) { mid.querySelectorAll('.pl-when').forEach(x => x.remove()); const w = document.createElement('span'); w.className = 'pl-when';
-          plWhen(w, i, b.startAt && b.endAt ? clockOf(b.startAt) + ' \u2013 ' + clockOf(b.endAt) : bo ? clock(bo.from) + ' \u2013 ' + clock(bo.to) : '');
-          const bt = mid.querySelector('.btitle'); if (bt) { w.textContent = ' \u00b7 ' + w.textContent; bt.appendChild(w); } else mid.appendChild(w); } } if (b.startAt && b.endAt) { row.classList.add('pl-real'); setAt(clockOf(b.startAt), clockOf(b.endAt)); } return; }
+          plWhen(w, i, realRun(b) ? clockOf(b.startAt) + ' \u2013 ' + clockOf(b.endAt) : bo ? clock(bo.from) + ' \u2013 ' + clock(bo.to) : '');
+          const bt = mid.querySelector('.btitle'); if (bt) { w.textContent = ' \u00b7 ' + w.textContent; bt.appendChild(w); } else mid.appendChild(w); } } if (realRun(b)) { row.classList.add('pl-real'); setAt(clockOf(b.startAt), clockOf(b.endAt)); } return; }
     if (!today) {   // other days: no play, but the start and end still show under the name
       const bo = blocksOf(viewDay)[i], mid = row.querySelector('.mid'); if (bo && mid) { mid.querySelectorAll('.pl-when').forEach(x => x.remove()); const w = document.createElement('span'); w.className = 'pl-when'; plWhen(w, i, clock(bo.from) + ' \u2013 ' + clock(bo.to));
         const bt = mid.querySelector('.btitle'); if (bt) { w.textContent = ' \u00b7 ' + w.textContent; bt.appendChild(w); } else mid.appendChild(w); }
