@@ -10809,7 +10809,7 @@ html:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:
     <button id="chat-clear" class="ch-clear" type="button" hidden>Start a new chat</button>
   </section>
 
-  <footer>Mr.O:14:56</footer>
+  <footer>Mr.O:15:00</footer>
 </div>
 
 <script>
@@ -13445,7 +13445,9 @@ function lengthPicker(b, from, len) {
   const day = dayFor(viewDay), idx = day.blocks.indexOf(b), name = (b.label || '').trim(), usual = usualLength(b.label);
   const today = viewDay === planKey(), dayMs = fromKey(viewDay).getTime();
   const running = today && b.startAt && !b.done;
-  let st = running ? Math.floor((b.startAt - dayMs) / 60000) : from;   // a running task counts from when you pressed play
+  const real = !running && b.startAt && b.endAt;   // done with real times: edit what really happened
+  if (real) len = Math.max(1, Math.round((b.endAt - b.startAt) / 60000));
+  let st = running || real ? Math.floor((b.startAt - dayMs) / 60000) : from;   // a running task counts from when you pressed play
   const st0 = st;
   const nowM = today ? Math.round((Date.now() - dayMs) / 60000) : null;
   let m = len;
@@ -13463,7 +13465,7 @@ function lengthPicker(b, from, len) {
   el.innerHTML = '<div class="w3-back"></div><div class="w3-sheet lz-s" role="dialog" aria-modal="true" aria-label="How long"><span class="w3-grab"></span>' +
     '<p class="lz-name">' + esc(blockEmoji(b)) + ' ' + esc(name || 'This task') + (running ? ' <em>running</em>' : '') + '</p>' +
     '<div class="lz-dial"><button type="button" class="lz-pm" data-d="-5" aria-label="5 minutes less">−</button><b class="lz-big"></b><button type="button" class="lz-pm" data-d="5" aria-label="5 minutes more">+</button></div>' +
-    '<div class="lz-tl"><label class="lz-st"><small>' + (running ? 'started' : 'starts') + '</small><b class="lz-stb">' + clock(st) + '</b><input type="time" step="300" aria-label="starts at, tap to pick"></label><i></i><label><small>ends</small><b class="lz-end"></b><input type="time" step="300" aria-label="ends at, tap to pick"></label></div>' +
+    '<div class="lz-tl"><label class="lz-st"><small>' + (running || real ? 'started' : 'starts') + '</small><b class="lz-stb">' + clock(st) + '</b><input type="time" step="300" aria-label="starts at, tap to pick"></label><i></i><label><small>' + (real ? 'ended' : 'ends') + '</small><b class="lz-end"></b><input type="time" step="300" aria-label="ends at, tap to pick"></label></div>' +
     '<p class="lz-fx"></p>' +
     '<div class="lz-picks">' + picks.map(([t, v], k) => '<button type="button" data-k="' + k + '"><b>' + minsLabel(v) + '</b>' + (t ? '<small>' + esc(t) + '</small>' : '') + '</button>').join('') + '</div>' +
     '<div class="lz-acts">' + (running ? '<button type="button" class="lz-stop"><i></i>Stop now</button>' : '') + '<button type="button" class="lz-save">Save</button></div><button type="button" class="lz-rm">Remove task</button></div>';
@@ -13492,7 +13494,7 @@ function lengthPicker(b, from, len) {
     const bo = blocksOf(viewDay), pv = day.blocks[idx - 1], pf = bo[idx - 1] ? bo[idx - 1].from : null;
     if (pf != null) { const nl = st - pf; if (nl >= 5) pv.mins = Math.round(nl); else { pv.mins = 5; } }
   };
-  el.querySelector('.lz-save').addEventListener('click', () => { applyStart(); if (b.done && m > (Number(b.mins) || 60)) { b.done = false; b.early = false; } b.mins = m; save(); close(); });
+  el.querySelector('.lz-save').addEventListener('click', () => { if (real) { b.startAt = dayMs + st * 60000; b.endAt = b.doneAt = b.startAt + m * 60000; b.took = m; b.mins = m; day.touched = true; save(); close(); return; } applyStart(); if (b.done && m > (Number(b.mins) || 60)) { b.done = false; b.early = false; } b.mins = m; save(); close(); });
   const sp = el.querySelector('.lz-stop'); if (sp) sp.addEventListener('click', () => { playStop(b); day.touched = true; playNext(b); save(); close(); });
   const rm = el.querySelector('.lz-rm');
   rm.addEventListener('click', () => {
