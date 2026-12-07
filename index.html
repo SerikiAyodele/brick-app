@@ -14012,6 +14012,7 @@ function playRows() {
       btn.setAttribute('aria-label', 'start ' + (b.label || 'task') + ' now'); btn.innerHTML = '<svg viewBox="0 0 24 24" width="14" height="14"><path d="M8 5.5v13l10.5-6.5z" fill="currentColor"/></svg>';
       btn.addEventListener('click', e => { e.stopPropagation(); d.blocks.forEach(x => { if (x !== b && x.startAt && !x.done) playStop(x); }); { const bo = blocksOf(viewDay)[i], plan = bo ? fromKey(viewDay).getTime() + bo.from * 60000 : Date.now(); b.startAt = Math.min(Date.now(), plan); } d.touched = true; save(); renderDay(); });
     }
+    if (b.startAt) return;   // running card: no stop ring, tap the time to change it
     const bin = row.querySelector('.bin'); if (bin) row.insertBefore(btn, bin); else row.appendChild(btn);
   });
 }
