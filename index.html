@@ -10880,7 +10880,7 @@ html:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:
     <button id="chat-clear" class="ch-clear" type="button" hidden>Start a new chat</button>
   </section>
 
-  <footer>Mr.O:15:55</footer>
+  <footer>Mr.O:16:11</footer>
 </div>
 
 <script>
@@ -13472,7 +13472,7 @@ function runSheet(b) {
     '<button type="button" class="lz-save lz-end">Stop now</button><button type="button" class="lz-rm">Remove task</button></div>';
   const dh = el.querySelector('.lz-dh'), dm = el.querySelector('.lz-dm'), big = el.querySelector('.lz-big'), sb = el.querySelector('.lz-st'), sin = el.querySelector('.lz-sl input'), fx = el.querySelector('.lz-fx'),
     eb = el.querySelector('.lz-en'), ein = el.querySelector('.lz-un input'), go = el.querySelector('.lz-end');
-  const keep = () => { if (b.startAt !== st) { b.startAt = st; day.touched = true; save(); } };
+  const keep = () => { if (b.startAt !== st) { b.startAt = st; meetPrev(day, b, st); day.touched = true; save(); } };
   const paint = () => { const rm0 = Math.max(0, Math.floor((endT() - st) / 60000));
     if (document.activeElement !== dh) dh.value = String(Math.min(23, Math.floor(rm0 / 60))); if (document.activeElement !== dm) dm.value = String(rm0 % 60); sb.textContent = ck(st);
     el.querySelectorAll('[data-p]').forEach(x => x.classList.toggle('on', Math.abs(base + Number(x.dataset.p) * 60000 - st) < 60000));
@@ -13498,7 +13498,7 @@ function runSheet(b) {
   sin.addEventListener('change', wheel); sin.addEventListener('input', wheel);
   const ewheel = () => { if (!/^\d{2}:\d{2}/.test(ein.value)) return; const v = toMs(ein.value); en = v >= Date.now() - 60000 || v <= st ? null : v; paint(); };   // a time still ahead, or before it started, means now
   ein.addEventListener('change', ewheel); ein.addEventListener('input', ewheel);
-  go.addEventListener('click', () => { b.startAt = st; playStop(b); if (en) { b.endAt = b.doneAt = en; b.took = Math.max(1, Math.round((en - st) / 60000)); } day.touched = true; playNext(b); save(); close(); });
+  go.addEventListener('click', () => { b.startAt = st; meetPrev(day, b, st); playStop(b); if (en) { b.endAt = b.doneAt = en; b.took = Math.max(1, Math.round((en - st) / 60000)); } day.touched = true; playNext(b); save(); close(); });
   const rm = el.querySelector('.lz-rm');
   rm.addEventListener('click', () => { if (rm.dataset.sure !== '1') { rm.dataset.sure = '1'; rm.textContent = 'Tap again to remove'; return; }
     const at = day.blocks.indexOf(b); if (at >= 0) day.blocks.splice(at, 1); save(); clearInterval(tick); el.remove(); customFor = null; renderDay(); renderHabits(); });
@@ -13559,13 +13559,13 @@ function lengthPicker(b, from, len) {
   const fromStart = () => { if (!/^\d{2}:\d{2}/.test(sin.value)) return; st = toMins(sin.value); paint(); };
   sin.addEventListener('change', fromStart); sin.addEventListener('input', fromStart);
   const applyStart = () => { if (st === st0) return;
-    if (running) { b.startAt = dayMs + st * 60000; return; }
+    if (running) { b.startAt = dayMs + st * 60000; meetPrev(day, b, b.startAt); return; }
     if (idx <= 0) { day.start = hm(st); return; }
     // later tasks follow the one before: stretch or shrink that one so this starts when you said
     const bo = blocksOf(viewDay), pv = day.blocks[idx - 1], pf = bo[idx - 1] ? bo[idx - 1].from : null;
     if (pf != null) { const nl = st - pf; if (nl >= 5) pv.mins = Math.round(nl); else { pv.mins = 5; } }
   };
-  el.querySelector('.lz-save').addEventListener('click', () => { if (real) { b.startAt = dayMs + st * 60000; b.endAt = b.doneAt = b.startAt + m * 60000; b.took = m; b.mins = m; day.touched = true; save(); close(); return; } applyStart(); if (b.done && m > (Number(b.mins) || 60)) { b.done = false; b.early = false; } b.mins = m; save(); close(); });
+  el.querySelector('.lz-save').addEventListener('click', () => { if (real) { b.startAt = dayMs + st * 60000; meetPrev(day, b, b.startAt); b.endAt = b.doneAt = b.startAt + m * 60000; b.took = m; b.mins = m; day.touched = true; save(); close(); return; } applyStart(); if (b.done && m > (Number(b.mins) || 60)) { b.done = false; b.early = false; } b.mins = m; save(); close(); });
   const sp = el.querySelector('.lz-stop'); if (sp) sp.addEventListener('click', () => { playStop(b); day.touched = true; playNext(b); save(); close(); });
   const rm = el.querySelector('.lz-rm');
   rm.addEventListener('click', () => {
@@ -13940,7 +13940,7 @@ function playNext(b) {
   if (viewDay !== planKey()) return; const d = state.days[viewDay]; if (!d || !d.blocks) return;
   if (d.blocks.some(x => x.startAt && !x.done)) return;
   const i = d.blocks.indexOf(b), nx = d.blocks.find((x, j) => j > i && !x.done && !x.startAt);
-  if (nx) { nx.startAt = Date.now(); d.touched = true; }
+  if (nx) { nx.startAt = b.endAt || Date.now(); d.touched = true; }
 }
 // the start and end under a task's name: tap them to change either
 function plWhen(w, i, txt) { txt = txt.replace(/^(\d+:\d+)(am|pm) \u2013 (\d+:\d+)\2$/, '$1\u2013$3$2'); w.textContent = txt; w.setAttribute('role', 'button'); w.setAttribute('aria-label', 'times ' + txt + ', tap to change');
@@ -13982,7 +13982,7 @@ function playRows() {
       { const nx = d.blocks.findIndex(x => !x.done && !x.startAt); if (nx !== i || d.blocks.some(x => x.startAt && !x.done)) row.classList.add('pl-later'); }
       { const hw = row.querySelector('.how.live'); if (hw) { hw.classList.remove('live', 'over'); delete hw.dataset.end; hw.textContent = minsLabel(Number(b.mins) || 60); } }
       btn.setAttribute('aria-label', 'start ' + (b.label || 'task') + ' now'); btn.innerHTML = '<svg viewBox="0 0 24 24" width="14" height="14"><path d="M8 5.5v13l10.5-6.5z" fill="currentColor"/></svg>';
-      btn.addEventListener('click', e => { e.stopPropagation(); d.blocks.forEach(x => { if (x !== b && x.startAt && !x.done) playStop(x); }); { const bo = blocksOf(viewDay)[i], plan = bo ? fromKey(viewDay).getTime() + bo.from * 60000 : Date.now(); b.startAt = Math.min(Date.now(), plan); } d.touched = true; save(); renderDay(); });
+      btn.addEventListener('click', e => { e.stopPropagation(); d.blocks.forEach(x => { if (x !== b && x.startAt && !x.done) playStop(x); }); { const bo = blocksOf(viewDay)[i], plan = bo ? fromKey(viewDay).getTime() + bo.from * 60000 : Date.now(), pv = d.blocks[i - 1]; b.startAt = pv && pv.done && pv.endAt ? pv.endAt : Math.min(Date.now(), plan); } d.touched = true; save(); renderDay(); });
     }
     const bin = row.querySelector('.bin'); if (bin) row.insertBefore(btn, bin); else row.appendChild(btn);
   });
@@ -14150,7 +14150,23 @@ function renderPlanWeek() {
   }).join('');
   box.querySelectorAll('[data-k]').forEach(b => b.addEventListener('click', () => { if (b.dataset.k === viewDay) return; viewDay = b.dataset.k; sortingDay = false; renderDay(); }));
 }   // the extra plan tools, folded away until asked for
+// tasks run back to back: each one starts where the one before really ended
+function realignDay(k) {
+  const d = state.days[k]; if (!d || !d.blocks || !d.blocks.length) return false;
+  const t0 = fromKey(k).getTime(), mOf = ms => Math.round((ms - t0) / 60000); let ch = false;
+  d.blocks.forEach((b, i) => { const pv = d.blocks[i - 1];
+    if (b.startAt && pv && pv.done && pv.endAt && b.startAt !== pv.endAt) {
+      const dur = b.endAt ? b.endAt - b.startAt : null; b.startAt = pv.endAt;
+      if (dur != null) { b.endAt = b.startAt + dur; if (b.doneAt) b.doneAt = b.endAt; } ch = true; }
+    if (b.done && b.startAt && b.endAt) { const m = Math.max(1, Math.round((b.endAt - b.startAt) / 60000)); if (b.mins !== m || b.took !== m) { if (b.planMins == null) b.planMins = Number(b.mins) || 60; b.mins = m; b.took = m; ch = true; } } });
+  const f = d.blocks[0]; if (f.startAt) { const s = hhmm(((mOf(f.startAt) % 1440) + 1440) % 1440); if (d.start !== s) { d.start = s; ch = true; } }
+  return ch;
+}
+// moving when a task started also moves when the one before it ended, so they still meet
+function meetPrev(d, b, at) { const i = d.blocks.indexOf(b), pv = d.blocks[i - 1];
+  if (pv && pv.done && pv.endAt && pv.startAt) { pv.endAt = Math.max(pv.startAt + 60000, at); if (pv.doneAt) pv.doneAt = pv.endAt; } }
 function renderDay() {
+  try { if (realignDay(viewDay)) save(); } catch (e) { console.error(e); }
   try { renderDayPick(); } catch (e) { console.error(e); }
   { // keep the start in step with where the day before ended, until you tick something
     const d0 = state.days[viewDay], pe = d0 && !d0.startSet && !d0.blocks.some(b => b.done) ? prevDayEnd(viewDay) : null;
@@ -14352,7 +14368,7 @@ function renderDay() {
         const resume = viewDay === tk && !!b.startAt;
         for (let j = i; j < day.blocks.length; j++) {
           const bl = day.blocks[j];
-          if (resume) { if (j === i) { delete bl.endAt; delete bl.took; delete bl.doneAt; } else if (bl.startAt) { delete bl.startAt; delete bl.endAt; delete bl.took; delete bl.doneAt; } }
+          if (resume) { if (j === i) { delete bl.endAt; delete bl.took; delete bl.doneAt; if (bl.planMins) { bl.mins = bl.planMins; delete bl.planMins; } } else if (bl.startAt) { delete bl.startAt; delete bl.endAt; delete bl.took; delete bl.doneAt; } }
           if (!bl.done) continue;
           bl.done = false;
           const hj = habitNamed(bl.label);
