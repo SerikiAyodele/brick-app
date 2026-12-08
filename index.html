@@ -11143,7 +11143,7 @@ html:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:
     <button id="chat-clear" class="ch-clear" type="button" hidden>Start a new chat</button>
   </section>
 
-  <footer>Mr.O:14:03</footer>
+  <footer>Mr.O:15:26</footer>
 </div>
 
 <script>
@@ -14217,9 +14217,10 @@ function askOver(b, real, ex) {
   const el = document.createElement('div'); el.id = 'overask';
   el.innerHTML = '<div class="oa-card" role="dialog" aria-modal="true"><p class="oa-k">' + esc(blockEmoji(b)) + ' ' + esc((b.label || 'Task').trim()) + '</p>' +
     '<p class="oa-q">You spent <b>' + minsLabel(ex) + '</b> extra.<br>Add it to the task?</p><small>' + minsLabel(Number(b.mins) || 60) + ' planned · ' + minsLabel(real) + ' taken</small>' +
-    '<div class="oa-b"><button type="button" data-v="0">No</button><button type="button" data-v="1">Yes, make it ' + minsLabel(real) + '</button></div></div>';
+    '<div class="oa-b"><button type="button" data-v="0">No, keep ' + minsLabel(Number(b.mins) || 60) + '</button><button type="button" data-v="1">Yes, make it ' + minsLabel(real) + '</button></div></div>';
   el.addEventListener('click', e => { const v = e.target.closest('[data-v]'); if (!v && e.target !== el) return;
-    if (v && v.dataset.v === '1') { b.mins = real; delete b.keepPlan; } else b.keepPlan = true;
+    if (v && v.dataset.v === '1') { b.mins = real; delete b.plan0; } else { b.plan0 = Number(b.mins) || 60; b.mins = real; }   // no: the task keeps its planned length on the card, the plan after it moves to where you really finished
+    delete b.keepPlan;
     const d = dayFor(viewDay); d.touched = true; save(); el.remove(); renderDay(); });
   document.body.appendChild(el);
 }
@@ -14261,7 +14262,7 @@ function playRows() {
       { const bo = blocksOf(viewDay)[i], mid = row.querySelector('.mid'); if (mid) { mid.querySelectorAll('.pl-when').forEach(x => x.remove()); const w = document.createElement('span'); w.className = 'pl-when';
           plWhen(w, i, realRun(b) ? clockOf(b.startAt) + ' \u2013 ' + clockOf(b.endAt) : bo ? clock(bo.from) + ' \u2013 ' + clock(bo.to) : '');
           const bt = mid.querySelector('.btitle'); if (bt) { w.textContent = ' \u00b7 ' + w.textContent; bt.appendChild(w); } else mid.appendChild(w); } } if (realRun(b)) { row.classList.add('pl-real'); setAt(clockOf(b.startAt), clockOf(b.endAt)); }
-      { const hw = row.querySelector('.how'), pl = Number(b.mins) || 60, rl = realRun(b) ? Math.round((b.endAt - b.startAt) / 60000) : 0;   // the extra time, said plainly
+      { const hw = row.querySelector('.how'), pl = Number(b.plan0 || b.mins) || 60, rl = realRun(b) ? Math.round((b.endAt - b.startAt) / 60000) : 0;   // the extra time, said plainly
         if (hw && rl - pl >= 1 && !b.keepPlan) hw.innerHTML = minsLabel(pl) + '<small class="how-over" style="color:#e08a66;-webkit-text-fill-color:#e08a66">+' + minsLabel(rl - pl) + '</small>'; }
       return; }
     if (!today) {   // other days: no play, but the start and end still show under the name
@@ -14658,6 +14659,7 @@ function renderDay() {
         const resume = viewDay === tk && !!b.startAt;
         for (let j = i; j < day.blocks.length; j++) {
           const bl = day.blocks[j];
+          if (bl.plan0) { bl.mins = bl.plan0; delete bl.plan0; }
           if (resume) { if (j === i) { delete bl.endAt; delete bl.took; delete bl.doneAt; } else if (bl.startAt) { delete bl.startAt; delete bl.endAt; delete bl.took; delete bl.doneAt; } }
           if (!bl.done) continue;
           bl.done = false;
