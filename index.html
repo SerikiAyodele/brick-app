@@ -11218,7 +11218,7 @@ html:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:
     <button id="chat-clear" class="ch-clear" type="button" hidden>Start a new chat</button>
   </section>
 
-  <footer>Mr.O:19:16</footer>
+  <footer>Mr.O:19:46</footer>
 </div>
 
 <script>
@@ -14565,7 +14565,6 @@ function renderPlanWeek() {
   box.querySelectorAll('[data-k]').forEach(b => b.addEventListener('click', () => { if (b.dataset.k === viewDay) return; viewDay = b.dataset.k; sortingDay = false; renderDay(); }));
 }   // the extra plan tools, folded away until asked for
 function renderDay() {
-  { const fa = document.activeElement; if (fa && fa.closest && fa.closest('.ds-pill')) return; }   // the day-start wheel is open: wait until it closes
   { // the back-to-back change set some lengths to what really happened: put the planned lengths back
     const d0 = state.days[viewDay]; if (d0 && d0.blocks && d0.blocks.some(b => b.planMins != null)) { d0.blocks.forEach(b => { if (b.planMins != null) { b.mins = b.planMins; delete b.planMins; } }); save(); } }
   try { renderDayPick(); } catch (e) { console.error(e); }
@@ -14963,7 +14962,7 @@ function renderDay() {
     dsi.addEventListener('input', () => { if (/^\d{2}:\d{2}/.test(dsi.value)) ds.querySelector('b').textContent = clock(toMins(dsi.value.slice(0, 5))); });   // just the label while the wheel turns
     dsi.addEventListener('change', () => { if (document.activeElement !== dsi) dsi.dispatchEvent(new Event('commit')); else ds.querySelector('b').textContent = /^\d{2}:\d{2}/.test(dsi.value) ? clock(toMins(dsi.value.slice(0, 5))) : ds.querySelector('b').textContent; });
     dsi.addEventListener('blur', () => dsi.dispatchEvent(new Event('commit')));   // apply only when you tap done
-    dsi.addEventListener('commit', e => { const v = dsi.value; if (!/^\d{2}:\d{2}/.test(v) || v.slice(0, 5) === hhmm(sm)) return;
+    dsi.addEventListener('commit', e => { const v = dsi.value; try { dsi.blur(); } catch (x) {} if (!/^\d{2}:\d{2}/.test(v) || v.slice(0, 5) === hhmm(sm)) return;
       const nm = toMins(v.slice(0, 5)); day.start = hhmm(nm); day.startSet = true; day.touched = true;
       const f = day.blocks[0];
       if (f && f.startAt && !f.done) { const t = fromKey(viewDay); t.setHours(0, 0, 0, 0); f.startAt = t.getTime() + nm * 60000; }   // a running first task starts then too
