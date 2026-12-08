@@ -11204,7 +11204,7 @@ html body #view-day #rate-card em{font-style:normal;font-size:22px;opacity:.5}
     <button id="chat-clear" class="ch-clear" type="button" hidden>Start a new chat</button>
   </section>
 
-  <footer>Mr.O:15:35</footer>
+  <footer>Mr.O:15:39</footer>
 </div>
 
 <script>
@@ -14333,7 +14333,8 @@ function playRows() {
           plWhen(w, i, realRun(b) ? clockOf(b.startAt) + ' \u2013 ' + clockOf(b.endAt) : bo ? clock(bo.from) + ' \u2013 ' + clock(bo.to) : '');
           const bt = mid.querySelector('.btitle'); if (bt) { w.textContent = ' \u00b7 ' + w.textContent; bt.appendChild(w); } else mid.appendChild(w); } } if (realRun(b)) { row.classList.add('pl-real'); setAt(clockOf(b.startAt), clockOf(b.endAt)); }
       { const hw = row.querySelector('.how'), pl = Number(b.plan0 || b.mins) || 60, rl = realRun(b) ? Math.round((b.endAt - b.startAt) / 60000) : 0;   // the extra time, said plainly
-        if (hw && rl - pl >= 1 && !b.keepPlan) hw.innerHTML = minsLabel(pl) + '<small class="how-over" style="color:#e08a66;-webkit-text-fill-color:#e08a66">+' + minsLabel(rl - pl) + '</small>'; }
+        if (hw && rl - pl >= 1 && !b.keepPlan) hw.innerHTML = minsLabel(pl) + '<small class="how-over" style="color:#e08a66;-webkit-text-fill-color:#e08a66">+' + minsLabel(rl - pl) + '</small>';
+        else if (hw && b.plan0 && rl && pl - rl >= 1) hw.innerHTML = minsLabel(pl) + '<small class="how-over" style="color:#9fc7a9;-webkit-text-fill-color:#9fc7a9">\u2212' + minsLabel(pl - rl) + '</small>'; }
       return; }
     if (!today) {   // other days: no play, but the start and end still show under the name
       const bo = blocksOf(viewDay)[i], mid = row.querySelector('.mid'); if (bo && mid) { mid.querySelectorAll('.pl-when').forEach(x => x.remove()); const w = document.createElement('span'); w.className = 'pl-when'; plWhen(w, i, clock(bo.from) + ' \u2013 ' + clock(bo.to));
@@ -14666,7 +14667,7 @@ function renderDay() {
     // future days are all too early; past days are fine (catching up).
     const tk = planKey();
     const nowMin = planMin(viewDay);
-    const early = !b.done && (viewDay > tk || (viewDay === tk && nowMin < from + len));
+    const early = !b.done && !(viewDay === tk && b.startAt) && (viewDay > tk || (viewDay === tk && nowMin < from + len));   // a task that is running can be ticked any time: it ends now
     if (early && !locked) row.classList.add('early');
 
     if (!sortingDay) {
@@ -14748,6 +14749,8 @@ function renderDay() {
         if (h && !h.marks.includes(viewDay)) h.marks.push(viewDay);
         justTicked = i;               // so the render can animate it
         if (wasRunning) { try { if (!b.endAt) playStop(b); playNext(b); } catch (e) {} }
+        // finished before its time: it keeps its planned length on the card, the plan after it moves up to now
+        if (wasRunning && b.endAt) { const real = Math.max(1, Math.round((b.endAt - b.startAt) / 60000)), pm = Number(b.mins) || 60; if (real < pm) { b.plan0 = pm; b.mins = real; b.early = true; } }
       }
 
       const r0 = tick.getBoundingClientRect();
