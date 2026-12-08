@@ -22605,7 +22605,7 @@ function hm2Fit() {
   const top = t.getBoundingClientRect().top; if (top > 0) b.style.height = Math.round(top) + 'px';
   // fit: show the tasks of today that fit, then hand any space left to the cards so nothing sits empty
   const g = b.querySelector('.h2-grid'), td = b.querySelector('.h2-td'), q = b.querySelector('.h2-q'); if (!g || !q) return;
-  const base = [128, 120], setRows = r => g.style.setProperty('grid-template-rows', r.map(x => 'minmax(' + Math.round(Math.min(x, 138)) + 'px, auto)').join(' '), 'important');
+  const base = [128, 120], setRows = r => g.style.setProperty('grid-template-rows', r.map(x => 'minmax(' + Math.round(Math.min(x, 230)) + 'px, auto)').join(' '), 'important');
   setRows(base); g.style.removeProperty('gap'); [g, ...b.querySelectorAll('.h2-gl'), q].forEach(x => x.style.removeProperty('margin-top'));
   if (td) { td.style.removeProperty('display'); td.style.removeProperty('flex'); td.querySelectorAll('.h2-ti').forEach(x => { x.style.display = ''; });
     const r = td.getBoundingClientRect(); let shown = 0;
