@@ -11210,7 +11210,7 @@ html:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:
     <button id="chat-clear" class="ch-clear" type="button" hidden>Start a new chat</button>
   </section>
 
-  <footer>Mr.O:16:47</footer>
+  <footer>Mr.O:16:52</footer>
 </div>
 
 <script>
@@ -14411,7 +14411,7 @@ function npUpdate() {
 function runClock(st) { const t = Math.max(0, Math.floor((Date.now() - st) / 1000)), h = Math.floor(t / 3600), m = Math.floor(t / 60) % 60, sc = t % 60, p = n => String(n).padStart(2, '0');
   return h ? h + ':' + p(m) + ':' + p(sc) : m + ':' + p(sc); }
 function runPaint(s) { const st = Number(s.dataset.run), pl = Number(s.dataset.runplan) || 0, over = pl && Date.now() - st > pl;   // past the plan: count the extra, with a +
-  s.textContent = over ? '+' + runClock(st + pl) : pl ? '\u2212' + runClock(2 * Date.now() - (st + pl)) : runClock(st); s.classList.toggle('rk-over-t', !!over); }   // − the time left, counting down; + the time over
+  s.textContent = over ? '+' + runClock(st + pl) + ' over' : pl ? runClock(2 * Date.now() - (st + pl)) + ' left' : runClock(st); s.classList.toggle('rk-over-t', !!over); }   // − the time left, counting down; + the time over
 setInterval(() => { if (document.hidden || document.body.dataset.view !== 'day' || viewDay !== planKey() || document.getElementById('lensheet')) return; const d = state.days[viewDay], r = d && d.blocks && d.blocks.find(x => x.startAt && !x.done);
   if (r && Date.now() - r.startAt > (Number(r.mins) || 60) * 60000) try { playRows(); } catch (e) {} }, 60000);   // running over: the times below keep sliding
 setInterval(() => { document.querySelectorAll('[data-run]').forEach(runPaint);
