@@ -11204,7 +11204,7 @@ html body #view-day #rate-card em{font-style:normal;font-size:22px;opacity:.5}
     <button id="chat-clear" class="ch-clear" type="button" hidden>Start a new chat</button>
   </section>
 
-  <footer>Mr.O:15:53</footer>
+  <footer>Mr.O:16:07</footer>
 </div>
 
 <script>
@@ -13898,7 +13898,11 @@ function lengthPicker(b, from, len) {
     if (k < 0) { day.blocks.unshift(b); day.start = hm(st); day.startSet = true; return; }
     day.blocks[k].mins = Math.round(st - ao[k].from); day.blocks.splice(k + 1, 0, b);
   };
-  el.querySelector('.lz-save').addEventListener('click', () => { if (real) { b.startAt = dayMs + st * 60000; b.endAt = b.doneAt = b.startAt + m * 60000; b.took = m; b.mins = m; day.touched = true; save(); close(); return; } applyStart(); if (b.done && m > (Number(b.mins) || 60)) { b.done = false; b.early = false; } b.mins = m; save(); close(); });
+  el.querySelector('.lz-save').addEventListener('click', () => { if (real) { const oldEnd = b.endAt; b.startAt = dayMs + st * 60000; b.endAt = b.doneAt = b.startAt + m * 60000; b.took = m; b.mins = m; delete b.plan0;
+      // back to back: the next task starts where this one now ends; a running one still ends when planned, a finished one keeps its end
+      const nx = day.blocks[idx + 1], dlt = b.endAt - oldEnd;
+      if (nx && nx.startAt && dlt) { nx.startAt = b.endAt; if (nx.done && nx.endAt) { nx.took = Math.max(1, Math.round((nx.endAt - nx.startAt) / 60000)); nx.mins = nx.took; } else if (!nx.done) { const nm = Number(nx.mins) || 60; nx.mins = Math.max(1, Math.round(nm - dlt / 60000)); } }
+      day.touched = true; save(); close(); return; } applyStart(); if (b.done && m > (Number(b.mins) || 60)) { b.done = false; b.early = false; } b.mins = m; save(); close(); });
   const sp = el.querySelector('.lz-stop'); if (sp) sp.addEventListener('click', () => { playStop(b); day.touched = true; playNext(b); save(); close(); });
   const rm = el.querySelector('.lz-rm');
   rm.addEventListener('click', () => {
@@ -14280,7 +14284,9 @@ function askOver(b, real, ex) {
     '<p class="oa-q">You spent <b>' + minsLabel(ex) + '</b> extra.<br>Add it to the task?</p><small>' + minsLabel(Number(b.mins) || 60) + ' planned · ' + minsLabel(real) + ' taken</small>' +
     '<div class="oa-b"><button type="button" data-v="0">No, keep ' + minsLabel(Number(b.mins) || 60) + '</button><button type="button" data-v="1">Yes, make it ' + minsLabel(real) + '</button></div></div>';
   el.addEventListener('click', e => { const v = e.target.closest('[data-v]'); if (!v && e.target !== el) return;
-    if (v && v.dataset.v === '1') { b.mins = real; delete b.plan0; }
+    if (v && v.dataset.v === '1') { b.mins = real; delete b.plan0;
+      const d1 = dayFor(viewDay), nx1 = d1.blocks.find(x => x !== b && x.startAt && !x.done && Math.abs(x.startAt - b.endAt) < 5 * 60000);
+      if (nx1) { const m1 = Number(nx1.mins) || 60; nx1.plan0 = nx1.plan0 || m1; nx1.mins = Math.max(1, m1 - ex); } }   // yes: the next task does not start from the beginning, it still ends when it was going to
     else {   // no: the task ended on time, the extra was spent on the next one, so the next one's clock starts from there
       const d0 = dayFor(viewDay), pm = Number(b.mins) || 60, oldEnd = b.endAt, end = b.startAt + pm * 60000;
       b.endAt = b.doneAt = end; b.took = pm; delete b.plan0;
@@ -14309,7 +14315,7 @@ function autoRun() {
   if (!bo) return false;
   // it starts when the last one really ended, if that was later than planned (a task that ran over pushes this one back)
   const lastEnd = Math.max(0, ...d.blocks.filter(x => x.done && x.endAt && x.endAt <= Date.now()).map(x => x.endAt));
-  d.blocks[bo.i].startAt = Math.max(fromKey(k).getTime() + bo.from * 60000, lastEnd); d.touched = true; return true; }
+  d.blocks[bo.i].startAt = lastEnd || fromKey(k).getTime() + bo.from * 60000; d.touched = true; return true; }   // back to back: no gaps
 setInterval(() => { if (document.hidden || document.getElementById('lensheet') || viewDay !== planKey()) return; const d = state.days[planKey()]; if (!d || !d.blocks || d.blocks.some(x => x.startAt && !x.done)) return;
   const nowM = (Date.now() - fromKey(planKey()).getTime()) / 60000; if (blocksOf(planKey()).some(x => !d.blocks[x.i].done && x.from <= nowM && nowM < x.to)) renderDay(); }, 30000);
 // the start and end under a task's name: tap them to change either
