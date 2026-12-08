@@ -11204,7 +11204,7 @@ html body #view-day #rate-card em{font-style:normal;font-size:22px;opacity:.5}
     <button id="chat-clear" class="ch-clear" type="button" hidden>Start a new chat</button>
   </section>
 
-  <footer>Mr.O:15:43</footer>
+  <footer>Mr.O:15:46</footer>
 </div>
 
 <script>
@@ -14394,7 +14394,7 @@ function npUpdate() {
 function runClock(st) { const t = Math.max(0, Math.floor((Date.now() - st) / 1000)), h = Math.floor(t / 3600), m = Math.floor(t / 60) % 60, sc = t % 60, p = n => String(n).padStart(2, '0');
   return h ? h + ':' + p(m) + ':' + p(sc) : m + ':' + p(sc); }
 function runPaint(s) { const st = Number(s.dataset.run), pl = Number(s.dataset.runplan) || 0, over = pl && Date.now() - st > pl;   // past the plan: count the extra, with a +
-  s.textContent = over ? '+' + runClock(st + pl) : runClock(st); s.classList.toggle('rk-over-t', !!over); }
+  s.textContent = over ? '+' + runClock(st + pl) : pl ? '\u2212' + runClock(2 * Date.now() - (st + pl)) : runClock(st); s.classList.toggle('rk-over-t', !!over); }   // − the time left, counting down; + the time over
 setInterval(() => { if (document.hidden || document.body.dataset.view !== 'day' || viewDay !== planKey() || document.getElementById('lensheet')) return; const d = state.days[viewDay], r = d && d.blocks && d.blocks.find(x => x.startAt && !x.done);
   if (r && Date.now() - r.startAt > (Number(r.mins) || 60) * 60000) try { playRows(); } catch (e) {} }, 60000);   // running over: the times below keep sliding
 setInterval(() => { document.querySelectorAll('[data-run]').forEach(runPaint);
@@ -23060,7 +23060,7 @@ function renderHome2() {
   const ri = B.findIndex(b => b.startAt && !b.done), oi = B.findIndex(b => !b.done);
   const doneN = B.filter(b => b.done).length;
   if (ri >= 0) { const b = B[ri], pm = (Number(b.mins) || 60) * 60000;
-    nowH = '<button type="button" class="h2-now pl-run" data-ppst="' + b.startAt + '" data-ppplan="' + pm + '" style="--pp:' + Math.min(1, (Date.now() - b.startAt) / pm) + '" data-go="run"><span class="h2-e">' + blockEmoji(b) + '</span><span class="h2-nm"><b>' + esc(b.label || 'Task') + '</b><small>' + hmLen(Number(b.mins) || 60) + ' planned \u00b7 since ' + clockOf(b.startAt) + '</small></span><span class="h2-t" data-run="' + b.startAt + '">' + runClock(b.startAt) + '</span><span class="h2-ring"><i></i></span></button>'; }
+    nowH = '<button type="button" class="h2-now pl-run" data-ppst="' + b.startAt + '" data-ppplan="' + pm + '" style="--pp:' + Math.min(1, (Date.now() - b.startAt) / pm) + '" data-go="run"><span class="h2-e">' + blockEmoji(b) + '</span><span class="h2-nm"><b>' + esc(b.label || 'Task') + '</b><small>' + hmLen(Number(b.mins) || 60) + ' planned \u00b7 since ' + clockOf(b.startAt) + '</small></span><span class="h2-t" data-run="' + b.startAt + '" data-runplan="' + pm + '">' + runClock(b.startAt) + '</span><span class="h2-ring"><i></i></span></button>'; }
   else if (oi >= 0) { const b = B[oi], f = bo[oi];
     nowH = '<button type="button" class="h2-now idle" data-go="day"><span class="h2-e">' + blockEmoji(b) + '</span><span class="h2-nm"><b>' + esc(b.label || 'Task') + '</b><small>' + (f ? clock(f.from) + ' · ' : '') + minsLabel(Number(b.mins) || 60) + '</small></span><span class="h2-play f"><svg viewBox="0 0 24 24" width="16" height="16"><path d="M8 5.5v13l10.5-6.5z" fill="currentColor"/></svg></span></button>'; }
   else { const WL = ((state.weekTodo || {})[mondayOf(tk)] || []), wo = WL.filter(x => !x.done).length;
