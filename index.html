@@ -10903,7 +10903,7 @@ html:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:
     <button id="chat-clear" class="ch-clear" type="button" hidden>Start a new chat</button>
   </section>
 
-  <footer>Mr.O:06:43</footer>
+  <footer>Mr.O:08:20</footer>
 </div>
 
 <script>
@@ -13977,6 +13977,13 @@ function playNext(b) {
   const i = d.blocks.indexOf(b), nx = d.blocks.find((x, j) => j > i && !x.done && !x.startAt);
   if (nx) { nx.startAt = Date.now(); d.touched = true; }
 }
+// today, the task whose planned time it is starts on its own, from its planned start
+function autoRun() {
+  const k = planKey(), d = state.days[k]; if (!d || !d.blocks || d.blocks.some(x => x.startAt && !x.done)) return false;
+  const nowM = (Date.now() - fromKey(k).getTime()) / 60000, bo = blocksOf(k).find(x => !d.blocks[x.i].done && x.from <= nowM && nowM < x.to);
+  if (!bo) return false; d.blocks[bo.i].startAt = fromKey(k).getTime() + bo.from * 60000; d.touched = true; return true; }
+setInterval(() => { if (document.hidden || document.getElementById('lensheet') || viewDay !== planKey()) return; const d = state.days[planKey()]; if (!d || !d.blocks || d.blocks.some(x => x.startAt && !x.done)) return;
+  const nowM = (Date.now() - fromKey(planKey()).getTime()) / 60000; if (blocksOf(planKey()).some(x => !d.blocks[x.i].done && x.from <= nowM && nowM < x.to)) renderDay(); }, 30000);
 // the start and end under a task's name: tap them to change either
 function plWhen(w, i, txt) { txt = txt.replace(' \u2013 ', ' to '); w.textContent = txt; w.setAttribute('role', 'button'); w.setAttribute('aria-label', 'times ' + txt + ', tap to change');
   w.addEventListener('click', e => { e.stopPropagation(); customFor = i; renderDay(); }); }
@@ -13987,6 +13994,7 @@ function playRows() {
   d.blocks.forEach(b => { if (b.done && b.startAt && !b.endAt) { b.endAt = b.doneAt || Date.now(); b.took = Math.max(1, Math.round((b.endAt - b.startAt) / 60000)); fixed = true; }
     if (!b.done && b.endAt) { delete b.endAt; delete b.startAt; fixed = true; } });
   if (fixed) save();
+  if (today && autoRun()) save();
   bl.querySelectorAll('.line[data-i]').forEach(row => {
     const i = Number(row.dataset.i), b = d.blocks[i]; if (!b) return;
     row.querySelectorAll('.pbtn').forEach(x => x.remove());
