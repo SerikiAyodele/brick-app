@@ -11218,7 +11218,7 @@ html:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:
     <button id="chat-clear" class="ch-clear" type="button" hidden>Start a new chat</button>
   </section>
 
-  <footer>Mr.O:17:13</footer>
+  <footer>Mr.O:17:14</footer>
 </div>
 
 <script>
@@ -13877,7 +13877,7 @@ function lengthPicker(b, from, len) {
   { let at2 = from + len; for (let j = idx + 1; j < day.blocks.length; j++) { const x = day.blocks[j]; if (x.fixedAt) { add('Until ' + (x.label || 'next'), toMins(x.fixedAt) - st); break; } at2 += Number(x.mins) || 60; } }
   [30, 60, 90, 120].forEach(v => add('', v));
   const hm = x => { x = ((x % 1440) + 1440) % 1440; return String(Math.floor(x / 60)).padStart(2, '0') + ':' + String(x % 60).padStart(2, '0'); };
-  el.innerHTML = '<div class="w3-back"></div><div class="w3-sheet lz-s" role="dialog" aria-modal="true" aria-label="How long"><span class="w3-grab"></span>' +
+  el.innerHTML = '<div class="w3-back"></div><div class="w3-sheet lz-s" role="dialog" aria-modal="true" aria-label="How long"><span class="w3-grab"></span><button type="button" class="lz-close" aria-label="close">\u00d7</button>' +
     '<p class="lz-name">' + esc(blockEmoji(b)) + ' ' + esc(name || 'This task') + (running ? ' <em>running</em>' : '') + '</p>' +
     '<div class="lz-dial"><button type="button" class="lz-pm" data-d="-5" aria-label="5 minutes less">−</button><span class="lz-big lz-bigsel"><label><select class="lz-dh" aria-label="hours">' + Array.from({ length: 25 }, (_, h) => '<option value="' + h + '">' + h + '</option>').join('') + '</select><i>h</i></label><label><select class="lz-dm" aria-label="minutes">' + Array.from({ length: 60 }, (_, x) => '<option value="' + x + '">' + String(x).padStart(2, '0') + '</option>').join('') + '</select><i>m</i></label></span><button type="button" class="lz-pm" data-d="5" aria-label="5 minutes more">+</button></div>' +
     '<div class="lz-tl"><label class="lz-st"><small>' + (running || real ? 'started' : 'starts') + '</small><b class="lz-stb">' + clock(st) + '</b><input type="time" step="300" aria-label="starts at, tap to pick"></label><i></i><label><small>' + (real ? 'ended' : 'ends') + '</small><b class="lz-end"></b><input type="time" step="300" aria-label="ends at, tap to pick"></label></div>' +
@@ -13898,6 +13898,7 @@ function lengthPicker(b, from, len) {
   const fromSel = () => { m = Math.max(1, Math.min(1440, Number(dh.value) * 60 + Number(dm.value))); paint(); };
   dh.addEventListener('change', fromSel); dm.addEventListener('change', fromSel);
   el.querySelector('.w3-back').addEventListener('click', close);
+  el.querySelector('.lz-close').addEventListener('click', close);
   el.querySelectorAll('[data-d]').forEach(x => x.addEventListener('click', () => { m = clamp(m + Number(x.dataset.d)); paint(); }));
   el.querySelectorAll('[data-p]').forEach(x => x.addEventListener('click', () => { m = Math.max(1, Math.min(1440, m + Number(x.dataset.p))); paint(); x.classList.add('on'); setTimeout(() => x.classList.remove('on'), 250); }));   // add to the length; the cards after move on Save
   const fromWheel = () => { if (!/^\d{2}:\d{2}/.test(ein.value)) return; let v = toMins(ein.value) - (st % 1440); if (v <= 0) v += 1440; m = clamp(v); paint(); };
