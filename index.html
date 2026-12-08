@@ -11143,7 +11143,7 @@ html:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:
     <button id="chat-clear" class="ch-clear" type="button" hidden>Start a new chat</button>
   </section>
 
-  <footer>Mr.O:13:59</footer>
+  <footer>Mr.O:14:03</footer>
 </div>
 
 <script>
@@ -14235,7 +14235,10 @@ function playNext(b) {
 function autoRun() {
   const k = planKey(), d = state.days[k]; if (!d || !d.blocks || d.blocks.some(x => x.startAt && !x.done)) return false;
   const nowM = (Date.now() - fromKey(k).getTime()) / 60000, bo = blocksOf(k).find(x => !d.blocks[x.i].done && x.from <= nowM && nowM < x.to);
-  if (!bo) return false; d.blocks[bo.i].startAt = fromKey(k).getTime() + bo.from * 60000; d.touched = true; return true; }
+  if (!bo) return false;
+  // it starts when the last one really ended, if that was later than planned (a task that ran over pushes this one back)
+  const lastEnd = Math.max(0, ...d.blocks.filter(x => x.done && x.endAt && x.endAt <= Date.now()).map(x => x.endAt));
+  d.blocks[bo.i].startAt = Math.max(fromKey(k).getTime() + bo.from * 60000, lastEnd); d.touched = true; return true; }
 setInterval(() => { if (document.hidden || document.getElementById('lensheet') || viewDay !== planKey()) return; const d = state.days[planKey()]; if (!d || !d.blocks || d.blocks.some(x => x.startAt && !x.done)) return;
   const nowM = (Date.now() - fromKey(planKey()).getTime()) / 60000; if (blocksOf(planKey()).some(x => !d.blocks[x.i].done && x.from <= nowM && nowM < x.to)) renderDay(); }, 30000);
 // the start and end under a task's name: tap them to change either
