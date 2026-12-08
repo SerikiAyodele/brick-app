@@ -11218,7 +11218,7 @@ html:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:
     <button id="chat-clear" class="ch-clear" type="button" hidden>Start a new chat</button>
   </section>
 
-  <footer>Mr.O:18:07</footer>
+  <footer>Mr.O:19:05</footer>
 </div>
 
 <script>
@@ -14374,7 +14374,7 @@ function playRows() {
     const btn = document.createElement('button'); btn.type = 'button'; btn.className = 'pbtn';
     if (b.startAt) {
       row.classList.add('pl-run'); const pm = (Number(b.mins) || 60) * 60000;
-      if (at) at.innerHTML = '<span class="rk-t" data-run="' + b.startAt + '" data-runplan="' + pm + '"></span><span class="rk-of"> / <b class="rk-tot">' + minsLabel(Number(b.mins) || 60) + '</b> \u00b7 since ' + clockOf(b.startAt) + '</span>'; { const rt = at && at.querySelector('.rk-t'); if (rt) runPaint(rt); }
+      if (at) at.innerHTML = '<span class="rk-t" data-run="' + b.startAt + '" data-runplan="' + pm + '"></span><span class="rk-of"> / <b class="rk-tot">' + minsLabel(Number(b.mins) || 60) + '</b>' + '</span>'; { const rt = at && at.querySelector('.rk-t'); if (rt) runPaint(rt); }
       row.dataset.ppst = b.startAt; row.dataset.ppplan = pm; row.style.setProperty('--pp', Math.min(1, (Date.now() - b.startAt) / pm)); if (at && !at.dataset.lz) { at.dataset.lz = 1; at.setAttribute('role', 'button'); at.addEventListener('click', e => { e.stopPropagation(); customFor = i; renderDay(); }); }
       btn.classList.add('stop'); btn.setAttribute('aria-label', (b.label || 'task') + ' running, tap to stop or change');
       btn.innerHTML = '<i></i>'; btn.classList.add('rk');
@@ -14412,7 +14412,7 @@ function npUpdate() {
   np.style.setProperty('--pp', f); np.classList.toggle('over', f >= 1);
   np.querySelector('.np-e').textContent = blockEmoji(b);
   np.querySelector('.np-m b').textContent = b.label || 'Task';
-  np.querySelector('.np-m small').textContent = hmLen(Number(b.mins) || 60) + ' planned · since ' + clockOf(b.startAt);
+  np.querySelector('.np-m small').textContent = hmLen(Number(b.mins) || 60) + ' planned';
   { const t = np.querySelector('.np-t'); t.dataset.run = b.startAt; t.dataset.runplan = pm; runPaint(t); }   // same as everywhere: time left, or + over
   if (!sp) { const w = document.querySelector('.wrap'); if (w) { const x = document.createElement('div'); x.id = 'np-space'; x.style.height = '76px'; w.appendChild(x); } }
   else if (sp.parentNode.lastElementChild !== sp) sp.parentNode.appendChild(sp);
@@ -23103,7 +23103,7 @@ function renderHome2() {
   const ri = B.findIndex(b => b.startAt && !b.done), oi = B.findIndex(b => !b.done);
   const doneN = B.filter(b => b.done).length;
   if (ri >= 0) { const b = B[ri], pm = (Number(b.mins) || 60) * 60000;
-    nowH = '<button type="button" class="h2-now pl-run" data-ppst="' + b.startAt + '" data-ppplan="' + pm + '" style="--pp:' + Math.min(1, (Date.now() - b.startAt) / pm) + '" data-go="run"><span class="h2-e">' + blockEmoji(b) + '</span><span class="h2-nm"><b>' + esc(b.label || 'Task') + '</b><small><b class="rk-tot">' + hmLen(Number(b.mins) || 60) + '</b> planned \u00b7 since ' + clockOf(b.startAt) + '</small></span><span class="h2-t" data-run="' + b.startAt + '" data-runplan="' + pm + '">' + runClock(b.startAt) + '</span><span class="h2-ring"><i></i></span></button>'; }
+    nowH = '<button type="button" class="h2-now pl-run" data-ppst="' + b.startAt + '" data-ppplan="' + pm + '" style="--pp:' + Math.min(1, (Date.now() - b.startAt) / pm) + '" data-go="run"><span class="h2-e">' + blockEmoji(b) + '</span><span class="h2-nm"><b>' + esc(b.label || 'Task') + '</b><small><b class="rk-tot">' + hmLen(Number(b.mins) || 60) + '</b> planned' + '</small></span><span class="h2-t" data-run="' + b.startAt + '" data-runplan="' + pm + '">' + runClock(b.startAt) + '</span><span class="h2-ring"><i></i></span></button>'; }
   else if (oi >= 0) { const b = B[oi], f = bo[oi];
     nowH = '<button type="button" class="h2-now idle" data-go="day"><span class="h2-e">' + blockEmoji(b) + '</span><span class="h2-nm"><b>' + esc(b.label || 'Task') + '</b><small>' + (f ? clock(f.from) + ' · ' : '') + minsLabel(Number(b.mins) || 60) + '</small></span><span class="h2-play f"><svg viewBox="0 0 24 24" width="16" height="16"><path d="M8 5.5v13l10.5-6.5z" fill="currentColor"/></svg></span></button>'; }
   else { const WL = ((state.weekTodo || {})[mondayOf(tk)] || []), wo = WL.filter(x => !x.done).length;
