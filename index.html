@@ -11218,7 +11218,7 @@ html:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:
     <button id="chat-clear" class="ch-clear" type="button" hidden>Start a new chat</button>
   </section>
 
-  <footer>Mr.O:17:11</footer>
+  <footer>Mr.O:17:13</footer>
 </div>
 
 <script>
@@ -13806,7 +13806,7 @@ function runSheet(b) {
     '<div class="lz-dial"><button type="button" class="lz-pm" data-d="-5" aria-label="5 minutes less">−</button><span class="lz-big lz-bigsel"><label><select class="lz-dh" aria-label="hours">' + Array.from({ length: 24 }, (_, h) => '<option value="' + h + '">' + h + '</option>').join('') + '</select><i>h</i></label><label><select class="lz-dm" aria-label="minutes">' + Array.from({ length: 60 }, (_, m) => '<option value="' + m + '">' + String(m).padStart(2, '0') + '</option>').join('') + '</select><i>m</i></label></span><button type="button" class="lz-pm" data-d="5" aria-label="5 minutes more">+</button></div>' +
     '<p class="lz-fx"></p>' +
     '<div class="lz-tl"><label class="lz-sl"><small>started</small><b class="lz-st"></b><input type="time" aria-label="started at, tap to change"></label><i></i><label class="lz-un"><small class="lz-enl">ends</small><b class="lz-en">now</b><input type="time" aria-label="ended at, tap to change"></label></div>' +
-    '<div class="lz-plus">' + [5, 10, 15, 30].map(m => '<button type="button" data-p="' + m + '">+' + m + 'm</button>').join('') + '</div>' +
+    '<div class="lz-plus">' + [5, 10, -5, -10].map(m => '<button type="button" data-p="' + m + '">' + (m > 0 ? '+' : '\u2212') + Math.abs(m) + 'm</button>').join('') + '</div>' +
     '<button type="button" class="lz-save lz-end">Set</button><button type="button" class="lz-rm">Remove task</button></div>';
   const dh = el.querySelector('.lz-dh'), dm = el.querySelector('.lz-dm'), big = el.querySelector('.lz-big'), sb = el.querySelector('.lz-st'), sin = el.querySelector('.lz-sl input'), fx = el.querySelector('.lz-fx'),
     eb = el.querySelector('.lz-en'), ein = el.querySelector('.lz-un input'), go = el.querySelector('.lz-end');
@@ -13832,7 +13832,7 @@ function runSheet(b) {
   el.querySelectorAll('[data-d]').forEach(x => x.addEventListener('click', () => { pl = Math.max(5, Math.min(1439, pl + Number(x.dataset.d))); keep(); paint(); }));
   const fromDur = () => { pl = Math.max(1, Number(dh.value) * 60 + Number(dm.value)); keep(); paint(); };
   dh.addEventListener('change', fromDur); dm.addEventListener('change', fromDur);
-  el.querySelectorAll('[data-p]').forEach(x => x.addEventListener('click', () => { pl = Math.min(1439, pl + Number(x.dataset.p)); keep(); paint(); x.classList.add('on'); setTimeout(() => x.classList.remove('on'), 250); }));   // add to the length
+  el.querySelectorAll('[data-p]').forEach(x => x.addEventListener('click', () => { pl = Math.max(1, Math.min(1439, pl + Number(x.dataset.p))); keep(); paint(); x.classList.add('on'); setTimeout(() => x.classList.remove('on'), 250); }));   // add to the length
   const wheel = () => { if (!/^\d{2}:\d{2}/.test(sin.value)) return; st = fix(toMs(sin.value)); if (en) pl = Math.max(1, Math.round((en - st) / 60000)); keep(); paint(); };
   sin.addEventListener('change', wheel); sin.addEventListener('input', wheel);
   const ewheel = () => { if (!/^\d{2}:\d{2}/.test(ein.value)) return; let v = toMs(ein.value); if (v <= st) v += 86400000; pl = Math.max(1, Math.round((v - st) / 60000)); if (v >= Date.now() - 60000) { en = null; keep(); } else en = v; paint(); };   // the big number always matches start → end   // a time ahead sets the length; one already past means it ended then
@@ -13882,7 +13882,7 @@ function lengthPicker(b, from, len) {
     '<div class="lz-dial"><button type="button" class="lz-pm" data-d="-5" aria-label="5 minutes less">−</button><span class="lz-big lz-bigsel"><label><select class="lz-dh" aria-label="hours">' + Array.from({ length: 25 }, (_, h) => '<option value="' + h + '">' + h + '</option>').join('') + '</select><i>h</i></label><label><select class="lz-dm" aria-label="minutes">' + Array.from({ length: 60 }, (_, x) => '<option value="' + x + '">' + String(x).padStart(2, '0') + '</option>').join('') + '</select><i>m</i></label></span><button type="button" class="lz-pm" data-d="5" aria-label="5 minutes more">+</button></div>' +
     '<div class="lz-tl"><label class="lz-st"><small>' + (running || real ? 'started' : 'starts') + '</small><b class="lz-stb">' + clock(st) + '</b><input type="time" step="300" aria-label="starts at, tap to pick"></label><i></i><label><small>' + (real ? 'ended' : 'ends') + '</small><b class="lz-end"></b><input type="time" step="300" aria-label="ends at, tap to pick"></label></div>' +
     '<p class="lz-fx"></p>' +
-    '<div class="lz-plus">' + [5, 10, 15, 30].map(v => '<button type="button" data-p="' + v + '">+' + v + 'm</button>').join('') + '</div>' +
+    '<div class="lz-plus">' + [5, 10, -5, -10].map(v => '<button type="button" data-p="' + v + '">' + (v > 0 ? '+' : '\u2212') + Math.abs(v) + 'm</button>').join('') + '</div>' +
     '<div class="lz-acts">' + (running ? '<button type="button" class="lz-stop"><i></i>Stop now</button>' : '') + '<button type="button" class="lz-save">Save</button></div><button type="button" class="lz-rm">Remove task</button></div>';
   const big = el.querySelector('.lz-big'), endB = el.querySelector('.lz-end'), ein = el.querySelector('.lz-tl label:not(.lz-st) input'), fx = el.querySelector('.lz-fx');
   const sin = el.querySelector('.lz-st input'), stB = el.querySelector('.lz-stb');
@@ -13899,7 +13899,7 @@ function lengthPicker(b, from, len) {
   dh.addEventListener('change', fromSel); dm.addEventListener('change', fromSel);
   el.querySelector('.w3-back').addEventListener('click', close);
   el.querySelectorAll('[data-d]').forEach(x => x.addEventListener('click', () => { m = clamp(m + Number(x.dataset.d)); paint(); }));
-  el.querySelectorAll('[data-p]').forEach(x => x.addEventListener('click', () => { m = Math.min(1440, m + Number(x.dataset.p)); paint(); x.classList.add('on'); setTimeout(() => x.classList.remove('on'), 250); }));   // add to the length; the cards after move on Save
+  el.querySelectorAll('[data-p]').forEach(x => x.addEventListener('click', () => { m = Math.max(1, Math.min(1440, m + Number(x.dataset.p))); paint(); x.classList.add('on'); setTimeout(() => x.classList.remove('on'), 250); }));   // add to the length; the cards after move on Save
   const fromWheel = () => { if (!/^\d{2}:\d{2}/.test(ein.value)) return; let v = toMins(ein.value) - (st % 1440); if (v <= 0) v += 1440; m = clamp(v); paint(); };
   ein.addEventListener('change', fromWheel); ein.addEventListener('input', fromWheel);
   // a new start keeps the length: the end moves with it
