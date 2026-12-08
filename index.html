@@ -11218,7 +11218,7 @@ html:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:
     <button id="chat-clear" class="ch-clear" type="button" hidden>Start a new chat</button>
   </section>
 
-  <footer>Mr.O:19:05</footer>
+  <footer>Mr.O:19:16</footer>
 </div>
 
 <script>
@@ -14076,10 +14076,14 @@ function finishPlan(day) {
   save(); renderDay(); window.scrollTo({ top: 0, behavior: 'smooth' });
 }
 
+// moved to the very top: the day starts earlier by its length, so the cards below keep their times
+function topShift(day, b, from) { if (from === 0 || day.blocks[0] !== b || day.blocks.some(x => x.startAt || x.done)) return;
+  const st = toMins(day.start || dayStartFor()) - (Number(b.mins) || 60); day.start = hhmm(Math.max(0, st)); day.startSet = true; day.touched = true; }
 function moveBlockTo(from, to) {
   const blocks = dayFor(viewDay).blocks;
   if (from === to || to < 0 || to >= blocks.length) { renderDay(); return; }
   blocks.splice(to, 0, blocks.splice(from, 1)[0]);
+  topShift(dayFor(viewDay), blocks[to], from);
   save();
   renderDay();
 }
@@ -14178,6 +14182,7 @@ function moveBlock(i, by) {
   const j = i + by;
   if (j < 0 || j >= blocks.length) return;
   blocks.splice(j, 0, blocks.splice(i, 1)[0]);
+  topShift(dayFor(viewDay), blocks[j], i);
   save();
   renderDay();
 }
