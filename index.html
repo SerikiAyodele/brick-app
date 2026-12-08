@@ -10903,7 +10903,7 @@ html:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:
     <button id="chat-clear" class="ch-clear" type="button" hidden>Start a new chat</button>
   </section>
 
-  <footer>Mr.O:21:15</footer>
+  <footer>Mr.O:06:43</footer>
 </div>
 
 <script>
@@ -13588,14 +13588,14 @@ function lengthPicker(b, from, len) {
   sin.addEventListener('change', fromStart); sin.addEventListener('input', fromStart);
   const applyStart = () => { if (st === st0) return;
     if (running) { b.startAt = dayMs + st * 60000; return; }
-    if (idx <= 0) { day.start = hm(st); return; }
+    if (idx <= 0) { day.start = hm(st); day.startSet = true; return; }
     // later tasks follow the one before: stretch or shrink that one so this starts when you said
     const bo = blocksOf(viewDay), pv = day.blocks[idx - 1], pf = bo[idx - 1] ? bo[idx - 1].from : null;
     if (pf != null && st - pf >= 5) { pv.mins = Math.round(st - pf); return; }
     // earlier than the one before can start: move it up to where that time falls
     day.blocks.splice(idx, 1);
     const ao = blocksOf(viewDay); let k = -1; ao.forEach((x, j) => { if (x.from + 5 <= st) k = j; });
-    if (k < 0) { day.blocks.unshift(b); day.start = hm(st); return; }
+    if (k < 0) { day.blocks.unshift(b); day.start = hm(st); day.startSet = true; return; }
     day.blocks[k].mins = Math.round(st - ao[k].from); day.blocks.splice(k + 1, 0, b);
   };
   el.querySelector('.lz-save').addEventListener('click', () => { if (real) { b.startAt = dayMs + st * 60000; b.endAt = b.doneAt = b.startAt + m * 60000; b.took = m; b.mins = m; day.touched = true; save(); close(); return; } applyStart(); if (b.done && m > (Number(b.mins) || 60)) { b.done = false; b.early = false; } b.mins = m; save(); close(); });
