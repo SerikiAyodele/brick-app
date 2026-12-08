@@ -11204,7 +11204,7 @@ html body #view-day #rate-card em{font-style:normal;font-size:22px;opacity:.5}
     <button id="chat-clear" class="ch-clear" type="button" hidden>Start a new chat</button>
   </section>
 
-  <footer>Mr.O:15:39</footer>
+  <footer>Mr.O:15:43</footer>
 </div>
 
 <script>
@@ -14280,7 +14280,12 @@ function askOver(b, real, ex) {
     '<p class="oa-q">You spent <b>' + minsLabel(ex) + '</b> extra.<br>Add it to the task?</p><small>' + minsLabel(Number(b.mins) || 60) + ' planned · ' + minsLabel(real) + ' taken</small>' +
     '<div class="oa-b"><button type="button" data-v="0">No, keep ' + minsLabel(Number(b.mins) || 60) + '</button><button type="button" data-v="1">Yes, make it ' + minsLabel(real) + '</button></div></div>';
   el.addEventListener('click', e => { const v = e.target.closest('[data-v]'); if (!v && e.target !== el) return;
-    if (v && v.dataset.v === '1') { b.mins = real; delete b.plan0; } else { b.plan0 = Number(b.mins) || 60; b.mins = real; }   // no: the task keeps its planned length on the card, the plan after it moves to where you really finished
+    if (v && v.dataset.v === '1') { b.mins = real; delete b.plan0; }
+    else {   // no: the task ended on time, the extra was spent on the next one, so the next one's clock starts from there
+      const d0 = dayFor(viewDay), pm = Number(b.mins) || 60, oldEnd = b.endAt, end = b.startAt + pm * 60000;
+      b.endAt = b.doneAt = end; b.took = pm; delete b.plan0;
+      const nx = d0.blocks.find(x => x !== b && x.startAt && !x.done && Math.abs(x.startAt - oldEnd) < 5 * 60000);
+      if (nx) nx.startAt = end; }
     delete b.keepPlan;
     const d = dayFor(viewDay); d.touched = true; save(); el.remove(); renderDay(); });
   document.body.appendChild(el);
