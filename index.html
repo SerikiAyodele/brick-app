@@ -10840,6 +10840,67 @@ html:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:
 #overask .oa-b button[data-v="1"]{flex:1.6;background:#26462f;color:#f4ede2}
 
 #lensheet.lz#lensheet .lz-s .lz-plus{margin-top:18px!important}
+
+#ratesheet{position:fixed;inset:0;z-index:9300;background:rgba(0,0,0,.55);display:flex;align-items:flex-end;justify-content:center;padding:16px 16px calc(env(safe-area-inset-bottom) + 16px)}
+#ratesheet .rs-card{position:relative;width:100%;max-width:440px;background:#f4ede2;color:#1f3a28;border-radius:26px;padding:24px 20px 18px;font-family:"Outfit",sans-serif;text-align:center;box-shadow:0 20px 50px rgba(0,0,0,.4)}
+#ratesheet .rs-x{all:unset;cursor:pointer;position:absolute;top:12px;right:14px;width:34px;height:34px;display:grid;place-items:center;font-size:22px;opacity:.5}
+#ratesheet .rs-k{margin:0;font-size:13px;opacity:.55;letter-spacing:.02em}
+#ratesheet h3{margin:4px 0 18px;font:600 24px "Outfit",sans-serif;letter-spacing:-.01em}
+#ratesheet .rs-row{display:flex;gap:8px;justify-content:space-between}
+#ratesheet .rs-row button{all:unset;cursor:pointer;flex:1;display:flex;flex-direction:column;align-items:center;gap:6px;padding:12px 0 10px;border-radius:18px;background:rgba(31,58,40,.06);transition:transform .15s}
+#ratesheet .rs-row b{width:40px;height:40px;border-radius:50%;display:grid;place-items:center;font:600 18px "Outfit",sans-serif;background:var(--rc);color:#1f3a28}
+#ratesheet .rs-row small{font-size:12px;opacity:.65}
+#ratesheet .rs-row button.on{background:#26462f;color:#f4ede2;transform:translateY(-3px)}
+#ratesheet .rs-row button.on small{opacity:.9}
+#ratesheet textarea{all:unset;box-sizing:border-box;display:block;width:100%;margin-top:14px;padding:12px 14px;border-radius:14px;background:rgba(31,58,40,.06);font:400 15px/1.4 "Outfit",sans-serif;text-align:left;min-height:48px}
+#ratesheet .rs-save{all:unset;cursor:pointer;box-sizing:border-box;display:block;width:100%;margin-top:12px;padding:15px;border-radius:16px;background:#26462f;color:#f4ede2;font:600 16px "Outfit",sans-serif}
+#ratesheet .rs-save:disabled{opacity:.35}
+html body #view-day #rate-card#rate-card{all:unset;box-sizing:border-box;cursor:pointer;display:flex;align-items:center;gap:14px;width:100%;margin:18px 0 6px;padding:14px 16px;border-radius:20px;background:linear-gradient(135deg,color-mix(in srgb,var(--rc) 22%,transparent),rgba(255,255,255,.03));border:1px solid color-mix(in srgb,var(--rc) 35%,transparent);color:#f4ede2;font-family:"Outfit",sans-serif}
+html body #view-day #rate-card#rate-card[hidden]{display:none}
+html body #view-day #rate-card i{flex:none;width:42px;height:42px;border-radius:50%;display:grid;place-items:center;background:var(--rc);color:#1f3a28;font:600 18px "Outfit",sans-serif;font-style:normal}
+html body #view-day #rate-card span{flex:1;min-width:0;display:flex;flex-direction:column}
+html body #view-day #rate-card b{font:600 16px "Outfit",sans-serif}
+html body #view-day #rate-card small{font-size:13px;opacity:.6;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+html body #view-day #rate-card em{font-style:normal;font-size:22px;opacity:.5}
+#view-stats#view-stats#view-stats .rd{font-family:"Outfit",sans-serif;color:#f4ede2;background:linear-gradient(160deg,#26462f 0%,#1d2f24 100%);border-radius:26px;padding:20px 18px 18px;margin:0 0 18px;box-shadow:0 14px 40px rgba(0,0,0,.25)}
+#view-stats#view-stats#view-stats .rd-h{display:flex;align-items:center;justify-content:space-between;margin-bottom:14px}
+#view-stats#view-stats#view-stats .rd-h b{font:600 13px "Outfit",sans-serif;letter-spacing:.16em;text-transform:uppercase;opacity:.75}
+#view-stats#view-stats#view-stats .rd-rate{all:unset;cursor:pointer;padding:7px 14px;border-radius:999px;background:rgba(244,237,226,.12);font:500 13px "Outfit",sans-serif}
+#view-stats#view-stats#view-stats .rd-empty{margin:0;opacity:.7;font-size:15px;line-height:1.5}
+#view-stats#view-stats#view-stats .rd-top{display:flex;align-items:center;gap:18px;margin-bottom:16px}
+#view-stats#view-stats#view-stats .rd-big{flex:none;width:128px;height:128px;border-radius:50%;display:flex;flex-direction:column;align-items:center;justify-content:center;background:radial-gradient(circle at 30% 25%,color-mix(in srgb,var(--rc) 45%,transparent),color-mix(in srgb,var(--rc) 14%,transparent) 70%);border:1.5px solid color-mix(in srgb,var(--rc) 60%,transparent)}
+#view-stats#view-stats#view-stats .rd-big em{font:600 44px/1 "Outfit",sans-serif;font-style:normal;letter-spacing:-.03em}
+#view-stats#view-stats#view-stats .rd-big small{font-size:13px;opacity:.6;margin-top:-2px}
+#view-stats#view-stats#view-stats .rd-big span{font-size:11.5px;opacity:.75;margin-top:4px}
+#view-stats#view-stats#view-stats .rd-side p{margin:0 0 6px;font-size:14px;opacity:.8}
+#view-stats#view-stats#view-stats .rd-side b{font-weight:600;font-size:17px;margin-right:2px}
+#view-stats#view-stats#view-stats .rd-side .up b{color:#a9d6b4}
+#view-stats#view-stats#view-stats .rd-side .dn b{color:#e8a07f}
+#view-stats#view-stats#view-stats .rd-bars{display:block;width:100%;height:100px}
+#view-stats#view-stats#view-stats .rd-bars line{stroke:rgba(244,237,226,.08);stroke-width:1}
+#view-stats#view-stats#view-stats .rd-bars rect.no{fill:rgba(244,237,226,.15)}
+#view-stats#view-stats#view-stats .rd-ax{display:flex;justify-content:space-between;font-size:11px;opacity:.5;margin-top:4px}
+#view-stats#view-stats#view-stats .rd-sec{margin-top:18px;padding-top:16px;border-top:1px solid rgba(244,237,226,.1)}
+#view-stats#view-stats#view-stats .rd-k{margin:0 0 10px;font-size:12px;letter-spacing:.14em;text-transform:uppercase;opacity:.6}
+#view-stats#view-stats#view-stats .rd-dist{display:grid;grid-template-columns:52px 1fr 24px;align-items:center;gap:10px;margin:6px 0;font-size:13px}
+#view-stats#view-stats#view-stats .rd-dist i{height:8px;border-radius:99px;background:rgba(244,237,226,.08);overflow:hidden}
+#view-stats#view-stats#view-stats .rd-dist u{display:block;height:100%;border-radius:99px}
+#view-stats#view-stats#view-stats .rd-dist b{text-align:right;font-weight:500;opacity:.8}
+#view-stats#view-stats#view-stats .rd-wk{display:flex;gap:8px;align-items:flex-end;height:84px}
+#view-stats#view-stats#view-stats .rd-wk span{flex:1;display:flex;flex-direction:column;align-items:center;gap:6px;height:100%}
+#view-stats#view-stats#view-stats .rd-wk i{flex:1;width:100%;max-width:26px;border-radius:8px;background:rgba(244,237,226,.07);display:flex;align-items:flex-end;overflow:hidden}
+#view-stats#view-stats#view-stats .rd-wk u{display:block;width:100%;border-radius:8px}
+#view-stats#view-stats#view-stats .rd-wk small{font-size:11px;opacity:.55}
+#view-stats#view-stats#view-stats .rd-wk .best small{opacity:1;font-weight:600}
+#view-stats#view-stats#view-stats .rd-note{margin:10px 0 0;font-size:14px;opacity:.8}
+#view-stats#view-stats#view-stats .rd-ins{display:grid;grid-template-columns:1fr auto;align-items:baseline;column-gap:10px;padding:10px 0;border-bottom:1px solid rgba(244,237,226,.07)}
+#view-stats#view-stats#view-stats .rd-ins span{font-size:14px;opacity:.85}
+#view-stats#view-stats#view-stats .rd-ins b{font:600 22px "Outfit",sans-serif}
+#view-stats#view-stats#view-stats .rd-ins small{grid-column:1/-1;font-size:12px;opacity:.55}
+#view-stats#view-stats#view-stats .rd-q{display:flex;gap:12px;align-items:flex-start;margin:10px 0}
+#view-stats#view-stats#view-stats .rd-q i{flex:none;width:28px;height:28px;border-radius:50%;display:grid;place-items:center;color:#1f3a28;font:600 13px "Outfit",sans-serif;font-style:normal}
+#view-stats#view-stats#view-stats .rd-q span{font-size:14.5px;line-height:1.45}
+#view-stats#view-stats#view-stats .rd-q small{display:block;font-size:11.5px;opacity:.55}
 </style>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Courier+Prime:wght@400;700&display=swap">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Oswald:wght@500;600&display=swap">
@@ -11143,7 +11204,7 @@ html:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:
     <button id="chat-clear" class="ch-clear" type="button" hidden>Start a new chat</button>
   </section>
 
-  <footer>Mr.O:15:30</footer>
+  <footer>Mr.O:15:35</footer>
 </div>
 
 <script>
@@ -12265,7 +12326,7 @@ function minsLabel(m) {
   const h = Math.floor(m / 60), r = m % 60;
   if (!h) return r + 'm';
   if (!r) return h + 'h';
-  return h + 'h' + r;
+  return h + 'h' + String(r).padStart(2, '0');
 }
 
 let customFor = null;   // index of the block whose length picker is open
@@ -12746,7 +12807,7 @@ function nowCard(day) {
         if (viewDay === planKey() && now2 >= w.a && now2 < w.z) {
           // finished early: it ends now, so everything after it moves up (the same as holding the circle)
           b.mins = Math.max(5, Math.round((now2 - w.a) / 60000));
-          b.done = true; b.early = true;
+          finishB(b); b.early = true;
           const h = habitNamed(b.label); if (h && !h.marks.includes(viewDay)) h.marks.push(viewDay);
           justTicked = w.i;
           const r0 = dn.getBoundingClientRect();
@@ -12835,7 +12896,7 @@ function pastCard(day) {
   card.querySelector('[data-a=all]').addEventListener('click', () => {
     for (const b of day.blocks) {
       if (b.done) continue;
-      b.done = true;
+      finishB(b, false);
       const h = habitNamed(b.label);
       if (h && !h.marks.includes(viewDay)) h.marks.push(viewDay);
     }
@@ -13319,7 +13380,7 @@ function flowDraw() {
     fl.querySelector('.fl-step').textContent = (b.title || '').trim() || b.label || 'This block';
     { const fm = Math.max(1, Math.round((Date.now() - (focus.flowAt || focus.start)) / 60000)), lf = focus.left || 0;
       const sm = document.createElement('p'); sm.className = 'fl-then'; sm.textContent = fm + ' min focused \u00b7 ' + (lf ? 'left ' + lf + (lf === 1 ? ' time' : ' times') : 'you never left \u{1F525}'); fl.querySelector('.fl-step').after(sm); }
-    fl.querySelector('.fl-updone').addEventListener('click', e => { const r = e.currentTarget.getBoundingClientRect(); b.done = true; const h = habitNamed(b.label); if (h && !h.marks.includes(planKey())) h.marks.push(planKey()); save(); tickBurst(r); setTimeout(() => document.getElementById('focus-close').click(), 500); });
+    fl.querySelector('.fl-updone').addEventListener('click', e => { const r = e.currentTarget.getBoundingClientRect(); finishB(b); const h = habitNamed(b.label); if (h && !h.marks.includes(planKey())) h.marks.push(planKey()); save(); tickBurst(r); setTimeout(() => document.getElementById('focus-close').click(), 500); });
     fl.querySelectorAll('[data-up]').forEach(x => x.addEventListener('click', () => { const v = x.dataset.up;
       if (v === 'keep') focus.upKeep = true; else { const m = Number(v); focus.end = Date.now() + m * 60000; b.mins = (Number(b.mins) || 60) + m; focus.upRang = false; save(); }
       flowDraw(); }));
@@ -14224,6 +14285,10 @@ function askOver(b, real, ex) {
     const d = dayFor(viewDay); d.touched = true; save(); el.remove(); renderDay(); });
   document.body.appendChild(el);
 }
+// finish a task from anywhere: it ends now (if it was running), and the next one starts from here
+function finishB(b, next) { const n = Date.now(); b.done = true; b.doneAt = n;
+  if (b.startAt && !b.endAt) { b.endAt = n; b.took = Math.max(1, Math.round((n - b.startAt) / 60000)); }
+  if (next !== false) try { playNext(b); } catch (e) {} }
 function playStop(b) { b.endAt = Date.now(); b.done = true; b.doneAt = b.endAt; b.took = Math.max(1, Math.round((b.endAt - b.startAt) / 60000)); }
 // when you stop a task today, the next one starts on its own
 function playNext(b) {
@@ -14249,7 +14314,7 @@ function playRows() {
   const d = state.days[viewDay], bl = document.getElementById('block-list'); if (!d || !d.blocks || !bl) return;
   const today = viewDay === planKey(), ago = ms => { const m = Math.max(0, Math.round((Date.now() - ms) / 60000)); return m < 60 ? m + 'm' : Math.floor(m / 60) + 'h ' + (m % 60) + 'm'; };
   let fixed = false;
-  d.blocks.forEach(b => { if (b.done && b.startAt && !b.endAt) { b.endAt = b.doneAt || Date.now(); b.took = Math.max(1, Math.round((b.endAt - b.startAt) / 60000)); fixed = true; }
+  d.blocks.forEach(b => { if (b.done && b.startAt && !b.endAt) { b.endAt = b.doneAt || Math.min(Date.now(), b.startAt + (Number(b.mins) || 60) * 60000); b.took = Math.max(1, Math.round((b.endAt - b.startAt) / 60000)); fixed = true; }
     if (!b.done && b.endAt) { delete b.endAt; delete b.startAt; fixed = true; } });
   if (fixed) save();
   if (today && autoRun()) save();
@@ -14496,6 +14561,7 @@ function renderDay() {
       if (empty) { pto.dataset.k = viewDay; pto.innerHTML = '&#x2728; Plan ' + (isToday ? 'today' : viewDay === shiftKey(planKey(), 1) ? 'tomorrow' : cap(FULL[d.getDay()])) + ' from your routine <span>&rsaquo;</span>'; }
       else { delete pto.dataset.k; pto.innerHTML = '&#x1F319; Plan tomorrow <span>&rsaquo;</span>'; }
     }
+    try { rateCard(); } catch (e) { console.error(e); }
   }
   if (sortingDay && sortingKey !== viewDay) sortingDay = false;   // planning is for the day you started it on
 
@@ -16871,6 +16937,8 @@ function renderStats() {
 
   const body = document.getElementById('stats-body');
   body.innerHTML = '';
+  { const k0 = rangeDays(), rd = document.createElement('div'); rd.innerHTML = rateDash(k0); const n0 = rd.firstElementChild; body.appendChild(n0);
+    const rb = n0.querySelector('.rd-rate'); if (rb) rb.addEventListener('click', () => rateSheet(planKey())); }
 
   const keys = rangeDays();
   const since = rangeStart();
@@ -21388,6 +21456,95 @@ function renderEvidence() {
     const fi = r.querySelector('input[type=file]'); if (fi) fi.addEventListener('change', async ev => { const add = await evStore([...ev.target.files]); e.files = (e.files || []).concat(add); e.edited = true; save(); renderEvidence(); }); });
 }
 
+
+/* =========== rate the day =========== */
+const RATE = [[1, 'Rough', '#c4643f'], [2, 'Meh', '#d9a27a'], [3, 'Okay', '#e6d5b8'], [4, 'Good', '#a9c29a'], [5, 'Great', '#6fae84']];
+const rateOf = k => { const r = (state.days[k] || {}).rate; return r && r.v ? r : null; };
+function rateDayWord(k) { const t = planKey(); if (k === t) return 'today'; if (k === shiftKey(t, -1)) return 'yesterday'; const d = fromKey(k); return cap(FULL[d.getDay()]) + ' ' + d.getDate() + ' ' + cap(MONTHS[d.getMonth()].slice(0, 3)); }
+function rateSheet(k) {
+  if (document.getElementById('ratesheet')) return;
+  const day = dayFor(k), r0 = rateOf(k); let v = r0 ? r0.v : 0;
+  const nB = (day.blocks || []).length, nD = (day.blocks || []).filter(b => b.done).length;
+  const el = document.createElement('div'); el.id = 'ratesheet';
+  el.innerHTML = '<div class="rs-card" role="dialog" aria-modal="true"><button type="button" class="rs-x" aria-label="close">×</button>' +
+    '<p class="rs-k">' + esc(rateDayWord(k)) + (nB ? ' · ' + nD + ' of ' + nB + ' tasks done' : '') + '</p><h3>How was ' + esc(rateDayWord(k)) + '?</h3>' +
+    '<div class="rs-row">' + RATE.map(([n, w, c]) => '<button type="button" data-v="' + n + '" style="--rc:' + c + '"><b>' + n + '</b><small>' + w + '</small></button>').join('') + '</div>' +
+    '<textarea maxlength="200" rows="2" placeholder="One line about the day (optional)"></textarea><button type="button" class="rs-save" disabled>Save</button></div>';
+  const ta = el.querySelector('textarea'); ta.value = r0 && r0.note || '';
+  const paint = () => { el.querySelectorAll('[data-v]').forEach(x => x.classList.toggle('on', Number(x.dataset.v) === v)); el.querySelector('.rs-save').disabled = !v; };
+  el.querySelectorAll('[data-v]').forEach(x => x.addEventListener('click', () => { v = Number(x.dataset.v); paint(); }));
+  const close = () => el.remove();
+  el.querySelector('.rs-x').addEventListener('click', close);
+  el.addEventListener('click', e => { if (e.target === el) close(); });
+  el.querySelector('.rs-save').addEventListener('click', () => { if (!v) return; const d = dayFor(k); d.rate = { v, note: ta.value.trim(), at: Date.now() }; save(); close();
+    try { tickBurst(null); } catch (e) {} if (document.body.dataset.view === 'day') renderDay(); if (document.body.dataset.view === 'stats') renderStats(); });
+  paint(); document.body.appendChild(el);
+}
+// the card at the bottom of the plan: rate today once the evening comes or everything is done, any past day any time
+function rateCard() {
+  const pto = document.getElementById('pt-open'); if (!pto) return;
+  let c = document.getElementById('rate-card'); if (!c) { c = document.createElement('button'); c.type = 'button'; c.id = 'rate-card'; pto.parentNode.insertBefore(c, pto); c.addEventListener('click', () => rateSheet(c.dataset.k)); }
+  const k = viewDay, t = planKey(), d = state.days[k], bl = d && d.blocks || [], r = rateOf(k);
+  const show = k < t ? bl.length > 0 || !!r : k === t && (new Date().getHours() >= 18 || (bl.length && bl.every(b => b.done)) || !!r);
+  c.hidden = !show; c.dataset.k = k; if (!show) return;
+  const R = r ? RATE[r.v - 1] : null;
+  c.style.setProperty('--rc', R ? R[2] : '#e6d5b8');
+  c.innerHTML = r ? '<i>' + r.v + '</i><span><b>' + R[1] + ' day</b><small>' + (r.note ? esc(r.note) : 'tap to change') + '</small></span>'
+                  : '<i>★</i><span><b>Rate ' + esc(rateDayWord(k)) + '</b><small>how did it feel, 1 to 5</small></span><em>›</em>';
+}
+// once in the evening (from 9pm) for today, and the next morning for yesterday if you missed it
+function rateNudge() {
+  if (document.hidden || document.getElementById('ratesheet') || document.getElementById('lensheet') || document.getElementById('overask')) return;
+  const t = planKey(), h = new Date().getHours(); let k = null;
+  if (h >= 21 && !rateOf(t) && (state.days[t] || {}).blocks && state.days[t].blocks.length) k = t;
+  else if (h >= 6 && h < 13 && !rateOf(shiftKey(t, -1)) && ((state.days[shiftKey(t, -1)] || {}).blocks || []).length) k = shiftKey(t, -1);
+  if (!k) return;
+  const ak = KEY + '.rateAsked.' + k; try { if (localStorage.getItem(ak)) return; localStorage.setItem(ak, '1'); } catch (e) { return; }
+  rateSheet(k);
+}
+setTimeout(rateNudge, 4000); setInterval(rateNudge, 5 * 60000); document.addEventListener('visibilitychange', () => { if (!document.hidden) setTimeout(rateNudge, 1500); });
+// stats: how your days felt
+function rateDash(keys) {
+  const K = keys.slice().reverse(), R = K.map(k => rateOf(k)), got = K.map((k, i) => [k, R[i]]).filter(x => x[1]);
+  const avgOf = L => L.length ? L.reduce((a, x) => a + x[1].v, 0) / L.length : 0;
+  let h = '<div class="rd"><div class="rd-h"><b>How your days felt</b><button type="button" class="rd-rate">Rate today</button></div>';
+  if (!got.length) return h + '<p class="rd-empty">No rated days yet. Rate today in the evening and your pattern shows up here.</p></div>';
+  const avg = avgOf(got), word = RATE[Math.max(0, Math.min(4, Math.round(avg) - 1))];
+  // the period before, for the trend
+  const prevK = keys.map(k => shiftKey(k, -keys.length)), prevG = prevK.map(k => [k, rateOf(k)]).filter(x => x[1]), pAvg = avgOf(prevG);
+  const tr = prevG.length ? avg - pAvg : null;
+  let st = 0; for (let n = 0; ; n++) { const k = shiftKey(planKey(), -n); if (rateOf(k)) st++; else if (n === 0) continue; else break; }
+  h += '<div class="rd-top"><div class="rd-big" style="--rc:' + word[2] + '"><em>' + avg.toFixed(1) + '</em><small>/5</small><span>' + word[1] + ' on average</span></div>' +
+    '<div class="rd-side"><p><b>' + got.length + '</b> of ' + K.length + ' days rated</p><p><b>' + st + '</b> day' + (st === 1 ? '' : 's') + ' in a row</p>' +
+    (tr != null ? '<p class="' + (tr >= 0 ? 'up' : 'dn') + '"><b>' + (tr >= 0 ? '↑' : '↓') + ' ' + Math.abs(tr).toFixed(1) + '</b> vs before</p>' : '') + '</div></div>';
+  // one bar a day
+  const W = 320, H = 96, n = K.length, bw = W / n;
+  h += '<svg class="rd-bars" viewBox="0 0 ' + W + ' ' + (H + 4) + '" preserveAspectRatio="none">' + [1, 2, 3, 4, 5].map(v => '<line x1="0" x2="' + W + '" y1="' + (H - v / 5 * H) + '" y2="' + (H - v / 5 * H) + '"/>').join('') +
+    K.map((k, i) => { const r = R[i]; if (!r) return '<rect class="no" x="' + (i * bw + bw * .2) + '" y="' + (H - 3) + '" width="' + bw * .6 + '" height="3" rx="1.5"/>';
+      const y = H - r.v / 5 * H; return '<rect x="' + (i * bw + bw * .18) + '" y="' + y + '" width="' + bw * .64 + '" height="' + (H - y) + '" rx="' + Math.min(4, bw * .3) + '" fill="' + RATE[r.v - 1][2] + '"><title>' + rateDayWord(k) + ': ' + RATE[r.v - 1][1] + '</title></rect>'; }).join('') + '</svg>' +
+    '<div class="rd-ax"><span>' + rateDayWord(K[0]) + '</span><span>today</span></div>';
+  // the spread
+  const cnt = [0, 0, 0, 0, 0]; got.forEach(x => cnt[x[1].v - 1]++); const mx = Math.max(...cnt);
+  h += '<div class="rd-sec"><p class="rd-k">The spread</p>' + RATE.slice().reverse().map(([v, w, c]) => '<div class="rd-dist"><span>' + w + '</span><i><u style="width:' + (cnt[v - 1] / mx * 100) + '%;background:' + c + '"></u></i><b>' + cnt[v - 1] + '</b></div>').join('') + '</div>';
+  // by weekday
+  const wd = [[], [], [], [], [], [], []]; got.forEach(([k, r]) => wd[(fromKey(k).getDay() + 6) % 7].push(r.v));
+  const wa = wd.map(L => L.length ? L.reduce((a, b) => a + b, 0) / L.length : 0), best = wa.indexOf(Math.max(...wa));
+  h += '<div class="rd-sec"><p class="rd-k">By day of the week</p><div class="rd-wk">' + wa.map((a, i) => '<span class="' + (i === best && a ? 'best' : '') + '"><i><u style="height:' + (a / 5 * 100) + '%;background:' + (a ? RATE[Math.max(0, Math.round(a) - 1)][2] : 'transparent') + '"></u></i><small>' + 'MTWTFSS'[i] + '</small></span>').join('') + '</div>' +
+    (wa[best] ? '<p class="rd-note">' + cap(FULL[(best + 1) % 7]) + 's feel best, ' + wa[best].toFixed(1) + ' on average.</p>' : '') + '</div>';
+  // what lines up with a good day
+  const pct = k => { const b = (state.days[k] || {}).blocks || []; return b.length ? b.filter(x => x.done).length / b.length : null; };
+  const hi = got.filter(([k]) => pct(k) != null && pct(k) >= .8), lo = got.filter(([k]) => pct(k) != null && pct(k) < .8);
+  const ins = [];
+  if (hi.length && lo.length) ins.push(['Days you finish most of your plan', avgOf(hi), 'the others', avgOf(lo)]);
+  { const ed = k => (state.food || []).some(f => f.at && key(new Date(f.at)) === k && /edible|weed|cannabis|thc|gumm/i.test((f.what || f.text || '') + ' ' + (f.kind || '')));
+    const a = got.filter(([k]) => !ed(k)), b = got.filter(([k]) => ed(k)); if (a.length && b.length) ins.push(['Days without an edible', avgOf(a), 'days with one', avgOf(b)]); }
+  if (ins.length) h += '<div class="rd-sec"><p class="rd-k">What lines up with a good day</p>' + ins.map(([a, x, b, y]) => '<div class="rd-ins"><span>' + a + '</span><b style="color:' + RATE[Math.max(0, Math.round(x) - 1)][2] + '">' + x.toFixed(1) + '</b><small>vs ' + y.toFixed(1) + ' on ' + b + '</small></div>').join('') + '</div>';
+  // the best days, with what you wrote
+  const top = got.filter(x => x[1].note).slice(-4).reverse();
+  if (top.length) h += '<div class="rd-sec"><p class="rd-k">In your words</p>' + top.map(([k, r]) => '<div class="rd-q"><i style="background:' + RATE[r.v - 1][2] + '">' + r.v + '</i><span><small>' + esc(rateDayWord(k)) + '</small>' + esc(r.note) + '</span></div>').join('') + '</div>';
+  return h + '</div>';
+}
+
 /* =========== home =========== */
 
 const QUOTES = [
@@ -22025,7 +22182,7 @@ function timeUpSheet(day, i, end) {
   el.querySelectorAll('[data-tm]').forEach(x => x.addEventListener('click', () => { more = Number(x.dataset.tm); df.set(more); addB.textContent = hrsLabel(more); }));
   el.querySelector('.tu-add').addEventListener('click', () => { b.mins = (Number(b.mins) || 60) + more; save(); close(); redraw(); });
   el.querySelector('.tu-done').addEventListener('click', () => {
-    b.done = true;
+    finishB(b);
     const h = habitNamed(b.label); if (h && !h.marks.includes(planKey())) h.marks.push(planKey());
     save(); close(); redraw(); tickBurst(null);
   });
@@ -22410,7 +22567,7 @@ function renderDayCal() {
     const nm = new Date().getHours() * 60 + new Date().getMinutes();
     if (!b.done && viewDay === planKey() && nm >= w.from && nm < w.to) {
       // the block you are on: finish it now, everything after moves up
-      b.mins = Math.max(5, nm - w.from); b.done = true; b.early = true;
+      b.mins = Math.max(5, nm - w.from); finishB(b); b.early = true;
       const hb = habitNamed(b.label); if (hb && !hb.marks.includes(viewDay)) hb.marks.push(viewDay);
       justTicked = i; save(); renderDay(); renderHabits(); tickBurst(r0); return;
     }
