@@ -11204,7 +11204,7 @@ html body #view-day #rate-card em{font-style:normal;font-size:22px;opacity:.5}
     <button id="chat-clear" class="ch-clear" type="button" hidden>Start a new chat</button>
   </section>
 
-  <footer>Mr.O:16:07</footer>
+  <footer>Mr.O:16:23</footer>
 </div>
 
 <script>
@@ -13796,12 +13796,13 @@ function runSheet(b) {
     '<button type="button" class="lz-save lz-end">Set</button><button type="button" class="lz-rm">Remove task</button></div>';
   const dh = el.querySelector('.lz-dh'), dm = el.querySelector('.lz-dm'), big = el.querySelector('.lz-big'), sb = el.querySelector('.lz-st'), sin = el.querySelector('.lz-sl input'), fx = el.querySelector('.lz-fx'),
     eb = el.querySelector('.lz-en'), ein = el.querySelector('.lz-un input'), go = el.querySelector('.lz-end');
-  const keep = () => { if (b.startAt !== st || Number(b.mins) !== pl) { b.startAt = st; b.mins = pl; day.touched = true; save(); } };
+  const reEn = () => { if (en) { en = st + pl * 60000; if (en >= Date.now() - 60000) en = null; } };   // with an end picked, a new length moves that end
+  const keep = () => { reEn(); if (en) return; if (b.startAt !== st || Number(b.mins) !== pl) { b.startAt = st; b.mins = pl; day.touched = true; save(); } };
   const paint = () => { const rm0 = Math.max(0, Math.floor((endT() - st) / 60000));
     if (document.activeElement !== dh) dh.value = String(Math.min(23, Math.floor(pl / 60))); if (document.activeElement !== dm) dm.value = String(pl % 60); sb.textContent = ck(st);
     if (document.activeElement !== sin) sin.value = hm(st);
     const left = pl - rm0;
-    fx.textContent = (en ? 'took ' + minsLabel(Math.max(1, rm0)) : (rm0 ? minsLabel(rm0) + ' in · ' : '') + (left >= 0 ? minsLabel(Math.max(1, left)) + ' left' : minsLabel(-left) + ' over'));
+    fx.textContent = (en ? 'ended ' + ck(en) : (rm0 ? minsLabel(rm0) + ' in · ' : '') + (left >= 0 ? minsLabel(Math.max(1, left)) + ' left' : minsLabel(-left) + ' over'));
     el.querySelector('.lz-enl').textContent = en ? 'ended' : 'ends';
     eb.textContent = ck(en || st + pl * 60000); eb.classList.toggle('set', !!en); if (document.activeElement !== ein) ein.value = hm(en || st + pl * 60000);
     go.textContent = en ? 'End at ' + ck(en) : 'Set'; };
@@ -13818,12 +13819,16 @@ function runSheet(b) {
   const fromDur = () => { pl = Math.max(1, Number(dh.value) * 60 + Number(dm.value)); keep(); paint(); };
   dh.addEventListener('change', fromDur); dm.addEventListener('change', fromDur);
   el.querySelectorAll('[data-p]').forEach(x => x.addEventListener('click', () => { pl = Math.min(1439, pl + Number(x.dataset.p)); keep(); paint(); x.classList.add('on'); setTimeout(() => x.classList.remove('on'), 250); }));   // add to the length
-  const wheel = () => { if (!/^\d{2}:\d{2}/.test(sin.value)) return; st = fix(toMs(sin.value)); keep(); paint(); };
+  const wheel = () => { if (!/^\d{2}:\d{2}/.test(sin.value)) return; st = fix(toMs(sin.value)); if (en) pl = Math.max(1, Math.round((en - st) / 60000)); keep(); paint(); };
   sin.addEventListener('change', wheel); sin.addEventListener('input', wheel);
-  const ewheel = () => { if (!/^\d{2}:\d{2}/.test(ein.value)) return; let v = toMs(ein.value); if (v <= st) v += 86400000; if (v >= Date.now() - 60000) { en = null; pl = Math.max(1, Math.round((v - st) / 60000)); keep(); } else en = v; paint(); };   // a time ahead sets the length; one already past means it ended then
+  const ewheel = () => { if (!/^\d{2}:\d{2}/.test(ein.value)) return; let v = toMs(ein.value); if (v <= st) v += 86400000; pl = Math.max(1, Math.round((v - st) / 60000)); if (v >= Date.now() - 60000) { en = null; keep(); } else en = v; paint(); };   // the big number always matches start → end   // a time ahead sets the length; one already past means it ended then
   ein.addEventListener('change', ewheel); ein.addEventListener('input', ewheel);
   go.addEventListener('click', () => { if (!en) { keep(); close(); return; }   // Set: keep the length and close; only a past end time stops it
-    b.startAt = st; playStop(b); if (en) { b.endAt = b.doneAt = en; b.took = Math.max(1, Math.round((en - st) / 60000)); } day.touched = true; playNext(b); save(); close(); });
+    b.startAt = st; playStop(b); b.endAt = b.doneAt = en; b.took = Math.max(1, Math.round((en - st) / 60000));
+    const m0 = Number(b.mins) || 60; if (b.took < m0) { b.plan0 = b.plan0 || m0; b.mins = b.took; }   // ended early: the card shows the real length and what was saved
+    day.touched = true; playNext(b);
+    const nx = day.blocks.find(x => x !== b && x.startAt && !x.done && x.startAt > en - 60000); if (nx) nx.startAt = en;   // back to back: the next one starts when this ended
+    save(); close(); });
   const rm = el.querySelector('.lz-rm');
   rm.addEventListener('click', () => { if (rm.dataset.sure !== '1') { rm.dataset.sure = '1'; rm.textContent = 'Tap again to remove'; return; }
     const at = day.blocks.indexOf(b); if (at >= 0) day.blocks.splice(at, 1); save(); clearInterval(tick); el.remove(); customFor = null; renderDay(); renderHabits(); });
