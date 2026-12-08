@@ -11204,7 +11204,7 @@ html body #view-day #rate-card em{font-style:normal;font-size:22px;opacity:.5}
     <button id="chat-clear" class="ch-clear" type="button" hidden>Start a new chat</button>
   </section>
 
-  <footer>Mr.O:15:46</footer>
+  <footer>Mr.O:15:53</footer>
 </div>
 
 <script>
@@ -14739,7 +14739,8 @@ function renderDay() {
         for (let j = i; j < day.blocks.length; j++) {
           const bl = day.blocks[j];
           if (bl.plan0) { bl.mins = bl.plan0; delete bl.plan0; }
-          if (resume) { if (j === i) { delete bl.endAt; delete bl.took; delete bl.doneAt; } else if (bl.startAt) { delete bl.startAt; delete bl.endAt; delete bl.took; delete bl.doneAt; } }
+          if (resume) { if (j === i) { if (bl.endAt && bl.startAt) bl.startAt = Date.now() - (bl.endAt - bl.startAt);   // going back: it picks up from the time it had, the gap does not count
+            delete bl.endAt; delete bl.took; delete bl.doneAt; } else if (bl.startAt) { delete bl.startAt; delete bl.endAt; delete bl.took; delete bl.doneAt; } }
           if (!bl.done) continue;
           bl.done = false;
           const hj = habitNamed(bl.label);
