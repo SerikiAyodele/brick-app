@@ -11143,7 +11143,7 @@ html:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:
     <button id="chat-clear" class="ch-clear" type="button" hidden>Start a new chat</button>
   </section>
 
-  <footer>Mr.O:15:26</footer>
+  <footer>Mr.O:15:30</footer>
 </div>
 
 <script>
@@ -14253,6 +14253,11 @@ function playRows() {
     if (!b.done && b.endAt) { delete b.endAt; delete b.startAt; fixed = true; } });
   if (fixed) save();
   if (today && autoRun()) save();
+  // the plan after the running task moves with it: if it started late or is running over, the rest slides along
+  let shift = 0, runI = -1;
+  if (today) { runI = d.blocks.findIndex(x => x.startAt && !x.done);
+    if (runI >= 0) { const rb = d.blocks[runI], bo0 = blocksOf(viewDay)[runI], d0 = fromKey(viewDay).getTime();
+      if (bo0) { const endM = (Math.max(rb.startAt + (Number(rb.mins) || 60) * 60000, Date.now()) - d0) / 60000; shift = Math.max(0, Math.round(endM - bo0.to)); } } }
   bl.querySelectorAll('.line[data-i]').forEach(row => {
     const i = Number(row.dataset.i), b = d.blocks[i]; if (!b) return;
     row.querySelectorAll('.pbtn').forEach(x => x.remove());
@@ -14281,7 +14286,7 @@ function playRows() {
     } else {
       row.classList.add('pl-idle');
       // when it starts, quietly under the name; the play button only on the next one up
-      { const bo = blocksOf(viewDay)[i], mid = row.querySelector('.mid'); if (bo && mid) { mid.querySelectorAll('.pl-when').forEach(x => x.remove()); const w = document.createElement('span'); w.className = 'pl-when'; plWhen(w, i, clock(bo.from) + ' \u2013 ' + clock(bo.to));
+      { const bo = blocksOf(viewDay)[i], mid = row.querySelector('.mid'), sh = runI >= 0 && i > runI ? shift : 0; if (bo && mid) { mid.querySelectorAll('.pl-when').forEach(x => x.remove()); const w = document.createElement('span'); w.className = 'pl-when'; plWhen(w, i, clock(bo.from + sh) + ' \u2013 ' + clock(bo.to + sh));
           const bt = mid.querySelector('.btitle'); if (bt) { w.textContent = ' \u00b7 ' + w.textContent; bt.appendChild(w); } else mid.appendChild(w); } }
       { const nx = d.blocks.findIndex(x => !x.done && !x.startAt); if (nx !== i || d.blocks.some(x => x.startAt && !x.done)) row.classList.add('pl-later'); }
       { const hw = row.querySelector('.how.live'); if (hw) { hw.classList.remove('live', 'over'); delete hw.dataset.end; hw.textContent = minsLabel(Number(b.mins) || 60); } }
@@ -14319,6 +14324,8 @@ function runClock(st) { const t = Math.max(0, Math.floor((Date.now() - st) / 100
   return h ? h + ':' + p(m) + ':' + p(sc) : m + ':' + p(sc); }
 function runPaint(s) { const st = Number(s.dataset.run), pl = Number(s.dataset.runplan) || 0, over = pl && Date.now() - st > pl;   // past the plan: count the extra, with a +
   s.textContent = over ? '+' + runClock(st + pl) : runClock(st); s.classList.toggle('rk-over-t', !!over); }
+setInterval(() => { if (document.hidden || document.body.dataset.view !== 'day' || viewDay !== planKey() || document.getElementById('lensheet')) return; const d = state.days[viewDay], r = d && d.blocks && d.blocks.find(x => x.startAt && !x.done);
+  if (r && Date.now() - r.startAt > (Number(r.mins) || 60) * 60000) try { playRows(); } catch (e) {} }, 60000);   // running over: the times below keep sliding
 setInterval(() => { document.querySelectorAll('[data-run]').forEach(runPaint);
   document.querySelectorAll('[data-ppst]').forEach(r => { if (!r.classList.contains('pl-run')) { delete r.dataset.ppst; return; } const f = (Date.now() - Number(r.dataset.ppst)) / Number(r.dataset.ppplan); r.style.setProperty('--pp', Math.min(1, f)); r.classList.toggle('rk-over', f > 1); });
   try { npUpdate(); } catch (e) {}
