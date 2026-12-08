@@ -11255,7 +11255,7 @@ html:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:
     <button id="chat-clear" class="ch-clear" type="button" hidden>Start a new chat</button>
   </section>
 
-  <footer>Mr.O:20:57</footer>
+  <footer>Mr.O:20:59</footer>
 </div>
 
 <script>
@@ -14374,13 +14374,17 @@ function playNext(b) {
 // today, the task whose planned time it is starts on its own, from its planned start
 function autoRun() {
   const k = planKey(), d = state.days[k]; if (!d || !d.blocks || d.blocks.some(x => x.startAt && !x.done)) return false;
-  const nowM = (Date.now() - fromKey(k).getTime()) / 60000, bo = blocksOf(k).find(x => !d.blocks[x.i].done && x.from <= nowM && nowM < x.to);
+  const nowM = (Date.now() - fromKey(k).getTime()) / 60000;
+  { // back to back: the first open task is due (its planned start has come) and the one before it ended: it started then
+    const fi = d.blocks.findIndex(x => !x.done), le = Math.max(0, ...d.blocks.filter(x => x.done && x.endAt && x.endAt <= Date.now()).map(x => x.endAt)), fb = fi >= 0 && blocksOf(k).find(x => x.i === fi);
+    if (fi > 0 && le && fb && fb.from <= nowM) { d.blocks[fi].startAt = le; d.touched = true; return true; } }
+  const bo = blocksOf(k).find(x => !d.blocks[x.i].done && x.from <= nowM && nowM < x.to);
   if (!bo) return false;
   // it starts when the last one really ended, if that was later than planned (a task that ran over pushes this one back)
   const lastEnd = Math.max(0, ...d.blocks.filter(x => x.done && x.endAt && x.endAt <= Date.now()).map(x => x.endAt));
   d.blocks[bo.i].startAt = lastEnd || fromKey(k).getTime() + bo.from * 60000; d.touched = true; return true; }   // back to back: no gaps
 setInterval(() => { if (document.hidden || document.getElementById('lensheet') || viewDay !== planKey()) return; const d = state.days[planKey()]; if (!d || !d.blocks || d.blocks.some(x => x.startAt && !x.done)) return;
-  const nowM = (Date.now() - fromKey(planKey()).getTime()) / 60000; if (blocksOf(planKey()).some(x => !d.blocks[x.i].done && x.from <= nowM && nowM < x.to)) renderDay(); }, 30000);
+  const nowM = (Date.now() - fromKey(planKey()).getTime()) / 60000; if (blocksOf(planKey()).some(x => !d.blocks[x.i].done && x.from <= nowM)) renderDay(); }, 30000);
 // the start and end under a task's name: tap them to change either
 function plWhen(w, i, txt) { txt = txt.replace(' \u2013 ', ' to '); w.textContent = txt; w.setAttribute('role', 'button'); w.setAttribute('aria-label', 'times ' + txt + ', tap to change');
   w.addEventListener('click', e => { e.stopPropagation(); customFor = i; renderDay(); }); }
@@ -14418,7 +14422,7 @@ function playRows() {
     if (b.startAt) {
       row.classList.add('pl-run'); const pm = (Number(b.mins) || 60) * 60000;
       if (at) at.textContent = clockOf(b.startAt) + ' to ' + clockOf(b.startAt + pm);   // start and end under the name, like the others
-      { const hw = row.querySelector('.how'); if (hw) { hw.innerHTML = '<span class="rk-t rk-r" data-run="' + b.startAt + '" data-runplan="' + pm + '"></span>'; runPaint(hw.firstChild); } }   // the countdown sits where the length was
+      { const hw = row.querySelector('.how'); if (hw) { hw.classList.remove('live', 'over'); delete hw.dataset.end; delete hw.dataset.start; hw.innerHTML = '<span class="rk-t rk-r" data-run="' + b.startAt + '" data-runplan="' + pm + '"></span>'; runPaint(hw.firstChild); } }   // the countdown sits where the length was
       row.dataset.ppst = b.startAt; row.dataset.ppplan = pm; row.style.setProperty('--pp', Math.min(1, (Date.now() - b.startAt) / pm)); if (at && !at.dataset.lz) { at.dataset.lz = 1; at.setAttribute('role', 'button'); at.addEventListener('click', e => { e.stopPropagation(); customFor = i; renderDay(); }); }
       btn.classList.add('stop'); btn.setAttribute('aria-label', (b.label || 'task') + ' running, tap to stop or change');
       btn.innerHTML = '<i></i>'; btn.classList.add('rk');
