@@ -11218,7 +11218,7 @@ html:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:
     <button id="chat-clear" class="ch-clear" type="button" hidden>Start a new chat</button>
   </section>
 
-  <footer>Mr.O:17:14</footer>
+  <footer>Mr.O:18:07</footer>
 </div>
 
 <script>
@@ -14413,7 +14413,7 @@ function npUpdate() {
   np.querySelector('.np-e').textContent = blockEmoji(b);
   np.querySelector('.np-m b').textContent = b.label || 'Task';
   np.querySelector('.np-m small').textContent = hmLen(Number(b.mins) || 60) + ' planned · since ' + clockOf(b.startAt);
-  np.querySelector('.np-t').textContent = runClock(b.startAt);
+  { const t = np.querySelector('.np-t'); t.dataset.run = b.startAt; t.dataset.runplan = pm; runPaint(t); }   // same as everywhere: time left, or + over
   if (!sp) { const w = document.querySelector('.wrap'); if (w) { const x = document.createElement('div'); x.id = 'np-space'; x.style.height = '76px'; w.appendChild(x); } }
   else if (sp.parentNode.lastElementChild !== sp) sp.parentNode.appendChild(sp);
 }
