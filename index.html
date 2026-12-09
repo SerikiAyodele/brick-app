@@ -11392,7 +11392,7 @@ html:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:
     <button id="chat-clear" class="ch-clear" type="button" hidden>Start a new chat</button>
   </section>
 
-  <footer>Mr.O:19:40</footer>
+  <footer>Mr.O:20:18</footer>
 </div>
 
 <script>
@@ -23245,8 +23245,7 @@ function h2Today() {
 }
 function h2Goals() {
   const wk = mondayOf(planKey()), L = ((state.weekTodo || {})[wk] || []), dn = L.filter(x => x.done).length, n = Math.max(L.length, 3);
-  const days = Math.max(1, 7 - ((new Date().getDay() + 6) % 7));
-  return '<button type="button" class="h2-gl h2-wkc" data-goals="1"><span class="wk-top"><span class="wk-tt"><small>This week</small><b>' + (L.length ? (dn === L.length ? 'All done. Well played.' : days + (days === 1 ? ' day' : ' days') + ' to make it count') : 'What matters this week?') + '</b></span><em>' + dn + '<i>/' + n + '</i></em></span>' +
+  return '<button type="button" class="h2-gl h2-wkc" data-goals="1"><span class="wk-top"><span class="wk-tt"><small>This week</small></span></span>' +
     '<span class="wk-bar">' + Array.from({ length: n }, (_, i) => '<i' + (i < dn ? ' class="on"' : '') + '></i>').join('') + '</span>' +
     (L.length ? '<span class="wk-gs">' + L.map((x, i) => '<span class="wk-g' + (x.done ? ' d' : '') + '"><i>' + (x.done ? '\u2713' : i + 1) + '</i><span>' + esc(x.text) + '</span></span>').join('') + '</span>' : '<span class="wk-add"><i>+</i>Add up to three goals</span>') + '</button>';
 }
