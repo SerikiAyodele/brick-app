@@ -11274,7 +11274,7 @@ html:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:
     <button id="chat-clear" class="ch-clear" type="button" hidden>Start a new chat</button>
   </section>
 
-  <footer>Mr.O:09:05</footer>
+  <footer>Mr.O:11:37</footer>
 </div>
 
 <script>
@@ -14133,7 +14133,10 @@ function finishPlan(day) {
 }
 
 // moved to the very top: the day starts earlier by its length, so the cards below keep their times
-function topShift(day, b, from) { if (from === 0 || day.blocks[0] !== b || b.startAt || b.done || day.blocks.length < 2) return;
+// put right above the task that is running: the new one takes over the clock, the other waits its turn
+function takeOver(day, b) { const i = day.blocks.indexOf(b), nx = day.blocks[i + 1]; if (i < 0 || !nx || b.startAt || b.done || !nx.startAt || nx.done) return false;
+  b.startAt = nx.startAt; delete nx.startAt; delete nx.endAt; day.touched = true; return true; }
+function topShift(day, b, from) { if (takeOver(day, b)) return; if (from === 0 || day.blocks[0] !== b || b.startAt || b.done || day.blocks.length < 2) return;
   const nx = day.blocks[1], base = nx.startAt ? (d => d.getHours() * 60 + d.getMinutes())(new Date(nx.startAt)) : toMins(day.start || dayStartFor());
   const st = base - (Number(b.mins) || 60); day.start = hhmm(Math.max(0, st)); day.startSet = true; day.touched = true; }
 function moveBlockTo(from, to) {
@@ -16076,7 +16079,7 @@ function addBlockSheet(preset, insertAt) {
       pick.where = 'end'; }
     if (!Number.isInteger(insertAt)) { if (pick.sug && pick.where === 'usual') insertAt = pick.sug.i; else if (pick.where === 'pick' && Number.isFinite(pick.at)) insertAt = slotFor(day.blocks, day.start, pick.at).i; }
     if (Number.isInteger(insertAt) && insertAt >= 0 && insertAt <= day.blocks.length) day.blocks.splice(insertAt, 0, b); else day.blocks.push(b);
-    if (day.blocks[0] === b) topShift(day, b, -1);   // put on top: it ends where the old first card starts
+    if (!takeOver(day, b) && day.blocks[0] === b) topShift(day, b, -1);   // above the running one: it takes over; on top: it ends where the old first card starts
     save(); close(); renderDay(); renderHabits();
   };
   const tile = (e, t, data) => '<button type="button" class="ab-t" ' + data + '><span>' + e + '</span><b>' + esc(t) + '</b></button>';
