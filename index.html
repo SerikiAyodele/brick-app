@@ -11385,7 +11385,7 @@ html:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:
     <button id="chat-clear" class="ch-clear" type="button" hidden>Start a new chat</button>
   </section>
 
-  <footer>Mr.O:12:57</footer>
+  <footer>Mr.O:13:03</footer>
 </div>
 
 <script>
@@ -14009,7 +14009,8 @@ function runSheet(b) {
     const m0 = Number(b.mins) || 60; if (b.took < m0) { b.plan0 = b.plan0 || m0; b.mins = b.took; }   // ended early: the card shows the real length and what was saved
     day.touched = true; playNext(b);
     const nx = day.blocks.find(x => x !== b && x.startAt && !x.done && x.startAt > en - 60000); if (nx) nx.startAt = en;   // back to back: the next one starts when this ended
-    save(); close(); });
+    save(); close();
+    const ex = b.took - m0; if (ex >= 1) askOver(b, b.took, ex); });   // ran over: the same question as a tick, so the next task gives up the extra
   const rm = el.querySelector('.lz-rm');
   rm.addEventListener('click', () => { if (rm.dataset.sure !== '1') { rm.dataset.sure = '1'; rm.textContent = 'Tap again to remove'; return; }
     const at = day.blocks.indexOf(b); if (at >= 0) day.blocks.splice(at, 1); save(); clearInterval(tick); el.remove(); customFor = null; renderDay(); renderHabits(); });
