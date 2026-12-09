@@ -11441,7 +11441,7 @@ html[data-tint="nook"]:root:root:root:root:root:root:root:root:root:root:root:ro
     <button id="chat-clear" class="ch-clear" type="button" hidden>Start a new chat</button>
   </section>
 
-  <footer>Mr.O:20:55</footer>
+  <footer>Mr.O:20:58</footer>
 </div>
 
 <script>
@@ -26950,6 +26950,26 @@ if ('serviceWorker' in navigator) { const openedAt = Date.now();
     document.documentElement.style.setProperty('--iosgap', (top > 0 && g > 8 && g < 120) ? g + 'px' : '0px');
   } catch (e) {} }
   addEventListener('load', fix); addEventListener('resize', fix); addEventListener('orientationchange', function () { setTimeout(fix, 300); }); setTimeout(fix, 600);
+})();
+
+// light themes: any button whose words end up the same colour as the button gets readable words
+(function () {
+  const lum = c => { const m = (c || '').match(/[\d.]+/g); if (!m) return null; const f = v => { v /= 255; return v <= .03928 ? v / 12.92 : ((v + .055) / 1.055) ** 2.4; };
+    return { l: .2126 * f(+m[0]) + .7152 * f(+m[1]) + .0722 * f(+m[2]), a: m[3] === undefined ? 1 : +m[3] }; };
+  const ratio = (a, b) => (Math.max(a, b) + .05) / (Math.min(a, b) + .05);
+  const bgOf = e => { for (let x = e; x && x !== document.documentElement; x = x.parentElement) { const L = lum(getComputedStyle(x).backgroundColor); if (L && L.a > .6) return L.l; } return 1; };
+  const SEL = 'button, a, [role=button], .lf-btn, [class*="btn"], [class*="pill"], [class*="chip"]';
+  let queued = false;
+  const run = () => { queued = false; const T = document.documentElement.dataset.tint; if (T !== 'indigo' && T !== 'nook') return;
+    const ON = T === 'indigo' ? '#FFFDB4' : '#ffffff', INK = T === 'indigo' ? '#23003F' : '#15181E';
+    document.querySelectorAll(SEL).forEach(el => { if (!el.offsetParent && getComputedStyle(el).position !== 'fixed') return;
+      const own = lum(getComputedStyle(el).backgroundColor); if (!own || own.a < .6) return;   // only buttons that paint their own colour
+      const bl = own.l; [el, ...el.querySelectorAll('*')].forEach(x => { if (x !== el && x.children.length && !x.textContent.trim()) return;
+        if (x !== el) { const xb = lum(getComputedStyle(x).backgroundColor); if (xb && xb.a > .6) return; }   // an inner chip has its own colour
+        const cs = getComputedStyle(x), tc = lum(cs.webkitTextFillColor || cs.color); if (!tc) return;
+        if (ratio(tc.l, bl) < 2.6 && (x.textContent.trim() || x.tagName === 'svg')) { const c = bl < .18 ? ON : INK; x.style.setProperty('color', c, 'important'); x.style.setProperty('-webkit-text-fill-color', c, 'important'); } }); }); };
+  const q = () => { if (!queued) { queued = true; requestAnimationFrame(() => setTimeout(run, 30)); } };
+  new MutationObserver(q).observe(document.body, { childList: true, subtree: true }); q();
 })();
 </script>
 </body>
