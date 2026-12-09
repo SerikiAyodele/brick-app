@@ -11404,7 +11404,7 @@ html:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:
     <button id="chat-clear" class="ch-clear" type="button" hidden>Start a new chat</button>
   </section>
 
-  <footer>Mr.O:20:37</footer>
+  <footer>Mr.O:20:42</footer>
 </div>
 
 <script>
@@ -23240,12 +23240,11 @@ function hm2Fit() {
   b.querySelectorAll(':scope > .h2-gl').forEach(x => { if (x.offsetParent === null) return; imp(x, 'margin-top', GAP + 'px'); imp(x, 'flex', 'none'); imp(x, 'height', 'auto'); imp(x, 'min-height', '0'); });
   imp(q, 'margin-top', 'auto'); imp(q, 'padding-top', GAP + 'px'); imp(q, 'flex', 'none');
   imp(b, 'overflow-y', 'hidden'); b.style.removeProperty('padding-bottom');
-  setRows(MIN); q.style.removeProperty('display');
+  b.classList.remove('t1', 't2', 't3'); setRows(MIN); q.style.removeProperty('display');
   const cards = () => [...b.children].filter(x => x !== q && x.offsetParent !== null).reduce((m, x) => Math.max(m, x.getBoundingClientRect().bottom), 0);
   const end = b.getBoundingClientRect().bottom - 22;
   let room = end - cards() - q.offsetHeight - GAP;            // room left once every card sits at its smallest
   if (room < 0) { imp(q, 'display', 'none'); room = end - cards(); }   // the quote goes first
-  b.classList.remove('t1', 't2', 't3');
   for (const t of ['t1', 't2', 't3']) { if (room >= 0) break; b.classList.add(t); room = end - cards(); }   // then tighter, step by step, so the page never has to scroll
   if (room >= 0) setRows(Math.min(MAX, g.getBoundingClientRect().height / 2 - GAP / 2 + room / 2));
   else { imp(b, 'overflow-y', 'auto'); imp(b, 'padding-bottom', '24px'); }   // a small phone: the page scrolls, with room above the menu
