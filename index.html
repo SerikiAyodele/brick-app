@@ -11084,6 +11084,8 @@ html[data-tint="indigo"]:root:root:root:root:root:root:root:root:root:root:root:
 html[data-tint="indigo"]:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root body #lensheet#lensheet#lensheet#lensheet#lensheet#lensheet#lensheet#lensheet#lensheet#lensheet#lensheet#lensheet#lensheet#lensheet#lensheet#lensheet#lensheet#lensheet#lensheet#lensheet.lz .lz-tl b{color:#23003F !important;-webkit-text-fill-color:#23003F !important;opacity:1 !important}
 html[data-tint="nook"]:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root body #lensheet#lensheet#lensheet#lensheet#lensheet#lensheet#lensheet#lensheet#lensheet#lensheet#lensheet#lensheet#lensheet#lensheet#lensheet#lensheet#lensheet#lensheet#lensheet#lensheet.lz .lz-save{color:#ffffff !important;-webkit-text-fill-color:#ffffff !important}
 html[data-tint="nook"]:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root body #lensheet#lensheet#lensheet#lensheet#lensheet#lensheet#lensheet#lensheet#lensheet#lensheet#lensheet#lensheet#lensheet#lensheet#lensheet#lensheet#lensheet#lensheet#lensheet#lensheet.lz .lz-tl b{color:#15181E !important;-webkit-text-fill-color:#15181E !important;opacity:1 !important}
+html:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root body #block-list .msub .ms-x{all:unset;flex:none;margin-left:auto;width:30px;height:30px;border-radius:50%;display:grid;place-items:center;font:500 18px/1 "Outfit",sans-serif;color:currentColor;opacity:.55;cursor:pointer}
+html:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root body #block-list .msub .ms-x:active{opacity:1;background:rgba(0,0,0,.06)}
 </style>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Courier+Prime:wght@400;700&display=swap">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Oswald:wght@500;600;700&display=swap">
@@ -11389,7 +11391,7 @@ html[data-tint="nook"]:root:root:root:root:root:root:root:root:root:root:root:ro
     <button id="chat-clear" class="ch-clear" type="button" hidden>Start a new chat</button>
   </section>
 
-  <footer>Mr.O:13:09</footer>
+  <footer>Mr.O:14:39</footer>
 </div>
 
 <script>
@@ -22476,17 +22478,17 @@ function renderFuel() {
   let at = toMins(day.start); const nm = new Date().getHours() * 60 + new Date().getMinutes();
   day.blocks.forEach((b, i) => { const len = Number(b.mins) || 60, from = at; at += len;
     const l = (b.label || '').toLowerCase(), k = b.meal && FUEL_WIN[b.meal] ? b.meal : /breakfast/.test(l) ? 'b' : /lunch/.test(l) ? 'l' : /dinner|supper/.test(l) ? 'd' : null;
-    if (!k) return;
+    if (!k || b.noMeal) return;
     const line = document.querySelector('#block-list .line[data-i="' + i + '"]'); if (!line || (line.nextElementSibling && line.nextElementSibling.classList.contains('msub'))) return;
     // a sub item under the meal block: eaten (ticked circle) or not yet (soft pink dashed ring), or time to eat (a glow)
     const got = M[k], last = got[got.length - 1];
     const st = last ? 'ate' : nm >= from + len ? 'miss' : nm >= from ? 'now' : null;
     if (!st || b.done && !last && st !== 'miss') return;
     const sub = document.createElement('button'); sub.type = 'button'; sub.className = 'msub ms-' + st;
-    sub.innerHTML = '<span class="ms-c"><i>' + (last ? '\u{1F37D}\uFE0F' : FUEL_WIN[k][3]) + '</i>' + (st === 'ate' ? '<b>\u2713</b>' : '') + '</span><span class="ms-t"><strong></strong><small></small></span>' + (st === 'ate' ? '' : '<em>Log</em>');
+    sub.innerHTML = '<span class="ms-c"><i>' + (last ? '\u{1F37D}\uFE0F' : FUEL_WIN[k][3]) + '</i>' + (st === 'ate' ? '<b>\u2713</b>' : '') + '</span><span class="ms-t"><strong></strong><small></small></span>' + (st === 'ate' ? '' : '<em>Log</em>') + '<span class="ms-x" role="button" aria-label="hide this">\u00d7</span>';
     sub.querySelector('strong').textContent = last ? String(last.what).slice(0, 28) : st === 'now' ? 'Time to eat' : 'Not eaten yet';
     sub.querySelector('small').textContent = last ? 'eaten at ' + clockOf(last.at) : st === 'now' ? 'log it when you eat' : 'eat something?';
-    sub.addEventListener('click', e => { e.stopPropagation(); foodSheet(); });
+    sub.addEventListener('click', e => { e.stopPropagation(); if (e.target.closest('.ms-x')) { b.noMeal = true; day.touched = true; save(); sub.remove(); return; } foodSheet(); });
     line.after(sub);
   });
 }
