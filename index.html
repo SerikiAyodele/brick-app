@@ -11086,6 +11086,7 @@ html[data-tint="nook"]:root:root:root:root:root:root:root:root:root:root:root:ro
 html[data-tint="nook"]:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root body #lensheet#lensheet#lensheet#lensheet#lensheet#lensheet#lensheet#lensheet#lensheet#lensheet#lensheet#lensheet#lensheet#lensheet#lensheet#lensheet#lensheet#lensheet#lensheet#lensheet.lz .lz-tl b{color:#15181E !important;-webkit-text-fill-color:#15181E !important;opacity:1 !important}
 html:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root body #block-list .msub .ms-x{all:unset;flex:none;margin-left:auto;width:30px;height:30px;border-radius:50%;display:grid;place-items:center;font:500 18px/1 "Outfit",sans-serif;color:currentColor;opacity:.55;cursor:pointer}
 html:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root body #block-list .msub .ms-x:active{opacity:1;background:rgba(0,0,0,.06)}
+html:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root body #hm2#hm2#hm2#hm2#hm2#hm2#hm2#hm2#hm2#hm2#hm2#hm2#hm2#hm2#hm2#hm2#hm2#hm2#hm2#hm2#hm2#hm2#hm2#hm2#hm2#hm2#hm2#hm2#hm2#hm2#hm2#hm2#hm2#hm2#hm2#hm2#hm2#hm2#hm2#hm2#hm2#hm2#hm2#hm2#hm2#hm2#hm2#hm2#hm2#hm2#hm2#hm2#hm2#hm2#hm2#hm2#hm2#hm2#hm2#hm2#hm2#hm2#hm2#hm2#hm2#hm2#hm2#hm2#hm2#hm2 .h2-grid .h2-c.h2-t2{border:9px solid transparent !important;border-radius:0 !important;box-shadow:none !important;background-clip:border-box !important;-webkit-mask:radial-gradient(circle,#0000 4.5px,#000 5px) -7px -7px/14px 14px round border-box,linear-gradient(#000 0 0) padding-box;-webkit-mask-composite:source-over;mask:radial-gradient(circle,#0000 4.5px,#000 5px) -7px -7px/14px 14px round border-box,linear-gradient(#000 0 0) padding-box;mask-composite:add}
 </style>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Courier+Prime:wght@400;700&display=swap">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Oswald:wght@500;600;700&display=swap">
@@ -11391,7 +11392,7 @@ html:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:
     <button id="chat-clear" class="ch-clear" type="button" hidden>Start a new chat</button>
   </section>
 
-  <footer>Mr.O:14:39</footer>
+  <footer>Mr.O:19:40</footer>
 </div>
 
 <script>
@@ -23221,19 +23222,19 @@ function hm2Fit() {
   const g = b.querySelector('.h2-grid'), td = b.querySelector('.h2-td'), q = b.querySelector('.h2-q'); if (!g || !q) return;
   const GAP = 12, MIN = 100, MAX = 168, imp = (x, p, v) => x.style.setProperty(p, v, 'important');
   const setRows = h => imp(g, 'grid-template-rows', 'repeat(2, minmax(' + Math.round(h) + 'px, 1fr))');
-  g.querySelectorAll('.h2-c').forEach(x => { imp(x, 'height', 'auto'); imp(x, 'min-height', '0'); imp(x, 'padding-top', '14px'); imp(x, 'padding-bottom', '14px'); });
+  g.querySelectorAll('.h2-c').forEach(x => { imp(x, 'height', 'auto'); imp(x, 'min-height', '0'); imp(x, 'padding-top', '8px'); imp(x, 'padding-bottom', '8px'); imp(x, 'padding-left', '10px'); imp(x, 'padding-right', '10px'); });
   if (td) td.style.setProperty('display', 'none', 'important');
   imp(g, 'gap', GAP + 'px'); imp(g, 'margin-top', '10px');
   b.querySelectorAll(':scope > .h2-gl').forEach(x => { if (x.offsetParent === null) return; imp(x, 'margin-top', GAP + 'px'); imp(x, 'flex', 'none'); imp(x, 'height', 'auto'); imp(x, 'min-height', '0'); });
   imp(q, 'margin-top', 'auto'); imp(q, 'padding-top', GAP + 'px'); imp(q, 'flex', 'none');
-  imp(b, 'overflow-y', 'hidden');
+  imp(b, 'overflow-y', 'hidden'); b.style.removeProperty('padding-bottom');
   setRows(MIN); q.style.removeProperty('display');
   const cards = () => [...b.children].filter(x => x !== q && x.offsetParent !== null).reduce((m, x) => Math.max(m, x.getBoundingClientRect().bottom), 0);
-  const end = b.getBoundingClientRect().bottom - 10;
+  const end = b.getBoundingClientRect().bottom - 22;
   let room = end - cards() - q.offsetHeight - GAP;            // room left once every card sits at its smallest
   if (room < 0) { imp(q, 'display', 'none'); room = end - cards(); }   // the quote goes first, the cards stay whole
   if (room >= 0) setRows(Math.min(MAX, g.getBoundingClientRect().height / 2 - GAP / 2 + room / 2));
-  else imp(b, 'overflow-y', 'auto');                          // a small phone: the page scrolls
+  else { imp(b, 'overflow-y', 'auto'); imp(b, 'padding-bottom', '24px'); }   // a small phone: the page scrolls, with room above the menu
 }
 function h2Today() {
   // the rest of today, as many as fit
