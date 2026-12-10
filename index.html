@@ -11776,7 +11776,7 @@ html:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:
     <button id="chat-clear" class="ch-clear" type="button" hidden>Start a new chat</button>
   </section>
 
-  <footer>Mr.O:09:25</footer>
+  <footer>Mr.O:09:38</footer>
 </div>
 
 <script>
@@ -23658,11 +23658,14 @@ function hm2Fit() {
   // the quote goes first; once hidden it needs clear room to come back, so the page never flips between the two
   const wasHid = true;   // the quote lives at the bottom of the plan now
   if (true || room < 0 || (wasHid && room < 24)) { imp(q, 'display', 'none'); room = end - cards(); b.dataset.qh = '1'; } else b.dataset.qh = '';
-  // the four are perfect squares, full width: each side is half the row; if that is taller than the screen, the page scrolls
-  const side = Math.floor((g.clientWidth - GAP) / 2); imp(g, 'grid-template-rows', 'repeat(2, ' + side + 'px)'); imp(g, 'grid-template-columns', 'repeat(2, ' + side + 'px)'); imp(g, 'justify-content', 'space-between');
-  g.querySelectorAll('.h2-c').forEach(x => { imp(x, 'height', side + 'px'); imp(x, 'aspect-ratio', '1 / 1'); });
-  room = end - cards();
-  if (room < 0) { imp(b, 'overflow-y', 'auto'); imp(b, 'padding-bottom', '24px'); }
+  // the four are perfect squares, as big as fits: full width if the page allows, else smaller and centred, so Home never scrolls
+  const colW = Math.floor((g.clientWidth - GAP) / 2);
+  const sq = side => { imp(g, 'grid-template-rows', 'repeat(2, ' + side + 'px)'); imp(g, 'grid-template-columns', 'repeat(2, ' + side + 'px)'); imp(g, 'justify-content', 'center');
+    g.querySelectorAll('.h2-c').forEach(x => { imp(x, 'height', side + 'px'); imp(x, 'aspect-ratio', '1 / 1'); }); };
+  sq(colW); room = end - cards();
+  for (const t of ['t1', 't2', 't3']) { if (room >= 0) break; b.classList.add(t); room = end - cards(); }   // first the other cards get tighter
+  if (room < 0) { sq(Math.max(MIN, colW + Math.floor(room / 2) - 1)); room = end - cards(); }
+  if (room < 0) { imp(b, 'overflow-y', 'auto'); imp(b, 'padding-bottom', '24px'); }   // a very small phone: the page scrolls
 }
 function h2Today() {
   // the rest of today, as many as fit
