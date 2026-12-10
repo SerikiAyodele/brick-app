@@ -11803,6 +11803,10 @@ html[data-look]:root:root:root:root:root:root body #view-life#view-life#view-lif
 html[data-look]:root:root:root:root:root:root body #view-life#view-life#view-life#view-life#view-life#view-life#view-life#view-life#view-life#view-life#view-life#view-life#view-life#view-life#view-life#view-life#view-life#view-life#view-life#view-life#view-life#view-life#view-life#view-life#view-life#view-life#view-life#view-life#view-life#view-life#view-life#view-life#view-life#view-life#view-life#view-life#view-life#view-life#view-life#view-life#view-life#view-life#view-life#view-life#view-life#view-life#view-life#view-life#view-life#view-life#view-life#view-life#view-life#view-life#view-life#view-life#view-life#view-life#view-life#view-life .hr-main em{color:var(--ink)!important;-webkit-text-fill-color:var(--ink)!important}
 html[data-look]:root:root:root:root:root:root body #view-life#view-life#view-life#view-life#view-life#view-life#view-life#view-life#view-life#view-life#view-life#view-life#view-life#view-life#view-life#view-life#view-life#view-life#view-life#view-life#view-life#view-life#view-life#view-life#view-life#view-life#view-life#view-life#view-life#view-life#view-life#view-life#view-life#view-life#view-life#view-life#view-life#view-life#view-life#view-life#view-life#view-life#view-life#view-life#view-life#view-life#view-life#view-life#view-life#view-life#view-life#view-life#view-life#view-life#view-life#view-life#view-life#view-life#view-life#view-life .hr-main em i{color:var(--muted)!important;-webkit-text-fill-color:var(--muted)!important;opacity:1!important}
 html[data-look]:root:root:root:root:root:root body #view-life#view-life#view-life#view-life#view-life#view-life#view-life#view-life#view-life#view-life#view-life#view-life#view-life#view-life#view-life#view-life#view-life#view-life#view-life#view-life#view-life#view-life#view-life#view-life#view-life#view-life#view-life#view-life#view-life#view-life#view-life#view-life#view-life#view-life#view-life#view-life#view-life#view-life#view-life#view-life#view-life#view-life#view-life#view-life#view-life#view-life#view-life#view-life#view-life#view-life#view-life#view-life#view-life#view-life#view-life#view-life#view-life#view-life#view-life#view-life .hr-main > b,html[data-look]:root:root:root:root:root:root body #view-life#view-life#view-life#view-life#view-life#view-life#view-life#view-life#view-life#view-life#view-life#view-life#view-life#view-life#view-life#view-life#view-life#view-life#view-life#view-life#view-life#view-life#view-life#view-life#view-life#view-life#view-life#view-life#view-life#view-life#view-life#view-life#view-life#view-life#view-life#view-life#view-life#view-life#view-life#view-life#view-life#view-life#view-life#view-life#view-life#view-life#view-life#view-life#view-life#view-life#view-life#view-life#view-life#view-life#view-life#view-life#view-life#view-life#view-life#view-life .hr-main > i:last-child{color:var(--ink)!important;-webkit-text-fill-color:var(--ink)!important}
+html body .ab-cal{margin:14px 2px 4px}
+html body .ab-cal small{display:block;margin:0 0 8px;font:600 12px/1 "Outfit",sans-serif;letter-spacing:.06em;text-transform:uppercase;color:var(--muted)}
+html body .ab-cal div{display:flex;flex-wrap:wrap;gap:8px}
+html body .ab-cal button{all:unset;box-sizing:border-box;cursor:pointer;max-width:100%;padding:10px 14px;border-radius:14px;font:500 15px/1.25 "Outfit",sans-serif;color:var(--ink);background:color-mix(in srgb,var(--pink) 14%,transparent);border:1px solid color-mix(in srgb,var(--pink) 30%,transparent)}
 </style>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Courier+Prime:wght@400;700&display=swap">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Oswald:wght@500;600;700&display=swap">
@@ -12108,7 +12112,7 @@ html[data-look]:root:root:root:root:root:root body #view-life#view-life#view-lif
     <button id="chat-clear" class="ch-clear" type="button" hidden>Start a new chat</button>
   </section>
 
-  <footer>Mr.O:20:08</footer>
+  <footer>Mr.O:20:20</footer>
 </div>
 
 <script>
@@ -16968,9 +16972,14 @@ function addBlockSheet(preset, insertAt) {
       common.forEach(c => push({ t: c[1], e: c[0], mins: c[2], go: c[3] || null }));
       if (!rk) push({ t: 'Morning routine', e: '\u2600\uFE0F', sub: routineGet('am') ? 'routine' : 'make one', rt: 'am' });
       if (rk !== 'pm') push({ t: 'Evening routine', e: '\u{1F319}', sub: routineGet('pm') ? 'routine' : 'make one', rt: 'pm' });
-      el._pool = pool;
+      // what you put on this date in the calendar (and the tasks under it), not on the plan yet
+      const calS = []; ((state.calNotes || {})[viewDay] || []).forEach(n => { if (n.kind === 'event' || n.done) return; const S2 = (n.subs || []).filter(x => !x.done && (x.text || '').trim());
+        (S2.length ? S2.map(x => x.text.trim()) : [(n.text || '').trim()]).forEach(t => { if (t && !planned.has(t.toLowerCase()) && !calS.includes(t)) calS.push(t); }); });
+      calS.slice().reverse().forEach(t => { pool.unshift({ t, e: '\u{1F4C5}', sub: 'calendar' }); seenL.add(t.toLowerCase()); });
+      el._pool = pool; el._calS = calS;
       html += '<h2>Add a task</h2><p class="ab-at"><label>Starts at <input type="time" class="ab-at-in" step="60" value="' + hhmm(Number.isFinite(atPref) ? atPref : endOfDay) + '" aria-label="start time"></label></p>' +
         '<div class="abx"><input type="text" id="abx-in" maxlength="60" autocomplete="off" placeholder="What is it?" aria-label="block name"><button type="button" id="abx-go">Next</button></div>' +
+        (calS.length ? '<div class="ab-cal"><small>From your calendar</small><div>' + calS.map((t, j) => '<button type="button" data-cal="' + j + '">' + esc(t) + '</button>').join('') + '</div></div>' : '') +
         '<ul class="abx-list" id="abx-list"></ul>';
     } else {
       if (Number.isFinite(atPref) && pick.where === undefined) { pick.where = 'pick'; pick.at = atPref; }
@@ -16991,6 +17000,7 @@ function addBlockSheet(preset, insertAt) {
     el.innerHTML = html;
     el.querySelector('.w3-back').addEventListener('click', close);
     el.querySelector('.ls-cancel').addEventListener('click', close);
+    el.querySelectorAll('[data-cal]').forEach(b => b.addEventListener('click', () => { const t = (el._calS || [])[Number(b.dataset.cal)]; if (!t) return; pick = { label: t, mins: usualLength(t) || 30 }; draw(); }));
     el.querySelectorAll('[data-sug]').forEach(b => b.addEventListener('click', () => { pick = { label: b.dataset.sug, mins: usualLength(b.dataset.sug) || 60 }; draw(); }));
     el.querySelectorAll('[data-rt]').forEach(b => b.addEventListener('click', () => { close(); routineSheet(b.dataset.rt); }));
     el.querySelectorAll('[data-g]').forEach(b => b.addEventListener('click', () => { const g = goals[Number(b.dataset.g)]; pick = { label: g.t, step: g.id }; draw(); }));
