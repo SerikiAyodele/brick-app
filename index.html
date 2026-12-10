@@ -11890,7 +11890,7 @@ html:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:
     <button id="chat-clear" class="ch-clear" type="button" hidden>Start a new chat</button>
   </section>
 
-  <footer>Mr.O:15:52</footer>
+  <footer>Mr.O:15:56</footer>
 </div>
 
 <script>
@@ -24268,8 +24268,11 @@ function renderGoals() {
   // the month calendar grows to fill the room down to the menu, so the page has no empty space at the bottom
   { const cal = box.querySelector('.gk-cal:not(.q)'); const fit = () => { const t = document.querySelector('.tabs'), g = cal.querySelector('.gk-g'); if (!t || !g || !cal.offsetParent) return;
       const pill = [...document.querySelectorAll('.nowpill, #nowplay, .nowplay')].filter(x => x.getBoundingClientRect().height > 0 && getComputedStyle(x).display !== 'none' && getComputedStyle(x).visibility !== 'hidden' && x.getBoundingClientRect().top < innerHeight).sort((a, b) => a.getBoundingClientRect().top - b.getBoundingClientRect().top)[0], lim = Math.min(t.getBoundingClientRect().top, pill ? pill.getBoundingClientRect().top : 1e9) - 14;
-      const rows = g.querySelectorAll('span.gk-ws').length || 5, room = lim - cal.getBoundingClientRect().bottom;
-      const cur = parseFloat(g.style.getPropertyValue('--gkh')) || 52; if (room > 4) g.style.setProperty('--gkh', Math.min(90, cur + Math.floor(room / rows)) + 'px'); else if (room < -2) g.style.setProperty('--gkh', Math.max(52, (parseFloat(g.style.getPropertyValue('--gkh')) || 52) + Math.floor(room / rows)) + 'px'); }; if (cal) { requestAnimationFrame(fit); setTimeout(fit, 900); } }
+      const rows = g.querySelectorAll('span.gk-ws').length || 5, se = document.scrollingElement;
+      // when the page scrolls anyway (short phones), size it so that scrolled to the end the calendar sits just above the bar
+      if (!cal.nextElementSibling) { cal.style.marginBottom = ''; const gap = (se.scrollHeight - (cal.getBoundingClientRect().bottom + scrollY)) - (innerHeight - lim); if (se.scrollHeight > innerHeight + 2 && gap > 0) cal.style.marginBottom = -Math.min(gap, se.scrollHeight - innerHeight) + 'px'; }
+      const room = se.scrollHeight > innerHeight + 2 ? 0 : lim - cal.getBoundingClientRect().bottom - scrollY;
+      const cur = parseFloat(g.style.getPropertyValue('--gkh')) || 52; if (room > 4) g.style.setProperty('--gkh', Math.min(90, cur + Math.floor(room / rows)) + 'px'); else if (room < -2) g.style.setProperty('--gkh', Math.max(52, (parseFloat(g.style.getPropertyValue('--gkh')) || 52) + Math.floor(room / rows)) + 'px'); }; const fit4 = () => { for (let i = 0; i < 4; i++) fit(); }; if (cal) { requestAnimationFrame(fit4); setTimeout(fit4, 900); } }
   if (!window.gcMenuOff) { window.gcMenuOff = true; document.addEventListener('click', e => { if (window.gcMenu && !e.target.closest('.gm-pick')) { window.gcMenu = ''; renderGoals(); } }); }
   const add = t => { t = (t || '').trim(); if (!t || L.length >= 3 || L.some(x => x.text === t)) return; L.push({ text: t, done: false, at: Date.now() }); save(); renderGoals(); };
   box.querySelectorAll('[data-t]').forEach(b => b.addEventListener('click', () => { const x = L[Number(b.dataset.t)]; x.done = !x.done; if (x.done) x.doneAt = Date.now(); save(); renderGoals(); }));
