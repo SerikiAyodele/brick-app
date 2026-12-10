@@ -11776,7 +11776,7 @@ html:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:
     <button id="chat-clear" class="ch-clear" type="button" hidden>Start a new chat</button>
   </section>
 
-  <footer>Mr.O:08:58</footer>
+  <footer>Mr.O:09:25</footer>
 </div>
 
 <script>
@@ -23658,9 +23658,11 @@ function hm2Fit() {
   // the quote goes first; once hidden it needs clear room to come back, so the page never flips between the two
   const wasHid = true;   // the quote lives at the bottom of the plan now
   if (true || room < 0 || (wasHid && room < 24)) { imp(q, 'display', 'none'); room = end - cards(); b.dataset.qh = '1'; } else b.dataset.qh = '';
-  for (const t of ['t1', 't2', 't3']) { if (room >= 0) break; b.classList.add(t); room = end - cards(); }   // then tighter, step by step, so the page never has to scroll
-  if (room >= 0) setRows(Math.min(MAX, g.getBoundingClientRect().height / 2 - GAP / 2 + Math.max(0, room - 4) / 2));
-  else { imp(b, 'overflow-y', 'auto'); imp(b, 'padding-bottom', '24px'); }   // a small phone: the page scrolls, with room above the menu
+  // the four are perfect squares, full width: each side is half the row; if that is taller than the screen, the page scrolls
+  const side = Math.floor((g.clientWidth - GAP) / 2); imp(g, 'grid-template-rows', 'repeat(2, ' + side + 'px)'); imp(g, 'grid-template-columns', 'repeat(2, ' + side + 'px)'); imp(g, 'justify-content', 'space-between');
+  g.querySelectorAll('.h2-c').forEach(x => { imp(x, 'height', side + 'px'); imp(x, 'aspect-ratio', '1 / 1'); });
+  room = end - cards();
+  if (room < 0) { imp(b, 'overflow-y', 'auto'); imp(b, 'padding-bottom', '24px'); }
 }
 function h2Today() {
   // the rest of today, as many as fit
