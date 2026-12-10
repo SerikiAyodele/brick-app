@@ -11776,7 +11776,7 @@ html:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:
     <button id="chat-clear" class="ch-clear" type="button" hidden>Start a new chat</button>
   </section>
 
-  <footer>Mr.O:09:38</footer>
+  <footer>Mr.O:10:15</footer>
 </div>
 
 <script>
@@ -23662,7 +23662,9 @@ function hm2Fit() {
   const colW = Math.floor((g.clientWidth - GAP) / 2);
   const sq = side => { imp(g, 'grid-template-rows', 'repeat(2, ' + side + 'px)'); imp(g, 'grid-template-columns', 'repeat(2, ' + side + 'px)'); imp(g, 'justify-content', 'center');
     g.querySelectorAll('.h2-c').forEach(x => { imp(x, 'height', side + 'px'); imp(x, 'aspect-ratio', '1 / 1'); }); };
+  const wkc = b.querySelector('.h2-wkc'); if (wkc) wkc.style.removeProperty('display');
   sq(colW); room = end - cards();
+  if (room < 0 && wkc) { imp(wkc, 'display', 'none'); room = end - cards(); }   // the week's goals live on the Goals tab: the squares come first
   for (const t of ['t1', 't2', 't3']) { if (room >= 0) break; b.classList.add(t); room = end - cards(); }   // first the other cards get tighter
   if (room < 0) { sq(Math.max(MIN, colW + Math.floor(room / 2) - 1)); room = end - cards(); }
   if (room < 0) { imp(b, 'overflow-y', 'auto'); imp(b, 'padding-bottom', '24px'); }   // a very small phone: the page scrolls
