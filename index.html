@@ -11788,6 +11788,12 @@ html:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:
 #view-life .sf-pick > div button.on small,#view-life .sf-pick > div button.on b{color:#262222}
 #view-life .sf-pick .sf-next{all:unset;box-sizing:border-box;cursor:pointer;width:100%;display:flex;align-items:center;justify-content:space-between;margin-top:8px;padding:12px 6px 6px;border-top:1px solid color-mix(in srgb,var(--ink) 8%,transparent);font:600 14px/1 "Outfit",sans-serif;color:var(--ink)}
 #view-life .sf-pick .sf-next span{margin-left:auto;color:var(--muted);font-size:16px}
+#view-life .sf-list li.sf-ask{display:block;min-height:0;margin-top:-4px;padding:14px 12px 10px;border-radius:18px}
+#view-life .sf-ask p{margin:0 4px 10px;font:600 14px/1.2 "Outfit",sans-serif;color:var(--ink)}
+#view-life .sf-ask > div{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+#view-life .sf-ask > div button{all:unset;box-sizing:border-box;cursor:pointer;text-align:center;padding:13px 8px;border-radius:14px;font:600 14px/1.2 "Outfit",sans-serif;color:var(--ink);background:color-mix(in srgb,var(--ink) 8%,transparent)}
+#view-life .sf-ask > div button[data-rp],#view-life .sf-ask > div button[data-dl="stop"]{background:var(--pink);color:#262222}
+#view-life .sf-ask .sf-back2{all:unset;cursor:pointer;display:block;margin:10px auto 0;font:500 13px/1 "Outfit",sans-serif;color:var(--muted)}
 </style>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Courier+Prime:wght@400;700&display=swap">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Oswald:wght@500;600;700&display=swap">
@@ -12093,7 +12099,7 @@ html:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:
     <button id="chat-clear" class="ch-clear" type="button" hidden>Start a new chat</button>
   </section>
 
-  <footer>Mr.O:17:18</footer>
+  <footer>Mr.O:17:20</footer>
 </div>
 
 <script>
@@ -25598,7 +25604,7 @@ function healthPage(box) {
    hitting a goal. a weekly list, like Plan but for you. */
 let selfWeek = null, selfAdding = false, selfReward = null;
 const SELF_IDEAS = ['\u{1F6C1} Long bath', '\u{1F4D6} Read for fun', '\u{1F33F} Walk outside', '\u{1F485} Nails done', '\u{1F37D}️ Nice dinner out', '\u{1F3AC} Movie night', '\u{1F4A4} Sleep in', '\u{1F6CD}️ Treat myself', '\u{1F9D8} Quiet hour, no phone', '☎️ Call someone I love'];
-let selfPick = -1, selfAddDay = '';
+let selfPick = -1, selfAddDay = '', selfAsk = '', selfDel = -1;
 const dayShort = k => { const d = fromKey(k); return cap(FULL[d.getDay()].slice(0, 3)) + ' ' + d.getDate(); };
 const dayLong = k => { const tk = todayKey(); return k === tk ? 'Today' : k === shiftKey(tk, 1) ? 'Tomorrow' : k === shiftKey(tk, -1) ? 'Yesterday' : cap(FULL[fromKey(k).getDay()]) + ' ' + fromKey(k).getDate(); };
 function selfPage(box) {
@@ -25606,6 +25612,12 @@ function selfPage(box) {
   if (!selfWeek) selfWeek = mondayOf(tk);
   const W = (state.selfWeeks || (state.selfWeeks = {}))[selfWeek] || (state.selfWeeks[selfWeek] = []);
   const days = [0, 1, 2, 3, 4, 5, 6].map(n => shiftKey(selfWeek, n));
+  // things you said happen every week show up in each week from then on (unless you dropped it for that week)
+  const RP = state.selfRepeat || (state.selfRepeat = []);
+  RP.forEach(r => { if (selfWeek >= r.from && !(r.skip || []).includes(selfWeek) && !W.some(x => x.rep === r.id)) { W.push({ text: r.text, day: shiftKey(selfWeek, r.dow), rep: r.id, ...(r.earn ? { earn: r.earn } : {}) }); save(); } });
+  const repOf = x => x && x.rep ? RP.find(r => r.id === x.rep) : null;
+  const skipRep = (x, wk) => { const r = repOf(x); if (r) { (r.skip = r.skip || []); if (!r.skip.includes(wk)) r.skip.push(wk); } };
+  const WD = ['Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat', 'Sun'], WDL = ['Monday', 'Tuesday', 'Wednesday', 'Thursday', 'Friday', 'Saturday', 'Sunday'];
   const a = fromKey(days[0]), z = fromKey(days[6]);
   const goals = AREAS.flatMap(x => areaGoals(x.k).map(g => g.text)).filter(Boolean);
   const done = W.filter(x => x.done).length;
@@ -25625,24 +25637,38 @@ function selfPage(box) {
           if (g !== lastG) { h += '<li class="sf-gh' + (g === tk ? ' now' : '') + '">' + (g ? dayLong(g) : 'Any day') + '</li>'; lastG = g; }
           h += '<li class="' + (x.done ? 'done' : '') + '"><button type="button" class="sf-tick" data-t="' + i + '" aria-label="done">' + (x.done ? '✓' : '') + '</button>' +
             '<span><b>' + esc(x.text) + '</b>' + (x.earn ? '<small>\u{1F3C6} reward for: ' + esc(x.earn) + '</small>' : '') + '</span>' +
-            (x.done ? '' : '<button type="button" class="sf-day' + (late ? ' late' : '') + (selfPick === i ? ' on' : '') + '" data-dy="' + i + '">' + (late ? 'Move' : g ? dayShort(g) : 'Set day') + '</button>') +
+            (x.done ? '' : '<button type="button" class="sf-day' + (late ? ' late' : '') + (selfPick === i ? ' on' : '') + '" data-dy="' + i + '">' + (late ? 'Move' : repOf(x) ? '\u21bb ' + WD[repOf(x).dow] : g ? dayShort(g) : 'Set day') + '</button>') +
             '<button type="button" class="sf-del" data-d="' + i + '" aria-label="remove">×</button></li>';
-          if (selfPick === i) { const PD = selfWeek < mondayOf(tk) ? [0, 1, 2, 3, 4, 5, 6].map(n => shiftKey(mondayOf(tk), n)) : days;   // a past week picks from this week
+          if (selfDel === i) h += '<li class="sf-ask"><p>This happens every ' + WDL[repOf(x) ? repOf(x).dow : 0] + '.</p><div><button type="button" data-dl="week">Remove this week</button><button type="button" data-dl="stop">Stop repeating</button></div></li>';
+          if (selfPick === i && selfAsk) { const v = selfAsk, dw = (fromKey(v).getDay() + 6) % 7;
+            h += '<li class="sf-pick sf-ask"><p>' + dayLong(v) + '</p><div><button type="button" data-mv="' + v + '" data-ok="1">Just this once</button><button type="button" data-mv="' + v + '" data-ok="1" data-rp="1">\u21bb Every ' + WDL[dw] + '</button></div><button type="button" class="sf-back2" data-askx>Back</button></li>'; }
+          else if (selfPick === i) { const PD = selfWeek < mondayOf(tk) ? [0, 1, 2, 3, 4, 5, 6].map(n => shiftKey(mondayOf(tk), n)) : days;   // a past week picks from this week
             h += '<li class="sf-pick"><p class="sf-ph">' + (x.day ? 'Tap the day again to clear it' : 'Pick a day') + '</p><div>' + PD.map(k => '<button type="button" data-mv="' + k + '" class="' + (x.day === k ? 'on' : '') + (k < tk ? ' past' : '') + (k === tk ? ' tod' : '') + '"' + (k < tk ? ' disabled' : '') + '><small>' + dayShort(k).split(' ')[0] + '</small><b>' + fromKey(k).getDate() + '</b></button>').join('') + '</div>' +
               '<button type="button" class="sf-next" data-mv="next">Push to next week<span>\u2192</span></button></li>'; } }
         return h + '</ul>'; })()
       : (selfAdding ? '' : '<button type="button" class="sf-empty">Plan something kind for yourself this week. A long bath, a nice dinner, or a reward for a goal you hit. <b>+ Add one</b></button>'));
   box.querySelector('.lf-back').addEventListener('click', () => { lifeOpen = null; show('home'); window.scrollTo(0, 0); });
   box.querySelectorAll('[data-wk]').forEach(b => b.addEventListener('click', () => { selfWeek = shiftKey(selfWeek, Number(b.dataset.wk)); selfPick = -1; renderLife(); }));
-  box.querySelectorAll('[data-dy]').forEach(b => b.addEventListener('click', () => { const i = Number(b.dataset.dy); selfPick = selfPick === i ? -1 : i; renderLife(); }));
+  box.querySelectorAll('[data-dy]').forEach(b => b.addEventListener('click', () => { const i = Number(b.dataset.dy); selfPick = selfPick === i ? -1 : i; selfAsk = ''; selfDel = -1; renderLife(); }));
+  { const bx = box.querySelector('[data-askx]'); if (bx) bx.addEventListener('click', () => { selfAsk = ''; renderLife(); }); }
+  box.querySelectorAll('[data-dl]').forEach(b => b.addEventListener('click', () => { const x = W[selfDel], r = repOf(x); if (!x) return;
+    if (b.dataset.dl === 'stop' && r) { state.selfRepeat = RP.filter(y => y !== r); Object.entries(state.selfWeeks).forEach(([wk, L]) => { if (wk > selfWeek) state.selfWeeks[wk] = L.filter(y => !(y.rep === r.id && !y.done)); }); W.forEach(y => { if (y.rep === r.id) delete y.rep; }); }
+    else skipRep(x, selfWeek);
+    W.splice(selfDel, 1); selfDel = -1; save(); renderLife(); }));
   box.querySelectorAll('[data-mv]').forEach(b => b.addEventListener('click', () => { const x = W[selfPick], v = b.dataset.mv; if (!x) return;
+    // a new day: ask once or every week (things that already repeat just move this time)
+    if (v && v !== 'next' && v !== x.day && !x.rep && !b.dataset.ok) { selfAsk = v; renderLife(); return; }
+    selfAsk = '';
+    if (b.dataset.rp) { const r = { id: 'r' + Date.now().toString(36), text: x.text, dow: (fromKey(v).getDay() + 6) % 7, from: mondayOf(v), ...(x.earn ? { earn: x.earn } : {}) }; RP.push(r); x.rep = r.id; }
+    if (v && v !== 'next' && mondayOf(v) !== selfWeek && x.rep && !b.dataset.rp) skipRep(x, selfWeek);
+    if (v === 'next' && x.rep) skipRep(x, selfWeek);
     if (v && v !== 'next' && mondayOf(v) !== selfWeek) { const nk = mondayOf(v), NW = (state.selfWeeks[nk] = state.selfWeeks[nk] || []); W.splice(selfPick, 1); const y = { ...x, day: v }; NW.push(y); selfPick = -1; selfWeek = nk; save(); renderLife();
       try { offerUndo('moved "' + x.text.slice(0, 20) + '"', () => { NW.splice(NW.indexOf(y), 1); W.push(x); save(); renderLife(); }); } catch (e) {} return; }
     if (v && v === x.day) { delete x.day; selfPick = -1; save(); renderLife(); return; }
     if (v === 'today' && selfWeek !== mondayOf(tk)) { const nk = mondayOf(tk), NW = (state.selfWeeks[nk] = state.selfWeeks[nk] || []); W.splice(selfPick, 1); const y = { ...x, day: tk }; NW.push(y); selfPick = -1; selfWeek = nk; save(); renderLife();
       try { offerUndo('moved "' + x.text.slice(0, 20) + '" to today', () => { NW.splice(NW.indexOf(y), 1); W.push(x); save(); renderLife(); }); } catch (e) {} return; }
     if (v === 'today') { x.day = tk; selfPick = -1; save(); renderLife(); return; }
-    if (v === 'next') { const nk = shiftKey(selfWeek, 7), NW = (state.selfWeeks[nk] = state.selfWeeks[nk] || []); W.splice(selfPick, 1); const y = { ...x }; delete y.day; NW.push(y); selfPick = -1; save(); renderLife();
+    if (v === 'next') { const nk = shiftKey(selfWeek, 7), NW = (state.selfWeeks[nk] = state.selfWeeks[nk] || []); W.splice(selfPick, 1); const y = { ...x }; delete y.day; delete y.rep; NW.push(y); selfPick = -1; save(); renderLife();
       try { offerUndo('moved "' + x.text.slice(0, 20) + '" to next week', () => { NW.splice(NW.indexOf(y), 1); W.push(x); save(); renderLife(); }); } catch (e) {} return; }
     if (v) x.day = v; else delete x.day; selfPick = -1; save(); renderLife(); }));
   const open = () => { selfAdding = !selfAdding; renderLife(); const i = box.querySelector('.sf-add input'); if (i) i.focus(); };
@@ -25658,7 +25684,7 @@ function selfPage(box) {
     inp.addEventListener('keydown', e => { if (e.key === 'Enter') add(); });
   }
   box.querySelectorAll('[data-t]').forEach(b => b.addEventListener('click', () => { const x = W[Number(b.dataset.t)]; x.done = !x.done; save(); if (x.done && typeof tickBurst === 'function') tickBurst(b.getBoundingClientRect()); renderLife(); }));
-  box.querySelectorAll('[data-d]').forEach(b => b.addEventListener('click', () => { const i = Number(b.dataset.d), gone = W[i]; W.splice(i, 1); save(); renderLife(); offerUndo('"' + gone.text.slice(0, 24) + '"', () => { W.splice(i, 0, gone); save(); renderLife(); }); }));
+  box.querySelectorAll('[data-d]').forEach(b => b.addEventListener('click', () => { const i = Number(b.dataset.d), gone = W[i]; if (gone && gone.rep && repOf(gone)) { selfDel = selfDel === i ? -1 : i; selfPick = -1; renderLife(); return; } W.splice(i, 1); save(); renderLife(); offerUndo('"' + gone.text.slice(0, 24) + '"', () => { W.splice(i, 0, gone); save(); renderLife(); }); }));
 }
 /* ---- Wealth: your total, then a card per category (Mia, 2026-12-05) ----
    spend cards add up this month's spending by what it was for; assets and debt are values you set */
