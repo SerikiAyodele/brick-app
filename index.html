@@ -12112,7 +12112,7 @@ html body .ab-cal button{all:unset;box-sizing:border-box;cursor:pointer;max-widt
     <button id="chat-clear" class="ch-clear" type="button" hidden>Start a new chat</button>
   </section>
 
-  <footer>Mr.O:20:20</footer>
+  <footer>Mr.O:20:58</footer>
 </div>
 
 <script>
@@ -24053,7 +24053,7 @@ function h2Becoming() {
   const t = (state.becoming || '').trim();
   const nE = (state.evidence || []).length;
   return '<div class="h2-gl h2-hb h2-be" data-be="1"><span class="h2-bq">\u201C</span><button type="button" class="h2-bep" aria-label="add evidence">+</button><span class="h2-beh"><i>\u2726</i>Who I am becoming</span>' +
-    (t ? '<p class="h2-bet">' + esc(t) + '</p><span class="h2-bes"><u></u>Mrs.O' + (nE ? '<button type="button" class="h2-bec">' + nE + ' proof' + (nE > 1 ? 's' : '') + ' \u203a</button>' : '') + '</span>' : '<p class="h2-bet e">The woman you are becoming, in one line.</p><span class="h2-bew">Write it \u203a</span>') + '</div>';
+    (t ? '<p class="h2-bet" style="display:block!important;-webkit-line-clamp:unset!important;overflow:visible!important;max-height:none!important">' + esc(t) + '</p><span class="h2-bes"><u></u>Mrs.O' + (nE ? '<button type="button" class="h2-bec">' + nE + ' proof' + (nE > 1 ? 's' : '') + ' \u203a</button>' : '') + '</span>' : '<p class="h2-bet e">The woman you are becoming, in one line.</p><span class="h2-bew">Write it \u203a</span>') + '</div>';
 }
 function h2Habits() {
   const H = (state.habits || []).filter(h => h && h.name).slice(0, 3);
@@ -24136,8 +24136,8 @@ function renderHome2() {
     if (b.dataset.go === 'run') { const dd = state.days[planKey()], j = dd ? dd.blocks.findIndex(x => x.startAt && !x.done) : -1; if (j >= 0) { customFor = j; renderDay(); } } }));
   box.querySelectorAll('.h2-bep, .h2-bec').forEach(x => x.addEventListener('click', e => { e.stopPropagation(); openEvidence(); }));
   { const be = box.querySelector('[data-be]'); if (be) be.addEventListener('click', () => { if (be.querySelector('textarea')) return;
-    const p0 = be.querySelector('.h2-bet'), ta = document.createElement('textarea'); ta.className = 'h2-bei'; ta.maxLength = 140; ta.rows = 2; ta.placeholder = 'I am a woman who\u2026'; ta.value = state.becoming || '';
-    p0.replaceWith(ta); ta.focus();
+    const p0 = be.querySelector('.h2-bet'), ta = document.createElement('textarea'); ta.className = 'h2-bei'; ta.maxLength = 600; ta.rows = 4; ta.placeholder = 'I am a woman who\u2026'; ta.value = state.becoming || '';
+    p0.replaceWith(ta); const fitT = () => { ta.style.setProperty('height','auto','important'); ta.style.setProperty('height', ta.scrollHeight + 'px','important'); }; ta.addEventListener('input', fitT); fitT(); ta.focus();
     const done = () => { state.becoming = ta.value.trim(); save(); renderHome2(); };
     ta.addEventListener('blur', done); ta.addEventListener('keydown', e => { if (e.key === 'Enter') { e.preventDefault(); ta.blur(); } }); }); }
   box.querySelectorAll('[data-habs]').forEach(b => b.addEventListener('click', () => { show('habits'); window.scrollTo(0, 0); }));
