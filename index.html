@@ -11588,7 +11588,7 @@ html:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:
     <button id="chat-clear" class="ch-clear" type="button" hidden>Start a new chat</button>
   </section>
 
-  <footer>Mr.O:07:36</footer>
+  <footer>Mr.O:07:39</footer>
 </div>
 
 <script>
@@ -23441,7 +23441,7 @@ function areaExtra(k) {
 let hm2Q = null;
 function hm2Fit() {
   const b = document.getElementById('hm2'), t = document.querySelector('.tabs'); if (!b || !t || document.body.dataset.view !== 'home' || !b.offsetHeight) return;
-  const top = t.getBoundingClientRect().top; if (top > 0) b.style.height = Math.round(top) + 'px';
+  const top = t.getBoundingClientRect().top + window.scrollY - (b.getBoundingClientRect().top + window.scrollY); if (top > 0) b.style.height = Math.floor(top) + 'px';
   // one rhythm: 12px between every card; the four tiles take whatever room is left, within limits
   const g = b.querySelector('.h2-grid'), td = b.querySelector('.h2-td'), q = b.querySelector('.h2-q'); if (!g || !q) return;
   const GAP = 12, MIN = 100, MAX = 260, imp = (x, p, v) => x.style.setProperty(p, v, 'important');
@@ -23456,9 +23456,11 @@ function hm2Fit() {
   const cards = () => [...b.children].filter(x => x !== q && x.offsetParent !== null).reduce((m, x) => Math.max(m, x.getBoundingClientRect().bottom), 0);
   const end = b.getBoundingClientRect().bottom - 22;
   let room = end - cards() - q.offsetHeight - GAP;            // room left once every card sits at its smallest
-  if (room < 0) { imp(q, 'display', 'none'); room = end - cards(); }   // the quote goes first
+  // the quote goes first; once hidden it needs clear room to come back, so the page never flips between the two
+  const wasHid = b.dataset.qh === '1';
+  if (room < 0 || (wasHid && room < 24)) { imp(q, 'display', 'none'); room = end - cards(); b.dataset.qh = '1'; } else b.dataset.qh = '';
   for (const t of ['t1', 't2', 't3']) { if (room >= 0) break; b.classList.add(t); room = end - cards(); }   // then tighter, step by step, so the page never has to scroll
-  if (room >= 0) setRows(Math.min(MAX, g.getBoundingClientRect().height / 2 - GAP / 2 + room / 2));
+  if (room >= 0) setRows(Math.min(MAX, g.getBoundingClientRect().height / 2 - GAP / 2 + Math.max(0, room - 4) / 2));
   else { imp(b, 'overflow-y', 'auto'); imp(b, 'padding-bottom', '24px'); }   // a small phone: the page scrolls, with room above the menu
 }
 function h2Today() {
