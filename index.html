@@ -11613,6 +11613,7 @@ html body #view-day#view-day#view-day#view-day#view-day#view-day#view-day#view-d
 html body #view-day#view-day#view-day#view-day#view-day#view-day#view-day#view-day#view-day#view-day#view-day#view-day#view-day#view-day#view-day#view-day#view-day#view-day#view-day#view-day#view-day#view-day#view-day#view-day#view-day#view-day#view-day#view-day#view-day#view-day#view-day#view-day#view-day#view-day#view-day#view-day#view-day#view-day#view-day#view-day .csg-t i{flex:none;width:28px;height:28px;border-radius:50%;display:grid;place-items:center;font:600 18px/1 "Outfit",sans-serif;font-style:normal;color:var(--accent,#e8542a);background:color-mix(in srgb,var(--accent,#e8542a) 14%,transparent)}
 html body #view-day#view-day#view-day#view-day#view-day#view-day#view-day#view-day#view-day#view-day#view-day#view-day#view-day#view-day#view-day#view-day#view-day#view-day#view-day#view-day#view-day#view-day#view-day#view-day#view-day#view-day#view-day#view-day#view-day#view-day#view-day#view-day#view-day#view-day#view-day#view-day#view-day#view-day#view-day#view-day .csg-t.got span{opacity:.45}
 html body #view-day#view-day#view-day#view-day#view-day#view-day#view-day#view-day#view-day#view-day#view-day#view-day#view-day#view-day#view-day#view-day#view-day#view-day#view-day#view-day#view-day#view-day#view-day#view-day#view-day#view-day#view-day#view-day#view-day#view-day#view-day#view-day#view-day#view-day#view-day#view-day#view-day#view-day#view-day#view-day .csg-t.got i{font-size:13px;color:color(srgb 1 1 1);background:color(srgb 0.18 0.65 0.38)}
+html body #cnday .cn-op.pl.on{color:var(--ink);background:color-mix(in srgb,var(--ink) 9%,transparent)}
 </style>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Courier+Prime:wght@400;700&display=swap">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Oswald:wght@500;600;700&display=swap">
@@ -11918,7 +11919,7 @@ html body #view-day#view-day#view-day#view-day#view-day#view-day#view-day#view-d
     <button id="chat-clear" class="ch-clear" type="button" hidden>Start a new chat</button>
   </section>
 
-  <footer>Mr.O:16:01</footer>
+  <footer>Mr.O:16:03</footer>
 </div>
 
 <script>
@@ -24350,7 +24351,7 @@ function calDay(dayK) {
       '<h2>' + esc(title) + '</h2><p class="cn-sub">' + (L.length ? L.length + ' thing' + (L.length > 1 ? 's' : '') + ' on this day' : 'Nothing here yet') + '</p>' +
       (L.length ? '<ul class="cn-list">' + L.map((n, i) => { const S = n.subs || [], sd = S.filter(x => x.done).length, op = openI === i;
         return '<li class="cn-it' + (n.done ? ' done' : '') + (op ? ' open' : '') + '"><div class="cn-row"><button type="button" class="cn-ck" data-ck="' + i + '" aria-label="done">' + (n.done ? '\u2713' : '') + '</button><span data-ce="' + i + '">' + esc(n.text) + (S.length ? '<em class="cn-cnt' + (sd === S.length ? ' all' : '') + '">' + sd + '/' + S.length + '</em>' : '') + '</span>' +
-          '<button type="button" class="cn-op' + (op || S.length ? '' : ' pl') + '" data-op="' + i + '" aria-label="' + (op ? 'close' : 'plan') + '">' + (op || S.length ? '' : 'Plan') + '<svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">' + (op ? '<path d="M6 15l6-6 6 6"/>' : S.length ? '<path d="M6 9l6 6 6-6"/>' : '') + '</svg></button><button type="button" class="cn-rm" data-rm="' + i + '" aria-label="remove">\u00d7</button></div>' +
+          '<button type="button" class="cn-op pl' + (op ? ' on' : '') + '" data-op="' + i + '" aria-label="' + (op ? 'close' : 'plan') + '">' + (op ? 'Close' : S.length ? '+ Task' : 'Plan') + '<svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">' + (op ? '<path d="M6 15l6-6 6 6"/>' : S.length ? '<path d="M6 9l6 6 6-6"/>' : '') + '</svg></button><button type="button" class="cn-rm" data-rm="' + i + '" aria-label="remove">\u00d7</button></div>' +
           (S.length && !op ? '<i class="cn-bar"><u style="width:' + Math.round(sd / S.length * 100) + '%"></u></i>' : '') +
           (op ? '<ul class="cn-subs">' + S.map((x, j) => '<li class="' + (x.done ? 'done' : '') + '"><button type="button" class="cn-sck" data-sck="' + i + ':' + j + '" aria-label="done">' + (x.done ? '\u2713' : '') + '</button><span>' + esc(x.text) + '</span><button type="button" class="cn-srm" data-srm="' + i + ':' + j + '" aria-label="remove">\u00d7</button></li>').join('') +
             '<li class="cn-sadd"><i></i><input type="text" maxlength="100" placeholder="Add a task for this day" data-sadd="' + i + '"></li></ul>' : '') + '</li>'; }).join('') + '</ul>' : '') +
