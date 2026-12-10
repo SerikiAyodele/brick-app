@@ -11577,7 +11577,7 @@ html[data-pal="plum"]:root:root:root:root:root:root:root:root:root:root:root:roo
     <button id="chat-clear" class="ch-clear" type="button" hidden>Start a new chat</button>
   </section>
 
-  <footer>Mr.O:07:30</footer>
+  <footer>Mr.O:07:32</footer>
 </div>
 
 <script>
@@ -23433,7 +23433,7 @@ function hm2Fit() {
   const top = t.getBoundingClientRect().top; if (top > 0) b.style.height = Math.round(top) + 'px';
   // one rhythm: 12px between every card; the four tiles take whatever room is left, within limits
   const g = b.querySelector('.h2-grid'), td = b.querySelector('.h2-td'), q = b.querySelector('.h2-q'); if (!g || !q) return;
-  const GAP = 12, MIN = 100, MAX = 168, imp = (x, p, v) => x.style.setProperty(p, v, 'important');
+  const GAP = 12, MIN = 100, MAX = 260, imp = (x, p, v) => x.style.setProperty(p, v, 'important');
   const setRows = h => imp(g, 'grid-template-rows', 'repeat(2, minmax(' + Math.round(h) + 'px, 1fr))');
   g.querySelectorAll('.h2-c').forEach(x => { imp(x, 'box-sizing', 'border-box'); imp(x, 'height', 'auto'); imp(x, 'min-height', '0'); imp(x, 'padding-top', '8px'); imp(x, 'padding-bottom', '8px'); imp(x, 'padding-left', '10px'); imp(x, 'padding-right', '10px'); });
   if (td) td.style.setProperty('display', 'none', 'important');
