@@ -11795,7 +11795,7 @@ html body .ed-ask .ed-q2{margin-top:16px !important}
     <button id="chat-clear" class="ch-clear" type="button" hidden>Start a new chat</button>
   </section>
 
-  <footer>Mr.O:14:38</footer>
+  <footer>Mr.O:15:20</footer>
 </div>
 
 <script>
@@ -19460,9 +19460,7 @@ function edDay(dayK) {
     const sub = times.length ? times.length + ' edible' + (times.length > 1 ? 's' : '') : dayK > tk ? 'Still ahead' : dayK === tk ? 'Clear so far' : dayK < first ? 'Before you started tracking' : 'A sober day \u{1F33F}';
     const rows = times.map(a => { const j = all.indexOf(a), pv = j > 0 ? all[j - 1] : null;
       const gap = pv == null ? 'first one logged' : edGap(a - pv) + ' after the last one' + (key(new Date(pv)) === dayK ? '' : ' · ' + (key(new Date(pv)) === shiftKey(dayK, -1) ? 'yesterday' : cap(FULL[new Date(pv).getDay()]).slice(0, 3)) + ' ' + ckm(pv));
-      const fe = edFeel(entryAt(a).feel || '');
-      return '<li><b>' + ckm(a) + '</b><span>' + gap + (fe ? '<em class="edd-fn">Felt ' + fe[1].toLowerCase() + '</em>' : '') + '</span><button type="button" class="edd-fl' + (fe ? ' on' : '') + '" data-fa="' + a + '" aria-label="how you felt">' + (fe ? fe[0] : '+\u{1F642}') + '</button><button type="button" class="edd-rm" data-at="' + a + '" aria-label="remove this one">×</button></li>' +
-        (pick === a ? '<li class="edd-pick">' + ED_FEELS.map(([e, t]) => '<button type="button" data-fp="' + t + '" class="' + (fe && fe[1] === t ? 'on' : '') + '"><i>' + e + '</i>' + t + '</button>').join('') + '</li>' : ''); }).join('');
+      return '<li><b>' + ckm(a) + '</b><span>' + gap + '</span><button type="button" class="edd-rm" data-at="' + a + '" aria-label="remove this one">×</button></li>'; }).join('');
     // the gap after this day's last one, to the next (or to now)
     const lastT = times[times.length - 1], nx = lastT ? all.find(a => a > lastT) : null;
     const after = lastT ? (nx ? 'Next one ' + edGap(nx - lastT) + ' later' : 'Clear for ' + edGap(Date.now() - lastT) + ' since') : '';
@@ -24116,9 +24114,13 @@ function renderGoals() {
   const ICO = { open: '<circle cx="12" cy="12" r="9"/>', done: '<circle cx="12" cy="12" r="9"/><path d="M8 12.5l2.6 2.5L16 9.5"/>', miss: '<circle cx="12" cy="12" r="9"/><path d="M9.2 9.2l5.6 5.6M14.8 9.2l-5.6 5.6"/>' };
   const svg = st => '<svg viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round">' + ICO[st] + '</svg>';
   const stOf = x => x.done ? 'done' : x.miss ? 'miss' : 'open', menu = window.gcMenu || '';
+  // a goal can be reworded or removed for 48 hours after you set it; after that it stays, and only gets done or not done
+  const H48 = 48 * 3600000, canEdit = x => Date.now() - (x.at || 0) < H48;
+  if (L.some(x => !x.at)) { L.forEach(x => { if (!x.at) x.at = Date.now(); }); save(); }
   const row = (k, x, i, cur) => { const id = k + '|' + i, st = stOf(x);
-    return '<li class="gl ' + st + '"><span class="gl-tx"' + (cur ? ' data-e="' + i + '"' : '') + '>' + esc(x.text.trim().charAt(0).toUpperCase() + x.text.trim().slice(1)) + '</span>' +
-      (menu === id ? '<span class="gm-pick"><button type="button" data-s="done" data-m="' + id + '" class="' + (st === 'done' ? 'on' : '') + '" aria-label="done">' + svg('done') + '</button><button type="button" data-s="miss" data-m="' + id + '" class="' + (st === 'miss' ? 'on' : '') + '" aria-label="not done">' + svg('miss') + '</button><button type="button" data-s="del" data-m="' + id + '" aria-label="remove"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M5 7h14M10 7V5h4v2M7 7l1 12h8l1-12"/></svg></button></span>'
+    const ed = cur && canEdit(x);
+    return '<li class="gl ' + st + '"><span class="gl-tx"' + (ed ? ' data-e="' + i + '"' : '') + '>' + esc(x.text.trim().charAt(0).toUpperCase() + x.text.trim().slice(1)) + '</span>' +
+      (menu === id ? '<span class="gm-pick"><button type="button" data-s="done" data-m="' + id + '" class="' + (st === 'done' ? 'on' : '') + '" aria-label="done">' + svg('done') + '</button><button type="button" data-s="miss" data-m="' + id + '" class="' + (st === 'miss' ? 'on' : '') + '" aria-label="not done">' + svg('miss') + '</button>' + (ed ? '<button type="button" data-s="del" data-m="' + id + '" aria-label="remove"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M5 7h14M10 7V5h4v2M7 7l1 12h8l1-12"/></svg></button>' : '') + '</span>'
         : '<button type="button" class="gm" data-m="' + id + '" aria-label="mark">' + svg(st) + '</button>') + '</li>'; };
   const n = L.length, ms = L.filter(x => x.miss).length, word = ({ week: 'week', month: 'month', q: 'quarter' })[per];
   const line = !n ? 'Pick up to three things that matter.' : dn === n ? 'All done. The ' + word + ' is yours.' : dn + ms === n ? dn + ' done, ' + ms + ' not this time.' : dn === 0 ? (n === 1 ? 'One thing that matters.' : n + ' things that matter. Start with one.') : (n - dn - ms) + ' more to go.';
@@ -24139,7 +24141,7 @@ function renderGoals() {
     const was = stOf(x); x.done = false; x.miss = false; if (was !== s2) { x[s2] = true; if (s2 === 'done') x.doneAt = Date.now(); }
     save(); renderGoals(); }));
   if (!window.gcMenuOff) { window.gcMenuOff = true; document.addEventListener('click', e => { if (window.gcMenu && !e.target.closest('.gm-pick')) { window.gcMenu = ''; renderGoals(); } }); }
-  const add = t => { t = (t || '').trim(); if (!t || L.length >= 3 || L.some(x => x.text === t)) return; L.push({ text: t, done: false }); save(); renderGoals(); };
+  const add = t => { t = (t || '').trim(); if (!t || L.length >= 3 || L.some(x => x.text === t)) return; L.push({ text: t, done: false, at: Date.now() }); save(); renderGoals(); };
   box.querySelectorAll('[data-t]').forEach(b => b.addEventListener('click', () => { const x = L[Number(b.dataset.t)]; x.done = !x.done; if (x.done) x.doneAt = Date.now(); save(); renderGoals(); }));
   box.querySelectorAll('[data-x]').forEach(b => b.addEventListener('click', () => { const i = Number(b.dataset.x), gone = L.splice(i, 1)[0], sk = (SK[store + ':' + wk] = SK[store + ':' + wk] || []); if (!sk.includes(gone.text)) sk.push(gone.text); save(); renderGoals();
     try { offerUndo('"' + gone.text + '"', () => { L.splice(i, 0, gone); const j = sk.indexOf(gone.text); if (j > -1) sk.splice(j, 1); save(); renderGoals(); }); } catch (e) {} }));
