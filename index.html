@@ -11786,7 +11786,7 @@ html:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:
     <button id="chat-clear" class="ch-clear" type="button" hidden>Start a new chat</button>
   </section>
 
-  <footer>Mr.O:10:31</footer>
+  <footer>Mr.O:10:34</footer>
 </div>
 
 <script>
@@ -23662,6 +23662,8 @@ function hm2Fit() {
   imp(b, 'overflow-y', 'hidden'); b.style.removeProperty('padding-bottom');
   imp(g, 'grid-template-columns', '1fr 1fr'); imp(g, 'justify-content', 'stretch');
   b.classList.remove('t1', 't2', 't3'); setRows(MIN); q.style.removeProperty('display');
+  const be = b.querySelector('.h2-be'); b.classList.remove('duo'); [...b.children].forEach(x => { if (x === q) return; ['width', 'align-self'].forEach(p => x.style.removeProperty(p)); if (x.classList.contains('h2-gl')) imp(x, 'flex', 'none'); else x.style.removeProperty('flex'); });
+  imp(b, 'flex-direction', 'column'); imp(b, 'flex-wrap', 'nowrap');
   const cards = () => [...b.children].filter(x => x !== q && x.offsetParent !== null).reduce((m, x) => Math.max(m, x.getBoundingClientRect().bottom), 0);
   const end = b.getBoundingClientRect().bottom - 22;
   let room = end - cards() - q.offsetHeight - GAP;            // room left once every card sits at its smallest
@@ -23674,8 +23676,6 @@ function hm2Fit() {
     g.querySelectorAll('.h2-c').forEach(x => { imp(x, 'height', side + 'px'); imp(x, 'aspect-ratio', '1 / 1'); }); };
   const wkc = b.querySelector('.h2-wkc'); if (wkc) wkc.style.removeProperty('display');
   sq(colW); room = end - cards();
-  const be = b.querySelector('.h2-be'); b.classList.remove('duo'); [wkc, be].forEach(x => x && ['width', 'flex', 'align-self'].forEach(p => x.style.removeProperty(p)));
-  imp(b, 'flex-direction', 'column'); imp(b, 'flex-wrap', 'nowrap');
   if (room < 0 && wkc && be) {   // no room: this week and who I am becoming sit side by side, each under a column of squares
     b.classList.add('duo'); imp(b, 'flex-direction', 'row'); imp(b, 'flex-wrap', 'wrap'); imp(b, 'align-content', 'flex-start'); imp(b, 'column-gap', GAP + 'px');
     [...b.children].forEach(x => { if (x !== wkc && x !== be) { imp(x, 'width', '100%'); imp(x, 'flex', '0 0 100%'); } });
