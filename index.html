@@ -11786,7 +11786,7 @@ html:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:
     <button id="chat-clear" class="ch-clear" type="button" hidden>Start a new chat</button>
   </section>
 
-  <footer>Mr.O:10:34</footer>
+  <footer>Mr.O:10:42</footer>
 </div>
 
 <script>
@@ -23660,30 +23660,16 @@ function hm2Fit() {
   b.querySelectorAll(':scope > .h2-gl').forEach(x => { if (x.offsetParent === null) return; imp(x, 'margin-top', GAP + 'px'); imp(x, 'flex', 'none'); imp(x, 'height', 'auto'); imp(x, 'min-height', '0'); });
   imp(q, 'margin-top', 'auto'); imp(q, 'padding-top', GAP + 'px'); imp(q, 'flex', 'none');
   imp(b, 'overflow-y', 'hidden'); b.style.removeProperty('padding-bottom');
-  imp(g, 'grid-template-columns', '1fr 1fr'); imp(g, 'justify-content', 'stretch');
   b.classList.remove('t1', 't2', 't3'); setRows(MIN); q.style.removeProperty('display');
-  const be = b.querySelector('.h2-be'); b.classList.remove('duo'); [...b.children].forEach(x => { if (x === q) return; ['width', 'align-self'].forEach(p => x.style.removeProperty(p)); if (x.classList.contains('h2-gl')) imp(x, 'flex', 'none'); else x.style.removeProperty('flex'); });
-  imp(b, 'flex-direction', 'column'); imp(b, 'flex-wrap', 'nowrap');
   const cards = () => [...b.children].filter(x => x !== q && x.offsetParent !== null).reduce((m, x) => Math.max(m, x.getBoundingClientRect().bottom), 0);
   const end = b.getBoundingClientRect().bottom - 22;
   let room = end - cards() - q.offsetHeight - GAP;            // room left once every card sits at its smallest
   // the quote goes first; once hidden it needs clear room to come back, so the page never flips between the two
   const wasHid = true;   // the quote lives at the bottom of the plan now
   if (true || room < 0 || (wasHid && room < 24)) { imp(q, 'display', 'none'); room = end - cards(); b.dataset.qh = '1'; } else b.dataset.qh = '';
-  // the four are perfect squares, as big as fits: full width if the page allows, else smaller and centred, so Home never scrolls
-  const colW = Math.floor((g.clientWidth - GAP) / 2);
-  const sq = side => { imp(g, 'grid-template-rows', 'repeat(2, ' + side + 'px)'); imp(g, 'grid-template-columns', 'repeat(2, ' + side + 'px)'); imp(g, 'justify-content', 'center');
-    g.querySelectorAll('.h2-c').forEach(x => { imp(x, 'height', side + 'px'); imp(x, 'aspect-ratio', '1 / 1'); }); };
-  const wkc = b.querySelector('.h2-wkc'); if (wkc) wkc.style.removeProperty('display');
-  sq(colW); room = end - cards();
-  if (room < 0 && wkc && be) {   // no room: this week and who I am becoming sit side by side, each under a column of squares
-    b.classList.add('duo'); imp(b, 'flex-direction', 'row'); imp(b, 'flex-wrap', 'wrap'); imp(b, 'align-content', 'flex-start'); imp(b, 'column-gap', GAP + 'px');
-    [...b.children].forEach(x => { if (x !== wkc && x !== be) { imp(x, 'width', '100%'); imp(x, 'flex', '0 0 100%'); } });
-    [wkc, be].forEach(x => { imp(x, 'width', 'calc(50% - ' + GAP / 2 + 'px)'); imp(x, 'flex', '0 0 calc(50% - ' + GAP / 2 + 'px)'); imp(x, 'align-self', 'stretch'); });
-    room = end - cards(); }
-  for (const t of ['t1', 't2', 't3']) { if (room >= 0) break; b.classList.add(t); room = end - cards(); }   // first the other cards get tighter
-  if (room < 0) { sq(Math.max(MIN, colW + Math.floor(room / 2) - 1)); room = end - cards(); }
-  if (room < 0) { imp(b, 'overflow-y', 'auto'); imp(b, 'padding-bottom', '24px'); }   // a very small phone: the page scrolls
+  for (const t of ['t1', 't2', 't3']) { if (room >= 0) break; b.classList.add(t); room = end - cards(); }   // then tighter, step by step, so the page never has to scroll
+  if (room >= 0) setRows(Math.min(MAX, g.getBoundingClientRect().height / 2 - GAP / 2 + Math.max(0, room - 4) / 2));
+  else { imp(b, 'overflow-y', 'auto'); imp(b, 'padding-bottom', '24px'); }   // a small phone: the page scrolls, with room above the menu
 }
 function h2Today() {
   // the rest of today, as many as fit
