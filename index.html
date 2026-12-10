@@ -12041,7 +12041,7 @@ html body #cnday .cn-chips p{margin:4px 2px;font:500 13.5px/1.3 "Outfit",sans-se
     <button id="chat-clear" class="ch-clear" type="button" hidden>Start a new chat</button>
   </section>
 
-  <footer>Mr.O:16:56</footer>
+  <footer>Mr.O:17:03</footer>
 </div>
 
 <script>
@@ -24516,7 +24516,7 @@ function calDay(dayK) {
     return out.filter(o => !have.has(o.text.toLowerCase())); };
   const draw = (focus) => { const L = N();
     el.innerHTML = '<div class="w3-back"></div><div class="w3-sheet cn-s" role="dialog" aria-modal="true" aria-label="' + esc(title) + '"><span class="w3-grab"></span>' +
-      '<h2>' + esc(title) + '</h2><p class="cn-sub">' + (L.length ? L.length + ' thing' + (L.length > 1 ? 's' : '') + ' on this day' : 'Nothing here yet') + '</p>' +
+      '<h2>' + esc(title) + '</h2>' + (L.length ? '' : '<p class="cn-sub">Nothing here yet</p>') +
       (L.length ? '<ul class="cn-list">' + L.map((n, i) => { const S = n.subs || [], sd = S.filter(x => x.done).length, op = openI === i;
         return '<li class="cn-it' + (n.done ? ' done' : '') + (op ? ' open' : '') + '"><div class="cn-row"><button type="button" class="cn-ck" data-ck="' + i + '" aria-label="done">' + (n.done ? '\u2713' : '') + '</button><span data-ce="' + i + '">' + esc(n.text) + (S.length ? '<em class="cn-cnt' + (sd === S.length ? ' all' : '') + '">' + sd + '/' + S.length + '</em>' : '') + '</span>' +
           '<button type="button" class="cn-op pl' + (op ? ' on' : '') + '" data-op="' + i + '" aria-label="' + (op ? 'close' : 'plan') + '">' + (op ? 'Close' : S.length ? '+ Task' : 'Plan') + '<svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">' + (op ? '<path d="M6 15l6-6 6 6"/>' : S.length ? '<path d="M6 9l6 6 6-6"/>' : '') + '</svg></button><button type="button" class="cn-rm" data-rm="' + i + '" aria-label="remove">\u00d7</button></div>' +
@@ -25558,13 +25558,16 @@ function selfPage(box) {
             (x.done ? '' : '<button type="button" class="sf-day' + (late ? ' late' : '') + (selfPick === i ? ' on' : '') + '" data-dy="' + i + '">' + (late ? 'Move' : g ? dayShort(g) : 'Set day') + '</button>') +
             '<button type="button" class="sf-del" data-d="' + i + '" aria-label="remove">×</button></li>';
           if (selfPick === i) h += '<li class="sf-pick"><div>' + days.map(k => '<button type="button" data-mv="' + k + '" class="' + (x.day === k ? 'on' : '') + (k < tk ? ' past' : '') + '"><small>' + dayShort(k).split(' ')[0] + '</small><b>' + fromKey(k).getDate() + '</b></button>').join('') + '</div>' +
-            '<p><button type="button" data-mv="">Any day</button><button type="button" data-mv="next">Next week \u2192</button></p></li>'; }
+            '<p><button type="button" data-mv="today">Today</button><button type="button" data-mv="">Any day</button><button type="button" data-mv="next">Next week \u2192</button></p></li>'; }
         return h + '</ul>'; })()
       : (selfAdding ? '' : '<button type="button" class="sf-empty">Plan something kind for yourself this week. A long bath, a nice dinner, or a reward for a goal you hit. <b>+ Add one</b></button>'));
   box.querySelector('.lf-back').addEventListener('click', () => { lifeOpen = null; show('home'); window.scrollTo(0, 0); });
   box.querySelectorAll('[data-wk]').forEach(b => b.addEventListener('click', () => { selfWeek = shiftKey(selfWeek, Number(b.dataset.wk)); selfPick = -1; renderLife(); }));
   box.querySelectorAll('[data-dy]').forEach(b => b.addEventListener('click', () => { const i = Number(b.dataset.dy); selfPick = selfPick === i ? -1 : i; renderLife(); }));
   box.querySelectorAll('[data-mv]').forEach(b => b.addEventListener('click', () => { const x = W[selfPick], v = b.dataset.mv; if (!x) return;
+    if (v === 'today' && selfWeek !== mondayOf(tk)) { const nk = mondayOf(tk), NW = (state.selfWeeks[nk] = state.selfWeeks[nk] || []); W.splice(selfPick, 1); const y = { ...x, day: tk }; NW.push(y); selfPick = -1; selfWeek = nk; save(); renderLife();
+      try { offerUndo('moved "' + x.text.slice(0, 20) + '" to today', () => { NW.splice(NW.indexOf(y), 1); W.push(x); save(); renderLife(); }); } catch (e) {} return; }
+    if (v === 'today') { x.day = tk; selfPick = -1; save(); renderLife(); return; }
     if (v === 'next') { const nk = shiftKey(selfWeek, 7), NW = (state.selfWeeks[nk] = state.selfWeeks[nk] || []); W.splice(selfPick, 1); const y = { ...x }; delete y.day; NW.push(y); selfPick = -1; save(); renderLife();
       try { offerUndo('moved "' + x.text.slice(0, 20) + '" to next week', () => { NW.splice(NW.indexOf(y), 1); W.push(x); save(); renderLife(); }); } catch (e) {} return; }
     if (v) x.day = v; else delete x.day; selfPick = -1; save(); renderLife(); }));
