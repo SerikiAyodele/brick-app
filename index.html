@@ -11807,6 +11807,9 @@ html body .ab-cal{margin:14px 2px 4px}
 html body .ab-cal small{display:block;margin:0 0 8px;font:600 12px/1 "Outfit",sans-serif;letter-spacing:.06em;text-transform:uppercase;color:var(--muted)}
 html body .ab-cal div{display:flex;flex-wrap:wrap;gap:8px}
 html body .ab-cal button{all:unset;box-sizing:border-box;cursor:pointer;max-width:100%;padding:10px 14px;border-radius:14px;font:500 15px/1.25 "Outfit",sans-serif;color:var(--ink);background:color-mix(in srgb,var(--pink) 14%,transparent);border:1px solid color-mix(in srgb,var(--pink) 30%,transparent)}
+html body #cnday .cn-dt{display:flex;flex-wrap:wrap;gap:8px;padding:0 12px 10px 46px}
+html body #cnday .cn-dt label{display:flex;align-items:center;gap:8px;font:500 13px/1 "Outfit",sans-serif;color:var(--muted)}
+html body #cnday .cn-dt input{font:600 14px "Outfit",sans-serif;color:var(--ink);background:color-mix(in srgb,var(--ink) 7%,transparent);border:0;border-radius:10px;padding:7px 9px;color-scheme:light dark}
 </style>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Courier+Prime:wght@400;700&display=swap">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Oswald:wght@500;600;700&display=swap">
@@ -12112,7 +12115,7 @@ html body .ab-cal button{all:unset;box-sizing:border-box;cursor:pointer;max-widt
     <button id="chat-clear" class="ch-clear" type="button" hidden>Start a new chat</button>
   </section>
 
-  <footer>Mr.O:20:58</footer>
+  <footer>Mr.O:00:03</footer>
 </div>
 
 <script>
@@ -24609,7 +24612,7 @@ function calDay(dayK) {
         return '<li class="cn-it' + (n.kind === 'event' ? ' ev' : '') + (n.done && n.kind !== 'event' ? ' done' : '') + (op ? ' open' : '') + '"><div class="cn-row">' + (n.kind === 'event' ? '<i class="cn-ev">' + CAL_EV + '</i>' : '<button type="button" class="cn-ck" data-ck="' + i + '" aria-label="done">' + (n.done ? '\u2713' : '') + '</button>') + '<span data-ce="' + i + '">' + esc(n.text) + (n.kind === 'event' && n.until && n.until > dayK ? '<small class="cn-until-t">until ' + calDM(n.until) + '</small>' : '') + (S.length ? '<em class="cn-cnt' + (sd === S.length ? ' all' : '') + '">' + sd + '/' + S.length + '</em>' : '') + '</span>' +
           '<button type="button" class="cn-op pl' + (op ? ' on' : '') + '" data-op="' + i + '" aria-label="' + (op ? 'close' : 'plan') + '">' + (op ? 'Close' : S.length ? '+ Task' : 'Plan') + '<svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">' + (op ? '<path d="M6 15l6-6 6 6"/>' : S.length ? '<path d="M6 9l6 6 6-6"/>' : '') + '</svg></button><button type="button" class="cn-rm" data-rm="' + i + '" aria-label="remove">\u00d7</button></div>' +
           (S.length && !op ? '<i class="cn-bar"><u style="width:' + Math.round(sd / S.length * 100) + '%"></u></i>' : '') +
-          (op ? '<div class="cn-type"><span>This is a</span><button type="button" data-ty="' + i + ':task" class="' + (n.kind === 'event' ? '' : 'on') + '">Task</button><button type="button" data-ty="' + i + ':event" class="' + (n.kind === 'event' ? 'on' : '') + '">Event</button></div>' : '') + (op ? '<ul class="cn-subs">' + S.map((x, j) => '<li class="' + (x.done ? 'done' : '') + '"><button type="button" class="cn-sck" data-sck="' + i + ':' + j + '" aria-label="done">' + (x.done ? '\u2713' : '') + '</button><span>' + esc(x.text) + '</span><button type="button" class="cn-srm" data-srm="' + i + ':' + j + '" aria-label="remove">\u00d7</button></li>').join('') +
+          (op ? '<div class="cn-type"><span>This is a</span><button type="button" data-ty="' + i + ':task" class="' + (n.kind === 'event' ? '' : 'on') + '">Task</button><button type="button" data-ty="' + i + ':event" class="' + (n.kind === 'event' ? 'on' : '') + '">Event</button></div><div class="cn-dt"><label><span>' + (n.kind === 'event' ? 'From' : 'Date') + '</span><input type="date" data-mv="' + i + '" value="' + dayK + '"></label>' + (n.kind === 'event' ? '<label><span>Until</span><input type="date" data-un="' + i + '" min="' + dayK + '" value="' + (n.until || dayK) + '"></label>' : '') + '</div>' : '') + (op ? '<ul class="cn-subs">' + S.map((x, j) => '<li class="' + (x.done ? 'done' : '') + '"><button type="button" class="cn-sck" data-sck="' + i + ':' + j + '" aria-label="done">' + (x.done ? '\u2713' : '') + '</button><span>' + esc(x.text) + '</span><button type="button" class="cn-srm" data-srm="' + i + ':' + j + '" aria-label="remove">\u00d7</button></li>').join('') +
             '<li class="cn-sadd"><i></i><input type="text" maxlength="100" placeholder="Add a task for this day" data-sadd="' + i + '"></li></ul>' : '') + '</li>'; }).join('') + '</ul>' : '') +
       (() => { const SP = calSpans(dayK); return SP.length ? '<div class="cn-spans">' + SP.map(e => '<p><i>' + CAL_EV + '</i><b>' + esc(e.text) + '</b><small>' + calDM(e.from) + ' \u2013 ' + calDM(e.until) + '</small></p>').join('') + '</div>' : ''; })() +
       '<div class="cn-kind"><button type="button" data-kd="task" class="' + (addKind === 'task' ? 'on' : '') + '">Task</button><button type="button" data-kd="event" class="' + (addKind === 'event' ? 'on' : '') + '">Event</button>' +
@@ -24624,6 +24627,11 @@ function calDay(dayK) {
     el.querySelectorAll('[data-kd]').forEach(b => b.addEventListener('click', () => { const keep = inp.value; addKind = b.dataset.kd; draw(); const i2 = el.querySelector('.cn-add input'); i2.value = keep; i2.focus(); }));
     { const ul = el.querySelector('.cn-untl input'); if (ul) ul.addEventListener('change', () => { addUntil = ul.value; }); }
     el.querySelectorAll('[data-ty]').forEach(b => b.addEventListener('click', () => { const [i, t] = b.dataset.ty.split(':'), n = N()[Number(i)]; if (t === 'event') { n.kind = 'event'; delete n.done; } else { delete n.kind; delete n.until; } save(); draw(); }));
+    el.querySelectorAll('[data-mv]').forEach(t => t.addEventListener('change', () => { const to = t.value, i = Number(t.dataset.mv); if (!to || to === dayK) return; const n = N()[i];
+      if (n.until) { const span = Math.round((fromKey(n.until) - fromKey(dayK)) / 864e5); n.until = shiftKey(to, span); }
+      N().splice(i, 1); const T = ((state.calNotes = state.calNotes || {})[to] = state.calNotes[to] || []); T.push(n); openI = -1; save(); draw();
+      try { const d2 = fromKey(to); offerUndo('=Moved to ' + cap(FULL[d2.getDay()]).slice(0, 3) + ' ' + d2.getDate() + ' ' + cap(MONTHS[d2.getMonth()]).slice(0, 3), () => { const k = T.indexOf(n); if (k > -1) T.splice(k, 1); if (!T.length) delete state.calNotes[to]; if (n.until) n.until = shiftKey(dayK, Math.round((fromKey(n.until) - fromKey(to)) / 864e5)); N().splice(i, 0, n); save(); if (document.getElementById('cnday')) draw(); else renderGoals(); }); } catch (e) {} }));
+    el.querySelectorAll('[data-un]').forEach(t => t.addEventListener('change', () => { const n = N()[Number(t.dataset.un)]; if (t.value > dayK) n.until = t.value; else delete n.until; save(); draw(); }));
     el.querySelector('.cn-go').addEventListener('click', go); inp.addEventListener('keydown', e => { if (e.key === 'Enter') { e.preventDefault(); go(); } });
     if (focus) inp.focus();
     el.querySelectorAll('[data-ck]').forEach(b => b.addEventListener('click', () => { const n = N()[Number(b.dataset.ck)]; n.done = !n.done; save(); draw(); }));
