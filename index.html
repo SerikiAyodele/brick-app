@@ -12206,7 +12206,7 @@ html:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:
     <button id="chat-clear" class="ch-clear" type="button" hidden>Start a new chat</button>
   </section>
 
-  <footer>Mr.O:00:35</footer>
+  <footer>Mr.O:08:04</footer>
 </div>
 
 <script>
@@ -15367,7 +15367,7 @@ function playRows() {
           const bt = mid.querySelector('.btitle'); if (bt) { w.textContent = ' \u00b7 ' + w.textContent; bt.appendChild(w); } else mid.appendChild(w); } } if (realRun(b)) { row.classList.add('pl-real'); setAt(clockOf(b.startAt), clockOf(b.endAt)); }
       { const hw = row.querySelector('.how'), pl = Number(b.plan0 || b.mins) || 60, rl = realRun(b) ? Math.round((b.endAt - b.startAt) / 60000) : 0;   // the extra time, said plainly
         if (hw && rl - pl >= 1 && !b.keepPlan) hw.innerHTML = minsLabel(pl) + '<small class="how-over" style="color:#e08a66;-webkit-text-fill-color:#e08a66">+' + minsLabel(rl - pl) + '</small>';
-        else if (hw && b.plan0 && rl && pl - rl >= 1) hw.innerHTML = minsLabel(pl) + '<small class="how-over" style="color:#9fc7a9;-webkit-text-fill-color:#9fc7a9">\u2212' + minsLabel(pl - rl) + '</small>'; }
+        else if (hw && b.plan0 && rl && pl - rl >= 1) hw.innerHTML = minsLabel(rl) + '<small class="how-over" style="color:#9fc7a9;-webkit-text-fill-color:#9fc7a9">\u2212' + minsLabel(pl - rl) + '</small>'; }
       return; }
     if (!today) {   // other days: no play, but the start and end still show under the name
       const bo = blocksOf(viewDay)[i], mid = row.querySelector('.mid'); if (bo && mid) { mid.querySelectorAll('.pl-when').forEach(x => x.remove()); const w = document.createElement('span'); w.className = 'pl-when'; plWhen(w, i, clock(bo.from) + ' \u2013 ' + clock(bo.to));
