@@ -12256,7 +12256,7 @@ html:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:
     <button id="chat-clear" class="ch-clear" type="button" hidden>Start a new chat</button>
   </section>
 
-  <footer>Mr.O:10:00</footer>
+  <footer>Mr.O:10:01</footer>
 </div>
 
 <script>
@@ -24589,7 +24589,7 @@ function gNext(x) { const st = (x.steps || []).find(y => !y.done && (y.text || '
 function gLabel(x, n) { const txt = (x.text || '').trim(), t = gTarget(x); if (!t || !n) return gNext(x) || txt;
   if (n === 1 && /\b(times?|twice)\b/i.test(txt)) { const r = txt.replace(/\s*\b(\d{1,3}|one|two|three|four|five|six|seven|eight|nine|ten)\s+times?\b|\s*\btwice\b/i, '').trim(); if (r) return r; }
   let r = txt.replace(G_RE, String(n)); if (n === 1) r = r.replace(/\b1 (\w+?)s\b/, '1 $1'); return r; }
-const G_COL = ['var(--pink)', 'color(srgb .49 .72 1)', 'color(srgb .91 .71 .35)'];
+const G_COL = ['var(--pink)', 'var(--pink)', 'var(--pink)'];
 function gId(x) { return x.id || (x.id = Date.now().toString(36) + Math.random().toString(36).slice(2, 6)); }
 // a planned piece of a goal that got done in Plan or the calendar counts toward it
 function gCredit(L) { const byId = {}; (L || []).forEach(x => { if (x.id) byId[x.id] = x; }); let ch = false;
@@ -24651,7 +24651,7 @@ function renderGoals() {
       const num = '';
       const right = menu === id ? '<span class="gm-pick"><button type="button" data-s="done" data-m="' + id + '" class="' + (st === 'done' ? 'on' : '') + '" aria-label="done">' + svg('done') + '</button><button type="button" data-s="miss" data-m="' + id + '" class="' + (st === 'miss' ? 'on' : '') + '" aria-label="not done">' + svg('miss') + '</button>' + (ed ? '<button type="button" data-s="del" data-m="' + id + '" aria-label="remove"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M5 7h14M10 7V5h4v2M7 7l1 12h8l1-12"/></svg></button>' : '') + '</span>'
         : '<button type="button" class="gm gx-gm" data-m="' + id + '" aria-label="mark">' + svg(st) + '</button>';
-      return '<li class="gl gx-cd ' + st + (num ? '' : ' nonum') + '" style="--gc:' + col + '">' + (num ? '<span class="gx-n" data-go="' + i + '">' + num + '</span>' : '') + '<span class="gl-tx" data-go="' + i + '">' + esc(x.text.trim().charAt(0).toUpperCase() + x.text.trim().slice(1)) + '<small class="gx-h">' + esc(hint) + '</small></span>' + right + '</li>' +
+      return '<li class="gl gx-cd ' + st + (num ? '' : ' nonum') + '" style="--gc:' + col + '">' + (num ? '<span class="gx-n" data-go="' + i + '">' + num + '</span>' : '') + '<span class="gl-tx" data-go="' + i + '">' + esc(x.text.trim().charAt(0).toUpperCase() + x.text.trim().slice(1)) + '</span>' + right + '</li>' +
         (bk ? '<li class="gl-bk"><p>What got in the way?</p><div>' + GC_BLOCKS.map(t => '<button type="button" data-bkc="' + id + '" data-v="' + t + '" class="' + (x.blocker === t ? 'on' : '') + '">' + t + '</button>').join('') + '</div><input type="text" maxlength="80" class="gl-bki" data-bki="' + id + '" placeholder="Or say it in your words" value="' + (x.blocker && !GC_BLOCKS.includes(x.blocker) ? esc(x.blocker) : '') + '"><button type="button" class="gl-bkx">Skip</button></li>' : ''); }
     return '<li class="gl ' + st + (more ? ' gx-has' : '') + '"><span class="gl-tx"' + (cur ? ' data-go="' + i + '"' : '') + '>' + esc(x.text.trim().charAt(0).toUpperCase() + x.text.trim().slice(1)) + (st === 'miss' && x.blocker && !bk ? '<small class="gl-bkn" data-bk="' + id + '">Blocked by: ' + esc(x.blocker) + '</small>' : '') + '</span>' +
       (menu === id ? '<span class="gm-pick"><button type="button" data-s="done" data-m="' + id + '" class="' + (st === 'done' ? 'on' : '') + '" aria-label="done">' + svg('done') + '</button><button type="button" data-s="miss" data-m="' + id + '" class="' + (st === 'miss' ? 'on' : '') + '" aria-label="not done">' + svg('miss') + '</button>' + (ed ? '<button type="button" data-s="del" data-m="' + id + '" aria-label="remove"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M5 7h14M10 7V5h4v2M7 7l1 12h8l1-12"/></svg></button>' : '') + '</span>'
