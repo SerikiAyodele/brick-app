@@ -12296,7 +12296,7 @@ html:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:
     <button id="chat-clear" class="ch-clear" type="button" hidden>Start a new chat</button>
   </section>
 
-  <footer>Mr.O:20:14</footer>
+  <footer>Mr.O:20:17</footer>
 </div>
 
 <script>
@@ -24211,7 +24211,7 @@ function hm2Fit() {
   imp(b, 'overflow-y', 'hidden'); b.style.removeProperty('padding-bottom');
   b.classList.remove('t1', 't2', 't3'); setRows(MIN); q.style.removeProperty('display');
   const cards = () => [...b.children].filter(x => x !== q && x.offsetParent !== null).reduce((m, x) => Math.max(m, x.getBoundingClientRect().bottom), 0);
-  const end = b.getBoundingClientRect().bottom - 22;
+  const end = b.getBoundingClientRect().bottom - 8;
   let room = end - cards() - q.offsetHeight - GAP;            // room left once every card sits at its smallest
   // the quote goes first; once hidden it needs clear room to come back, so the page never flips between the two
   const wasHid = true;   // the quote lives at the bottom of the plan now
@@ -24259,8 +24259,11 @@ function renderHome2() {
   { const ed = document.querySelector('#hm2 .h2-bei'); if (ed && document.activeElement === ed) return; } // writing the note: leave it be
   let box = document.getElementById('hm2');
   if (!box) { box = document.createElement('div'); box.id = 'hm2'; document.body.appendChild(box);
-    addEventListener('resize', hm2Fit); setInterval(hm2Fit, 2000); }
-  setTimeout(hm2Fit, 0);
+    addEventListener('resize', hm2Fit); setInterval(hm2Fit, 2000);
+    const again = () => [0, 60, 180, 400, 800].forEach(t => setTimeout(hm2Fit, t));   // opening the app: settle the page at once, not after a second
+    addEventListener('pageshow', again); addEventListener('focus', again); document.addEventListener('visibilitychange', () => { if (!document.hidden) again(); });
+    if (window.visualViewport) visualViewport.addEventListener('resize', hm2Fit); }
+  setTimeout(hm2Fit, 0); requestAnimationFrame(hm2Fit);
   const now = new Date(), h = now.getHours(), tk = planKey(), d = state.days[tk];
   const DAYS = ['Sunday', 'Monday', 'Tuesday', 'Wednesday', 'Thursday', 'Friday', 'Saturday'];
   const hi = h < 12 ? 'Good morning' : h < 17 ? 'Good afternoon' : 'Good evening';
