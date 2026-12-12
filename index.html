@@ -12256,7 +12256,7 @@ html:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:
     <button id="chat-clear" class="ch-clear" type="button" hidden>Start a new chat</button>
   </section>
 
-  <footer>Mr.O:09:54</footer>
+  <footer>Mr.O:10:00</footer>
 </div>
 
 <script>
@@ -24648,9 +24648,9 @@ function renderGoals() {
     if (cur && per === 'week') { const tk2 = planKey(), dl = Math.max(1, 7 - Math.round((fromKey(tk2) - fromKey(wk)) / 864e5)), fd = (x.days || []).filter(k => k >= tk2).sort(), dn3 = k => cap(FULL[fromKey(k).getDay()]).slice(0, 3);
       const rem = tg ? Math.max(0, tg - (x.count || 0)) : 0, nx = gNext(x);
       const hint = st === 'done' ? 'Done \u2713' : st === 'miss' ? (x.blocker ? x.blocker : 'Not this time') : tg ? (fd.length ? fd.map(dn3).join(', ') + ' left' : dl <= 1 ? rem + ' to go today' : Math.ceil(rem / dl) + ' a day to finish') : nx ? 'Next: ' + nx : fd.length ? fd.map(dn3).join(', ') : 'Tap to plan it';
-      const num = tg ? (x.count || 0) + '<u>/' + tg + '</u>' : S0.length ? S0.filter(y => y.done).length + '<u>/' + S0.length + '</u>' : '';
+      const num = '';
       const right = menu === id ? '<span class="gm-pick"><button type="button" data-s="done" data-m="' + id + '" class="' + (st === 'done' ? 'on' : '') + '" aria-label="done">' + svg('done') + '</button><button type="button" data-s="miss" data-m="' + id + '" class="' + (st === 'miss' ? 'on' : '') + '" aria-label="not done">' + svg('miss') + '</button>' + (ed ? '<button type="button" data-s="del" data-m="' + id + '" aria-label="remove"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M5 7h14M10 7V5h4v2M7 7l1 12h8l1-12"/></svg></button>' : '') + '</span>'
-        : tg && st === 'open' ? '<button type="button" class="gx-qp2" data-gq="' + i + '" aria-label="add one">+</button>' : '<button type="button" class="gm gx-gm" data-m="' + id + '" aria-label="mark">' + svg(st) + '</button>';
+        : '<button type="button" class="gm gx-gm" data-m="' + id + '" aria-label="mark">' + svg(st) + '</button>';
       return '<li class="gl gx-cd ' + st + (num ? '' : ' nonum') + '" style="--gc:' + col + '">' + (num ? '<span class="gx-n" data-go="' + i + '">' + num + '</span>' : '') + '<span class="gl-tx" data-go="' + i + '">' + esc(x.text.trim().charAt(0).toUpperCase() + x.text.trim().slice(1)) + '<small class="gx-h">' + esc(hint) + '</small></span>' + right + '</li>' +
         (bk ? '<li class="gl-bk"><p>What got in the way?</p><div>' + GC_BLOCKS.map(t => '<button type="button" data-bkc="' + id + '" data-v="' + t + '" class="' + (x.blocker === t ? 'on' : '') + '">' + t + '</button>').join('') + '</div><input type="text" maxlength="80" class="gl-bki" data-bki="' + id + '" placeholder="Or say it in your words" value="' + (x.blocker && !GC_BLOCKS.includes(x.blocker) ? esc(x.blocker) : '') + '"><button type="button" class="gl-bkx">Skip</button></li>' : ''); }
     return '<li class="gl ' + st + (more ? ' gx-has' : '') + '"><span class="gl-tx"' + (cur ? ' data-go="' + i + '"' : '') + '>' + esc(x.text.trim().charAt(0).toUpperCase() + x.text.trim().slice(1)) + (st === 'miss' && x.blocker && !bk ? '<small class="gl-bkn" data-bk="' + id + '">Blocked by: ' + esc(x.blocker) + '</small>' : '') + '</span>' +
