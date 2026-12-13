@@ -12399,7 +12399,7 @@ html:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:
     <button id="chat-clear" class="ch-clear" type="button" hidden>Start a new chat</button>
   </section>
 
-  <footer>Mr.O:14:35</footer>
+  <footer>Mr.O:14:38</footer>
 </div>
 
 <script>
@@ -24319,7 +24319,8 @@ function hm2Fit() {
   // the quote goes first; once hidden it needs clear room to come back, so the page never flips between the two
   const wasHid = true;   // the quote lives at the bottom of the plan now
   if (true || room < 0 || (wasHid && room < 24)) { imp(q, 'display', 'none'); room = end - cards(); b.dataset.qh = '1'; } else b.dataset.qh = '';
-  for (const t of []) { if (room >= 0) break; b.classList.add(t); room = end - cards(); }   // then tighter, step by step, so the page never has to scroll
+  if (room < 0) { setRows(Math.max(MIN, TALL + room / 2 - 2)); room = end - cards(); }   // taller tiles, but never a scroll: they give back what the page needs
+  for (const t of ['t1', 't2', 't3']) { if (room >= 0) break; b.classList.add(t); room = end - cards(); }   // then tighter, step by step, so the page never has to scroll
   if (room >= 0) setRows(Math.min(MAX, g.getBoundingClientRect().height / 2 - GAP / 2 + Math.max(0, room - 4) / 2));
   else { imp(b, 'overflow-y', 'auto'); imp(b, 'padding-bottom', '24px'); }   // a small phone: the page scrolls, with room above the menu
 }
