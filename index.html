@@ -12414,7 +12414,7 @@ html:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:
     <button id="chat-clear" class="ch-clear" type="button" hidden>Start a new chat</button>
   </section>
 
-  <footer>Mr.O:14:59</footer>
+  <footer>Mr.O:15:07</footer>
 </div>
 
 <script>
@@ -28432,7 +28432,14 @@ function calmHue(HU = 140, CS = .14) {   // Calm: any lilac or purple left in th
   const setLux = v => { if (!LOOKS.includes(v)) v = 'indigo';
     const cur = document.documentElement.dataset.look;
     try { localStorage.setItem('brick.lux', v); localStorage.setItem('brick.sage1', '1'); } catch {}
-    if (cur && cur !== v) { location.reload(); return; }
+    if (cur && cur !== v) {   // a new style needs a fresh start: answer the tap at once, then come back to Settings
+      const t1 = v.replace('dark', ''), bg = (TINTS[t1] || {})[v.endsWith('dark') ? 'dbg' : 'bg'] || '#000';
+      document.querySelectorAll('#lux-seg .lx-row').forEach(r => r.classList.toggle('on', r.dataset.p === t1));
+      document.querySelectorAll('#lux-seg [data-lux]').forEach(b => b.classList.toggle('on', b.dataset.lux === v));
+      try { sessionStorage.setItem('brick.backTo', document.body.dataset.view || ''); } catch {}
+      const o = document.createElement('div'); o.style.cssText = 'position:fixed;inset:0;z-index:2147483647;background:' + bg + ';opacity:0;transition:opacity .18s ease;pointer-events:all';
+      document.body.appendChild(o); requestAnimationFrame(() => { o.style.opacity = '1'; });
+      setTimeout(() => location.reload(), 190); return; }
     const t = v.replace('dark', ''), dk = v.endsWith('dark');
     document.documentElement.dataset.look = v; document.documentElement.dataset.lux = 'velvet'; document.documentElement.dataset.tint = t === 'plum' || t === 'wine' || t === 'berry' || t === 'calm' || t === 'rose' ? 'indigo' : t;
     if (t === 'plum' || t === 'wine' || t === 'berry' || t === 'calm' || t === 'rose') document.documentElement.dataset.pal = t; else delete document.documentElement.dataset.pal;
@@ -28444,7 +28451,8 @@ function calmHue(HU = 140, CS = .14) {   // Calm: any lilac or purple left in th
     document.querySelectorAll('#lux-seg .lx-row').forEach(r => r.classList.toggle('on', r.dataset.p === t)); };
   let v0 = 'indigo'; try { v0 = localStorage.getItem('brick.lux') || 'indigo'; if (!localStorage.getItem('brick.ind1')) { v0 = 'indigo'; localStorage.setItem('brick.ind1', '1'); } if (!localStorage.getItem('brick.plum1')) { v0 = 'plum'; localStorage.setItem('brick.plum1', '1'); } if (!localStorage.getItem('brick.wine1')) { v0 = 'wine'; localStorage.setItem('brick.wine1', '1'); } if (!localStorage.getItem('brick.berry1')) { v0 = 'berry'; localStorage.setItem('brick.berry1', '1'); } if (!localStorage.getItem('brick.calm1')) { v0 = 'calm'; localStorage.setItem('brick.calm1', '1'); } if (!localStorage.getItem('brick.rose1')) { v0 = 'rose'; localStorage.setItem('brick.rose1', '1'); } } catch {}
   setLux(v0); document.querySelectorAll('#lux-seg [data-lux]').forEach(b => b.addEventListener('click', e => { e.stopPropagation(); setLux(b.dataset.lux); }));
-  document.querySelectorAll('#lux-seg .lx-row').forEach(r => r.addEventListener('click', () => { const cur = document.documentElement.dataset.look || ''; setLux(r.dataset.p + (cur.endsWith('dark') ? 'dark' : '')); })); }
+  document.querySelectorAll('#lux-seg .lx-row').forEach(r => r.addEventListener('click', () => { const cur = document.documentElement.dataset.look || ''; setLux(r.dataset.p + (cur.endsWith('dark') ? 'dark' : '')); }));
+  try { const bt = sessionStorage.getItem('brick.backTo'); if (bt) { sessionStorage.removeItem('brick.backTo'); if (bt === 'settings') setTimeout(() => { try { show('settings'); } catch {} }, 0); } } catch {} }
 // the app always opens on Home; coming back after a while lands there too
 show('home');
 { let hidAt = 0; document.addEventListener('visibilitychange', () => {
