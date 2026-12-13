@@ -12399,7 +12399,7 @@ html:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:
     <button id="chat-clear" class="ch-clear" type="button" hidden>Start a new chat</button>
   </section>
 
-  <footer>Mr.O:14:11</footer>
+  <footer>Mr.O:14:15</footer>
 </div>
 
 <script>
@@ -24893,7 +24893,7 @@ function renderGoals() {
     '<div class="g2-tabs">' + [['year', 'Year'], ['q', 'Quarter'], ['month', 'Month'], ['week', 'Week']].map(([k, t], j) => '<button type="button" data-wt="' + k + '" class="t' + j + (per === k ? ' on' : '') + '">' + t + '</button>').join('') + '</div>' +
     '<section class="g2-fr"><header class="g2-hd"><b>' + headV + '</b><span><button type="button" data-gp="-1"' + (older ? '' : ' disabled') + ' aria-label="earlier">' + ARW('M15 6l-6 6 6 6') + '</button><button type="button" data-gp="1"' + (isCur ? ' disabled' : '') + ' aria-label="later">' + ARW('M9 6l6 6-6 6') + '</button></span></header>' +
       (!isCur && (VW.off === -1) ? '' : '') +
-      '<ul class="g2-l">' + VL.map((x, i) => row2(x, i)).join('') + (isCur && L.length < 10 ? '<li class="g2-add"><button type="button" class="gc-add" aria-label="add a goal">+</button></li>' : '') + (!isCur && !VL.some(x => (x.text || '').trim()) ? '<li class="g2-none">No goals set</li>' : '') + '</ul>' +
+      '<ul class="g2-l">' + VL.map((x, i) => row2(x, i)).join('') + (isCur && L.length < ((per === 'year' || per === 'q') ? 3 : 5) ? '<li class="g2-add"><button type="button" class="gc-add" aria-label="add a goal">+</button></li>' : '') + (!isCur && !VL.some(x => (x.text || '').trim()) ? '<li class="g2-none">No goals set</li>' : '') + '</ul>' +
       cal9 + '</section>' + tip9 + '</div>';
   box.querySelectorAll('[data-gp]').forEach(b => b.addEventListener('click', e => { e.stopPropagation(); VW.off = Math.min(0, (VW.off || 0) + Number(b.dataset.gp)); window.gcMenu = ''; renderGoals(); }));
   { const tp = box.querySelector('[data-gtip]'); if (tp) { let x0 = null; tp.addEventListener('touchstart', e => { x0 = e.touches[0].clientX; }, { passive: true });
@@ -24932,7 +24932,7 @@ function renderGoals() {
       const room = se.scrollHeight > innerHeight + 2 ? 0 : lim - cal.getBoundingClientRect().bottom - scrollY;
       const cur = parseFloat(g.style.getPropertyValue('--gkh')) || 52; if (room > 4) g.style.setProperty('--gkh', Math.min(90, cur + Math.floor(room / rows)) + 'px'); else if (room < -2) g.style.setProperty('--gkh', Math.max(52, (parseFloat(g.style.getPropertyValue('--gkh')) || 52) + Math.floor(room / rows)) + 'px'); }; const fit4 = () => { for (let i = 0; i < 4; i++) fit(); }; void fit4; }
   if (!window.gcMenuOff) { window.gcMenuOff = true; document.addEventListener('click', e => { if (window.gcMenu && !e.target.closest('.gm-pick')) { window.gcMenu = ''; renderGoals(); } }); }
-  const add = t => { t = (t || '').trim(); if (!t || L.length >= 10 || L.some(x => x.text === t)) return; L.push({ text: t, done: false, at: Date.now() }); save(); renderGoals(); };
+  const add = t => { t = (t || '').trim(); if (!t || L.length >= ((per === 'year' || per === 'q') ? 3 : 5) || L.some(x => x.text === t)) return; L.push({ text: t, done: false, at: Date.now() }); save(); renderGoals(); };
   box.querySelectorAll('[data-t]').forEach(b => b.addEventListener('click', () => { const x = L[Number(b.dataset.t)]; x.done = !x.done; if (x.done) x.doneAt = Date.now(); save(); renderGoals(); }));
   box.querySelectorAll('[data-x]').forEach(b => b.addEventListener('click', () => { const i = Number(b.dataset.x), gone = L.splice(i, 1)[0], sk = (SK[store + ':' + wk] = SK[store + ':' + wk] || []); if (!sk.includes(gone.text)) sk.push(gone.text); save(); renderGoals();
     try { offerUndo('"' + gone.text + '"', () => { L.splice(i, 0, gone); const j = sk.indexOf(gone.text); if (j > -1) sk.splice(j, 1); save(); renderGoals(); }); } catch (e) {} }));
