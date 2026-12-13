@@ -12399,7 +12399,7 @@ html:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:
     <button id="chat-clear" class="ch-clear" type="button" hidden>Start a new chat</button>
   </section>
 
-  <footer>Mr.O:14:15</footer>
+  <footer>Mr.O:14:35</footer>
 </div>
 
 <script>
@@ -24312,14 +24312,14 @@ function hm2Fit() {
   b.querySelectorAll(':scope > .h2-gl').forEach(x => { if (x.offsetParent === null) return; imp(x, 'margin-top', GAP + 'px'); imp(x, 'flex', 'none'); imp(x, 'height', 'auto'); imp(x, 'min-height', '0'); });
   imp(q, 'margin-top', 'auto'); imp(q, 'padding-top', GAP + 'px'); imp(q, 'flex', 'none');
   imp(b, 'overflow-y', 'hidden'); b.style.removeProperty('padding-bottom');
-  b.classList.remove('t1', 't2', 't3'); setRows(MIN); q.style.removeProperty('display');
+  b.classList.remove('t1', 't2', 't3'); const TW = (g.getBoundingClientRect().width - GAP) / 2, TALL = Math.round(TW * 0.76); setRows(TALL); q.style.removeProperty('display');
   const cards = () => [...b.children].filter(x => x !== q && x.offsetParent !== null).reduce((m, x) => Math.max(m, x.getBoundingClientRect().bottom), 0);
   const end = b.getBoundingClientRect().bottom - 8;
   let room = end - cards() - q.offsetHeight - GAP;            // room left once every card sits at its smallest
   // the quote goes first; once hidden it needs clear room to come back, so the page never flips between the two
   const wasHid = true;   // the quote lives at the bottom of the plan now
   if (true || room < 0 || (wasHid && room < 24)) { imp(q, 'display', 'none'); room = end - cards(); b.dataset.qh = '1'; } else b.dataset.qh = '';
-  for (const t of ['t1', 't2', 't3']) { if (room >= 0) break; b.classList.add(t); room = end - cards(); }   // then tighter, step by step, so the page never has to scroll
+  for (const t of []) { if (room >= 0) break; b.classList.add(t); room = end - cards(); }   // then tighter, step by step, so the page never has to scroll
   if (room >= 0) setRows(Math.min(MAX, g.getBoundingClientRect().height / 2 - GAP / 2 + Math.max(0, room - 4) / 2));
   else { imp(b, 'overflow-y', 'auto'); imp(b, 'padding-bottom', '24px'); }   // a small phone: the page scrolls, with room above the menu
 }
