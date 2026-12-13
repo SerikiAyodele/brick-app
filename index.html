@@ -12444,7 +12444,7 @@ html:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:
     <button id="chat-clear" class="ch-clear" type="button" hidden>Start a new chat</button>
   </section>
 
-  <footer>Mr.O:20:02</footer>
+  <footer>Mr.O:20:37</footer>
 </div>
 
 <script>
@@ -24793,22 +24793,28 @@ function gLabel(x, n) { const txt = (x.text || '').trim(), t = gTarget(x); if (!
 const G_COL = ['var(--pink)', 'var(--pink)', 'var(--pink)'];
 // smart weekly picks: read this month's goals (or the quarter's), split numbers over the weeks left, take the next step otherwise
 function gWeekPicks(wk, L) {
-  const mid = fromKey(shiftKey(wk, 3)), y = mid.getFullYear(), m = mid.getMonth(), mk = y + '-' + (m + 1), qk = y + '-Q' + (Math.floor(m / 3) + 1);
-  const end = new Date(y, m + 1, 0), daysLeft = Math.max(1, Math.round((end - fromKey(wk)) / 864e5) + 1), wLeft = Math.max(1, Math.ceil(daysLeft / 7));
-  let src = (((state.monthTodo || {})[mk]) || []).filter(x => (x.text || '').trim() && !x.done && !x.miss), from = 'month', wq = wLeft;
-  if (!src.length) { src = (((state.qTodo || {})[qk]) || []).filter(x => (x.text || '').trim() && !x.done && !x.miss); from = 'quarter';
-    const qEnd = new Date(y, Math.floor(m / 3) * 3 + 3, 0); wq = Math.max(1, Math.ceil((Math.round((qEnd - fromKey(wk)) / 864e5) + 1) / 7)); }
+  const mid = fromKey(shiftKey(wk, 3)), y = mid.getFullYear(), m = mid.getMonth(), q = Math.floor(m / 3), w0 = fromKey(wk);
+  const wks = end => Math.max(1, Math.ceil((Math.round((end - w0) / 864e5) + 1) / 7));
+  const open = A => (A || []).filter(x => (x.text || '').trim() && !x.done && !x.miss);
+  // where the week's goals come from, biggest picture last: month, then quarter, then year, then the four areas, then good defaults
+  const SRC = [[open((state.monthTodo || {})[y + '-' + (m + 1)]), wks(new Date(y, m + 1, 0)), 'month'], [open((state.qTodo || {})[y + '-Q' + (q + 1)]), wks(new Date(y, q * 3 + 3, 0)), 'quarter'],
+    [open((state.yearTodo || {})[String(y)]), wks(new Date(y, 11, 31)), 'year']];
+  try { SRC.push([AREAS.flatMap(a => open(areaGoals(a.k))), 0, 'area']); } catch (e) {}
   const have = new Set((L || []).map(x => (x.text || '').trim().toLowerCase())), linked = new Set((L || []).map(x => x.from).filter(Boolean));
-  const skip = new Set(((state.goalSkip || {})['weekTodo:' + wk] || []).map(t => t.trim().toLowerCase()));
-  return src.map(x => { const t = gTarget(x), left = t ? Math.max(0, t - (x.count || 0)) : 0, n = t ? Math.max(1, Math.ceil(left / wq)) : 0;
-      const text = t ? gLabel(x, Math.min(n, left || n)) : (gNext(x) || x.text.trim());
-      return { x, text: text.charAt(0).toUpperCase() + text.slice(1), n, pr: gProg(x), from }; })
-    .filter(o => o.text && !have.has(o.text.toLowerCase()) && !skip.has(o.text.toLowerCase()) && !linked.has(gId(o.x)))
-    .sort((a, b) => a.pr - b.pr || b.n - a.n); }
+  const skip = new Set(((state.goalSkip || {})['weekTodo:' + wk] || []).map(t => t.trim().toLowerCase())), seen = new Set(), out = [];
+  const ok = t => t && !have.has(t.toLowerCase()) && !skip.has(t.toLowerCase()) && !seen.has(t.toLowerCase());
+  SRC.forEach(([A, wq, from]) => { A.map(x => { const t = from === 'area' ? 0 : gTarget(x), left = t ? Math.max(0, t - (x.count || 0)) : 0, n = t ? Math.max(1, Math.ceil(left / wq)) : 0;
+      const tx = (t ? gLabel(x, Math.min(n, left || n)) : (gNext(x) || x.text.trim())).trim();
+      return { x: from === 'area' ? null : x, text: tx.charAt(0).toUpperCase() + tx.slice(1), n, pr: gProg(x), from }; })
+    .filter(o => ok(o.text) && !(o.x && linked.has(gId(o.x)))).sort((a, b) => a.pr - b.pr || b.n - a.n)
+    .forEach(o => { seen.add(o.text.toLowerCase()); out.push(o); }); });
+  ['Plan next week on Sunday evening', 'Move your body 3 times', 'Read 20 minutes a day', 'Call someone you love', 'Check your spending once', 'In bed by 11 on 5 nights']
+    .forEach(t => { if (ok(t)) { seen.add(t.toLowerCase()); out.push({ x: null, text: t, n: 0, pr: 0, from: 'idea' }); } });
+  return out; }
 // a weekly pick that gets done counts toward the month goal it came from (and comes back off if undone)
 function gMonthCredit(L) { let ch = false;
   (L || []).forEach(w => { if (!w.from) return; const want = w.done ? 1 : 0, has = w.mcred ? 1 : 0; if (want === has) return;
-    let g = null; ['monthTodo', 'qTodo'].forEach(st => Object.values(state[st] || {}).forEach(A => (A || []).forEach(x => { if (x.id === w.from) g = x; })));
+    let g = null; ['monthTodo', 'qTodo', 'yearTodo'].forEach(st => Object.values(state[st] || {}).forEach(A => (A || []).forEach(x => { if (x.id === w.from) g = x; })));
     if (!g) return; const t = gTarget(g), n = w.fn || 1;
     if (t) { g.count = Math.max(0, Math.min(t, (g.count || 0) + (want ? n : -n))); if (g.count >= t && !g.done) { g.done = true; g.doneAt = Date.now(); } else if (g.count < t && g.done && !want) g.done = false; }
     else if (w.fstep) { const st = (g.steps || []).find(y => y.text === w.fstep); if (st) st.done = !!want; }
@@ -24975,11 +24981,11 @@ function renderGoals() {
     '<section class="g2-fr"><header class="g2-hd"><b>' + headV + '</b><span><button type="button" data-gp="-1" aria-label="earlier">' + ARW('M15 6l-6 6 6 6') + '</button><button type="button" data-gp="1" aria-label="later">' + ARW('M9 6l6 6-6 6') + '</button></span>' + (() => { const n = VL.filter(x => (x.text || '').trim()).length, d = VL.filter(x => x.done).length; return n ? '<div class="g2-pg">' + d + ' of ' + n + ' done<i><u style="width:' + Math.round(d / n * 100) + '%"></u></i></div>' : ''; })() + '</header>' +
       (!isCur && (VW.off === -1) ? '' : '') +
       '<ul class="g2-l">' + VL.map((x, i) => row2(x, i)).join('') + (isCur && L.length < ((per === 'year' || per === 'q') ? 3 : 5) ? '<li class="g2-add"><button type="button" class="gc-add" aria-label="add a goal">+</button></li>' : '') + (!isCur && !VL.some(x => (x.text || '').trim()) ? '<li class="g2-none">No goals set</li>' : '') + '</ul>' +
-      (() => { if (per !== 'week' || !isCur) return ''; const room = 5 - L.length; if (room <= 0) return ''; const P = gWeekPicks(wk, L).slice(0, Math.min(3, room)); window.gPicks = P; if (!P.length) return '';
-        return '<div class="g2-sg"><p>From your ' + P[0].from + '</p>' + P.map((o, i) => '<button type="button" data-gpk="' + i + '"><b>+</b><span>' + esc(o.text) + '</span></button>').join('') + '</div>'; })() +
+      (() => { if (per !== 'week' || !isCur) return ''; if (L.length >= 5) return ''; const P = gWeekPicks(wk, L).slice(0, 3); window.gPicks = P; if (!P.length) return '';
+        return '<div class="g2-sg"><p>Suggested for this week</p>' + P.map((o, i) => '<button type="button" data-gpk="' + i + '"><b>+</b><span>' + esc(o.text) + '</span></button>').join('') + '</div>'; })() +
       cal9 + '</section>' + tip9 + '</div>';
   box.querySelectorAll('[data-gpk]').forEach(b => b.addEventListener('click', e => { e.stopPropagation(); const o = (window.gPicks || [])[Number(b.dataset.gpk)]; if (!o || L.length >= 5) return;
-    const it = { text: o.text, done: false, at: Date.now(), from: gId(o.x) }; if (o.n) { it.fn = o.n; } else if (gNext(o.x)) it.fstep = gNext(o.x); L.push(it); save(); renderGoals(); }));
+    const it = { text: o.text, done: false, at: Date.now() }; if (o.x) { it.from = gId(o.x); if (o.n) it.fn = o.n; else if (gNext(o.x)) it.fstep = gNext(o.x); } L.push(it); save(); renderGoals(); }));
   box.querySelectorAll('[data-gp]').forEach(b => b.addEventListener('click', e => { e.stopPropagation(); VW.off = Math.max(-60, Math.min(60, (VW.off || 0) + Number(b.dataset.gp))); window.gcMenu = ''; renderGoals(); }));
   { const tp = box.querySelector('[data-gtip]'); if (tp) { let x0 = null; tp.addEventListener('touchstart', e => { x0 = e.touches[0].clientX; }, { passive: true });
     tp.addEventListener('touchend', e => { if (x0 == null) return; const dx = e.changedTouches[0].clientX - x0; x0 = null; if (Math.abs(dx) > 30) { window.gTip = (window.gTip || 0) + (dx < 0 ? 1 : -1); renderGoals(); } });
