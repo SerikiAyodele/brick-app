@@ -12417,7 +12417,7 @@ html:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:
     <button id="chat-clear" class="ch-clear" type="button" hidden>Start a new chat</button>
   </section>
 
-  <footer>Mr.O:18:52</footer>
+  <footer>Mr.O:19:24</footer>
 </div>
 
 <script>
@@ -24797,6 +24797,9 @@ function renderGoals() {
     }
     save();
   }
+  const wk0 = wk;   // the real current period; looking ahead, the list you edit is the future one
+  { const V0 = window.gView || {}, o = V0.per === per ? (V0.off || 0) : 0;
+    if (o > 0) { wk = per === 'week' ? shiftKey(wk0, 7 * o) : per === 'month' ? (() => { const t = Y * 12 + M + o; return Math.floor(t / 12) + '-' + (t % 12 + 1); })() : per === 'q' ? (() => { const t = Y * 4 + Q + o; return Math.floor(t / 4) + '-Q' + (t % 4 + 1); })() : String(Y + o); if (!T[wk]) T[wk] = []; } }
   const L = T[wk]; gCredit(L); const dn = L.filter(x => x.done).length;
   const SK = (state.goalSkip = state.goalSkip || {}), skip = SK[store + ':' + wk] || [];
   const carry = false ? (T[last] || []).filter(x => !x.done && !L.some(y => y.text === x.text) && !skip.includes(x.text)) : [];
@@ -24894,8 +24897,8 @@ function renderGoals() {
   const past = Object.keys(T).filter(k => k !== wk && ordOf(k) < ordOf(wk) && (T[k] || []).some(x => (x.text || '').trim())).sort((a, b) => ordOf(b) < ordOf(a) ? -1 : 1).slice(0, 12);
   // Year, Quarter, Month, Week as square buttons; one framed list for the period, ‹ › to look back; a calendar inside (not for the year); a tip at the bottom
   const VW = window.gView || (window.gView = {}); if (VW.per !== per) { VW.per = per; VW.off = 0; }
-  const vkOf = o => per === 'week' ? shiftKey(wk, 7 * o) : per === 'month' ? (() => { const t = Y * 12 + M + o; return Math.floor(t / 12) + '-' + (t % 12 + 1); })() : per === 'q' ? (() => { const t = Y * 4 + Q + o; return Math.floor(t / 4) + '-Q' + (t % 4 + 1); })() : String(Y + o);
-  const vk = vkOf(VW.off || 0), isCur = !VW.off, VL = isCur ? L : (T[vk] || []);
+  const vkOf = o => per === 'week' ? shiftKey(wk0, 7 * o) : per === 'month' ? (() => { const t = Y * 12 + M + o; return Math.floor(t / 12) + '-' + (t % 12 + 1); })() : per === 'q' ? (() => { const t = Y * 4 + Q + o; return Math.floor(t / 4) + '-Q' + (t % 4 + 1); })() : String(Y + o);
+  const vk = vkOf(VW.off || 0), isCur = (VW.off || 0) >= 0, VL = isCur ? L : (T[vk] || []);
   const older = Object.keys(T).some(k => ordOf(k) < ordOf(vk) && (T[k] || []).some(x => (x.text || '').trim()));
   const headV = per === 'week' ? (() => { const a = fromKey(vk), b = fromKey(shiftKey(vk, 6)); return a.getMonth() === b.getMonth() ? a.getDate() + ' – ' + b.getDate() + ' ' + cap(MONTHS[b.getMonth()].slice(0, 3)) : md(a) + ' – ' + md(b); })()
     : per === 'month' ? (() => { const [y, m] = vk.split('-'); return cap(MONTHS[Number(m) - 1]) + (Number(y) !== Y ? ' ' + y : ''); })()
