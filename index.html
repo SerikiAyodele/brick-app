@@ -12702,7 +12702,7 @@ html:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:
     <button id="chat-clear" class="ch-clear" type="button" hidden>Start a new chat</button>
   </section>
 
-  <footer>Mr.O:13:38</footer>
+  <footer>Mr.O:13:40</footer>
 </div>
 
 <script>
@@ -22715,7 +22715,7 @@ function renderGym() {
   head.className = 'gm-head';
   head.innerHTML = '<div><b></b><button type="button" class="gm-link" data-a="wk">' + (gymWkEdit ? 'Done' : 'Edit') + '</button></div>' +
     '<span class="gm-sub">' + ((W.days || []).length ? W.days.slice().sort().map(d => WEEK[d]).join(' · ') : 'No days set') +
-      (totalSets ? ' · ' + doneSets + ' of ' + totalSets + ' sets' + (kg ? ' · ' + kg.toLocaleString() + ' kg' : '') : '') + '</span>' +
+      '</span>' +
     (totalSets ? '<i class="gm-bar"><u style="width:' + Math.round(pct * 100) + '%"></u></i>' : '') +
     (pct === 1 ? '<p class="gm-done">Session done. Proud of you.</p>' : '');
   head.querySelector('b').textContent = W.title;
