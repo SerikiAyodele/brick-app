@@ -12792,7 +12792,7 @@ html body #rtsheet .rt-dg{display:none!important}
     <button id="chat-clear" class="ch-clear" type="button" hidden>Start a new chat</button>
   </section>
 
-  <footer>Mr.O:20:56</footer>
+  <footer>Mr.O:21:00</footer>
 </div>
 
 <script>
@@ -24316,6 +24316,9 @@ if (window.visualViewport) {
   const kb = () => { const vv = window.visualViewport, h = Math.max(0, Math.round(window.innerHeight - vv.height - vv.offsetTop));
     document.documentElement.style.setProperty('--kb', h + 'px'); document.documentElement.style.setProperty('--vvh', Math.round(vv.height) + 'px'); document.documentElement.classList.toggle('kb-open', h > 80); };
   visualViewport.addEventListener('resize', kb); visualViewport.addEventListener('scroll', kb); kb();
+  // iPhone can slide the page up after the keyboard opens without telling us; measure again a moment later so the sheet sits right on the keyboard
+  const again = () => [60, 250, 500, 900].forEach(t => setTimeout(kb, t));
+  window.addEventListener('scroll', kb, { passive: true }); document.addEventListener('focusin', again); document.addEventListener('focusout', again);
 }
 /* ---- Plan, Calendar view: the day as an hour grid, like Google Calendar ----
    blocks sit at their times, sized by length; a line shows now. the list is
