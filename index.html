@@ -12702,7 +12702,7 @@ html:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:
     <button id="chat-clear" class="ch-clear" type="button" hidden>Start a new chat</button>
   </section>
 
-  <footer>Mr.O:16:01</footer>
+  <footer>Mr.O:16:16</footer>
 </div>
 
 <script>
@@ -26507,9 +26507,7 @@ function selfPage(box) {
             h += '<li class="sf-pick"><p class="sf-ph">' + (x.day ? 'Tap the day again to clear it' : 'Pick a day') + '</p><div>' + PD.map(k => '<button type="button" data-mv="' + k + '" class="' + (x.day === k ? 'on' : '') + (k < tk ? ' past' : '') + (k === tk ? ' tod' : '') + '"' + (k < tk ? ' disabled' : '') + '><small>' + dayShort(k).split(' ')[0] + '</small><b>' + fromKey(k).getDate() + '</b></button>').join('') + '</div>' +
               '<button type="button" class="sf-next" data-mv="next">Push to next month<span>→</span></button></li>'; } }
         return h + '</ul>'; })()
-      : '') + '<button type="button" class="sf-plus sfg-add" aria-label="add">' + (selfAdding ? '×' : '+') + '</button>' + (selfAdding ? '<div class="sf-add"><input type="text" maxlength="80" placeholder="Something just for you"><div class="sf-ideas">' + SELF_IDEAS.map(x => '<button type="button" data-idea="' + esc(x) + '">' + esc(x) + '</button>').join('') + '</div>' +
-      (goals.length ? '<label class="sf-earn">Earn it by finishing<select><option value="">no goal, just because</option>' + goals.map(g => '<option>' + esc(g) + '</option>').join('') + '</select></label>' : '') +
-      '<div class="sf-when"><small>When</small><div>' + ['', ...open_].map(k => '<button type="button" data-ad="' + k + '" class="' + ((selfAddDay || '') === k ? 'on' : '') + '">' + (k ? dayShort(k) : 'Any day') + '</button>').join('') + '</div></div>' +
+      : '') + '<button type="button" class="sf-plus sfg-add" aria-label="add">' + (selfAdding ? '×' : '+') + '</button>' + (selfAdding ? '<div class="sf-add"><input type="text" maxlength="80" placeholder="Something just for you">' +
       '<button type="button" class="sf-save">Add to this month</button></div>' : '') + '</div></section>';
   box.querySelector('.lf-back').addEventListener('click', () => { lifeOpen = null; show('home'); window.scrollTo(0, 0); });
   box.querySelectorAll('[data-mo]').forEach(b => b.addEventListener('click', () => { const d = fromKey(m0); d.setMonth(d.getMonth() + Number(b.dataset.mo)); selfMonth = key(d).slice(0, 7); selfPick = -1; selfDel = -1; selfAsk = ''; renderLife(); }));
