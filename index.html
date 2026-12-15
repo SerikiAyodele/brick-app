@@ -12775,7 +12775,7 @@ html:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:
     <button id="chat-clear" class="ch-clear" type="button" hidden>Start a new chat</button>
   </section>
 
-  <footer>Mr.O:20:20</footer>
+  <footer>Mr.O:20:22</footer>
 </div>
 
 <script>
@@ -16126,7 +16126,12 @@ function renderDayPick() {
     if (oa && ba) { oa.hidden = ba.hidden || day.mode === 'outcomes' || O.length > 0; if (oa.hidden) oa.style.setProperty('display', 'none', 'important');
       if (!oa.hidden) requestAnimationFrame(() => { const cs = getComputedStyle(ba), pb = ba.querySelector('.plusbox'), po = oa.querySelector('.plusbox');
         ['display', 'align-items', 'gap', 'height', 'padding', 'border-radius', 'border', 'background', 'color', 'font', 'box-shadow', '-webkit-text-fill-color', 'letter-spacing'].forEach(k => oa.style.setProperty(k, cs.getPropertyValue(k), 'important'));
-        if (pb && po) { const c2 = getComputedStyle(pb); ['display', 'place-items', 'width', 'height', 'border-radius', 'background', 'color', 'font', '-webkit-text-fill-color', 'box-shadow', 'border'].forEach(k => po.style.setProperty(k, c2.getPropertyValue(k), 'important')); } }); } }
+        if (pb && po) { const c2 = getComputedStyle(pb); ['display', 'place-items', 'width', 'height', 'border-radius', 'background', 'color', 'font', '-webkit-text-fill-color', 'box-shadow', 'border'].forEach(k => po.style.setProperty(k, c2.getPropertyValue(k), 'important')); }
+        // the two buttons match: same height, same width
+        [ba, oa].forEach(x => ['width', 'min-width'].forEach(k => x.style.removeProperty(k))); oa.style.setProperty('box-sizing', 'border-box', 'important'); oa.style.setProperty('min-height', '0', 'important');
+        const rb = ba.getBoundingClientRect(); if (!rb.width) return; oa.style.setProperty('height', rb.height + 'px', 'important'); oa.style.setProperty('justify-content', 'center', 'important');
+        const w = Math.ceil(Math.max(rb.width, oa.getBoundingClientRect().width)) + 'px'; [ba, oa].forEach(x => { x.style.setProperty('width', w, 'important'); x.style.setProperty('min-width', w, 'important'); x.style.setProperty('justify-content', 'center', 'important'); }); }); }
+      else if (ba) { ba.style.removeProperty('width'); ba.style.removeProperty('min-width'); ba.style.removeProperty('justify-content'); } }
   box.querySelectorAll('[data-ox]').forEach(b => b.addEventListener('click', () => { O.splice(Number(b.dataset.ox), 1); if (!O.length && !day.blocks.length) delete day.mode; save(); renderDay(); }));
 }
 /* ---- alarms: each block can ring. iPhone alarms through a Shortcut, or Calendar events with an alert ---- */
