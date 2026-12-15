@@ -12479,6 +12479,11 @@ html body #rtsheet .rt-dg i{width:4px!important;height:4px!important;border-radi
 html body #rtsheet .rt-dg i{grid-column:1!important}
 html body #rtsheet .rt-dg i::after{content:""!important;display:block!important;width:4px!important;height:4px!important;border-radius:50%!important;background:inherit!important;transform:translateX(8px)!important}
 html body #rtsheet li.rt-lift{background:color-mix(in srgb,var(--ink) 7%,transparent)!important;border-radius:14px!important;box-shadow:0 10px 24px rgba(0,0,0,.18)!important}
+
+html body #rtsheet .rt-row{transition:transform .18s ease!important;position:relative!important;-webkit-touch-callout:none!important;-webkit-user-select:none!important;user-select:none!important}
+html body #rtsheet .rt-row.rt-lift{transition:none!important;z-index:2!important;background:var(--card,var(--bg))!important;border-radius:16px!important;box-shadow:0 10px 28px rgba(0,0,0,.22)!important}
+html body #rtsheet .rt-lb[readonly]{-webkit-user-select:none!important;user-select:none!important;cursor:pointer!important}
+html body #rtsheet .rt-dg{display:none!important}
 </style>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Courier+Prime:wght@400;700&display=swap">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Oswald:wght@500;600;700&display=swap">
@@ -12787,7 +12792,7 @@ html body #rtsheet li.rt-lift{background:color-mix(in srgb,var(--ink) 7%,transpa
     <button id="chat-clear" class="ch-clear" type="button" hidden>Start a new chat</button>
   </section>
 
-  <footer>Mr.O:20:30</footer>
+  <footer>Mr.O:20:56</footer>
 </div>
 
 <script>
@@ -17595,21 +17600,35 @@ function routineSheet(kind) {
   const draw = () => {
     el.innerHTML = '<div class="w3-back"></div><div class="w3-sheet ptm" role="dialog" aria-modal="true" aria-label="' + name + '"><span class="w3-grab"></span><button type="button" class="ns-x rt-x" aria-label="close">\u00d7</button>' +
       '<h2>' + (kind === 'am' ? '\u2600\uFE0F ' : '\u{1F319} ') + name + '</h2><p class="cr-sub">' + (list.length ? hrsLabel(list.reduce((t, b) => t + b.mins, 0)) + ' \u00b7 ' + ((state.dayRoutines || {})[kind] ? 'yours' : 'learned from your days') : 'List what you usually do, once. brick remembers it.') + '</p>' +
-      (list.length ? '<ol class="ptm-list">' + list.map((b, i) => '<li data-ri="' + i + '"><span class="rt-dg" aria-label="drag to reorder"><i></i><i></i><i></i></span><input type="text" class="rt-lb" maxlength="60" data-lb="' + i + '" value="' + esc(b.label) + '" aria-label="name"><select data-len="' + i + '" aria-label="how long">' + LENS.concat(LENS.includes(b.mins) ? [] : [b.mins]).sort((p, q) => p - q).map(m => '<option value="' + m + '"' + (m === b.mins ? ' selected' : '') + '>' + minsLabel(m) + '</option>').join('') + '</select><button type="button" data-rm="' + i + '" aria-label="remove">\u00d7</button></li>').join('') + '</ol>' : '') +
+      (list.length ? '<ol class="ptm-list">' + list.map((b, i) => '<li data-ri="' + i + '" class="rt-row"><input type="text" class="rt-lb" readonly maxlength="60" data-lb="' + i + '" value="' + esc(b.label) + '" aria-label="name"><select data-len="' + i + '" aria-label="how long">' + LENS.concat(LENS.includes(b.mins) ? [] : [b.mins]).sort((p, q) => p - q).map(m => '<option value="' + m + '"' + (m === b.mins ? ' selected' : '') + '>' + minsLabel(m) + '</option>').join('') + '</select><button type="button" data-rm="' + i + '" aria-label="remove">\u00d7</button></li>').join('') + '</ol>' : '') +
       '<div class="gs-add ptm-add"><input type="text" id="rt-in" maxlength="60" list="preset-names" placeholder="' + (kind === 'am' ? 'e.g. Pray, Gym, Breakfast' : 'e.g. Dinner, Read, Wind down') + '"><button type="button">Add</button></div>' +
       (list.length ? '<button type="button" class="wka-go rt-add">Add to ' + (viewDay === planKey() ? 'today' : cap(FULL[fromKey(viewDay).getDay()])) + '</button>' : '') + '</div>';
     el.querySelector('.w3-back').addEventListener('click', close); el.querySelector('.rt-x').addEventListener('click', close);
     el.querySelectorAll('[data-len]').forEach(x => x.addEventListener('change', () => { list[Number(x.dataset.len)].mins = Number(x.value); keep(); draw(); }));
     el.querySelectorAll('[data-rm]').forEach(x => x.addEventListener('click', () => { list.splice(Number(x.dataset.rm), 1); keep(); draw(); }));
-    // hold the dots and drag a row up or down; the new order is kept
-    el.querySelectorAll('.rt-dg').forEach(h => h.addEventListener('pointerdown', e => {
-      e.preventDefault(); const li = h.closest('li'), ol = li.parentNode; li.classList.add('rt-lift');
-      const move = ev => { const y = ev.clientY; const others = [...ol.children].filter(x => x !== li);
-        let before = null; for (const o of others) { const r = o.getBoundingClientRect(); if (y < r.top + r.height / 2) { before = o; break; } }
-        if (before) { if (li.nextSibling !== before) ol.insertBefore(li, before); } else if (ol.lastChild !== li) ol.appendChild(li); };
-      const up = () => { document.removeEventListener('pointermove', move); document.removeEventListener('pointerup', up); document.removeEventListener('pointercancel', up); li.classList.remove('rt-lift');
-        const order = [...ol.children].map(x => Number(x.dataset.ri)); if (order.some((v, k) => v !== k)) { list = order.map(k => list[k]); keep(); } draw(); };
-      document.addEventListener('pointermove', move); document.addEventListener('pointerup', up); document.addEventListener('pointercancel', up); }));
+    // like the plan: hold a row still for a moment, then drag it up or down; tap the name to edit it
+    { const rows = [...el.querySelectorAll('.rt-row')]; let held = null, from = 0, to = 0, startY = 0, mids = [], rowH = 0, wait = null, downY = 0;
+      const lift = (row, i, y) => { held = row; from = to = i; startY = y; const R = rows.map(r => r.getBoundingClientRect()); mids = R.map(r => r.top + r.height / 2);
+        rowH = rows.length > 1 ? R[1].top - R[0].top : R[i].height; try { navigator.vibrate && navigator.vibrate(12); } catch (x) {}
+        document.activeElement && document.activeElement.blur && document.activeElement.blur(); row.classList.add('rt-lift'); rows.forEach(r => { if (r !== row) r.classList.add('rt-shift'); }); };
+      const move = y => { const row = held, dy = y - startY; row.style.setProperty('transform', 'translateY(' + dy + 'px) scale(1.03)', 'important');
+        const c = mids[from] + dy; let n = 0; mids.forEach((m, j) => { if (j !== from && c > m) n++; }); n = Math.max(0, Math.min(rows.length - 1, n)); if (n === to) return; to = n;
+        try { navigator.vibrate && navigator.vibrate(6); } catch (x) {}
+        rows.forEach((r, j) => { if (r === row) return; let sh = 0; if (from < to && j > from && j <= to) sh = -rowH; if (from > to && j >= to && j < from) sh = rowH;
+          if (sh) r.style.setProperty('transform', 'translateY(' + sh + 'px)', 'important'); else r.style.removeProperty('transform'); }); };
+      const drop = () => { clearTimeout(wait); wait = null; if (!held) return; held = null;
+        const stop = ev => { ev.stopPropagation(); ev.preventDefault(); }; window.addEventListener('click', stop, { capture: true, once: true }); setTimeout(() => window.removeEventListener('click', stop, { capture: true }), 400);
+        if (from !== to) { list.splice(to, 0, list.splice(from, 1)[0]); keep(); } draw(); };
+      const free = t => t.closest('select, button, input:not([readonly])');
+      rows.forEach((row, i) => {
+        row.addEventListener('touchstart', e => { if (free(e.target) || e.touches.length > 1) return; downY = e.touches[0].clientY; clearTimeout(wait); wait = setTimeout(() => { wait = null; lift(row, i, downY); }, 260); }, { passive: true });
+        row.addEventListener('touchmove', e => { const y = e.touches[0].clientY; if (wait && Math.abs(y - downY) > 8) { clearTimeout(wait); wait = null; return; } if (held !== row) return; e.preventDefault(); move(y); }, { passive: false });
+        row.addEventListener('touchend', drop); row.addEventListener('touchcancel', drop); row.addEventListener('contextmenu', e => e.preventDefault());
+        row.addEventListener('pointerdown', e => { if (e.pointerType !== 'mouse' || free(e.target)) return; downY = e.clientY; const pid = e.pointerId; clearTimeout(wait); wait = setTimeout(() => { wait = null; lift(row, i, downY); try { row.setPointerCapture(pid); } catch (x) {} }, 200); });
+        row.addEventListener('pointermove', e => { if (e.pointerType !== 'mouse') return; if (wait && Math.abs(e.clientY - downY) > 6) { clearTimeout(wait); wait = null; } if (held === row) move(e.clientY); });
+        row.addEventListener('pointerup', e => { if (e.pointerType === 'mouse') drop(); }); });
+      el.querySelectorAll('.rt-lb').forEach(x => x.addEventListener('click', () => { if (!x.readOnly || held) return; x.readOnly = false; x.focus(); const n = x.value.length; try { x.setSelectionRange(n, n); } catch (z) {} }));
+      el.querySelectorAll('.rt-lb').forEach(x => x.addEventListener('blur', () => { x.readOnly = true; })); }
     el.querySelectorAll('[data-lb]').forEach(x => { x.addEventListener('input', () => { const v = x.value.trim(); if (v) { list[Number(x.dataset.lb)].label = v; keep(); } }); x.addEventListener('keydown', e => { if (e.key === 'Enter') x.blur(); }); });
     const inp = el.querySelector('#rt-in');
     const addOne = () => { const v = inp.value.trim(); if (!v) { inp.focus(); return; } v.split(',').map(x => x.trim()).filter(Boolean).forEach(t => { if (!list.some(b => b.label.toLowerCase() === t.toLowerCase())) list.push({ label: cap(t), mins: usualLength(t) || 30 }); }); keep(); draw(); el.querySelector('#rt-in').focus(); };
