@@ -12835,7 +12835,7 @@ html[data-look="ember"][data-pal="ember"][data-dark="1"]:root:root:root:root:roo
     <button id="chat-clear" class="ch-clear" type="button" hidden>Start a new chat</button>
   </section>
 
-  <footer>Mr.O:19:55</footer>
+  <footer>Mr.O:19:57</footer>
 </div>
 
 <script>
@@ -17644,7 +17644,12 @@ function renderTomorrowSuggest() {
   box.querySelector('.tms-h').addEventListener('click', e => { if (e.target.closest('button')) return; tmsOpen = tmsOpen === viewDay ? null : viewDay; renderTomorrowSuggest(); });
   slot.appendChild(box);
 }
-function routineGet(kind) { const r = (state.dayRoutines || {})[kind]; return r && r.blocks && r.blocks.length ? r : (typeof routineFromHistory === 'function' ? routineFromHistory(kind) : null); }
+function routineLast(kind) { let best = null;
+  Object.keys(state.days || {}).forEach(k => { const d = state.days[k], at = d && d.rtAt && d.rtAt[kind]; if (!at || (best && best.at >= at)) return;
+    const bl = (d.blocks || []).filter(b => b.rt === kind); if (bl.length) best = { at, blocks: bl.map(b => ({ label: b.label, mins: Number(b.plan0 || b.mins) || 30 })) }; });
+  return best; }
+function routineGet(kind) { const r0 = (state.dayRoutines || {})[kind], L = routineLast(kind);
+  const r = L && (!r0 || !r0.blocks || !r0.blocks.length || !r0.at || r0.at <= L.at) ? { start: r0 && r0.start, blocks: L.blocks } : r0; return r && r.blocks && r.blocks.length ? r : (typeof routineFromHistory === 'function' ? routineFromHistory(kind) : null); }
 function routineSheet(kind) {
   const old = document.getElementById('rtsheet'); if (old) old.remove();
   const name = kind === 'am' ? 'Morning routine' : 'Night routine', R = routineGet(kind);
@@ -17654,7 +17659,7 @@ function routineSheet(kind) {
   const close = () => el.remove();
   const draw = () => {
     el.innerHTML = '<div class="w3-back"></div><div class="w3-sheet ptm" role="dialog" aria-modal="true" aria-label="' + name + '"><span class="w3-grab"></span><button type="button" class="ns-x rt-x" aria-label="close">\u00d7</button>' +
-      '<h2>' + (kind === 'am' ? '\u2600\uFE0F ' : '\u{1F319} ') + name + '</h2><p class="cr-sub">' + (list.length ? hrsLabel(list.reduce((t, b) => t + b.mins, 0)) + ' \u00b7 ' + ((state.dayRoutines || {})[kind] ? 'yours' : 'learned from your days') : 'List what you usually do, once. brick remembers it.') + '</p>' +
+      '<h2>' + name + '</h2><p class="cr-sub">' + (list.length ? hrsLabel(list.reduce((t, b) => t + b.mins, 0)) + ' \u00b7 ' + ((state.dayRoutines || {})[kind] ? 'yours' : 'learned from your days') : 'List what you usually do, once. brick remembers it.') + '</p>' +
       (list.length ? '<ol class="ptm-list">' + list.map((b, i) => '<li data-ri="' + i + '" class="rt-row"><input type="text" class="rt-lb" readonly maxlength="60" data-lb="' + i + '" value="' + esc(b.label) + '" aria-label="name"><select data-len="' + i + '" aria-label="how long">' + LENS.concat(LENS.includes(b.mins) ? [] : [b.mins]).sort((p, q) => p - q).map(m => '<option value="' + m + '"' + (m === b.mins ? ' selected' : '') + '>' + minsLabel(m) + '</option>').join('') + '</select><button type="button" data-rm="' + i + '" aria-label="remove">\u00d7</button></li>').join('') + '</ol>' : '') +
       '<div class="gs-add ptm-add"><input type="text" id="rt-in" maxlength="60" list="preset-names" placeholder="' + (kind === 'am' ? 'e.g. Pray, Gym, Breakfast' : 'e.g. Dinner, Read, Wind down') + '"><button type="button">Add</button></div>' +
       (list.length ? '<button type="button" class="wka-go rt-add">Add to ' + (viewDay === planKey() ? 'today' : cap(FULL[fromKey(viewDay).getDay()])) + '</button>' : '') + '</div>';
@@ -17691,7 +17696,7 @@ function routineSheet(kind) {
     function keep() { state.dayRoutines = state.dayRoutines || {}; state.dayRoutines[kind] = { start: R && R.start ? R.start : (kind === 'am' ? '07:00' : '19:00'), blocks: list.map(b => ({ ...b })), at: Date.now() }; save(); }
     const ad = el.querySelector('.rt-add'); if (ad) ad.addEventListener('click', () => {
       keep(); const d = dayFor(viewDay); d.touched = true;
-      const add = list.map(b => ({ label: b.label, mins: b.mins, done: false }));
+      const add = list.map(b => ({ label: b.label, mins: b.mins, done: false, rt: kind })); d.rtAt = d.rtAt || {}; d.rtAt[kind] = Date.now();
       if (kind === 'am') { let first = d.blocks.findIndex(b => !b.done); if (first < 0) first = d.blocks.length; d.blocks.splice(first, 0, ...add); } else d.blocks.push(...add);
       save(); close(); renderDay(); renderHabits();
     });
@@ -17806,7 +17811,7 @@ function addBlockSheet(preset, insertAt) {
       el._pool = pool; el._calS = calS;
       html += '<h2>Add a task</h2><p class="ab-at"><label>Starts at <input type="time" class="ab-at-in" step="60" value="' + hhmm(Number.isFinite(atPref) ? atPref : endOfDay) + '" aria-label="start time"></label></p>' +
         '<div class="abx"><input type="text" id="abx-in" maxlength="60" autocomplete="off" placeholder="What is it?" aria-label="block name"><button type="button" id="abx-go">Next</button></div>' +
-        '<div class="ab-rts"><button type="button" data-rt="am"><i>\u2600\uFE0F</i>Morning routine</button><button type="button" data-rt="pm"><i>\u{1F319}</i>Night routine</button></div>' +
+        '<div class="ab-rts"><button type="button" data-rt="am">Morning routine</button><button type="button" data-rt="pm">Night routine</button></div>' +
         (calS.length ? '<div class="ab-cal"><small>From your calendar</small><div>' + calS.map((t, j) => '<button type="button" data-cal="' + j + '">' + esc(t) + '</button>').join('') + '</div></div>' : '') +
         '<ul class="abx-list" id="abx-list"></ul>';
     } else {
