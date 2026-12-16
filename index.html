@@ -12530,6 +12530,10 @@ html[data-look="ember"][data-pal="ember"][data-dark="1"]:root:root:root:root:roo
 /* a sheet only lifts while you are typing in it; otherwise it sits at the bottom and its top always shows */
 html.kb-open:not(:has(input:focus, textarea:focus, select:focus, [contenteditable="true"]:focus)) body .w3-sheet { bottom: 0px !important; max-height: calc(100dvh - 12px - env(safe-area-inset-top, 0px)) !important; }
 html:not(.kb-open) body .w3-sheet { bottom: 0px !important; max-height: calc(100dvh - 12px - env(safe-area-inset-top, 0px)) !important; }
+
+/* sheets live in what you can actually see: iPhone can leave the screen slid after the keyboard closes, so the sheet follows the visible area and never hides its top */
+html:root:root:root:root body .w3 { top: var(--vvt, 0px) !important; bottom: auto !important; height: var(--vvh, 100%) !important; }
+html:root:root:root:root body .w3 > .w3-sheet { bottom: 0px !important; max-height: calc(100% - 12px - env(safe-area-inset-top, 0px)) !important; overflow-y: auto !important; -webkit-overflow-scrolling: touch; overscroll-behavior: contain; }
 </style>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Courier+Prime:wght@400;700&display=swap">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Oswald:wght@500;600;700&display=swap">
@@ -12839,7 +12843,7 @@ html:not(.kb-open) body .w3-sheet { bottom: 0px !important; max-height: calc(100
     <button id="chat-clear" class="ch-clear" type="button" hidden>Start a new chat</button>
   </section>
 
-  <footer>Mr.O:21:11</footer>
+  <footer>Mr.O:21:15</footer>
 </div>
 
 <script>
@@ -24393,7 +24397,7 @@ async function bestOrderSheet(day) {
 // the keyboard: sheets sit on top of it, so what you type is always in view
 if (window.visualViewport) {
   const kb = () => { const vv = window.visualViewport, h = Math.max(0, Math.round(window.innerHeight - vv.height - vv.offsetTop));
-    document.documentElement.style.setProperty('--kb', h + 'px'); document.documentElement.style.setProperty('--vvh', Math.round(vv.height) + 'px'); document.documentElement.classList.toggle('kb-open', h > 80); };
+    document.documentElement.style.setProperty('--kb', h + 'px'); document.documentElement.style.setProperty('--vvh', Math.round(vv.height) + 'px'); document.documentElement.style.setProperty('--vvt', Math.max(0, Math.round(vv.offsetTop)) + 'px'); document.documentElement.classList.toggle('kb-open', h > 80); };
   visualViewport.addEventListener('resize', kb); visualViewport.addEventListener('scroll', kb); kb();
   // iPhone can slide the page up after the keyboard opens without telling us; measure again a moment later so the sheet sits right on the keyboard
   const again = () => [60, 250, 500, 900].forEach(t => setTimeout(kb, t));
