@@ -12812,7 +12812,7 @@ html:root:root:root:root:root:root:root:root:root:root:root:root:root:root:root:
     <button id="chat-clear" class="ch-clear" type="button" hidden>Start a new chat</button>
   </section>
 
-  <footer>Mr.O:07:58</footer>
+  <footer>Mr.O:19:33</footer>
 </div>
 
 <script>
@@ -15991,6 +15991,15 @@ function playRows() {
     if (!b.done && b.endAt) { delete b.endAt; delete b.startAt; fixed = true; } });
   if (fixed) save();
   if (today && autoRun()) save();
+  // the timer is always on the first open task: one left unticked above the running one takes the timer over
+  if (today) { const ri = d.blocks.findIndex(x => x.startAt && !x.done), oj = d.blocks.findIndex(x => !x.done && !x.startAt);
+    if (ri >= 0 && oj >= 0 && oj < ri) { const le = Math.max(0, ...d.blocks.slice(0, oj).filter(x => x.done && x.endAt).map(x => x.endAt)); d.blocks[oj].startAt = le && le < d.blocks[ri].startAt ? le : d.blocks[ri].startAt; delete d.blocks[ri].startAt; delete d.blocks[ri].endAt; d.touched = true; save(); } }
+  // open tasks follow on from when the one before really ended (not from the old plan)
+  const chain = []; if (today) { const d0 = fromKey(viewDay).getTime(), BO = blocksOf(viewDay), nowM = (Date.now() - d0) / 60000; let cur = BO.length ? BO[0].from : 0;
+    d.blocks.forEach((x, j) => { const bo = BO[j], len = Number(x.mins) || 60;
+      if (x.done) { cur = realRun(x) ? Math.max(cur, (x.endAt - d0) / 60000) : Math.max(cur, bo ? bo.to : cur); return; }
+      if (x.startAt) { cur = Math.max((x.startAt - d0) / 60000 + len, nowM); return; }
+      const f = Math.max(cur, bo ? bo.from : cur, nowM); chain[j] = [Math.round(f), Math.round(f + len)]; cur = f + len; }); }
   // the plan after the running task moves with it: if it started late or is running over, the rest slides along
   let shift = 0, runI = -1;
   if (today) { runI = d.blocks.findIndex(x => x.startAt && !x.done);
@@ -16026,7 +16035,7 @@ function playRows() {
     } else {
       row.classList.add('pl-idle');
       // when it starts, quietly under the name; the play button only on the next one up
-      { const bo = blocksOf(viewDay)[i], mid = row.querySelector('.mid'), sh = runI >= 0 && i > runI ? shift : 0; if (bo && mid) { mid.querySelectorAll('.pl-when').forEach(x => x.remove()); const w = document.createElement('span'); w.className = 'pl-when'; plWhen(w, i, clock(bo.from + sh) + ' \u2013 ' + clock(bo.to + sh));
+      { const bo = blocksOf(viewDay)[i], mid = row.querySelector('.mid'), sh = runI >= 0 && i > runI ? shift : 0; if (bo && mid) { mid.querySelectorAll('.pl-when').forEach(x => x.remove()); const w = document.createElement('span'); w.className = 'pl-when'; plWhen(w, i, chain[i] ? clock(chain[i][0]) + ' \u2013 ' + clock(chain[i][1]) : clock(bo.from + sh) + ' \u2013 ' + clock(bo.to + sh));
           const bt = mid.querySelector('.btitle'); if (bt) { w.textContent = ' \u00b7 ' + w.textContent; bt.appendChild(w); } else mid.appendChild(w); } }
       { const nx = d.blocks.findIndex(x => !x.done && !x.startAt); if (nx !== i || d.blocks.some(x => x.startAt && !x.done)) row.classList.add('pl-later'); }
       { const hw = row.querySelector('.how.live'); if (hw) { hw.classList.remove('live', 'over'); delete hw.dataset.end; hw.textContent = minsLabel(Number(b.mins) || 60); } }
