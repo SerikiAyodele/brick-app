@@ -12839,7 +12839,7 @@ html:not(.kb-open) body .w3-sheet { bottom: 0px !important; max-height: calc(100
     <button id="chat-clear" class="ch-clear" type="button" hidden>Start a new chat</button>
   </section>
 
-  <footer>Mr.O:21:08</footer>
+  <footer>Mr.O:21:11</footer>
 </div>
 
 <script>
@@ -17651,6 +17651,14 @@ function renderTomorrowSuggest() {
 function routineLast(kind) { let best = null;
   Object.keys(state.days || {}).forEach(k => { const d = state.days[k], at = d && d.rtAt && d.rtAt[kind]; if (!at || (best && best.at >= at)) return;
     const bl = (d.blocks || []).filter(b => b.rt === kind); if (bl.length) best = { at, blocks: bl.map(b => ({ label: b.label, mins: Number(b.plan0 || b.mins) || 30 })) }; });
+  // days from before routines were marked: the latest day that has most of the routine on it, in that day's order
+  const r0 = (state.dayRoutines || {})[kind], names = r0 && r0.blocks ? r0.blocks.map(b => String(b.label || '').trim().toLowerCase()) : [];
+  if (names.length >= 2) { const ks = Object.keys(state.days || {}).filter(k => k <= shiftKey(planKey(), 1)).sort().reverse();
+    for (const k of ks) { const d = state.days[k]; if (!d || !d.blocks) continue; const seen = new Set();
+      const bl = d.blocks.filter(b => { const n = String(b.label || '').trim().toLowerCase(); if (!names.includes(n) || seen.has(n)) return false; seen.add(n); return true; });
+      if (bl.length < Math.max(2, Math.ceil(names.length / 2))) continue;
+      if (r0.ed && r0.ed >= fromKey(k).getTime()) break;   // you changed the routine itself since that day: yours wins
+      const at = fromKey(k).getTime() + 86400000 - 1; if (!best || best.at < at) best = { at, blocks: bl.map(b => ({ label: b.label, mins: Number(b.plan0 || b.mins) || 30 })) }; break; } }
   return best; }
 function routineGet(kind) { const r0 = (state.dayRoutines || {})[kind], L = routineLast(kind);
   const r = L && (!r0 || !r0.blocks || !r0.blocks.length || !r0.at || r0.at <= L.at) ? { start: r0 && r0.start, blocks: L.blocks } : r0; return r && r.blocks && r.blocks.length ? r : (typeof routineFromHistory === 'function' ? routineFromHistory(kind) : null); }
@@ -17697,9 +17705,9 @@ function routineSheet(kind) {
     const inp = el.querySelector('#rt-in');
     const addOne = () => { const v = inp.value.trim(); if (!v) { inp.focus(); return; } v.split(',').map(x => x.trim()).filter(Boolean).forEach(t => { if (!list.some(b => b.label.toLowerCase() === t.toLowerCase())) list.push({ label: cap(t), mins: usualLength(t) || 30 }); }); keep(); draw(); el.querySelector('#rt-in').focus(); };
     el.querySelector('.ptm-add button').addEventListener('click', addOne); inp.addEventListener('keydown', e => { if (e.key === 'Enter') addOne(); });
-    function keep() { state.dayRoutines = state.dayRoutines || {}; state.dayRoutines[kind] = { start: R && R.start ? R.start : (kind === 'am' ? '07:00' : '19:00'), blocks: list.map(b => ({ ...b })), at: Date.now() }; save(); }
+    function keep(edit) { state.dayRoutines = state.dayRoutines || {}; const R0 = state.dayRoutines[kind]; state.dayRoutines[kind] = { ed: edit === false ? (R0 && R0.ed) || 0 : Date.now(), start: R && R.start ? R.start : (kind === 'am' ? '07:00' : '19:00'), blocks: list.map(b => ({ ...b })), at: Date.now() }; save(); }
     const ad = el.querySelector('.rt-add'); if (ad) ad.addEventListener('click', () => {
-      keep(); const d = dayFor(viewDay); d.touched = true;
+      keep(false); const d = dayFor(viewDay); d.touched = true;
       const add = list.map(b => ({ label: b.label, mins: b.mins, done: false, rt: kind })); d.rtAt = d.rtAt || {}; d.rtAt[kind] = Date.now();
       if (kind === 'am') { let first = d.blocks.findIndex(b => !b.done); if (first < 0) first = d.blocks.length; d.blocks.splice(first, 0, ...add); } else d.blocks.push(...add);
       save(); close(); renderDay(); renderHabits();
