@@ -12843,7 +12843,7 @@ html:root:root:root:root body .w3 > .w3-sheet { bottom: 0px !important; max-heig
     <button id="chat-clear" class="ch-clear" type="button" hidden>Start a new chat</button>
   </section>
 
-  <footer>Mr.O:21:15</footer>
+  <footer>Mr.O:07:40</footer>
 </div>
 
 <script>
@@ -23354,8 +23354,8 @@ function rateCard() {
   c.hidden = !show; c.dataset.k = k; if (!show) return;
   const R = r ? RATE[r.v - 1] : null;
   c.style.setProperty('--rc', R ? R[2] : '#e6d5b8');
-  c.innerHTML = r ? '<i>' + r.v + '</i><span><b>' + R[1] + ' day</b><small>' + (r.note ? esc(r.note) : 'tap to change') + '</small></span>'
-                  : '<i>★</i><span><b>Rate ' + esc(rateDayWord(k)) + '</b><small>how did it feel, 1 to 5</small></span><em>›</em>';
+  c.innerHTML = r ? '<i style="color:#2a2220 !important;-webkit-text-fill-color:#2a2220 !important;opacity:1 !important">' + r.v + '</i><span><b>' + R[1] + ' day</b><small>' + (r.note ? esc(r.note) : 'tap to change') + '</small></span>'
+                  : '<i style="color:#2a2220 !important;-webkit-text-fill-color:#2a2220 !important;opacity:1 !important">★</i><span><b>Rate ' + esc(rateDayWord(k)) + '</b><small>how did it feel, 1 to 5</small></span><em>›</em>';
 }
 // once in the evening (from 9pm) for today, and the next morning for yesterday if you missed it
 function rateNudge() {
