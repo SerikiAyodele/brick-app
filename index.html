@@ -13101,7 +13101,7 @@ html:not([data-pal="zz"]):not(.lx-z):root:root:root:root:root:root:root:root:roo
     <button id="chat-clear" class="ch-clear" type="button" hidden>Start a new chat</button>
   </section>
 
-  <footer>Mr.O:21:10</footer>
+  <footer>Mr.O:21:13</footer>
 </div>
 
 <script>
@@ -29462,6 +29462,11 @@ if ('serviceWorker' in navigator) { const openedAt = Date.now();
     t.addEventListener('click', () => location.reload()); document.body.appendChild(t);
   });
   document.addEventListener('visibilitychange', () => { if (document.visibilityState === 'visible') navigator.serviceWorker.getRegistration().then(r => r && r.update()).catch(() => {}); });
+  // a new version took over (checked each time the app comes back): reload into it, unless you are typing
+  { const had = !!navigator.serviceWorker.controller; let busy = false;
+    navigator.serviceWorker.addEventListener('controllerchange', () => { if (!had || busy) return; busy = true;
+      const ae = document.activeElement; if (ae && /^(INPUT|TEXTAREA)$/.test(ae.tagName)) { navigator.serviceWorker.dispatchEvent(new MessageEvent('message', { data: 'brick-fresh' })); return; }
+      location.reload(); }); }
 }
 </script>
 
