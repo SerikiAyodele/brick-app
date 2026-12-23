@@ -13088,7 +13088,7 @@ html:not([data-pal="zz"]):not(.lx-z):root:root:root:root:root:root:root:root:roo
     <button id="chat-clear" class="ch-clear" type="button" hidden>Start a new chat</button>
   </section>
 
-  <footer>Mr.O:20:45</footer>
+  <footer>Mr.O:20:49</footer>
 </div>
 
 <script>
@@ -15838,7 +15838,10 @@ function lengthPicker(b, from, len) {
     if (running) { b.startAt = dayMs + st * 60000; return; }
     // the first task later than the day's start: the hours before it wait as an untitled box to plan
     if (idx <= 0 && st > st0) { day.blocks.unshift({ label: 'Spare time', mins: Math.round(st - st0), done: false, free: true }); return; }
-    if (idx <= 0) { day.start = hm(st); day.startSet = true; return; }
+    // earlier than the day's start: the day before gives up that time (its last task ends sooner), so this day starts then
+    if (idx <= 0) { const pd = state.days[shiftKey(viewDay, -1)], lb = pd && pd.blocks && pd.blocks[pd.blocks.length - 1], cut = Math.round(st0 - st);
+      if (lb && !lb.done && (Number(lb.mins) || 60) - cut >= 5) lb.mins = (Number(lb.mins) || 60) - cut;
+      day.start = hm(st); day.startSet = true; return; }
     // a later start leaves the task before as it is: the gap becomes free time (one free-time block, resized on each change)
     const bo = blocksOf(viewDay), pv = day.blocks[idx - 1], pf = bo[idx - 1] ? bo[idx - 1].from : null, pe = bo[idx - 1] ? bo[idx - 1].to : null;
     if (pv && pv.free && (pv.label || '') === 'Spare time' && pf != null && st >= pf) { if (st - pf >= 1) pv.mins = Math.round(st - pf); else day.blocks.splice(idx - 1, 1); return; }
