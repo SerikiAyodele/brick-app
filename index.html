@@ -13088,7 +13088,7 @@ html:not([data-pal="zz"]):not(.lx-z):root:root:root:root:root:root:root:root:roo
     <button id="chat-clear" class="ch-clear" type="button" hidden>Start a new chat</button>
   </section>
 
-  <footer>Mr.O:20:21</footer>
+  <footer>Mr.O:20:35</footer>
 </div>
 
 <script>
@@ -14152,7 +14152,9 @@ function dayStartFor() { try { const r = typeof routineGet === 'function' && rou
 // where the day before ends, if it runs past midnight (like a sleep block): 'HH:MM', else null
 function prevDayEnd(k) {
   const p = state.days[shiftKey(k, -1)]; if (!p || !p.blocks || !p.blocks.length) return null;
-  const end = toMins(p.start) + p.blocks.reduce((t, b) => t + (Number(b.mins) || 60), 0);
+  let end = toMins(p.start) + p.blocks.reduce((t, b) => t + (Number(b.mins) || 60), 0);
+  // when the day before really ended: its last task's real finish, if it has one
+  { const lb = p.blocks[p.blocks.length - 1]; if (lb && lb.done && lb.endAt) { const m0 = (lb.endAt - fromKey(shiftKey(k, -1)).getTime()) / 60000; if (m0 > 0 && m0 < 2880) { end = Math.round(m0); if (end < 1440) return '00:00'; } } }
   if (end < 1440 || end >= 2880) return null;
   const m = end - 1440; return String(Math.floor(m / 60)).padStart(2, '0') + ':' + String(m % 60).padStart(2, '0');
 }
@@ -14160,6 +14162,7 @@ function dayFor(k) {
   // a day starts where the day before ended; otherwise today starts now and a day ahead at your morning time
   const d = state.days[k];
   if (!d) state.days[k] = { start: prevDayEnd(k) || (k === planKey() ? nowHHMM() : dayStartFor()), blocks: [] };
+  else if (k === planKey() && !d.startSet && !d.blocks.some(b => b.done || b.startAt)) { const pe = prevDayEnd(k); if (pe) d.start = pe; }
   else if (k > planKey() && !d.blocks.length && !d.touched && !d.planSnap && !d.startSet) d.start = prevDayEnd(k) || dayStartFor();   // repair an empty day ahead
   return state.days[k];
 }
@@ -15825,6 +15828,8 @@ function lengthPicker(b, from, len) {
   sin.addEventListener('change', fromStart); sin.addEventListener('input', fromStart);
   const applyStart = () => { if (st === st0) return;
     if (running) { b.startAt = dayMs + st * 60000; return; }
+    // the first task later than the day's start: the hours before it wait as an untitled box to plan
+    if (idx <= 0 && st > st0) { day.blocks.unshift({ label: 'Spare time', mins: Math.round(st - st0), done: false, free: true }); return; }
     if (idx <= 0) { day.start = hm(st); day.startSet = true; return; }
     // a later start leaves the task before as it is: the gap becomes free time (one free-time block, resized on each change)
     const bo = blocksOf(viewDay), pv = day.blocks[idx - 1], pf = bo[idx - 1] ? bo[idx - 1].from : null, pe = bo[idx - 1] ? bo[idx - 1].to : null;
@@ -15997,7 +16002,7 @@ function finishPlan(day) {
 
 // moved to the very top: the day starts earlier by its length, so the cards below keep their times
 // put right above the task that is running: the new one takes over the clock, the other waits its turn
-function takeOver(day, b) { const i = day.blocks.indexOf(b), nx = day.blocks[i + 1]; if (i < 0 || !nx || b.startAt || b.done || !nx.startAt || nx.done) return false;
+function takeOver(day, b) { const i = day.blocks.indexOf(b), nx = day.blocks[i + 1]; if (i < 0 || !nx || b.free || b.startAt || b.done || !nx.startAt || nx.done) return false;
   b.startAt = nx.startAt; delete nx.startAt; delete nx.endAt; day.touched = true; return true; }
 function topShift(day, b, from) { if (takeOver(day, b)) return; if (from === 0 || day.blocks[0] !== b || b.startAt || b.done || day.blocks.length < 2) return;
   const nx = day.blocks[1], base = nx.startAt ? (d => d.getHours() * 60 + d.getMinutes())(new Date(nx.startAt)) : toMins(day.start || dayStartFor());
@@ -16263,7 +16268,7 @@ function autoRun() {
   { // back to back: the first open task is due (its planned start has come) and the one before it ended: it started then
     const fi = d.blocks.findIndex(x => !x.done), le = Math.max(0, ...d.blocks.filter(x => x.done && x.endAt && x.endAt <= Date.now()).map(x => x.endAt)), fb = fi >= 0 && blocksOf(k).find(x => x.i === fi);
     if (fi > 0 && le && fb && fb.from <= nowM) { d.blocks[fi].startAt = le; d.touched = true; return true; } }
-  const bo = blocksOf(k).find(x => !d.blocks[x.i].done && x.from <= nowM && nowM < x.to);
+  const bo = blocksOf(k).find(x => !d.blocks[x.i].done && !d.blocks[x.i].free && x.from <= nowM && nowM < x.to);
   if (!bo) return false;
   // it starts when the last one really ended, if that was later than planned (a task that ran over pushes this one back)
   const lastEnd = Math.max(0, ...d.blocks.filter(x => x.done && x.endAt && x.endAt <= Date.now()).map(x => x.endAt));
@@ -16282,13 +16287,14 @@ function playRows() {
   if (fixed) save();
   if (today && autoRun()) save();
   // the timer is always on the first open task: one left unticked above the running one takes the timer over
-  if (today) { const ri = d.blocks.findIndex(x => x.startAt && !x.done), oj = d.blocks.findIndex(x => !x.done && !x.startAt);
+  if (today) { const ri = d.blocks.findIndex(x => x.startAt && !x.done), oj = d.blocks.findIndex(x => !x.done && !x.startAt && !x.free);
     if (ri >= 0 && oj >= 0 && oj < ri) { const le = Math.max(0, ...d.blocks.slice(0, oj).filter(x => x.done && x.endAt).map(x => x.endAt)); d.blocks[oj].startAt = le && le < d.blocks[ri].startAt ? le : d.blocks[ri].startAt; delete d.blocks[ri].startAt; delete d.blocks[ri].endAt; d.touched = true; save(); } }
   // open tasks follow on from when the one before really ended (not from the old plan)
   const chain = []; if (today) { const d0 = fromKey(viewDay).getTime(), BO = blocksOf(viewDay), nowM = (Date.now() - d0) / 60000; let cur = BO.length ? BO[0].from : 0;
     d.blocks.forEach((x, j) => { const bo = BO[j], len = Number(x.mins) || 60;
       if (x.done) { cur = realRun(x) ? Math.max(cur, (x.endAt - d0) / 60000) : Math.max(cur, bo ? bo.to : cur); return; }
       if (x.startAt) { cur = Math.max((x.startAt - d0) / 60000 + len, nowM); return; }
+      if (x.free && d.blocks.slice(j + 1).some(y => y.startAt && !y.done)) { cur = Math.max(cur, bo ? bo.to : cur); return; }
       const f = Math.max(cur, bo ? bo.from : cur, nowM); chain[j] = [Math.floor(f), Math.floor(f) + len]; cur = f + len; }); }
   // the plan after the running task moves with it: if it started late or is running over, the rest slides along
   let shift = 0, runI = -1;
