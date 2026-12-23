@@ -13069,7 +13069,7 @@ html:not([data-pal="zz"]):not(.lx-z)[data-look]:not([data-dark="1"]):root:root:r
     <button id="chat-clear" class="ch-clear" type="button" hidden>Start a new chat</button>
   </section>
 
-  <footer>Mr.O:08:24</footer>
+  <footer>Mr.O:08:26</footer>
 </div>
 
 <script>
@@ -16813,7 +16813,7 @@ function renderDay() {
     what.className = 'what what-btn' + ((b.label || '').trim() ? '' : ' empty');
     what.textContent = (b.label || '').trim() || 'What\u2019s this?';
     what.setAttribute('aria-label', 'name this block, now ' + ((b.label || '').trim() || 'empty'));
-    what.addEventListener('click', () => openNameSheet(b));
+    what.addEventListener('click', () => { const gw = gymFor(b); if (gw) { openWorkout(gw); return; } openNameSheet(b); });
     if (focusNew === i) { focusNew = null; setTimeout(() => openNameSheet(b), 60); }    // a new block asks straight away
     mid.appendChild(what);
     if (b.free && (b.label || '') === 'Spare time' && !b.done) { const pp = document.createElement('button'); pp.type = 'button'; pp.className = 'spare-ask'; pp.textContent = 'Unplanned \u00b7 tap to plan it'; pp.addEventListener('click', e => { e.stopPropagation(); openNameSheet(b); }); mid.appendChild(pp); }
@@ -17991,6 +17991,7 @@ function addBlockSheet(preset, insertAt) {
   const gymTypes = () => { const W = routine().workouts.map(w => ['\u{1F3CB}\uFE0F', w.title, 60, w.id]);
     return W.concat([['\u{1F3C3}', 'Cardio', 45], ['\u{1F9D8}', 'Yoga', 45], ['\u{1F3CA}', 'Swim', 45], ['\u{1F3BE}', 'Tennis', 60], ['\u{1F6B4}', 'Cycling', 45], ['\u{1F483}', 'Dance', 45]]); };
   let step = null;   // null, 'rest', 'gym' or 'work'
+  let gymName = null;   // typed Gym: keep that name, link the workout
   // your most used blocks from the last 30 days, first
   const tally = {}, keepT = {};
   for (let i = 1; i <= 30; i++) for (const x of ((state.days[shiftKey(planKey(), -i)] || {}).blocks || [])) {
@@ -18107,7 +18108,7 @@ function addBlockSheet(preset, insertAt) {
       if (c[3]) { step = c[3]; draw(); return; }
       pick = { label: c[1], mins: c[2] }; draw(); }));
     el.querySelectorAll('[data-r]').forEach(b => b.addEventListener('click', () => { const [gi, i] = b.dataset.r.split(':').map(Number), r = REST[gi][1][i]; pick = { label: r[1], mins: r[2] }; draw(); }));
-    el.querySelectorAll('[data-w]').forEach(b => b.addEventListener('click', () => { const g = gymTypes()[Number(b.dataset.w)]; pick = { label: g[1], mins: g[2], workout: g[3] || null }; draw(); }));
+    el.querySelectorAll('[data-w]').forEach(b => b.addEventListener('click', () => { const g = gymTypes()[Number(b.dataset.w)]; pick = { label: g[3] && gymName ? gymName : g[1], mins: g[3] ? (usualLength('Gym') || g[2]) : g[2], workout: g[3] || null }; draw(); }));
     const nx = el.querySelector('.ab-next');
     if (nx) nx.addEventListener('click', () => { const gl = [...el.querySelectorAll('.ab-goal')].map(i => i.value.trim()).filter(Boolean).slice(0, MAX_GOALS), tt = ((el.querySelector('.ab-title') || {}).value || '').trim(); pick = { label: 'Work', mins: 60, goals: gl, ...(tt ? { title: tt } : {}) }; draw(); });
     el.querySelectorAll('[data-top]').forEach(b => b.addEventListener('click', () => { const t = top[Number(b.dataset.top)]; pick = { label: t, mins: usualLength(t) || 60 }; draw(); }));
@@ -18147,6 +18148,7 @@ function addBlockSheet(preset, insertAt) {
         if (Q.every(w => W.some(x => x.startsWith(w) || (w.length >= 4 && near(x.slice(0, w.length), w)) || (w.length >= 4 && near(x, w))))) return 30; return 0; };
       const score = (x, q) => { const f = fit(x.t, q); if (!f) return 0; return f + Math.min(12, Math.log2(1 + (x.n || 0)) * 4) + (x.ago === null || x.ago === undefined ? 0 : x.ago <= 1 ? 8 : x.ago <= 7 ? 5 : x.ago <= 30 ? 2 : 0) + (x.wk ? 6 : 0) + (x.sub === 'calendar' || x.sub === 'goal' ? 6 : 0); };
       const choose = it => { if (it.rt) { close(); routineSheet(it.rt); return; } if (it.go) { step = it.go; draw(); return; }
+        if (/^(gym|workout)$/i.test((it.t || '').trim()) && gymTypes().some(g => g[3])) { gymName = 'Gym'; step = 'gym'; draw(); return; }
         pick = { label: it.t, mins: it.mins || usualLength(it.t) || 60, ...(it.step ? { step: it.step } : {}), ...(it.note ? { note: it.note } : {}) }; draw(); };
       const paint = () => {
         const q = bx.value.trim().toLowerCase();
@@ -18160,7 +18162,7 @@ function addBlockSheet(preset, insertAt) {
         const ty = list.querySelector('[data-typed]'); if (ty) ty.addEventListener('click', go);
         const mo = list.querySelector('[data-more]'); if (mo) mo.addEventListener('click', () => { list.innerHTML = P.map((x, n) => '<li><button type="button" data-pi="' + n + '"><i>' + x.e + '</i><span>' + esc(x.t) + '</span>' + (x.sub ? '<small>' + x.sub + '</small>' : '') + '</button></li>').join(''); list.querySelectorAll('[data-pi]').forEach(b => b.addEventListener('click', () => choose(P[Number(b.dataset.pi)]))); });
       };
-      const go = () => { const t = bx.value.trim(); if (!t) { bx.focus(); return; } const m = P.find(x => x.t.toLowerCase() === t.toLowerCase()); if (m) return choose(m); pick = { label: cap(t) }; draw(); };
+      const go = () => { const t = bx.value.trim(); if (!t) { bx.focus(); return; } if (/^(gym|workout)$/i.test(t) && gymTypes().some(g => g[3])) { gymName = 'Gym'; step = 'gym'; draw(); return; } const m = P.find(x => x.t.toLowerCase() === t.toLowerCase()); if (m) return choose(m); pick = { label: cap(t) }; draw(); };
       bx.addEventListener('input', paint); bx.addEventListener('keydown', e => { if (e.key === 'Enter') go(); });
       el.querySelector('#abx-go').addEventListener('click', go);
       paint();
@@ -22427,6 +22429,10 @@ const GYM = {
 let gymDay = null;   // set on first draw, from your routine
 // open a workout in Move (from a planned workout block)
 function openWorkout(id) { gymDay = id; show('gym'); window.scrollTo(0, 0); }
+// a gym task's workout: the one it was planned with, else today's (by weekday), else the first
+function gymFor(b) { if (!b) return null; if (b.workout && workoutById(b.workout)) return b.workout;
+  if (!/\b(gym|workout)\b/i.test(b.label || '')) return null; let W = []; try { W = routine().workouts || []; } catch (e) {} if (!W.length) return null;
+  const wd = fromKey(planKey()).getDay(); const w = W.find(x => (x.days || []).includes(wd)) || W[0]; return w ? w.id : null; }
 // the workout planned for right now, if any
 function nowWorkout() {
   const k = planKey(), d = state.days[k]; if (!d || !d.blocks) return null;
@@ -25303,7 +25309,8 @@ function renderHome2() {
     x.done = !x.done; if (x.done) x.doneAt = Date.now(); else delete x.doneAt; save();
     const r0 = g.getBoundingClientRect(); renderHome2(); if (x.done && typeof tickBurst === 'function') try { tickBurst(r0); } catch {} }));
   box.querySelectorAll('[data-goals]').forEach(b => b.addEventListener('click', () => { window.wtTab = 'week'; show('goals'); window.scrollTo(0, 0); }));
-  box.querySelectorAll('[data-go]').forEach(b => b.addEventListener('click', () => { viewDay = planKey(); show('day'); window.scrollTo(0, 0);
+  box.querySelectorAll('[data-go]').forEach(b => b.addEventListener('click', () => { { const dd = state.days[planKey()], L = dd && dd.blocks ? dd.blocks : [], j0 = L.findIndex(x => x.startAt && !x.done), j1 = j0 >= 0 ? j0 : L.findIndex(x => !x.done), gw = j1 >= 0 ? gymFor(L[j1]) : null; if (gw) { openWorkout(gw); return; } }
+    viewDay = planKey(); show('day'); window.scrollTo(0, 0);
     if (b.dataset.go === 'run') { const dd = state.days[planKey()], j = dd ? dd.blocks.findIndex(x => x.startAt && !x.done) : -1; if (j >= 0) { customFor = j; renderDay(); } } }));
   box.querySelectorAll('.h2-bep, .h2-bec').forEach(x => x.addEventListener('click', e => { e.stopPropagation(); openEvidence(); }));
   { const be = box.querySelector('[data-be]'); if (be) be.addEventListener('click', () => { if (be.querySelector('textarea')) return;
