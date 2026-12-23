@@ -13117,7 +13117,7 @@ html:not([data-pal="zz"]):not(.lx-z):root:root:root:root:root:root:root:root:roo
     <button id="chat-clear" class="ch-clear" type="button" hidden>Start a new chat</button>
   </section>
 
-  <footer>Mr.O:22:09</footer>
+  <footer>Mr.O:22:12</footer>
 </div>
 
 <script>
@@ -16442,11 +16442,15 @@ function usualBlocks(k) {
 // the last time this weekday had a plan
 function lastWeekdayPlan(k) { for (let w = 1; w <= 6; w++) { const pk = shiftKey(k, -7 * w), d = state.days[pk]; if (d && d.blocks && d.blocks.some(b => (b.label || '').trim())) return { k: pk, d }; } return null; }
 let outcomeDraft = '', outcomeAdding = false, ocOpen = -1;
+// the start (minutes) of the task planned from this outcome, if it is still open
+function plannedOc(day, x) { const bi = day.blocks.findIndex(b => b.oc === x.text && !b.done && !x.done); if (bi < 0) return null; const bo = blocksOf(viewDay).find(o => o.i === bi); return bo ? bo.from : null; }
 function renderDayPick() {
   let box = document.getElementById('day-pick');
   if (!box) { box = document.createElement('div'); box.id = 'day-pick'; const bl = document.getElementById('block-list'); if (!bl) return; bl.parentNode.insertBefore(box, bl); }
   const day = dayFor(viewDay), wdn = cap(FULL[fromKey(viewDay).getDay()]);
   const O = day.outcomes || [];
+  // a planned outcome's task finished: the outcome is ticked too
+  { let ch = false; day.blocks.forEach(b => { if (b.oc && b.done) { const o = O.find(x => x.text === b.oc && !x.done); if (o) { o.done = true; ch = true; } } }); if (ch) save(); }
   let html = '';
   // an outcome day: what you want to be true by tonight, ticked off as you go
   if (day.mode === 'outcomes' || O.length) {
@@ -16457,7 +16461,7 @@ function renderDayPick() {
     html += '<div class="oc oc3 oc4 ocx' + (ocShut ? ' shut' : '') + '"><div class="oc-h" role="button" aria-expanded="' + !ocShut + '">' + (!O.length && !day.blocks.length ? '<button type="button" class="oc-back">\u2190 Back</button>' : '') +
       '<div class="oc-ht"><b>Today\u2019s outcomes</b>' + (O.length ? '<small><em>' + dn + '</em> of ' + O.length + '<i class="ocx-chev">\u2304</i></small>' : '') + '</div></div>' + (O.length ? '<i class="ocx-bar"><u style="width:' + pct + '%"></u></i>' : '') +
       (O.length ? '<div class="oc-list">' + O.map((x, i) => '<div class="oc-card' + (x.done ? ' done' : '') + '" style="--oc:' + OCC[i % OCC.length] + '"><span class="oc-n">' + String(i + 1).padStart(2, '0') + '</span>' +
-        '<span class="oc-tx"><b>' + esc(x.text) + '</b>' + (x.focused ? '<small>' + x.focused + ' min focused</small>' : '') + '</span>' +
+        '<span class="oc-tx"><b>' + esc(x.text) + '</b>' + (x.focused ? '<small>' + x.focused + ' min focused</small>' : '') + (plannedOc(day, x) ? '<small class="oc-pl">\u2713 planned \u00b7 ' + clock(plannedOc(day, x)) + '</small>' : '') + '</span>' +
         '<button type="button" class="oc-t" data-ot="' + i + '" aria-label="' + (x.done ? 'not done' : 'done') + '">' + (x.done ? '\u2713' : '') + '</button>' +
         '<button type="button" class="oc-tg' + (ocOpen === i ? ' on' : '') + '" data-otg="' + i + '" aria-label="tasks">' + ((x.tasks || []).length ? (x.tasks.filter(t => t.done).length + '/' + x.tasks.length) : '<svg viewBox="0 0 24 24" width="14" height="14"><path d="M12 5v14M5 12h14" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg>') + '</button>' +
         '<button type="button" class="oc-x" data-ox="' + i + '" aria-label="remove">\u00d7</button></div>' +
@@ -18088,7 +18092,7 @@ function addBlockSheet(preset, insertAt) {
   const abList = kind => { const tk = planKey(), out = [];
     if (kind === 'goals') ((state.weekTodo || {})[mondayOf(tk)] || []).forEach(x => { if (x.done || x.miss || !(x.text || '').trim()) return; const t = gTarget(x), st = t ? '' : gNext(x), lab = t ? gLabel(x, 1).replace(/\b1 ((?:\w+ )?)(\w+?)ies\b/i, '1 $1$2y').replace(/\b1 ((?:\w+ )?)(\w*[^s\W])s\b/i, '1 $1$2') : (st || x.text.trim());
       out.push({ t: lab.charAt(0).toUpperCase() + lab.slice(1), sub: t ? (x.count || 0) + ' of ' + t + ' done' : st ? x.text.trim() : '', m: usualLength(lab) || null, gid: gId(x), gn: t ? 1 : 0, gstep: st || '' }); });
-    else if (kind === 'outs') (day.outcomes || []).forEach(x => { if (x.done || !(x.text || '').trim()) return; const t = x.text.trim(); out.push({ t: t.charAt(0).toUpperCase() + t.slice(1), sub: (x.tasks || []).filter(y => !y.done).length ? (x.tasks || []).filter(y => !y.done).length + ((x.tasks || []).filter(y => !y.done).length > 1 ? ' steps left' : ' step left') : '', m: usualLength(t) || null }); });
+    else if (kind === 'outs') (day.outcomes || []).forEach(x => { if (x.done || !(x.text || '').trim()) return; const t = x.text.trim(); out.push({ oc: x.text, t: t.charAt(0).toUpperCase() + t.slice(1), sub: (x.tasks || []).filter(y => !y.done).length ? (x.tasks || []).filter(y => !y.done).length + ((x.tasks || []).filter(y => !y.done).length > 1 ? ' steps left' : ' step left') : '', m: usualLength(t) || null }); });
     else { const ym = tk.slice(0, 7); Object.entries(state.selfWeeks || {}).forEach(([wk, L]) => (L || []).forEach(x => { if (x.done || !(x.text || '').trim() || (x.day || wk).slice(0, 7) !== ym) return; const t = x.text.trim(); if (out.some(o => o.t.toLowerCase() === t.toLowerCase())) return; out.push({ t: t.charAt(0).toUpperCase() + t.slice(1), sub: '', m: usualLength(t) || null }); })); }
     return out; };
   const abStart = () => pick.where === 'usual' && pick.sug ? pick.sug.at : pick.where === 'pick' && Number.isFinite(pick.at) ? (pick.at > endOfDay ? pick.at : slotFor(day.blocks, day.start, pick.at).at) : endOfDay;
@@ -18099,6 +18103,7 @@ function addBlockSheet(preset, insertAt) {
     if (pick.workout) b.workout = pick.workout;
     if (pick.goals && pick.goals.length) b.goals = pick.goals.map(t => ({ text: t, done: false }));
     if (pick.title) b.title = pick.title;
+    if (pick.oc) b.oc = pick.oc;   // planned from an outcome: the outcome shows it, and ticks when the task is done
     const ms = MEAL_SLOTS.find(x => x[1] === pick.label); if (ms) b.meal = ms[0];
     if (pick.note) { const n = (state.dumpNotes || []).find(y => y.id === pick.note); if (n) n.gone = true; }   // a note that became a block
     day.touched = true;
@@ -18151,7 +18156,7 @@ function addBlockSheet(preset, insertAt) {
       const calS = []; ((state.calNotes || {})[viewDay] || []).forEach(n => { if (n.kind === 'event' || n.done) return; const S2 = (n.subs || []).filter(x => !x.done && (x.text || '').trim());
         (S2.length ? S2.map(x => x.text.trim()) : [(n.text || '').trim()]).forEach(t => { if (t && !planned.has(t.toLowerCase()) && !calS.includes(t)) calS.push(t); }); });
       calS.slice().reverse().forEach(t => { pool.unshift({ t, e: '\u{1F4C5}', sub: 'calendar' }); seenL.add(t.toLowerCase()); });
-      { const ins = []; [['outs', 'outcome', '<svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="8.5"/><circle cx="12" cy="12" r="4.5"/><circle cx="12" cy="12" r=".8" fill="currentColor"/></svg>'], ['goals', 'goal', '<svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M5 21V4M5 4h11l-2 4 2 4H5"/></svg>'], ['self', 'for you', '<svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M12 20s-7-4.4-7-10a4 4 0 0 1 7-2.6A4 4 0 0 1 19 10c0 5.6-7 10-7 10z"/></svg>']].forEach(([k, lab, e]) => abList(k).forEach(o => { const lk = o.t.toLowerCase(); if (seenL.has(lk)) return; seenL.add(lk); ins.push({ t: o.t, e, sub: lab + (o.sub ? ' \u00b7 ' + o.sub : ''), mins: o.m || null, gid: o.gid, gn: o.gn, gstep: o.gstep, pri: k }); }));
+      { const ins = []; [['outs', 'outcome', '<svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="8.5"/><circle cx="12" cy="12" r="4.5"/><circle cx="12" cy="12" r=".8" fill="currentColor"/></svg>'], ['goals', 'goal', '<svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M5 21V4M5 4h11l-2 4 2 4H5"/></svg>'], ['self', 'for you', '<svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M12 20s-7-4.4-7-10a4 4 0 0 1 7-2.6A4 4 0 0 1 19 10c0 5.6-7 10-7 10z"/></svg>']].forEach(([k, lab, e]) => abList(k).forEach(o => { const lk = o.t.toLowerCase(); if (seenL.has(lk)) return; seenL.add(lk); ins.push({ oc: o.oc, t: o.t, e, sub: lab + (o.sub ? ' \u00b7 ' + o.sub : ''), mins: o.m || null, gid: o.gid, gn: o.gn, gstep: o.gstep, pri: k }); }));
         pool.splice(calS.length, 0, ...ins); }
       el._pool = pool; el._calS = calS;
       html += '<h2>Add a task</h2><p class="ab-at"><label>Starts at <input type="time" class="ab-at-in" step="60" value="' + hhmm(Number.isFinite(atPref) ? atPref : endOfDay) + '" aria-label="start time"></label></p>' +
@@ -18180,7 +18185,7 @@ function addBlockSheet(preset, insertAt) {
     el.querySelectorAll('[data-sug]').forEach(b => b.addEventListener('click', () => { pick = { label: b.dataset.sug, mins: usualLength(b.dataset.sug) || 60 }; draw(); }));
     el.querySelectorAll('[data-rt]').forEach(b => b.addEventListener('click', () => { close(); routineSheet(b.dataset.rt); }));
     el.querySelectorAll('[data-abk]').forEach(b => b.addEventListener('click', () => { abKind = abKind === b.dataset.abk ? null : b.dataset.abk; const v = (el.querySelector('#abx-in') || {}).value || ''; draw(); const bx2 = el.querySelector('#abx-in'); if (bx2 && v) bx2.value = v; }));
-    el.querySelectorAll('[data-abp]').forEach(b => b.addEventListener('click', () => { const o = (el._abL || [])[Number(b.dataset.abp)]; if (!o) return; pick = { label: o.t, mins: o.m || 60, ...(o.gid ? { gid: o.gid, gn: o.gn, gstep: o.gstep } : {}) }; draw(); }));
+    el.querySelectorAll('[data-abp]').forEach(b => b.addEventListener('click', () => { const o = (el._abL || [])[Number(b.dataset.abp)]; if (!o) return; pick = { label: o.t, mins: o.m || 60, ...(o.gid ? { gid: o.gid, gn: o.gn, gstep: o.gstep } : {}), ...(o.oc ? { oc: o.oc } : {}) }; draw(); }));
     el.querySelectorAll('[data-g]').forEach(b => b.addEventListener('click', () => { const g = goals[Number(b.dataset.g)]; pick = { label: g.t, step: g.id }; draw(); }));
     el.querySelectorAll('[data-c]').forEach(b => b.addEventListener('click', () => { const c = common[Number(b.dataset.c)];
       if (c[3]) { step = c[3]; draw(); return; }
@@ -18227,7 +18232,7 @@ function addBlockSheet(preset, insertAt) {
       const score = (x, q) => { const f = fit(x.t, q); if (!f) return 0; return f + Math.min(12, Math.log2(1 + (x.n || 0)) * 4) + (x.ago === null || x.ago === undefined ? 0 : x.ago <= 1 ? 8 : x.ago <= 7 ? 5 : x.ago <= 30 ? 2 : 0) + (x.wk ? 6 : 0) + (x.sub === 'calendar' || x.sub === 'goal' ? 6 : 0); };
       const choose = it => { if (it.rt) { close(); routineSheet(it.rt); return; } if (it.go) { step = it.go; draw(); return; }
         if (/^(gym|workout)$/i.test((it.t || '').trim()) && gymTypes().some(g => g[3])) { gymName = 'Gym'; step = 'gym'; draw(); return; }
-        pick = { label: it.t, mins: it.mins || usualLength(it.t) || 60, ...(it.step ? { step: it.step } : {}), ...(it.note ? { note: it.note } : {}), ...(it.gid ? { gid: it.gid, gn: it.gn, gstep: it.gstep } : {}) }; draw(); };
+        pick = { label: it.t, mins: it.mins || usualLength(it.t) || 60, ...(it.step ? { step: it.step } : {}), ...(it.note ? { note: it.note } : {}), ...(it.gid ? { gid: it.gid, gn: it.gn, gstep: it.gstep } : {}), ...(it.oc ? { oc: it.oc } : {}) }; draw(); };
       let cat = null;
       const CATS = [{ t: 'Morning routine', e: '<svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="4"/><path d="M12 2.5v2M12 19.5v2M4.6 4.6l1.4 1.4M18 18l1.4 1.4M2.5 12h2M19.5 12h2M4.6 19.4L6 18M18 6l1.4-1.4"/></svg>', rt: 'am' }, { t: 'Night routine', e: '<svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M20 14.5A8 8 0 1 1 9.5 4a6.5 6.5 0 0 0 10.5 10.5z"/></svg>', rt: 'pm' }, { t: 'Outcomes', e: '<svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="8.5"/><circle cx="12" cy="12" r="4.5"/><circle cx="12" cy="12" r=".8" fill="currentColor"/></svg>', cat: 'outs' }, { t: 'Goals', e: '<svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M5 21V4M5 4h11l-2 4 2 4H5"/></svg>', cat: 'goals' }, { t: 'Self', e: '<svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M12 20s-7-4.4-7-10a4 4 0 0 1 7-2.6A4 4 0 0 1 19 10c0 5.6-7 10-7 10z"/></svg>', cat: 'self' }];
       const row = (x, a) => '<li><button type="button" ' + a + '><i>' + x.e + '</i><span>' + esc(x.t) + '</span>' + (x.sub ? '<small>' + x.sub + '</small>' : '') + '</button></li>';
