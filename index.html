@@ -13088,7 +13088,7 @@ html:not([data-pal="zz"]):not(.lx-z):root:root:root:root:root:root:root:root:roo
     <button id="chat-clear" class="ch-clear" type="button" hidden>Start a new chat</button>
   </section>
 
-  <footer>Mr.O:20:35</footer>
+  <footer>Mr.O:20:41</footer>
 </div>
 
 <script>
@@ -14155,14 +14155,15 @@ function prevDayEnd(k) {
   let end = toMins(p.start) + p.blocks.reduce((t, b) => t + (Number(b.mins) || 60), 0);
   // when the day before really ended: its last task's real finish, if it has one
   { const lb = p.blocks[p.blocks.length - 1]; if (lb && lb.done && lb.endAt) { const m0 = (lb.endAt - fromKey(shiftKey(k, -1)).getTime()) / 60000; if (m0 > 0 && m0 < 2880) { end = Math.round(m0); if (end < 1440) return '00:00'; } } }
-  if (end < 1440 || end >= 2880) return null;
+  if (end < 1440) return '00:00';
+  if (end >= 2880) return null;
   const m = end - 1440; return String(Math.floor(m / 60)).padStart(2, '0') + ':' + String(m % 60).padStart(2, '0');
 }
 function dayFor(k) {
   // a day starts where the day before ended; otherwise today starts now and a day ahead at your morning time
   const d = state.days[k];
   if (!d) state.days[k] = { start: prevDayEnd(k) || (k === planKey() ? nowHHMM() : dayStartFor()), blocks: [] };
-  else if (k === planKey() && !d.startSet && !d.blocks.some(b => b.done || b.startAt)) { const pe = prevDayEnd(k); if (pe) d.start = pe; }
+  else if (k >= planKey() && prevDayEnd(k)) d.start = prevDayEnd(k);   // a day always starts where the day before ended
   else if (k > planKey() && !d.blocks.length && !d.touched && !d.planSnap && !d.startSet) d.start = prevDayEnd(k) || dayStartFor();   // repair an empty day ahead
   return state.days[k];
 }
