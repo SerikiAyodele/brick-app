@@ -13110,7 +13110,7 @@ html:not([data-pal="zz"]):not(.lx-z):root:root:root:root:root:root:root:root:roo
     <button id="chat-clear" class="ch-clear" type="button" hidden>Start a new chat</button>
   </section>
 
-  <footer>Mr.O:21:19</footer>
+  <footer>Mr.O:21:26</footer>
 </div>
 
 <script>
@@ -15866,7 +15866,7 @@ function lengthPicker(b, from, len) {
       day.start = hm(st); day.startSet = true; return; }
     // a later start leaves the task before as it is: the gap becomes free time (one free-time block, resized on each change)
     const bo = blocksOf(viewDay), pv = day.blocks[idx - 1], pf = bo[idx - 1] ? bo[idx - 1].from : null, pe = bo[idx - 1] ? bo[idx - 1].to : null;
-    if (pv && pv.free && (pv.label || '') === 'Spare time' && pf != null && st >= pf) { if (st - pf >= 1) pv.mins = Math.round(st - pf); else day.blocks.splice(idx - 1, 1); return; }
+    if (pv && pv.free && (pv.label || '') === 'Spare time' && pf != null && st >= pf) { if (st - pf >= 1) { pv.mins = Math.round(st - pf); delete pv.spareTo; } else day.blocks.splice(idx - 1, 1); return; }
     if (pe != null && st >= pe) { if (st > pe) day.blocks.splice(idx, 0, { label: 'Spare time', mins: Math.round(st - pe), done: false, free: true }); return; }
     if (pf != null && st - pf >= 5) { pv.mins = Math.round(st - pf); return; }
     // earlier than the one before can start: move it up to where that time falls
@@ -15879,7 +15879,7 @@ function lengthPicker(b, from, len) {
       // back to back: the next task starts where this one now ends; a running one still ends when planned, a finished one keeps its end
       const nx = day.blocks[idx + 1], dlt = b.endAt - oldEnd;
       if (nx && nx.startAt && dlt) { nx.startAt = b.endAt; if (nx.done && nx.endAt) { nx.took = Math.max(1, Math.round((nx.endAt - nx.startAt) / 60000)); nx.mins = nx.took; } else if (!nx.done) { const nm = Number(nx.mins) || 60; nx.mins = Math.max(1, Math.round(nm - dlt / 60000)); } }
-      day.touched = true; save(); close(); return; } applyStart(); if (b.done && m > (Number(b.mins) || 60)) { b.done = false; b.early = false; } b.mins = m; save(); close(); });
+      day.touched = true; save(); close(); return; } applyStart(); if (b.done && m > (Number(b.mins) || 60)) { b.done = false; b.early = false; } b.mins = m; delete b.spareTo; save(); close(); });
   const sp = el.querySelector('.lz-stop'); if (sp) sp.addEventListener('click', () => { playStop(b); day.touched = true; playNext(b); save(); close(); });
   const rm = el.querySelector('.lz-rm');
   rm.addEventListener('click', () => {
@@ -16585,7 +16585,14 @@ function renderCalSug() {
   slot.querySelector('.csg-x').addEventListener('click', () => { day.calSugHide = left.map(x => x.text); save(); renderCalSug(); });
 }
 
+// Spare time holds its end: tasks added or lengthened before it eat into it, the tasks after keep their times
+function fitSpare(d) { if (!d || !d.blocks || !d.blocks.length) return; let at = toMins(d.start), cut = false;
+  d.blocks.forEach(b => { const len = Number(b.mins) || 60;
+    if (b.free && (b.label || '') === 'Spare time' && !b.done && !b.startAt) { if (b.spareTo == null) b.spareTo = at + len; const m = Math.round(b.spareTo - at); if (m < 1) { b.gone = 1; cut = true; } else b.mins = m; at += m < 1 ? 0 : m; return; }
+    at += len; });
+  if (cut) d.blocks = d.blocks.filter(b => !b.gone); }
 function renderDay() {
+  try { fitSpare(state.days[viewDay]); } catch (e) {}
   { const vd0 = document.getElementById('view-day'); if (vd0) vd0.classList.remove('dd-on'); }
   { // the back-to-back change set some lengths to what really happened: put the planned lengths back
     const d0 = state.days[viewDay]; if (d0 && d0.blocks && d0.blocks.some(b => b.planMins != null)) { d0.blocks.forEach(b => { if (b.planMins != null) { b.mins = b.planMins; delete b.planMins; } }); save(); } }
@@ -29464,7 +29471,8 @@ if ('serviceWorker' in navigator) { const openedAt = Date.now();
   navigator.serviceWorker.addEventListener('message', e => {
     if (e.data !== 'brick-fresh') return;
     let done = false; try { done = sessionStorage.getItem('brick-reloaded') === '1'; } catch {}
-    if (Date.now() - openedAt < 20000 && !done) { try { sessionStorage.setItem('brick-reloaded', '1'); } catch {} location.reload(); return; }
+    let recent = false; try { recent = Date.now() - Number(localStorage.getItem('brick.autoreload') || 0) < 120000; } catch {}
+    if (Date.now() - openedAt < 20000 && !done && !recent) { try { localStorage.setItem('brick.autoreload', String(Date.now())); } catch {} try { sessionStorage.setItem('brick-reloaded', '1'); } catch {} location.reload(); return; }
     if (document.getElementById('fresh-toast')) return;
     const t = document.createElement('button'); t.id = 'fresh-toast'; t.type = 'button'; t.textContent = 'brick updated \u00b7 tap to refresh';
     t.style.cssText = 'position:fixed;left:50%;bottom:calc(90px + env(safe-area-inset-bottom));transform:translateX(-50%);z-index:9999;padding:12px 18px;border:0;border-radius:999px;font:600 14px Poppins,sans-serif;color:#fff;background:#b86a80;white-space:nowrap';
@@ -29475,6 +29483,8 @@ if ('serviceWorker' in navigator) { const openedAt = Date.now();
   { const had = !!navigator.serviceWorker.controller; let busy = false;
     navigator.serviceWorker.addEventListener('controllerchange', () => { if (!had || busy) return; busy = true;
       const ae = document.activeElement; if (ae && /^(INPUT|TEXTAREA)$/.test(ae.tagName)) { navigator.serviceWorker.dispatchEvent(new MessageEvent('message', { data: 'brick-fresh' })); return; }
+      let recent = false; try { recent = Date.now() - Number(localStorage.getItem('brick.autoreload') || 0) < 120000; } catch {}
+      if (recent) return; try { localStorage.setItem('brick.autoreload', String(Date.now())); } catch {}
       location.reload(); }); }
 }
 </script>
