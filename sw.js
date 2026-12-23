@@ -1,10 +1,8 @@
-// offline copy of the app: try the network first (so updates show up), but
-// never wait long. if the network is slow or down, open the saved copy and
-// keep fetching the new one in the background for next time. your data is
+// offline copy of the app: it opens from the saved copy straight away and
+// fetches the new one in the background; a changed app reloads once. your data is
 // not here, it stays in the phone's localStorage.
-const CACHE = 'brick-v426';
+const CACHE = 'brick-v427';
 const FILES = ['./', 'index.html', 'manifest.json', 'icon-180.png', 'icon-512.png'];
-const WAIT = 8000;   // how long the page waits for the network before using the saved copy
 self.addEventListener('install', e => {
   e.waitUntil(caches.open(CACHE).then(c => Promise.all(FILES.map(f => fetch(f + (f.endsWith('/') ? '?' : '?') + 'fresh=' + Date.now(), { cache: 'no-store' })
     .then(r => r.ok ? c.put(f, r) : null).catch(() => {})))).catch(() => {}).then(() => self.skipWaiting()));
@@ -44,17 +42,12 @@ self.addEventListener('fetch', e => {
   const r = e.request;
   if (r.method !== 'GET' || new URL(r.url).origin !== location.origin) return;
   const page = r.mode === 'navigate';
-  const net = fromNetwork(r, page);
-  let served = 'net';   // 'old' when the saved copy answered first
-  e.waitUntil(net.then(async res => { if (page && res && res.ok && served === 'old') { const cs = await self.clients.matchAll({ type: 'window' }); cs.forEach(c => c.postMessage('brick-fresh')); } }).catch(() => {}));
+  // the saved copy opens at once; the new one downloads in the background for next time
   e.respondWith((async () => {
-    const old = await saved(r);
-    if (!old) {   // nothing saved yet: wait for the network, however long
-      try { return await net; } catch { return new Response(OFFLINE, { headers: { 'Content-Type': 'text/html' } }); }
-    }
-    // a race: the network if it answers within WAIT, else the saved copy
-    const late = new Promise(ok => setTimeout(() => ok(null), WAIT));
-    try { const res = await Promise.race([net, late]); if (res && res.ok) return res; } catch {}
-    served = 'old'; return old;
+    const old = await saved(r), net = fromNetwork(r, page);
+    if (!old) { try { return await net; } catch { return new Response(OFFLINE, { headers: { 'Content-Type': 'text/html' } }); } }
+    const tag = x => x.headers.get('etag') || x.headers.get('last-modified') || x.headers.get('content-length') || '';
+    e.waitUntil(net.then(async res => { if (page && res && res.ok && tag(res) && tag(res) !== tag(old)) { const cs = await self.clients.matchAll({ type: 'window' }); cs.forEach(c => c.postMessage('brick-fresh')); } }).catch(() => {}));
+    return old;
   })());
 });
