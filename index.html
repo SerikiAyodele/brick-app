@@ -13088,7 +13088,7 @@ html:not([data-pal="zz"]):not(.lx-z):root:root:root:root:root:root:root:root:roo
     <button id="chat-clear" class="ch-clear" type="button" hidden>Start a new chat</button>
   </section>
 
-  <footer>Mr.O:20:44</footer>
+  <footer>Mr.O:20:45</footer>
 </div>
 
 <script>
@@ -14153,6 +14153,13 @@ function dayStartFor() { try { const r = typeof routineGet === 'function' && rou
 function prevDayEnd(k) {
   const p = state.days[shiftKey(k, -1)]; if (!p || !p.blocks || !p.blocks.length) return null;
   let end = toMins(p.start) + p.blocks.reduce((t, b) => t + (Number(b.mins) || 60), 0);
+  // the day before is today: its end moves with the clock, the same way its timeline does
+  { const pk = shiftKey(k, -1); if (pk === planKey()) { const d0 = fromKey(pk).getTime(), nowM = (Date.now() - d0) / 60000, BO = blocksOf(pk); let cur = BO.length ? BO[0].from : 0;
+    p.blocks.forEach((x, j) => { const bo = BO[j], len = Number(x.mins) || 60;
+      if (x.done) { cur = x.endAt ? Math.max(cur, (x.endAt - d0) / 60000) : Math.max(cur, bo ? bo.to : cur); return; }
+      if (x.startAt) { cur = Math.max((x.startAt - d0) / 60000 + len, nowM); return; }
+      cur = Math.floor(Math.max(cur, bo ? bo.from : cur, nowM)) + len; });
+    end = Math.round(cur); } }
   // when the day before really ended: its last task's real finish, if it has one
   { const lb = p.blocks[p.blocks.length - 1]; if (lb && lb.done && lb.endAt) { const m0 = (lb.endAt - fromKey(shiftKey(k, -1)).getTime()) / 60000; if (m0 > 0 && m0 < 2880) { end = Math.round(m0); if (end < 1440) return '00:00'; } } }
   if (end < 1440) return '00:00';
