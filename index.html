@@ -13113,7 +13113,7 @@ html:not([data-pal="zz"]):not(.lx-z):root:root:root:root:root:root:root:root:roo
     <button id="chat-clear" class="ch-clear" type="button" hidden>Start a new chat</button>
   </section>
 
-  <footer>Mr.O:22:01</footer>
+  <footer>Mr.O:22:04</footer>
 </div>
 
 <script>
@@ -16043,10 +16043,16 @@ function takeOver(day, b) { const i = day.blocks.indexOf(b), nx = day.blocks[i +
 function topShift(day, b, from) { if (takeOver(day, b)) return; if (from === 0 || day.blocks[0] !== b || b.startAt || b.done || day.blocks.length < 2) return;
   const nx = day.blocks[1], base = nx.startAt ? (d => d.getHours() * 60 + d.getMinutes())(new Date(nx.startAt)) : toMins(day.start || dayStartFor());
   const st = base - (Number(b.mins) || 60); day.start = hhmm(Math.max(0, st)); day.startSet = true; day.touched = true; }
+// moved in right after Spare time: it ends where the next task starts, the spare time gives up the room
+function spareMove(day, b) { const i = day.blocks.indexOf(b), sp = day.blocks[i - 1], nx = day.blocks[i + 1]; if (!sp || !nx || !sp.free || (sp.label || '') !== 'Spare time' || sp.done || sp.startAt) return null; const o = blocksOf(viewDay).find(x => x.i === day.blocks.indexOf(nx)); return { nx, at: o ? o.from : null }; }
+function spareFix(day, b, m) { if (!m || m.at == null) return; const i = day.blocks.indexOf(b), sp = day.blocks[i - 1]; if (!sp || !sp.free) return; fitSpare(day);
+  const o = blocksOf(viewDay).find(x => x.i === day.blocks.indexOf(m.nx)); if (!o) return; const diff = o.from - m.at; sp.spareTo = (sp.spareTo == null ? o.from - (Number(b.mins) || 60) : sp.spareTo) - diff; fitSpare(day); }
 function moveBlockTo(from, to) {
   const blocks = dayFor(viewDay).blocks;
   if (from === to || to < 0 || to >= blocks.length) { renderDay(); return; }
+  const mv0 = blocks[from], nx0 = blocks[from < to ? to + 1 : to], o0 = nx0 ? blocksOf(viewDay).find(x => x.i === blocks.indexOf(nx0)) : null;
   blocks.splice(to, 0, blocks.splice(from, 1)[0]);
+  if (nx0 && o0) spareFix(dayFor(viewDay), mv0, { nx: nx0, at: o0.from });
   topShift(dayFor(viewDay), blocks[to], from);
   save();
   renderDay();
