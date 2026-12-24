@@ -13117,7 +13117,7 @@ html:not([data-pal="zz"]):not(.lx-z):root:root:root:root:root:root:root:root:roo
     <button id="chat-clear" class="ch-clear" type="button" hidden>Start a new chat</button>
   </section>
 
-  <footer>Mr.O:07:52</footer>
+  <footer>Mr.O:08:01</footer>
 </div>
 
 <script>
@@ -15886,7 +15886,7 @@ function lengthPicker(b, from, len) {
       // back to back: the next task starts where this one now ends; a running one still ends when planned, a finished one keeps its end
       const nx = day.blocks[idx + 1], dlt = b.endAt - oldEnd;
       if (nx && nx.startAt && dlt) { nx.startAt = b.endAt; if (nx.done && nx.endAt) { nx.took = Math.max(1, Math.round((nx.endAt - nx.startAt) / 60000)); nx.mins = nx.took; } else if (!nx.done) { const nm = Number(nx.mins) || 60; nx.mins = Math.max(1, Math.round(nm - dlt / 60000)); } }
-      day.touched = true; save(); close(); return; } applyStart(); if (b.done && m > (Number(b.mins) || 60)) { b.done = false; b.early = false; } b.mins = m; delete b.spareTo; save(); close(); });
+      day.touched = true; save(); close(); return; } applyStart(); if (b.done && m > (Number(b.mins) || 60)) { b.done = false; b.early = false; } b.mins = m; delete b.spareTo; delete b.lockMins; const askL = st !== st0 && !running && !real && !b.done; save(); close(); if (askL) setTimeout(() => lockAsk(b), 0); });
   const sp = el.querySelector('.lz-stop'); if (sp) sp.addEventListener('click', () => { playStop(b); day.touched = true; playNext(b); save(); close(); });
   const rm = el.querySelector('.lz-rm');
   rm.addEventListener('click', () => {
@@ -16270,7 +16270,9 @@ function planBar() {
   if (dp && dn) { dn.classList.add('dp-done'); dp.appendChild(dn); }
   if (bar.children.length) bl.parentNode.insertBefore(bar, bl);
 }
-{ const _rd = renderDay; renderDay = function () { const r = _rd.apply(this, arguments); try { planBar(); } catch (e) {} try { playRows(); } catch (e) {} return r; }; }
+{ const _rd = renderDay; renderDay = function () { const r = _rd.apply(this, arguments); try { planBar(); } catch (e) {} try { playRows(); } catch (e) {}
+  try { const d = dayFor(viewDay); document.querySelectorAll('#block-list .line[data-i]').forEach(l => { const b = d.blocks[Number(l.dataset.i)], at = l.querySelector('.at'); if (b && b.lock && at && !at.querySelector('.lk')) at.insertAdjacentHTML('beforeend', '<i class="lk" aria-label="locked time"><svg viewBox="0 0 24 24" width="10" height="10" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round"><rect x="5" y="11" width="14" height="10" rx="2"/><path d="M8 11V8a4 4 0 0 1 8 0v3"/></svg></i>'); }); } catch (e) {}
+  return r; }; }
 /* ---- play a task: ▶ starts it now, ■ ends it now. the real times are kept, nothing to add or take away ---- */
 // real times only count when the task actually ran: at least 2 minutes, and not in the future
 function realRun(b) { return !!(b && b.startAt && b.endAt && b.endAt - b.startAt >= 120000 && b.endAt <= Date.now() + 60000); }
@@ -16608,8 +16610,36 @@ function fitSpare(d) { if (!d || !d.blocks || !d.blocks.length) return; let at =
     if (b.free && (b.label || '') === 'Spare time' && !b.done && !b.startAt) { if (b.spareTo == null) b.spareTo = at + len; const m = Math.round(b.spareTo - at); if (m < 1) { b.gone = 1; cut = true; } else b.mins = m; at += m < 1 ? 0 : m; return; }
     at += len; });
   if (cut) d.blocks = d.blocks.filter(b => !b.gone); }
+// set a time for a task: ask whether to lock it, so moving other tasks does not move it
+function lockAsk(b) {
+  const d = dayFor(viewDay), i = d.blocks.indexOf(b); if (i < 0) return;
+  const bo = blocksOf(viewDay).find(o => o.i === i); if (!bo) return;
+  const old = document.getElementById('lock-ask'); if (old) old.remove();
+  const el = document.createElement('div'); el.id = 'lock-ask'; el.setAttribute('role', 'dialog');
+  el.style.cssText = 'position:fixed;left:14px;right:14px;bottom:calc(104px + env(safe-area-inset-bottom));z-index:9999;padding:16px 16px 14px;border-radius:20px;background:#2a2026;color:var(--ink,#f3e6ec);box-shadow:0 18px 40px -12px rgba(0,0,0,.7),inset 0 1px 0 rgba(255,255,255,.08);font:500 15px "Poppins",sans-serif';
+  el.innerHTML = '<div style="margin-bottom:4px">Lock <b>' + esc(b.label || 'this task') + '</b> at <b>' + clock(bo.from) + '</b>?</div><div style="font-size:12.5px;opacity:.6;margin-bottom:12px">Other tasks won\u2019t move it</div>' +
+    '<div style="display:flex;gap:10px"><button type="button" data-no style="flex:1;height:42px;border:0;border-radius:999px;background:rgba(255,255,255,.08);color:inherit;font:500 14px \'Poppins\',sans-serif">Not now</button><button type="button" data-yes style="flex:1;height:42px;border:0;border-radius:999px;background:#eadde3;color:#1c1418;font:600 14px \'Poppins\',sans-serif">Lock it</button></div>';
+  document.body.appendChild(el);
+  const done = () => el.remove();
+  el.querySelector('[data-no]').addEventListener('click', done);
+  el.querySelector('[data-yes]').addEventListener('click', () => { b.lock = true; b.lockAt = bo.from; d.touched = true; save(); done(); renderDay(); });
+  setTimeout(done, 12000);
+}
+// a locked task keeps its time: a task before it that runs into it gives up the minutes (and gets them back when there is room)
+function fitLocks(d) { if (!d || !d.blocks || !d.blocks.some(b => b.lock && Number.isFinite(b.lockAt))) return;
+  let at = toMins(d.start);
+  d.blocks.forEach((b, i) => {
+    const len = Number(b.mins) || 60;
+    if (b.lockMins != null && b.mins !== b.shrunkTo) { delete b.lockMins; delete b.shrunkTo; }   // you changed its length: that is the length now
+    if (b.lock && Number.isFinite(b.lockAt)) { at = b.lockAt + len; return; }
+    if (b.done || b.startAt) { at += len; return; }
+    let nl = null; for (let j = i + 1; j < d.blocks.length; j++) { const x = d.blocks[j]; if (x.lock && Number.isFinite(x.lockAt)) { nl = x.lockAt; break; } }
+    if (nl != null && at < nl && at + (b.lockMins || len) > nl) { if (b.lockMins == null) b.lockMins = len; b.mins = b.shrunkTo = Math.max(5, nl - at); }
+    else if (b.lockMins != null && (nl == null || at + b.lockMins <= nl)) { b.mins = b.lockMins; delete b.lockMins; delete b.shrunkTo; }
+    at += Number(b.mins) || 60; }); }
 function renderDay() {
   try { fitSpare(state.days[viewDay]); } catch (e) {}
+  try { fitLocks(state.days[viewDay]); } catch (e) {}
   { const vd0 = document.getElementById('view-day'); if (vd0) vd0.classList.remove('dd-on'); }
   { // the back-to-back change set some lengths to what really happened: put the planned lengths back
     const d0 = state.days[viewDay]; if (d0 && d0.blocks && d0.blocks.some(b => b.planMins != null)) { d0.blocks.forEach(b => { if (b.planMins != null) { b.mins = b.planMins; delete b.planMins; } }); save(); } }
@@ -18097,7 +18127,7 @@ function addBlockSheet(preset, insertAt) {
     return out; };
   const abStart = () => pick.where === 'usual' && pick.sug ? pick.sug.at : pick.where === 'pick' && Number.isFinite(pick.at) ? (pick.at > endOfDay ? pick.at : slotFor(day.blocks, day.start, pick.at).at) : endOfDay;
   const add = mins => {
-    const b = { label: pick.label, mins, done: false };
+    const b = { label: pick.label, mins, done: false }, timed = pick.where === 'pick' && Number.isFinite(pick.at);
     if (pick.step) b.step = pick.step;
     if (pick.gid) { b.gid = pick.gid; if (pick.gn) b.gn = pick.gn; if (pick.gstep) b.gstep = pick.gstep; }
     if (pick.workout) b.workout = pick.workout;
@@ -18121,7 +18151,7 @@ function addBlockSheet(preset, insertAt) {
     if (!Number.isInteger(insertAt)) { if (pick.sug && pick.where === 'usual') insertAt = pick.sug.i; else if (pick.where === 'pick' && Number.isFinite(pick.at)) insertAt = slotFor(day.blocks, day.start, pick.at).i; }
     if (Number.isInteger(insertAt) && insertAt >= 0 && insertAt <= day.blocks.length) day.blocks.splice(insertAt, 0, b); else day.blocks.push(b);
     if (!takeOver(day, b) && day.blocks[0] === b) topShift(day, b, -1);   // above the running one: it takes over; on top: it ends where the old first card starts
-    save(); close(); renderDay(); renderHabits();
+    save(); close(); renderDay(); renderHabits(); if (timed) setTimeout(() => lockAsk(b), 0);
   };
   const tile = (e, t, data) => '<button type="button" class="ab-t" ' + data + '><span>' + e + '</span><b>' + esc(t) + '</b></button>';
   const draw = () => {
@@ -28994,7 +29024,7 @@ function blocksOf(k) {
   const d = state.days[k];
   if (!d || !d.blocks || !d.blocks.length) return [];
   let at = toMins(d.start);
-  return d.blocks.map((b, i) => { const len = Number(b.mins) || 60, from = at; at += len; return { i, label: b.label || 'Block', from, to: at, done: !!b.done }; });
+  return d.blocks.map((b, i) => { const len = Number(b.mins) || 60, from = b.lock && Number.isFinite(b.lockAt) ? b.lockAt : at; at = from + len; return { i, label: b.label || 'Block', from, to: at, done: !!b.done }; });
 }
 
 function renderWeek() {
