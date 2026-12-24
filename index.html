@@ -13120,7 +13120,7 @@ html:not([data-pal="zz"]):not(.lx-z):root:root:root:root:root:root:root:root:roo
     <button id="chat-clear" class="ch-clear" type="button" hidden>Start a new chat</button>
   </section>
 
-  <footer>Mr.O:10:48</footer>
+  <footer>Mr.O:11:34</footer>
 </div>
 
 <script>
@@ -16284,7 +16284,7 @@ function planBar() {
   if (dp && dn) { dn.classList.add('dp-done'); dp.appendChild(dn); }
   if (bar.children.length) bl.parentNode.insertBefore(bar, bl);
 }
-{ const _rd = renderDay; renderDay = function () { const r = _rd.apply(this, arguments); try { planBar(); } catch (e) {} try { playRows(); } catch (e) {}
+{ const _rd = renderDay; renderDay = function () { const r = _rd.apply(this, arguments); try { planBar(); } catch (e) {} try { playRows(); } catch (e) {} try { if (document.body.dataset.view === 'day' && viewDay === planKey()) showReplan(viewDay); } catch (e) {}
   try { const d = dayFor(viewDay); document.querySelectorAll('#block-list .line[data-i]').forEach(l => { const b = d.blocks[Number(l.dataset.i)], at = l.querySelector('.at'); if (b && b.lock && at && !at.querySelector('.lk')) at.insertAdjacentHTML('beforeend', '<i class="lk" aria-label="locked time"><svg viewBox="0 0 24 24" width="10" height="10" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round"><rect x="5" y="11" width="14" height="10" rx="2"/><path d="M8 11V8a4 4 0 0 1 8 0v3"/></svg></i>'); }); } catch (e) {}
   return r; }; }
 /* ---- play a task: ▶ starts it now, ■ ends it now. the real times are kept, nothing to add or take away ---- */
@@ -16676,6 +16676,41 @@ function fitLocks(d) { if (!d || !d.blocks || !d.blocks.some(b => (b.lock && Num
     if (nl != null && at < nl && at + (b.lockMins || len) > nl) { if (b.lockMins == null) b.lockMins = len; b.mins = b.shrunkTo = Math.max(5, nl - at); }
     else if (b.lockMins != null && (nl == null || at + b.lockMins <= nl)) { b.mins = b.lockMins; delete b.lockMins; delete b.shrunkTo; }
     at += Number(b.mins) || 60; }); }
+// a task cut short by a locked time, with unlocked tasks pushed to after that lock: they should be replanned before it
+function lockClashes(k) {
+  const d = state.days[k]; if (!d || !d.blocks) return [];
+  const out = [], ok = b => !b.done && !b.free && !b.lock && !b.startAt;
+  d.blocks.forEach((L, li) => { if (!(L.lock && !L.done && Number.isFinite(L.lockAt)) || li < 1) return;
+    const cut = d.blocks[li - 1]; if (!ok(cut) || cut.lockMins == null) return;
+    const after = []; for (let j = li + 1; j < d.blocks.length && ok(d.blocks[j]); j++) after.push(d.blocks[j]);
+    if (after.length) out.push({ li, L, O: [cut].concat(after) }); });
+  return out;
+}
+// Replan: the clashing tasks go in before the lock, in their order, shrinking the first one (min 5 min) to fit
+function replanBeforeLock(k, c) {
+  const d = state.days[k], Lb = c.L, O = c.O, len = b => Number(b.mins) || 60;
+  const others = d.blocks.filter(b => !O.includes(b)), li = others.indexOf(Lb);
+  const before = others.slice(0, li), after = others.slice(li);
+  let t = toMins(d.start); before.forEach(b => { t = (b.lock && Number.isFinite(b.lockAt) ? b.lockAt : t) + len(b); });
+  const avail = Lb.lockAt - t, need = O.reduce((a, b) => a + len(b), 0);
+  let deficit = need - avail;
+  if (deficit > 0) { const f = O[0], cut = Math.min(deficit, len(f) - 5); if (cut < deficit) return false; f.mins = len(f) - cut; }
+  d.blocks = before.concat(O, after); d.touched = true; save(); renderDay(); return true;
+}
+var replanNo = new Set();
+function showReplan(k) {
+  if (document.getElementById('replan-ask')) return;
+  const c = lockClashes(k)[0]; if (!c) return;
+  const names = c.O.map(b => b.label || 'a task').join(' and ');
+  const sig = k + '|' + c.L.label + '|' + c.O.map(b => b.label).join(','); if (replanNo.has(sig)) return;
+  const el = document.createElement('div'); el.id = 'replan-ask'; el.setAttribute('role', 'dialog');
+  el.style.cssText = 'position:fixed;left:14px;right:14px;bottom:calc(104px + env(safe-area-inset-bottom));z-index:9999;padding:16px 16px 14px;border-radius:20px;background:#2a2026;color:var(--ink,#f3e6ec);box-shadow:0 18px 40px -12px rgba(0,0,0,.7);font:500 15px "Poppins",sans-serif';
+  el.innerHTML = '<div style="margin-bottom:4px"><b>' + esc(names) + '</b> clash with <b>' + esc(c.L.label || 'the locked task') + '</b> at <b>' + clock(c.L.lockAt) + '</b></div><div style="font-size:12.5px;opacity:.6;margin-bottom:12px">Replan them to fit before it?</div>' +
+    '<div style="display:flex;gap:10px"><button type="button" data-no style="flex:1;height:42px;border:0;border-radius:999px;background:rgba(255,255,255,.08);color:inherit;font:500 14px \'Poppins\',sans-serif">Not now</button><button type="button" data-yes style="flex:1;height:42px;border:0;border-radius:999px;background:#eadde3;color:#1c1418;font:600 14px \'Poppins\',sans-serif">Replan</button></div>';
+  document.body.appendChild(el);
+  el.querySelector('[data-no]').addEventListener('click', () => { replanNo.add(sig); el.remove(); });
+  el.querySelector('[data-yes]').addEventListener('click', () => { el.remove(); if (!replanBeforeLock(k, c)) { replanNo.add(sig); } });
+}
 function renderDay() {
   try { fitLocks(state.days[viewDay]); } catch (e) {}
   try { fitSpare(state.days[viewDay]); } catch (e) {}
