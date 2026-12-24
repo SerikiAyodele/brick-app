@@ -13120,7 +13120,7 @@ html:not([data-pal="zz"]):not(.lx-z):root:root:root:root:root:root:root:root:roo
     <button id="chat-clear" class="ch-clear" type="button" hidden>Start a new chat</button>
   </section>
 
-  <footer>Mr.O:12:04</footer>
+  <footer>Mr.O:12:08</footer>
 </div>
 
 <script>
@@ -16068,7 +16068,6 @@ function spareFix(day, b, m) { if (!m || m.at == null) return; const i = day.blo
 function moveBlockTo(from, to) {
   const blocks = dayFor(viewDay).blocks;
   if (from === to || to < 0 || to >= blocks.length) { renderDay(); return; }
-  const oldBl = blocks.slice(), before = blocksOf(viewDay);   // where every task is now
   const mv0 = blocks[from], nx0 = blocks[from < to ? to + 1 : to], o0 = nx0 ? blocksOf(viewDay).find(x => x.i === blocks.indexOf(nx0)) : null;
   blocks.splice(to, 0, blocks.splice(from, 1)[0]);
   { const mv = blocks[to], pv = blocks[to - 1]; if (mv && !mv.lock) { const bl = stackFor(dayFor(viewDay), to);
@@ -16078,8 +16077,9 @@ function moveBlockTo(from, to) {
   topShift(dayFor(viewDay), blocks[to], from);
   // one task at a time: every other open task keeps the time it has now; the moved one takes the new place
   const moved = blocks[to];
-  before.forEach(o => { const ob = oldBl[o.i]; if (!ob || ob === moved || ob.free || ob.done || ob.lock || ob.startAt) return; ob.pin = true; ob.lockAt = Math.round(o.from); });
   if (moved) { delete moved.pin; if (!moved.lock) delete moved.lockAt; }
+  // what sits below a locked task in the list runs after it; what sits above stays above
+  { let lk = null; blocks.forEach(b => { if (b.lock && Number.isFinite(b.lockAt) && !b.done) { lk = b.lockAt; return; } if (b.free || b.done || b.startAt || b.lock) return; if (lk != null && b.beforeLock == null) b.afterLock = lk; else if (lk == null) delete b.afterLock; }); }
   save();
   renderDay();
   if (moved && !moved.lock && !moved.done && !moved.startAt) setTimeout(() => lockAsk(moved), 80);   // ask whether to lock its new time
@@ -16653,6 +16653,7 @@ function lockAsk(b) {
 // keep the list in time order: a locked task sits at its time among the others, gaps before it are unscheduled time, and the day starts at the earliest time
 function orderLocks(d, k) {
   const isL = b => (b.lock || b.pin) && !b.done && Number.isFinite(b.lockAt);
+  d.blocks.forEach(b => { if (b.pin && !b.lock) { delete b.pin; delete b.lockAt; } });   // only locked times stay put; the rest flow from the task before
   d.blocks.forEach(b => { if (Number.isFinite(b.lockAt)) b.lockAt = Math.round(b.lockAt); if (Number.isFinite(b.mins) && !Number.isInteger(b.mins)) b.mins = Math.round(b.mins); });   // whole minutes only
   const locks = d.blocks.filter(isL).sort((a, b) => a.lockAt - b.lockAt);
   const d0 = fromKey(k).getTime(), len = b => Number(b.mins) || 60;
