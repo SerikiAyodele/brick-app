@@ -13120,7 +13120,7 @@ html:not([data-pal="zz"]):not(.lx-z):root:root:root:root:root:root:root:root:roo
     <button id="chat-clear" class="ch-clear" type="button" hidden>Start a new chat</button>
   </section>
 
-  <footer>Mr.O:11:47</footer>
+  <footer>Mr.O:11:56</footer>
 </div>
 
 <script>
@@ -16070,7 +16070,9 @@ function moveBlockTo(from, to) {
   if (from === to || to < 0 || to >= blocks.length) { renderDay(); return; }
   const mv0 = blocks[from], nx0 = blocks[from < to ? to + 1 : to], o0 = nx0 ? blocksOf(viewDay).find(x => x.i === blocks.indexOf(nx0)) : null;
   blocks.splice(to, 0, blocks.splice(from, 1)[0]);
-  { const mv = blocks[to], pv = blocks[to - 1]; if (mv && !mv.lock) { if (pv && pv.lock && Number.isFinite(pv.lockAt) && !pv.done) mv.afterLock = pv.lockAt; else delete mv.afterLock; } }
+  { const mv = blocks[to], pv = blocks[to - 1]; if (mv && !mv.lock) { const bl = stackFor(dayFor(viewDay), to);
+      if (bl != null) { mv.beforeLock = bl; delete mv.afterLock; }
+      else { delete mv.beforeLock; if (pv && pv.lock && Number.isFinite(pv.lockAt) && !pv.done) mv.afterLock = pv.lockAt; else delete mv.afterLock; } } }
   if (nx0 && o0) spareFix(dayFor(viewDay), mv0, { nx: nx0, at: o0.from });
   topShift(dayFor(viewDay), blocks[to], from);
   save();
@@ -16285,7 +16287,7 @@ function planBar() {
   if (dp && dn) { dn.classList.add('dp-done'); dp.appendChild(dn); }
   if (bar.children.length) bl.parentNode.insertBefore(bar, bl);
 }
-{ const _rd = renderDay; renderDay = function () { const r = _rd.apply(this, arguments); try { planBar(); } catch (e) {} try { playRows(); } catch (e) {} try { if (document.body.dataset.view === 'day' && viewDay === planKey()) showReplan(viewDay); } catch (e) {}
+{ const _rd = renderDay; renderDay = function () { const r = _rd.apply(this, arguments); try { planBar(); } catch (e) {} try { playRows(); } catch (e) {} try { if (document.body.dataset.view === 'day' && viewDay === planKey()) { showReplan(viewDay); showOverflow(viewDay); } } catch (e) {}
   try { const d = dayFor(viewDay); document.querySelectorAll('#block-list .line[data-i]').forEach(l => { const b = d.blocks[Number(l.dataset.i)], at = l.querySelector('.at'); if (b && b.lock && at && !at.querySelector('.lk')) at.insertAdjacentHTML('beforeend', '<i class="lk" aria-label="locked time"><svg viewBox="0 0 24 24" width="10" height="10" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round"><rect x="5" y="11" width="14" height="10" rx="2"/><path d="M8 11V8a4 4 0 0 1 8 0v3"/></svg></i>'); }); } catch (e) {}
   return r; }; }
 /* ---- play a task: ▶ starts it now, ■ ends it now. the real times are kept, nothing to add or take away ---- */
@@ -16647,19 +16649,31 @@ function orderLocks(d, k) {
   const isL = b => b.lock && !b.done && Number.isFinite(b.lockAt);
   const locks = d.blocks.filter(isL).sort((a, b) => a.lockAt - b.lockAt);
   const d0 = fromKey(k).getTime(), len = b => Number(b.mins) || 60;
+  // a shortened task keeps the length it asked for until you change it
+  const want = b => { if (b.overflowNeed != null) { if (b.mins === b.overflowAvail) return b.overflowNeed; delete b.overflowNeed; delete b.overflowAvail; } return len(b); };
   const R = d.blocks.filter(b => !isL(b) && !(b.free && b.label === 'Spare time' && !b.done && !b.startAt));
   const out = []; let t = toMins(d.start), li = 0;
-  const first = R.length ? (R[0].startAt ? (R[0].startAt - d0) / 60000 : t) : t;
-  if (locks[0].lockAt < first) { /* the lock is the earliest */ }
-  const place = L => { const gap = L.lockAt - t; if (gap >= 5) out.push({ label: 'Spare time', mins: Math.round(gap), done: false, free: true, spareTo: Math.round(L.lockAt) }); out.push(L); t = L.lockAt + len(L); };
+  const spare = (mins, end) => ({ label: 'Spare time', mins: Math.round(mins), done: false, free: true, spareTo: Math.round(end) });
+  const stackOf = (b, L) => b.beforeLock === L.lockAt && !b.done && !b.startAt && !b.free && !b.lock;
+  // the tasks dropped right above a lock stack up from it: they end when it starts; free time above them stays visible
+  const place = L => {
+    let j = out.length; while (j > 0 && stackOf(out[j - 1], L)) j--;
+    const stack = out.splice(j), total = stack.reduce((a, b) => a + want(b), 0);
+    const tBefore = t - total, avail = L.lockAt - tBefore;
+    if (stack.length && total > avail) { const f = stack[0], keep = Math.max(5, avail - (total - want(f))); f.overflowNeed = want(f); f.overflowAvail = keep; f.mins = keep; }
+    else stack.forEach(b => { if (b.overflowNeed != null) { b.mins = b.overflowNeed; delete b.overflowNeed; delete b.overflowAvail; } });
+    const fit = stack.length ? Math.min(total, avail) : 0, gap = avail - fit;
+    if (gap >= 5) out.push(spare(gap, tBefore + gap));
+    out.push(...stack); out.push(L); t = L.lockAt + len(L); };
   for (const b of R) {
     const s0 = b.startAt ? (b.startAt - d0) / 60000 : t;
     if (b.afterLock != null && !locks.some(l => l.lockAt === b.afterLock)) delete b.afterLock;
+    if (b.beforeLock != null && !locks.some(l => l.lockAt === b.beforeLock)) delete b.beforeLock;
     if (b.afterLock != null) { while (li < locks.length && locks[li].lockAt <= b.afterLock) place(locks[li++]); }   // it runs after its lock, from when the lock ends
-    else while (li < locks.length && locks[li].lockAt <= s0) place(locks[li++]);
-    if (b.startAt && !b.done && s0 - t >= 5) out.push({ label: 'Spare time', mins: Math.round(s0 - t), done: false, free: true, spareTo: Math.round(s0) });
+    else { const cap = b.beforeLock != null ? b.beforeLock - 1 : s0; while (li < locks.length && locks[li].lockAt <= cap) place(locks[li++]); }
+    if (b.startAt && !b.done && s0 - t >= 5) out.push(spare(s0 - t, s0));
     out.push(b);
-    t = b.done && b.endAt ? (b.endAt - d0) / 60000 : Math.max(t, s0) + len(b);
+    t = b.done && b.endAt ? (b.endAt - d0) / 60000 : Math.max(t, s0) + want(b);
   }
   while (li < locks.length) place(locks[li++]);
   const starts = out.filter(b => !b.free).map(b => b.startAt ? (b.startAt - d0) / 60000 : null).filter(x => x != null);
@@ -16667,6 +16681,9 @@ function orderLocks(d, k) {
   if (earliest < toMins(d.start)) d.start = hhmm(earliest);
   if (JSON.stringify(out) !== JSON.stringify(d.blocks)) { d.blocks = out; d.touched = true; save(); }
 }
+// a task dropped above a locked task (directly, or above one that already stacks up from it) stacks up from that lock
+function stackFor(d, i) { let j = i + 1; while (j < d.blocks.length && d.blocks[j].free) j++; const nx = d.blocks[j];
+  if (!nx || nx.done) return null; if (nx.lock && Number.isFinite(nx.lockAt)) return nx.lockAt; if (Number.isFinite(nx.beforeLock)) return nx.beforeLock; return null; }
 function fitLocks(d) { if (!d || !d.blocks || !d.blocks.some(b => (b.lock && Number.isFinite(b.lockAt)) || (b.startAt && !b.done))) return; orderLocks(d, viewDay);
   d.blocks.forEach(b => { if (b.lock && !b.done && b.startAt && !b.played) { delete b.startAt; delete b.endAt; d.touched = true; } });
   let at = toMins(d.start);
@@ -16713,6 +16730,21 @@ function showReplan(k) {
   document.body.appendChild(el);
   el.querySelector('[data-no]').addEventListener('click', () => { replanNo.add(sig); el.remove(); });
   el.querySelector('[data-yes]').addEventListener('click', () => { el.remove(); if (!replanBeforeLock(k, c)) { replanNo.add(sig); } });
+}
+// a task that does not fit in the free time before its lock: ask to adjust it (its default is the free time)
+function showOverflow(k) {
+  if (document.getElementById('overflow-ask')) return;
+  const d = state.days[k]; if (!d || !d.blocks) return;
+  const i = d.blocks.findIndex(b => b.overflowNeed != null && b.mins < b.overflowNeed); if (i < 0) return;
+  const b = d.blocks[i], L = d.blocks.find(x => x.lock && x.lockAt === b.beforeLock), fmt = m => { m = Math.round(m); const h = Math.floor(m / 60), r = m % 60; return h ? h + 'h' + (r ? String(r).padStart(2, '0') : '') : m + 'm'; };
+  const el = document.createElement('div'); el.id = 'overflow-ask'; el.setAttribute('role', 'dialog');
+  el.style.cssText = 'position:fixed;left:14px;right:14px;bottom:calc(104px + env(safe-area-inset-bottom));z-index:9999;padding:16px 16px 14px;border-radius:20px;background:#2a2026;color:var(--ink,#f3e6ec);box-shadow:0 18px 40px -12px rgba(0,0,0,.7);font:500 15px "Poppins",sans-serif';
+  el.innerHTML = '<div style="margin-bottom:4px"><b>' + esc(b.label || 'This task') + '</b> needs <b>' + fmt(b.overflowNeed) + '</b>, but only <b>' + fmt(b.mins) + '</b> is free before <b>' + esc(L ? L.label || 'the lock' : 'the lock') + '</b></div><div style="font-size:12.5px;opacity:.6;margin-bottom:12px">Adjust its duration?</div>' +
+    '<div style="display:flex;gap:10px"><button type="button" data-keep style="flex:1;height:42px;border:0;border-radius:999px;background:#eadde3;color:#1c1418;font:600 14px \'Poppins\',sans-serif">Keep ' + fmt(b.mins) + '</button><button type="button" data-adj style="flex:1;height:42px;border:0;border-radius:999px;background:rgba(255,255,255,.08);color:inherit;font:500 14px \'Poppins\',sans-serif">Adjust</button></div>';
+  document.body.appendChild(el);
+  const done = () => { delete b.overflowNeed; delete b.overflowAvail; save(); el.remove(); };
+  el.querySelector('[data-keep]').addEventListener('click', () => { done(); renderDay(); });
+  el.querySelector('[data-adj]').addEventListener('click', () => { delete b.overflowNeed; delete b.overflowAvail; save(); el.remove(); const row = document.querySelector('#block-list .line[data-i="' + i + '"] .at'); if (row) row.click(); });
 }
 function renderDay() {
   try { fitLocks(state.days[viewDay]); } catch (e) {}
