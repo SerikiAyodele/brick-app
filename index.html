@@ -13120,7 +13120,7 @@ html:not([data-pal="zz"]):not(.lx-z):root:root:root:root:root:root:root:root:roo
     <button id="chat-clear" class="ch-clear" type="button" hidden>Start a new chat</button>
   </section>
 
-  <footer>Mr.O:09:23</footer>
+  <footer>Mr.O:10:35</footer>
 </div>
 
 <script>
@@ -16637,7 +16637,30 @@ function lockAsk(b) {
   setTimeout(done, 12000);
 }
 // a locked task keeps its time: a task before it that runs into it gives up the minutes (and gets them back when there is room)
-function fitLocks(d) { if (!d || !d.blocks || !d.blocks.some(b => b.lock && Number.isFinite(b.lockAt))) return;
+// keep the list in time order: a locked task sits at its time among the others, gaps before it are unscheduled time, and the day starts at the earliest time
+function orderLocks(d, k) {
+  const isL = b => b.lock && !b.done && Number.isFinite(b.lockAt);
+  const locks = d.blocks.filter(isL).sort((a, b) => a.lockAt - b.lockAt);
+  if (!locks.length) return;
+  const d0 = fromKey(k).getTime(), len = b => Number(b.mins) || 60;
+  const R = d.blocks.filter(b => !isL(b) && !(b.free && b.label === 'Spare time' && !b.done && !b.startAt));
+  const out = []; let t = toMins(d.start), li = 0;
+  const first = R.length ? (R[0].startAt ? (R[0].startAt - d0) / 60000 : t) : t;
+  if (locks[0].lockAt < first) { /* the lock is the earliest */ }
+  const place = L => { const gap = L.lockAt - t; if (gap >= 5) out.push({ label: 'Spare time', mins: Math.round(gap), done: false, free: true }); out.push(L); t = L.lockAt + len(L); };
+  for (const b of R) {
+    const s0 = b.startAt && !b.done ? (b.startAt - d0) / 60000 : t;
+    while (li < locks.length && locks[li].lockAt <= s0) place(locks[li++]);
+    out.push(b);
+    t = b.done && b.endAt ? (b.endAt - d0) / 60000 : Math.max(t, s0) + len(b);
+  }
+  while (li < locks.length) place(locks[li++]);
+  const starts = out.filter(b => !b.free).map(b => b.startAt ? (b.startAt - d0) / 60000 : null).filter(x => x != null);
+  const earliest = Math.min(toMins(d.start), ...locks.map(l => l.lockAt), ...starts);
+  if (earliest < toMins(d.start)) d.start = hhmm(earliest);
+  if (JSON.stringify(out) !== JSON.stringify(d.blocks)) { d.blocks = out; d.touched = true; save(); }
+}
+function fitLocks(d) { if (!d || !d.blocks || !d.blocks.some(b => b.lock && Number.isFinite(b.lockAt))) return; orderLocks(d, viewDay);
   d.blocks.forEach(b => { if (b.lock && !b.done && b.startAt && !b.played) { delete b.startAt; delete b.endAt; d.touched = true; } });
   let at = toMins(d.start);
   d.blocks.forEach((b, i) => {
@@ -16650,8 +16673,8 @@ function fitLocks(d) { if (!d || !d.blocks || !d.blocks.some(b => b.lock && Numb
     else if (b.lockMins != null && (nl == null || at + b.lockMins <= nl)) { b.mins = b.lockMins; delete b.lockMins; delete b.shrunkTo; }
     at += Number(b.mins) || 60; }); }
 function renderDay() {
-  try { fitSpare(state.days[viewDay]); } catch (e) {}
   try { fitLocks(state.days[viewDay]); } catch (e) {}
+  try { fitSpare(state.days[viewDay]); } catch (e) {}
   { const vd0 = document.getElementById('view-day'); if (vd0) vd0.classList.remove('dd-on'); }
   { // the back-to-back change set some lengths to what really happened: put the planned lengths back
     const d0 = state.days[viewDay]; if (d0 && d0.blocks && d0.blocks.some(b => b.planMins != null)) { d0.blocks.forEach(b => { if (b.planMins != null) { b.mins = b.planMins; delete b.planMins; } }); save(); } }
