@@ -13117,7 +13117,7 @@ html:not([data-pal="zz"]):not(.lx-z):root:root:root:root:root:root:root:root:roo
     <button id="chat-clear" class="ch-clear" type="button" hidden>Start a new chat</button>
   </section>
 
-  <footer>Mr.O:22:12</footer>
+  <footer>Mr.O:07:52</footer>
 </div>
 
 <script>
@@ -14190,10 +14190,10 @@ function prevDayEnd(k) {
       cur = Math.floor(Math.max(cur, bo ? bo.from : cur, nowM)) + len; });
     end = Math.round(cur); } }
   // when the day before really ended: its last task's real finish, if it has one
-  { const lb = p.blocks[p.blocks.length - 1]; if (lb && lb.done && lb.endAt) { const m0 = (lb.endAt - fromKey(shiftKey(k, -1)).getTime()) / 60000; if (m0 > 0 && m0 < 2880) { end = Math.round(m0); if (end < 1440) return '00:00'; } } }
-  if (end < 1440) return '00:00';
+  { const lb = p.blocks[p.blocks.length - 1]; if (lb && lb.done && lb.endAt) { const m0 = (lb.endAt - fromKey(shiftKey(k, -1)).getTime()) / 60000; if (m0 > 0 && m0 < 2880) end = Math.round(m0); } }
   if (end >= 2880) return null;
-  const m = end - 1440; return String(Math.floor(m / 60)).padStart(2, '0') + ':' + String(m % 60).padStart(2, '0');
+  // the same clock time the day before ended (a day that ends before midnight starts at that time too)
+  const m = end % 1440; return String(Math.floor(m / 60)).padStart(2, '0') + ':' + String(m % 60).padStart(2, '0');
 }
 function dayFor(k) {
   // a day starts where the day before ended; otherwise today starts now and a day ahead at your morning time
