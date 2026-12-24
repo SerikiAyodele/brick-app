@@ -13122,7 +13122,7 @@ html:not([data-pal="zz"]):not(.lx-z):root:root:root:root:root:root:root:root:roo
     <button id="chat-clear" class="ch-clear" type="button" hidden>Start a new chat</button>
   </section>
 
-  <footer>Mr.O:21:50</footer>
+  <footer>Mr.O:22:08</footer>
 </div>
 
 <script>
@@ -29647,7 +29647,11 @@ if ('serviceWorker' in navigator) { const openedAt = Date.now();
     if (document.getElementById('fresh-toast')) return;
     const t = document.createElement('button'); t.id = 'fresh-toast'; t.type = 'button'; t.textContent = 'brick updated \u00b7 tap to refresh';
     t.style.cssText = 'position:fixed;left:50%;bottom:calc(90px + env(safe-area-inset-bottom));transform:translateX(-50%);z-index:9999;padding:12px 18px;border:0;border-radius:999px;font:600 14px Poppins,sans-serif;color:#fff;background:#b86a80;white-space:nowrap';
-    t.addEventListener('click', () => location.reload()); document.body.appendChild(t);
+    // tap: fetch the new page straight from the server into the saved copy, then reload, so the reload cannot show the old one
+    t.addEventListener('click', () => { if (t.dataset.go) return; t.dataset.go = '1'; t.textContent = 'refreshing\u2026';
+      fetch('index.html?fresh=' + Date.now(), { cache: 'no-store' }).then(r => r.ok ? caches.keys().then(ks => Promise.all(ks.filter(k => k.startsWith('brick-v')).map(k => caches.open(k).then(c => c.put('index.html', r.clone()))))) : null)
+        .catch(() => {}).then(() => location.reload()); });
+    document.body.appendChild(t);
   });
   document.addEventListener('visibilitychange', () => { if (document.visibilityState === 'visible') navigator.serviceWorker.getRegistration().then(r => r && r.update()).catch(() => {}); });
   // a new version took over (checked each time the app comes back): reload into it, unless you are typing
