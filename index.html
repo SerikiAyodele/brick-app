@@ -13120,7 +13120,7 @@ html:not([data-pal="zz"]):not(.lx-z):root:root:root:root:root:root:root:root:roo
     <button id="chat-clear" class="ch-clear" type="button" hidden>Start a new chat</button>
   </section>
 
-  <footer>Mr.O:11:56</footer>
+  <footer>Mr.O:12:00</footer>
 </div>
 
 <script>
@@ -14191,7 +14191,7 @@ function prevDayEnd(k) {
     p.blocks.forEach((x, j) => { const bo = BO[j], len = Number(x.mins) || 60;
       if (x.done) { cur = x.endAt ? Math.max(cur, (x.endAt - d0) / 60000) : Math.max(cur, bo ? bo.to : cur); return; }
       if (x.startAt) { cur = Math.max((x.startAt - d0) / 60000 + len, cur); return; }
-      if (x.lock && Number.isFinite(x.lockAt)) { cur = x.lockAt + len; return; }
+      if ((x.lock || x.pin) && Number.isFinite(x.lockAt)) { cur = x.lockAt + len; return; }
       cur = Math.max(cur, bo ? bo.from : cur) + len; });
     end = Math.round(cur); } }
   // when the day before really ended: its last task's real finish, if it has one
@@ -16068,15 +16068,21 @@ function spareFix(day, b, m) { if (!m || m.at == null) return; const i = day.blo
 function moveBlockTo(from, to) {
   const blocks = dayFor(viewDay).blocks;
   if (from === to || to < 0 || to >= blocks.length) { renderDay(); return; }
+  const oldBl = blocks.slice(), before = blocksOf(viewDay);   // where every task is now
   const mv0 = blocks[from], nx0 = blocks[from < to ? to + 1 : to], o0 = nx0 ? blocksOf(viewDay).find(x => x.i === blocks.indexOf(nx0)) : null;
   blocks.splice(to, 0, blocks.splice(from, 1)[0]);
   { const mv = blocks[to], pv = blocks[to - 1]; if (mv && !mv.lock) { const bl = stackFor(dayFor(viewDay), to);
       if (bl != null) { mv.beforeLock = bl; delete mv.afterLock; }
-      else { delete mv.beforeLock; if (pv && pv.lock && Number.isFinite(pv.lockAt) && !pv.done) mv.afterLock = pv.lockAt; else delete mv.afterLock; } } }
+      else { delete mv.beforeLock; if (pv && (pv.lock || pv.pin) && Number.isFinite(pv.lockAt) && !pv.done) mv.afterLock = pv.lockAt; else delete mv.afterLock; } } }
   if (nx0 && o0) spareFix(dayFor(viewDay), mv0, { nx: nx0, at: o0.from });
   topShift(dayFor(viewDay), blocks[to], from);
+  // one task at a time: every other open task keeps the time it has now; the moved one takes the new place
+  const moved = blocks[to];
+  before.forEach(o => { const ob = oldBl[o.i]; if (!ob || ob === moved || ob.free || ob.done || ob.lock || ob.startAt) return; ob.pin = true; ob.lockAt = o.from; });
+  if (moved) { delete moved.pin; if (!moved.lock) delete moved.lockAt; }
   save();
   renderDay();
+  if (moved && !moved.lock && !moved.done && !moved.startAt) setTimeout(() => lockAsk(moved), 80);   // ask whether to lock its new time
 }
 
 // drag to reorder, pointer events so it works with a finger
@@ -16360,7 +16366,7 @@ function playRows() {
       if (x.done) { cur = realRun(x) ? Math.max(cur, (x.endAt - d0) / 60000) : Math.max(cur, bo ? bo.to : cur); return; }
       if (x.startAt) { cur = Math.max((x.startAt - d0) / 60000 + len, nowM); return; }
       if (x.free && d.blocks.slice(j + 1).some(y => y.startAt && !y.done)) { cur = Math.max(cur, bo ? bo.to : cur); return; }
-      if (x.lock && Number.isFinite(x.lockAt)) { chain[j] = [x.lockAt, x.lockAt + len]; cur = x.lockAt + len; return; }   // a locked time stays where it is
+      if ((x.lock || x.pin) && Number.isFinite(x.lockAt)) { chain[j] = [x.lockAt, x.lockAt + len]; cur = x.lockAt + len; return; }   // a locked time stays where it is
       const f = Math.max(cur, bo ? bo.from : cur, nowM); chain[j] = [Math.floor(f), Math.floor(f) + len]; cur = f + len; }); }
   // the plan after the running task moves with it: if it started late or is running over, the rest slides along
   let shift = 0, runI = -1;
@@ -16646,7 +16652,7 @@ function lockAsk(b) {
 // a locked task keeps its time: a task before it that runs into it gives up the minutes (and gets them back when there is room)
 // keep the list in time order: a locked task sits at its time among the others, gaps before it are unscheduled time, and the day starts at the earliest time
 function orderLocks(d, k) {
-  const isL = b => b.lock && !b.done && Number.isFinite(b.lockAt);
+  const isL = b => (b.lock || b.pin) && !b.done && Number.isFinite(b.lockAt);
   const locks = d.blocks.filter(isL).sort((a, b) => a.lockAt - b.lockAt);
   const d0 = fromKey(k).getTime(), len = b => Number(b.mins) || 60;
   // a shortened task keeps the length it asked for until you change it
@@ -16683,16 +16689,16 @@ function orderLocks(d, k) {
 }
 // a task dropped above a locked task (directly, or above one that already stacks up from it) stacks up from that lock
 function stackFor(d, i) { let j = i + 1; while (j < d.blocks.length && d.blocks[j].free) j++; const nx = d.blocks[j];
-  if (!nx || nx.done) return null; if (nx.lock && Number.isFinite(nx.lockAt)) return nx.lockAt; if (Number.isFinite(nx.beforeLock)) return nx.beforeLock; return null; }
-function fitLocks(d) { if (!d || !d.blocks || !d.blocks.some(b => (b.lock && Number.isFinite(b.lockAt)) || (b.startAt && !b.done))) return; orderLocks(d, viewDay);
+  if (!nx || nx.done) return null; if ((nx.lock || nx.pin) && Number.isFinite(nx.lockAt)) return nx.lockAt; if (Number.isFinite(nx.beforeLock)) return nx.beforeLock; return null; }
+function fitLocks(d) { if (!d || !d.blocks || !d.blocks.some(b => ((b.lock || b.pin) && Number.isFinite(b.lockAt)) || (b.startAt && !b.done))) return; orderLocks(d, viewDay);
   d.blocks.forEach(b => { if (b.lock && !b.done && b.startAt && !b.played) { delete b.startAt; delete b.endAt; d.touched = true; } });
   let at = toMins(d.start);
   d.blocks.forEach((b, i) => {
     const len = Number(b.mins) || 60;
     if (b.lockMins != null && b.mins !== b.shrunkTo) { delete b.lockMins; delete b.shrunkTo; }   // you changed its length: that is the length now
-    if (b.lock && Number.isFinite(b.lockAt)) { at = b.lockAt + len; return; }
+    if ((b.lock || b.pin) && Number.isFinite(b.lockAt)) { at = b.lockAt + len; return; }
     if (b.done || b.startAt) { at += len; return; }
-    let nl = null; for (let j = i + 1; j < d.blocks.length; j++) { const x = d.blocks[j]; if (x.lock && Number.isFinite(x.lockAt)) { nl = x.lockAt; break; } }
+    let nl = null; for (let j = i + 1; j < d.blocks.length; j++) { const x = d.blocks[j]; if ((x.lock || x.pin) && Number.isFinite(x.lockAt)) { nl = x.lockAt; break; } }
     if (nl != null && at < nl && at + (b.lockMins || len) > nl) { if (b.lockMins == null) b.lockMins = len; b.mins = b.shrunkTo = Math.max(5, nl - at); }
     else if (b.lockMins != null && (nl == null || at + b.lockMins <= nl)) { b.mins = b.lockMins; delete b.lockMins; delete b.shrunkTo; }
     at += Number(b.mins) || 60; }); }
@@ -16711,7 +16717,7 @@ function replanBeforeLock(k, c) {
   const d = state.days[k], Lb = c.L, O = c.O, len = b => Number(b.mins) || 60;
   const others = d.blocks.filter(b => !O.includes(b)), li = others.indexOf(Lb);
   const before = others.slice(0, li), after = others.slice(li);
-  let t = toMins(d.start); before.forEach(b => { t = (b.lock && Number.isFinite(b.lockAt) ? b.lockAt : t) + len(b); });
+  let t = toMins(d.start); before.forEach(b => { t = ((b.lock || b.pin) && Number.isFinite(b.lockAt) ? b.lockAt : t) + len(b); });
   const avail = Lb.lockAt - t, need = O.reduce((a, b) => a + len(b), 0);
   let deficit = need - avail;
   if (deficit > 0) { const f = O[0], cut = Math.min(deficit, len(f) - 5); if (cut < deficit) return false; f.mins = len(f) - cut; }
@@ -29134,7 +29140,7 @@ function blocksOf(k) {
   if (!d || !d.blocks || !d.blocks.length) return [];
   let at = toMins(d.start);
   const d0 = fromKey(k).getTime();
-  return d.blocks.map((b, i) => { const len = Number(b.mins) || 60, from = b.lock && Number.isFinite(b.lockAt) ? b.lockAt : (b.startAt && !b.done && b.startAt >= d0 ? (b.startAt - d0) / 60000 : at); at = from + len; if (b.done && b.endAt && b.endAt >= d0) at = (b.endAt - d0) / 60000; return { i, label: b.label || 'Block', from, to: at, done: !!b.done }; });
+  return d.blocks.map((b, i) => { const len = Number(b.mins) || 60, from = (b.lock || b.pin) && Number.isFinite(b.lockAt) ? b.lockAt : (b.startAt && !b.done && b.startAt >= d0 ? (b.startAt - d0) / 60000 : at); at = from + len; if (b.done && b.endAt && b.endAt >= d0) at = (b.endAt - d0) / 60000; return { i, label: b.label || 'Block', from, to: at, done: !!b.done }; });
 }
 
 function renderWeek() {
