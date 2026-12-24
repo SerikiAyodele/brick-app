@@ -13121,7 +13121,7 @@ html:not([data-pal="zz"]):not(.lx-z):root:root:root:root:root:root:root:root:roo
     <button id="chat-clear" class="ch-clear" type="button" hidden>Start a new chat</button>
   </section>
 
-  <footer>Mr.O:12:14</footer>
+  <footer>Mr.O:12:21</footer>
 </div>
 
 <script>
@@ -16669,10 +16669,11 @@ function orderLocks(d, k) {
     let j = out.length; while (j > 0 && stackOf(out[j - 1], L)) j--;
     const stack = out.splice(j), total = stack.reduce((a, b) => a + want(b), 0);
     const tBefore = Math.round(t - total), avail = Math.round(L.lockAt - tBefore);
-    if (stack.length && total > avail) { const f = stack[0], keep = Math.max(5, Math.round(avail - (total - want(f)))); f.overflowNeed = want(f); f.overflowAvail = keep; f.mins = keep; }
+    if (stack.length && total > avail) { const f = stack[0], keep = Math.max(1, Math.round(avail - (total - want(f)))); f.overflowNeed = want(f); f.overflowAvail = keep; f.mins = keep; }
     else stack.forEach(b => { if (b.overflowNeed != null) { b.mins = b.overflowNeed; delete b.overflowNeed; delete b.overflowAvail; } });
     const fit = stack.length ? Math.min(total, avail) : 0, gap = avail - fit;
-    if (gap >= 5) out.push(spare(gap, tBefore + gap));
+    if (stack.length && gap > 0 && gap < 5 && !stack[0].overflowNeed) stack[0].mins = want(stack[0]) + gap;   // a small gap goes into the task above, so it ends exactly when the lock starts
+    else if (gap >= 5) out.push(spare(gap, tBefore + gap));
     out.push(...stack); out.push(L); t = L.lockAt + len(L); };
   for (const b of R) {
     const s0 = b.startAt ? Math.round((b.startAt - d0) / 60000) : t;
