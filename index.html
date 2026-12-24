@@ -13120,7 +13120,7 @@ html:not([data-pal="zz"]):not(.lx-z):root:root:root:root:root:root:root:root:roo
     <button id="chat-clear" class="ch-clear" type="button" hidden>Start a new chat</button>
   </section>
 
-  <footer>Mr.O:12:00</footer>
+  <footer>Mr.O:12:04</footer>
 </div>
 
 <script>
@@ -16078,7 +16078,7 @@ function moveBlockTo(from, to) {
   topShift(dayFor(viewDay), blocks[to], from);
   // one task at a time: every other open task keeps the time it has now; the moved one takes the new place
   const moved = blocks[to];
-  before.forEach(o => { const ob = oldBl[o.i]; if (!ob || ob === moved || ob.free || ob.done || ob.lock || ob.startAt) return; ob.pin = true; ob.lockAt = o.from; });
+  before.forEach(o => { const ob = oldBl[o.i]; if (!ob || ob === moved || ob.free || ob.done || ob.lock || ob.startAt) return; ob.pin = true; ob.lockAt = Math.round(o.from); });
   if (moved) { delete moved.pin; if (!moved.lock) delete moved.lockAt; }
   save();
   renderDay();
@@ -16630,7 +16630,7 @@ function renderCalSug() {
 
 // Spare time holds its end: tasks added or lengthened before it eat into it, the tasks after keep their times
 function fitSpare(d) { if (!d || !d.blocks || !d.blocks.length) return; let at = toMins(d.start), cut = false; const d0 = fromKey(viewDay).getTime();
-  d.blocks.forEach(b => { const len = Number(b.mins) || 60; if (b.startAt && !b.done && b.startAt >= d0) at = (b.startAt - d0) / 60000; if (b.done && b.endAt && b.endAt >= d0) { at = (b.endAt - d0) / 60000; return; }
+  d.blocks.forEach(b => { const len = Number(b.mins) || 60; if (b.startAt && !b.done && b.startAt >= d0) at = Math.round((b.startAt - d0) / 60000); if (b.done && b.endAt && b.endAt >= d0) { at = Math.round((b.endAt - d0) / 60000); return; }
     if (b.free && (b.label || '') === 'Spare time' && !b.done && !b.startAt) { if (b.spareTo == null) b.spareTo = at + len; const m = Math.round(b.spareTo - at); if (m < 1) { b.gone = 1; cut = true; } else b.mins = m; at += m < 1 ? 0 : m; return; }
     at += len; });
   if (cut) d.blocks = d.blocks.filter(b => !b.gone); }
@@ -16653,6 +16653,7 @@ function lockAsk(b) {
 // keep the list in time order: a locked task sits at its time among the others, gaps before it are unscheduled time, and the day starts at the earliest time
 function orderLocks(d, k) {
   const isL = b => (b.lock || b.pin) && !b.done && Number.isFinite(b.lockAt);
+  d.blocks.forEach(b => { if (Number.isFinite(b.lockAt)) b.lockAt = Math.round(b.lockAt); if (Number.isFinite(b.mins) && !Number.isInteger(b.mins)) b.mins = Math.round(b.mins); });   // whole minutes only
   const locks = d.blocks.filter(isL).sort((a, b) => a.lockAt - b.lockAt);
   const d0 = fromKey(k).getTime(), len = b => Number(b.mins) || 60;
   // a shortened task keeps the length it asked for until you change it
@@ -16665,21 +16666,21 @@ function orderLocks(d, k) {
   const place = L => {
     let j = out.length; while (j > 0 && stackOf(out[j - 1], L)) j--;
     const stack = out.splice(j), total = stack.reduce((a, b) => a + want(b), 0);
-    const tBefore = t - total, avail = L.lockAt - tBefore;
-    if (stack.length && total > avail) { const f = stack[0], keep = Math.max(5, avail - (total - want(f))); f.overflowNeed = want(f); f.overflowAvail = keep; f.mins = keep; }
+    const tBefore = Math.round(t - total), avail = Math.round(L.lockAt - tBefore);
+    if (stack.length && total > avail) { const f = stack[0], keep = Math.max(5, Math.round(avail - (total - want(f)))); f.overflowNeed = want(f); f.overflowAvail = keep; f.mins = keep; }
     else stack.forEach(b => { if (b.overflowNeed != null) { b.mins = b.overflowNeed; delete b.overflowNeed; delete b.overflowAvail; } });
     const fit = stack.length ? Math.min(total, avail) : 0, gap = avail - fit;
     if (gap >= 5) out.push(spare(gap, tBefore + gap));
     out.push(...stack); out.push(L); t = L.lockAt + len(L); };
   for (const b of R) {
-    const s0 = b.startAt ? (b.startAt - d0) / 60000 : t;
+    const s0 = b.startAt ? Math.round((b.startAt - d0) / 60000) : t;
     if (b.afterLock != null && !locks.some(l => l.lockAt === b.afterLock)) delete b.afterLock;
     if (b.beforeLock != null && !locks.some(l => l.lockAt === b.beforeLock)) delete b.beforeLock;
     if (b.afterLock != null) { while (li < locks.length && locks[li].lockAt <= b.afterLock) place(locks[li++]); }   // it runs after its lock, from when the lock ends
     else { const cap = b.beforeLock != null ? b.beforeLock - 1 : s0; while (li < locks.length && locks[li].lockAt <= cap) place(locks[li++]); }
     if (b.startAt && !b.done && s0 - t >= 5) out.push(spare(s0 - t, s0));
     out.push(b);
-    t = b.done && b.endAt ? (b.endAt - d0) / 60000 : Math.max(t, s0) + want(b);
+    t = b.done && b.endAt ? Math.round((b.endAt - d0) / 60000) : Math.max(t, s0) + want(b);
   }
   while (li < locks.length) place(locks[li++]);
   const starts = out.filter(b => !b.free).map(b => b.startAt ? (b.startAt - d0) / 60000 : null).filter(x => x != null);
@@ -29140,7 +29141,7 @@ function blocksOf(k) {
   if (!d || !d.blocks || !d.blocks.length) return [];
   let at = toMins(d.start);
   const d0 = fromKey(k).getTime();
-  return d.blocks.map((b, i) => { const len = Number(b.mins) || 60, from = (b.lock || b.pin) && Number.isFinite(b.lockAt) ? b.lockAt : (b.startAt && !b.done && b.startAt >= d0 ? (b.startAt - d0) / 60000 : at); at = from + len; if (b.done && b.endAt && b.endAt >= d0) at = (b.endAt - d0) / 60000; return { i, label: b.label || 'Block', from, to: at, done: !!b.done }; });
+  return d.blocks.map((b, i) => { const len = Number(b.mins) || 60, from = (b.lock || b.pin) && Number.isFinite(b.lockAt) ? b.lockAt : (b.startAt && !b.done && b.startAt >= d0 ? Math.round((b.startAt - d0) / 60000) : at); at = from + len; if (b.done && b.endAt && b.endAt >= d0) at = Math.round((b.endAt - d0) / 60000); return { i, label: b.label || 'Block', from, to: at, done: !!b.done }; });
 }
 
 function renderWeek() {
