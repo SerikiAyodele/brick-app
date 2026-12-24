@@ -13120,7 +13120,7 @@ html:not([data-pal="zz"]):not(.lx-z):root:root:root:root:root:root:root:root:roo
     <button id="chat-clear" class="ch-clear" type="button" hidden>Start a new chat</button>
   </section>
 
-  <footer>Mr.O:08:50</footer>
+  <footer>Mr.O:09:23</footer>
 </div>
 
 <script>
@@ -15892,7 +15892,11 @@ function lengthPicker(b, from, len) {
       const nx = day.blocks[idx + 1], dlt = b.endAt - oldEnd;
       if (nx && nx.startAt && dlt) { nx.startAt = b.endAt; if (nx.done && nx.endAt) { nx.took = Math.max(1, Math.round((nx.endAt - nx.startAt) / 60000)); nx.mins = nx.took; } else if (!nx.done) { const nm = Number(nx.mins) || 60; nx.mins = Math.max(1, Math.round(nm - dlt / 60000)); } }
       day.touched = true; save(); close(); return; } applyStart(); if (b.done && m > (Number(b.mins) || 60)) { b.done = false; b.early = false; } b.mins = m; delete b.spareTo; delete b.lockMins; if (b.lock && st !== st0) b.lockAt = st; const askL = st !== st0 && !running && !real && !b.done && !b.lock; save(); close(); if (askL) setTimeout(() => lockAsk(b), 0); });
-  const lkb = el.querySelector('.lz-lk'); if (lkb) lkb.addEventListener('click', () => { if (b.lock) { delete b.lock; delete b.lockAt; } else { b.lock = true; b.lockAt = st0; } day.touched = true; save(); close(); });
+  const lkb = el.querySelector('.lz-lk'); if (lkb) lkb.addEventListener('click', () => { if (b.lock) { delete b.lock; delete b.lockAt; day.touched = true; save(); close(); return; }
+    // lock at the time you have typed; if it differs from the start it was, Save applies it too
+    b.lock = true; b.lockAt = st; delete b.startAt; delete b.endAt;
+    if (st !== st0) { el.querySelector('.lz-save').click(); return; }
+    day.touched = true; save(); close(); });
   const sp = el.querySelector('.lz-stop'); if (sp) sp.addEventListener('click', () => { playStop(b); day.touched = true; playNext(b); save(); close(); });
   const rm = el.querySelector('.lz-rm');
   rm.addEventListener('click', () => {
