@@ -13122,7 +13122,7 @@ html:not([data-pal="zz"]):not(.lx-z):root:root:root:root:root:root:root:root:roo
     <button id="chat-clear" class="ch-clear" type="button" hidden>Start a new chat</button>
   </section>
 
-  <footer>Mr.O:16:55</footer>
+  <footer>Mr.O:17:20</footer>
 </div>
 
 <script>
@@ -13306,7 +13306,7 @@ async function cloudPull() {
     // a phone that has never synced (new install, or Safari) always takes the cloud copy first, so it can never wipe it
     let fresh = true; try { fresh = !localStorage.getItem(KEY + '.synced'); } catch {}
     if (o && o.data && (fresh || o.at > localAt())) { try { localStorage.setItem(KEY + '.synced', '1'); } catch {} cloudAdopt(o); }
-    else cloudPush();                                       // this phone is newer (or the cloud is empty): send it
+    else { if (fresh && !(o && o.data)) alert('That passcode works, but there is no saved copy in the cloud.'); cloudPush(); }   // this phone is newer (or the cloud is empty): send it
   } catch {}
 }
 
@@ -24648,10 +24648,17 @@ setInterval(() => {
 // cloud backup: check on open and when you come back to the app; a fresh install asks for the passcode to restore
 setTimeout(() => {
   if (cloudPass()) cloudPull();
-  else if (!Object.keys(state.days || {}).length && !/localhost|127\.0\.0\.1/.test(location.hostname)) {
-    const b = document.createElement('button'); b.type = 'button'; b.className = 'cloud-restore'; b.innerHTML = '\u2601\uFE0F <b>Restore your brick</b> type your passcode to bring your data back';
-    b.addEventListener('click', () => { b.remove(); aiPassSheet(); });
-    const v = document.getElementById('view-home'); if (v) v.prepend(b);
+  // opening the app makes an empty today, so count tasks, not days: an empty copy must always offer the way back
+  else if (!Object.values(state.days || {}).some(d => d && d.blocks && d.blocks.length) && !/localhost|127\.0\.0\.1/.test(location.hostname)) {
+    ['hm2', 'view-day'].forEach(id => { const v = document.getElementById(id); if (!v) return;
+      const b = document.createElement('button'); b.type = 'button'; b.className = 'cloud-restore'; b.innerHTML = '<b>\u2601\uFE0F Restore your brick</b> type your passcode to bring your data back';
+      b.addEventListener('click', () => aiPassSheet());
+      if (id === 'view-day') { v.prepend(b); return; }
+      Object.entries({ padding: '12px 16px', margin: '0 0 12px', background: 'color-mix(in srgb, var(--pink) 12%, var(--card))', border: '1px solid color-mix(in srgb, var(--pink) 40%, transparent)', 'border-radius': '16px', 'font-size': '13px', flex: 'none' }).forEach(([p, x]) => b.style.setProperty(p, x, 'important'));
+      // Home rebuilds its cards on every visit: keep the button as their first card
+      const put = () => { const h = document.getElementById('hm2'); if (h && b.parentNode !== h) h.prepend(b); };
+      put(); new MutationObserver(put).observe(v, { childList: true }); });
+    try { hm2Fit(); } catch {}   // fit the cards again under it
   }
 }, 1500);
 document.addEventListener('visibilitychange', () => { if (!document.hidden && cloudPass()) cloudPull(); });
