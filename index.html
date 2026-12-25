@@ -13122,7 +13122,7 @@ html:not([data-pal="zz"]):not(.lx-z):root:root:root:root:root:root:root:root:roo
     <button id="chat-clear" class="ch-clear" type="button" hidden>Start a new chat</button>
   </section>
 
-  <footer>Mr.O:22:33</footer>
+  <footer>Mr.O:08:35</footer>
 </div>
 
 <script>
@@ -15877,7 +15877,7 @@ function lengthPicker(b, from, len) {
   const applyStart = () => { if (st === st0) return;
     if (running) { b.startAt = dayMs + st * 60000; return; }
     // the first task later than the day's start: the hours before it wait as an untitled box to plan
-    if (idx <= 0 && st > st0) { day.blocks.unshift({ label: 'Spare time', mins: Math.round(st - st0), done: false, free: true }); return; }
+    if (idx <= 0 && st > st0) { if (day.blocks.some(x => x.lock && Number.isFinite(x.lockAt))) day.blocks.unshift({ label: 'Spare time', mins: Math.round(st - st0), done: false, free: true }); else { day.start = hm(st); day.startSet = true; } return; }
     // earlier than the day's start: the day before gives up that time (its last task ends sooner), so this day starts then
     if (idx <= 0) { const pd = state.days[shiftKey(viewDay, -1)], lb = pd && pd.blocks && pd.blocks[pd.blocks.length - 1], cut = Math.round(st0 - st);
       if (lb && !lb.done && (Number(lb.mins) || 60) - cut >= 5) lb.mins = (Number(lb.mins) || 60) - cut;
@@ -15885,7 +15885,7 @@ function lengthPicker(b, from, len) {
     // a later start leaves the task before as it is: the gap becomes free time (one free-time block, resized on each change)
     const bo = blocksOf(viewDay), pv = day.blocks[idx - 1], pf = bo[idx - 1] ? bo[idx - 1].from : null, pe = bo[idx - 1] ? bo[idx - 1].to : null;
     if (pv && pv.free && (pv.label || '') === 'Spare time' && pf != null && st >= pf) { if (st - pf >= 1) { pv.mins = Math.round(st - pf); delete pv.spareTo; } else day.blocks.splice(idx - 1, 1); return; }
-    if (pe != null && st >= pe) { if (st > pe) day.blocks.splice(idx, 0, { label: 'Spare time', mins: Math.round(st - pe), done: false, free: true }); return; }
+    if (pe != null && st >= pe) { if (st > pe && day.blocks.some(x => x.lock && Number.isFinite(x.lockAt))) day.blocks.splice(idx, 0, { label: 'Spare time', mins: Math.round(st - pe), done: false, free: true }); if (st > pe && day.blocks.some(x => x.lock && Number.isFinite(x.lockAt))) return; if (st > pe) { if (pv) pv.mins = Math.round(st - pf); return; } return; }
     if (pf != null && st - pf >= 5) { pv.mins = Math.round(st - pf); return; }
     // earlier than the one before can start: move it up to where that time falls
     day.blocks.splice(idx, 1);
@@ -16714,7 +16714,7 @@ function orderLocks(d, k) {
     if (b.beforeLock != null && !locks.some(l => l.lockAt === b.beforeLock)) delete b.beforeLock;
     if (b.afterLock != null) { while (li < locks.length && locks[li].lockAt <= b.afterLock) place(locks[li++]); }   // it runs after its lock, from when the lock ends
     else { const cap = b.beforeLock != null ? b.beforeLock - 1 : s0; while (li < locks.length && locks[li].lockAt <= cap) place(locks[li++]); }
-    if (b.startAt && !b.done && s0 - t >= 5) out.push(spare(s0 - t, s0));
+    if (locks.length && b.startAt && !b.done && s0 - t >= 5) out.push(spare(s0 - t, s0));
     out.push(b);
     t = b.done && b.endAt ? Math.round((b.endAt - d0) / 60000) : Math.max(t, s0) + want(b);
   }
@@ -16727,7 +16727,10 @@ function orderLocks(d, k) {
 // a task dropped above a locked task (directly, or above one that already stacks up from it) stacks up from that lock
 function stackFor(d, i) { let j = i + 1; while (j < d.blocks.length && d.blocks[j].free) j++; const nx = d.blocks[j];
   if (!nx || nx.done) return null; if ((nx.lock || nx.pin) && Number.isFinite(nx.lockAt)) return nx.lockAt; if (Number.isFinite(nx.beforeLock)) return nx.beforeLock; return null; }
-function fitLocks(d) { if (!d || !d.blocks || !d.blocks.some(b => ((b.lock || b.pin) && Number.isFinite(b.lockAt)) || (b.startAt && !b.done))) return; orderLocks(d, viewDay);
+function fitLocks(d) { if (!d || !d.blocks) return;
+  // unscheduled time only exists to make room before a locked time: with no lock in the day, there is none
+  if (!d.blocks.some(b => b.lock && Number.isFinite(b.lockAt))) { const n0 = d.blocks.length; d.blocks = d.blocks.filter(b => !(b.free && (b.label || '') === 'Spare time' && !b.done)); if (d.blocks.length !== n0) d.touched = true; }
+  if (!d.blocks.some(b => ((b.lock || b.pin) && Number.isFinite(b.lockAt)) || (b.startAt && !b.done))) return; orderLocks(d, viewDay);
   d.blocks.forEach(b => { if (b.lock && !b.done && b.startAt && !b.played) { delete b.startAt; delete b.endAt; d.touched = true; } });
   let at = toMins(d.start);
   d.blocks.forEach((b, i) => {
