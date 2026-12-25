@@ -13122,7 +13122,7 @@ html:not([data-pal="zz"]):not(.lx-z):root:root:root:root:root:root:root:root:roo
     <button id="chat-clear" class="ch-clear" type="button" hidden>Start a new chat</button>
   </section>
 
-  <footer>Mr.O:11:45</footer>
+  <footer>Mr.O:12:05</footer>
 </div>
 
 <script>
@@ -29776,7 +29776,7 @@ if ('serviceWorker' in navigator) { const openedAt = Date.now();
       var how = q('.how'), tick = q('.tick'), bin = q('.bin'), bemo = q('.bemo'), mid = q('.mid');
       var what = mid && mid.querySelector('.what');
       L.classList.add('lc');
-      I(L, { display: 'grid', 'grid-template-columns': '70px minmax(0,1fr) auto', 'align-items': 'center', 'column-gap': '12px',
+      I(L, { display: 'flex', 'align-items': 'center', 'column-gap': '12px',
         height: 'auto', 'min-height': '0', padding: '11px 14px', 'border-radius': '22px', position: 'relative', overflow: 'visible',
         margin: run ? '14px 0' : '8px 0', transform: run ? 'scale(1.03)' : 'none', opacity: done ? '.42' : '',
         background: 'url("' + GR + '"), radial-gradient(120% 90% at 0% 0%, rgba(255,190,170,.10) 0%, transparent 55%), linear-gradient(170deg,#2b1d24 0%,#1d1419 55%,#150f12 100%)',
@@ -29785,7 +29785,7 @@ if ('serviceWorker' in navigator) { const openedAt = Date.now();
       L.querySelectorAll(':scope > .at, :scope > .chipslot, :scope > .pbtn, :scope > .pl-bar, .pl-when, .track').forEach(function (x) { I(x, { display: 'none' }); });
 
       // left: the length, big, with its label
-      var lenC = mk('lc-len'); I(lenC, { 'text-align': 'center' });
+      var lenC = mk('lc-len'); I(lenC, { 'text-align': 'center', flex: '0 0 70px', width: '70px' });
       if (!run && how) {
         I(how, { 'grid-area': 'auto', position: 'static', transform: 'none', display: 'block', margin: '0 auto', width: 'auto', height: 'auto', padding: '0', background: 'none', border: 'none', 'box-shadow': 'none',
           'font-size': '34px', 'font-weight': '300', 'letter-spacing': '-.02em', 'line-height': '1', color: col });
@@ -29799,32 +29799,36 @@ if ('serviceWorker' in navigator) { const openedAt = Date.now();
       lenC.appendChild(lab);
 
       // middle: icon and name, the time under it
-      var mainC = mk('lc-main'); I(mainC, { 'min-width': '0' });
+      var mainC = mk('lc-main'); I(mainC, { 'min-width': '0', flex: '1 1 0' });
       var top = mk('lc-top'); I(top, { display: 'flex', 'align-items': 'center', gap: '12px', 'min-width': '0' });
       if (bemo) { I(bemo, { background: 'none', border: 'none', width: '26px', 'min-width': '0', height: 'auto', 'font-size': '20px', padding: '0', margin: '0', 'box-shadow': 'none', 'grid-area': 'auto', position: 'static', 'line-height': '1', 'text-align': 'left', display: 'block', 'flex': 'none' }); top.appendChild(bemo); }
       if (mid) { I(mid, { display: 'block', 'min-width': '0', flex: '1 1 auto', 'grid-area': 'auto', margin: '0' }); top.appendChild(mid); }
       if (what) I(what, { 'font-size': '16px', 'font-weight': '600', 'text-decoration': done ? 'line-through' : 'none' });
       var t = mk('lc-time'); t.textContent = run ? 'now \u00b7 ends ' + clock(B.to) : clock(B.from) + ' \u2013 ' + clock(B.to);
       I(t, { 'font-size': '12px', 'white-space': 'nowrap', color: 'rgba(243,230,236,.55)', 'margin-top': '3px', 'padding-left': '0' });
+      t.style.cursor = 'pointer';
+      t.setAttribute('role', 'button');
+      t.addEventListener('click', function () { var w = L.querySelector('.pl-when'); if (w) w.click(); });
       mainC.appendChild(top); mainC.appendChild(t);
 
       // right: the countdown for the running task, then the tick
-      var endC = mk('lc-end'); I(endC, { display: 'flex', 'align-items': 'center', gap: '12px' });
-      if (run && how) { I(how, { 'grid-area': 'auto', position: 'static', transform: 'none', display: 'block', width: 'auto', height: 'auto', padding: '0', margin: '0', background: 'none', border: 'none', 'box-shadow': 'none', 'text-align': 'right' }); endC.appendChild(how); }
+      var endC = mk('lc-end'); I(endC, { display: 'flex', 'align-items': 'center', gap: '12px', flex: '0 0 auto' });
+      if (run && how) { I(how, { 'grid-area': 'auto', position: 'relative', transform: 'none', display: 'block', width: 'auto', height: 'auto', padding: '0', margin: '0', background: 'none', border: 'none', 'box-shadow': 'none', 'text-align': 'right' }); endC.appendChild(how); }
       if (tick) {
         if (done) {
           I(tick, { 'grid-area': 'auto', position: 'static', transform: 'none', margin: '0', padding: '0', width: 'auto', height: 'auto', 'min-width': '0', 'min-height': '0',
             background: 'transparent', border: 'none', 'box-shadow': 'none', color: '#7fd9a4', 'font-size': '18px', 'font-weight': '600', display: 'block' });
           endC.appendChild(tick);
         } else {
-          // not finished: nothing drawn; the tap area is the right edge of the card
-          I(tick, { 'grid-area': 'auto', position: 'absolute', left: 'auto', right: '0', top: '0', bottom: '0', transform: 'none', margin: '0', padding: '0',
-            width: '46px', height: 'auto', 'min-width': '0', 'min-height': '0', background: 'transparent', border: 'none', 'box-shadow': 'none', color: 'transparent', 'font-size': '0', display: 'block', 'z-index': '1' });
+          // not finished: nothing drawn. a running task's countdown is a button on the right, so its tap area is the left column (the length, which is not a button); a planned task's is the right edge of the card
+          var tapLeft = !!run;
+          I(tick, { 'grid-area': 'auto', position: 'absolute', left: tapLeft ? '0' : 'auto', right: tapLeft ? 'auto' : '0', top: '0', bottom: '0', transform: 'none', margin: '0', padding: '0',
+            width: tapLeft ? '84px' : '46px', height: '100%', 'min-width': '0', 'min-height': '0', background: 'transparent', border: 'none', 'box-shadow': 'none', color: 'transparent', 'font-size': '0', display: 'block', 'z-index': '3' });
           L.appendChild(tick);
         }
       }
       // delete: a small corner mark
-      I(bin, { 'grid-area': 'auto', position: 'absolute', left: 'auto', right: '6px', top: '4px', bottom: 'auto', width: '14px', height: '14px', 'font-size': '11px', opacity: '.35', background: 'none', border: 'none', 'box-shadow': 'none' });
+      I(bin, { 'grid-area': 'auto', position: 'absolute', left: 'auto', right: '6px', top: '4px', bottom: 'auto', width: '14px', height: '14px', 'font-size': '11px', opacity: '.35', background: 'none', border: 'none', 'box-shadow': 'none', 'z-index': '4' });
 
       L.appendChild(lenC); L.appendChild(mainC); L.appendChild(endC);
       // the app sets a text fill on some numbers, which overrides the colour: match it
