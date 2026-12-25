@@ -13122,7 +13122,7 @@ html:not([data-pal="zz"]):not(.lx-z):root:root:root:root:root:root:root:root:roo
     <button id="chat-clear" class="ch-clear" type="button" hidden>Start a new chat</button>
   </section>
 
-  <footer>Mr.O:13:00</footer>
+  <footer>Mr.O:13:04</footer>
 </div>
 
 <script>
@@ -29741,7 +29741,7 @@ if ('serviceWorker' in navigator) { const openedAt = Date.now();
   var P = 'html:not([data-pal="zz"]):not(.lx-z)' + ':root'.repeat(255) + ' body ' + '#view-day'.repeat(260) + ' #block-list ';
   if (!document.getElementById('lc-css')) {
     var st = document.createElement('style'); st.id = 'lc-css';
-    st.textContent = P + '.line[data-i]::before, ' + P + '.line[data-i]::after, ' + P + '.line[data-i] .how::before { display:none !important; content:none !important; }' + '@keyframes lcRing{0%{box-shadow:0 0 0 0 rgba(127,217,164,.5)}70%,100%{box-shadow:0 0 0 14px rgba(127,217,164,0)}}@keyframes lcBreathe{0%,100%{opacity:1}50%{opacity:.6}}';
+    st.textContent = P + '.line[data-i]::before, ' + P + '.line[data-i]::after, ' + P + '.line[data-i] .how::before { display:none !important; content:none !important; }' + '@keyframes lcRing{0%{box-shadow:0 0 0 0 rgba(127,217,164,.5)}70%,100%{box-shadow:0 0 0 14px rgba(127,217,164,0)}}@keyframes lcBreathe{0%,100%{opacity:1}50%{opacity:.6}}@keyframes lcOver{0%,100%{opacity:1;text-shadow:0 0 0 rgba(232,150,140,0)}50%{opacity:.55;text-shadow:0 0 12px rgba(232,150,140,.95)}}';
     document.head.appendChild(st);
   }
   function I(el, o) { if (!el) return; for (var k in o) { if (o[k] === '' || o[k] === null) el.style.removeProperty(k); else el.style.setProperty(k, o[k], 'important'); } }
@@ -29754,9 +29754,11 @@ if ('serviceWorker' in navigator) { const openedAt = Date.now();
     if (!m) return;
     var c = over ? '#e8968c' : 'var(--lc, #bdb2a6)';
     rk.innerHTML = '<b></b><small></small>';
-    I(rk, { display: 'block', 'white-space': 'normal', 'text-align': 'center', margin: '0', padding: '0', color: c });
-    I(rk.querySelector('b'), { display: 'block', 'font-size': '24px', 'font-weight': '600', 'line-height': '1', 'font-variant-numeric': 'tabular-nums', color: c });
-    I(rk.querySelector('small'), { display: 'block', 'font-size': '10px', 'letter-spacing': '.14em', 'text-transform': 'uppercase', color: 'rgba(243,230,236,.5)', 'margin-top': '4px' });
+    I(rk, { display: 'block', 'white-space': 'normal', 'text-align': 'center', 'text-align-last': 'center', margin: '0', padding: '0', color: c });
+    I(rk.querySelector('b'), { display: 'block', 'font-size': '24px', 'font-weight': '600', 'line-height': '1', 'font-variant-numeric': 'tabular-nums', 'text-align': 'center', 'text-align-last': 'center', color: c });
+    I(rk.querySelector('small'), { display: 'block', 'font-size': '10px', 'letter-spacing': '.14em', 'text-transform': 'uppercase', 'text-align': 'center', 'text-align-last': 'center', color: 'rgba(243,230,236,.5)', 'margin-top': '2px' });
+    // OVER stands out: pink, bold, pulsing with a glow
+    if (over) I(rk.querySelector('small'), { color: '#e8968c', 'font-size': '11px', 'font-weight': '700', animation: 'lcOver 1.6s ease-in-out infinite' });
     I(rk.querySelector('b'), { '-webkit-text-fill-color': c });
     rk.querySelector('b').textContent = m[1];
     rk.querySelector('small').textContent = over ? 'over' : 'left';
@@ -29815,9 +29817,7 @@ if ('serviceWorker' in navigator) { const openedAt = Date.now();
       if (bemo) { I(bemo, { background: 'none', border: 'none', width: '26px', 'min-width': '0', height: 'auto', 'font-size': '20px', padding: '0', margin: '0', 'box-shadow': 'none', 'grid-area': 'auto', position: 'static', 'line-height': '1', 'text-align': 'left', display: 'block', 'flex': 'none' }); top.appendChild(bemo); }
       if (mid) { I(mid, { display: 'block', 'min-width': '0', flex: '1 1 auto', 'grid-area': 'auto', margin: '0' }); top.appendChild(mid); }
       if (what) I(what, { 'font-size': '16px', 'font-weight': '600', 'text-decoration': done ? 'line-through' : 'none' });
-      var t = mk('lc-time');
-      if (run) { t.innerHTML = clock(B.from) + ' \u2013 ' + clock(B.to) + ' <span class="lc-tot">' + dur(len) + ' total</span>'; var tot = t.querySelector('.lc-tot'); I(tot, { color: '#7fd9a4', '-webkit-text-fill-color': '#7fd9a4', 'font-weight': '600' }); I(t, { 'font-size': '11.5px' }); }
-      else t.textContent = clock(B.from) + ' \u2013 ' + clock(B.to);
+      var t = mk('lc-time'); t.textContent = clock(B.from) + ' \u2013 ' + clock(B.to);
       I(t, { 'font-size': '12px', 'white-space': 'nowrap', color: 'rgba(243,230,236,.55)', 'margin-top': '3px', 'padding-left': '0' });
       t.style.cursor = 'pointer';
       t.setAttribute('role', 'button');
