@@ -13122,7 +13122,7 @@ html:not([data-pal="zz"]):not(.lx-z):root:root:root:root:root:root:root:root:roo
     <button id="chat-clear" class="ch-clear" type="button" hidden>Start a new chat</button>
   </section>
 
-  <footer>Mr.O:11:31</footer>
+  <footer>Mr.O:11:37</footer>
 </div>
 
 <script>
@@ -29735,45 +29735,89 @@ if ('serviceWorker' in navigator) { const openedAt = Date.now();
   new MutationObserver(q).observe(document.body, { childList: true, subtree: true }); q();
 })();
 </script>
-<script>/*plan list: original layout. the countdown sits in the left column where the time is, a solid check on the right, the other tasks are dimmed*/
+<script>/*plan list: the combo cards. length big on the left, name and time in the middle, countdown on the right, current task pops out, finished tasks show a tick and fade, no timeline*/
 (function(){
+  var GR = "data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='160' height='160'><filter id='n'><feTurbulence type='fractalNoise' baseFrequency='.9' numOctaves='2' stitchTiles='stitch'/><feColorMatrix values='0 0 0 0 1  0 0 0 0 .9  0 0 0 0 .8  0 0 0 .07 0'/></filter><rect width='100%25' height='100%25' filter='url(%23n)'/></svg>";
   var P = 'html:not([data-pal="zz"]):not(.lx-z)' + ':root'.repeat(255) + ' body ' + '#view-day'.repeat(260) + ' #block-list ';
   if (!document.getElementById('lc-css')) {
     var st = document.createElement('style'); st.id = 'lc-css';
-    st.textContent = P + '.line.pl-run .how::before{display:none!important;content:none!important}';
+    st.textContent = P + '.line[data-i]::before, ' + P + '.line[data-i]::after, ' + P + '.line[data-i] .how::before { display:none !important; content:none !important; }';
     document.head.appendChild(st);
   }
   function I(el, o) { if (!el) return; for (var k in o) { if (o[k] === '' || o[k] === null) el.style.removeProperty(k); else el.style.setProperty(k, o[k], 'important'); } }
+  function mk(cls) { var e = document.createElement('div'); e.className = cls; return e; }
+  // the countdown reads "0:42" over "LEFT"; runPaint rewrites the text every second, so format after each write
+  function fmtOne(rk) {
+    if (!rk || rk.classList.contains('rk-over-t') || rk.querySelector('b')) return;
+    var m = (rk.textContent || '').match(/^(\S+)\s+left$/);
+    if (!m) return;
+    rk.innerHTML = '<b></b><small></small>';
+    I(rk, { display: 'block', 'white-space': 'normal', 'text-align': 'right', margin: '0', padding: '0', color: 'var(--bc, #bdb2a6)' });
+    I(rk.querySelector('b'), { display: 'block', 'font-size': '24px', 'font-weight': '600', 'line-height': '1', 'font-variant-numeric': 'tabular-nums', color: 'var(--bc, #bdb2a6)' });
+    I(rk.querySelector('small'), { display: 'block', 'font-size': '10px', 'letter-spacing': '.14em', 'text-transform': 'uppercase', color: 'rgba(243,230,236,.5)', 'margin-top': '4px' });
+    rk.querySelector('b').textContent = m[1];
+    rk.querySelector('small').textContent = 'left';
+  }
+  function fmtCd() { document.querySelectorAll('#view-day #block-list .line.pl-run .how .rk-t').forEach(fmtOne); }
+  var rp = window.runPaint;
+  if (typeof rp === 'function') window.runPaint = function (s) { var r = rp.apply(this, arguments); fmtOne(s); return r; };
   function build() {
-    if (!document.querySelector('#view-day #block-list')) return;
+    if (typeof blocksOf !== 'function' || !document.querySelector('#view-day #block-list')) return;
+    var bl = blocksOf(viewDay);
     document.querySelectorAll('#view-day #block-list .line[data-i]').forEach(function (L) {
-      var run = L.classList.contains('pl-run'), done = L.classList.contains('ticked');
+      var i = +L.dataset.i, B = bl[i];
+      if (!B || L.classList.contains('lc')) return;
+      var run = L.classList.contains('pl-run'), done = !!B.done, len = B.to - B.from, col = 'var(--bc, #bdb2a6)';
       var q = function (s) { return L.querySelector(':scope > ' + s); };
-      var how = q('.how'), tick = q('.tick'), bin = q('.bin'), pb = q('.pbtn, .pl-bar');
-      I(pb, { display: 'none' });
-      // the tick is the solid check on the right
-      I(tick, { 'grid-area': 'auto', position: 'absolute', left: 'auto', right: '6px', top: '50%', transform: 'translateY(-50%)', width: '22px', height: '22px', margin: '0',
-        'border-radius': '6px', border: '2px solid ' + (done ? '#7fd9a4' : 'rgba(232,167,194,.7)'), background: done ? '#7fd9a4' : 'transparent',
-        color: '#1d1419', 'font-size': '13px', 'font-weight': '700', display: 'grid', 'place-items': 'center', 'box-shadow': 'none' });
-      // delete sits in the top corner
-      I(bin, { 'grid-area': 'auto', position: 'absolute', left: 'auto', right: '2px', top: '2px', bottom: 'auto', width: '14px', height: '14px',
-        'font-size': '11px', opacity: '.45', background: 'none', border: 'none', 'box-shadow': 'none' });
-      if (run) {
-        // the current task: slimmer, sharper box; the countdown sits where the time is, on the left
-        I(L, { position: 'relative', height: 'auto', 'min-height': '0', padding: '10px 52px 10px 12px', 'border-radius': '10px',
-          'box-shadow': '0 12px 26px -14px rgba(232,167,194,.5)' });
-        if (how) {
-          I(how, { 'grid-area': 'auto', position: 'absolute', left: '-64px', top: '50%', transform: 'translateY(-50%)', height: 'auto', width: '50px',
-            'white-space': 'normal', 'text-align': 'left', 'font-size': '19px', 'line-height': '1', color: '#e8968c', background: 'none', border: 'none', padding: '0', 'box-shadow': 'none' });
-          Array.prototype.forEach.call(how.children, function (c) { if (!c.classList.contains('rk-t')) I(c, { display: 'none' }); });
-          I(how.querySelector('.rk-t'), { display: 'block', 'white-space': 'normal', width: '50px', 'text-align': 'left', 'font-size': '19px', 'line-height': '1', margin: '0', padding: '0', color: '#e8968c' });
-        }
+      var how = q('.how'), tick = q('.tick'), bin = q('.bin'), bemo = q('.bemo'), mid = q('.mid');
+      var what = mid && mid.querySelector('.what');
+      L.classList.add('lc');
+      I(L, { display: 'grid', 'grid-template-columns': '70px minmax(0,1fr) auto', 'align-items': 'center', 'column-gap': '12px',
+        height: 'auto', 'min-height': '0', padding: '16px 14px', 'border-radius': '20px', position: 'relative', overflow: 'visible',
+        margin: run ? '14px 0' : '8px 0', transform: run ? 'scale(1.03)' : 'none', opacity: done ? '.42' : '',
+        background: 'url("' + GR + '"), radial-gradient(120% 90% at 0% 0%, rgba(255,190,170,.10) 0%, transparent 55%), linear-gradient(170deg,#2b1d24 0%,#1d1419 55%,#150f12 100%)',
+        border: run ? '1px solid color-mix(in srgb, ' + col + ' 55%, transparent)' : '1px solid rgba(255,255,255,.06)',
+        'box-shadow': run ? '0 14px 30px -10px color-mix(in srgb, ' + col + ' 45%, transparent), inset 0 1px 0 rgba(255,225,220,.2)' : 'inset 0 1px 0 rgba(255,225,220,.14)' });
+      L.querySelectorAll(':scope > .at, :scope > .chipslot, :scope > .pbtn, :scope > .pl-bar, .pl-when, .track').forEach(function (x) { I(x, { display: 'none' }); });
+
+      // left: the length, big, with its label
+      var lenC = mk('lc-len'); I(lenC, { 'text-align': 'center' });
+      if (!run && how) {
+        I(how, { 'grid-area': 'auto', position: 'static', transform: 'none', display: 'block', margin: '0 auto', width: 'auto', height: 'auto', padding: '0', background: 'none', border: 'none', 'box-shadow': 'none',
+          'font-size': '30px', 'font-weight': '300', 'letter-spacing': '-.02em', 'line-height': '1', color: col });
+        lenC.appendChild(how);
       } else {
-        // every other task is behind, like the finished ones; its length sits just left of the check
-        I(L, { opacity: '.42' });
-        if (how) I(how, { 'grid-area': 'auto', position: 'absolute', right: '34px', top: '50%', transform: 'translateY(-50%)' });
+        lenC.innerHTML = '<b style="display:block;font-size:30px;font-weight:300;letter-spacing:-.02em;line-height:1;color:' + col + '">' + dur(len) + '</b>';
       }
+      var lab = document.createElement('small'); lab.textContent = 'length';
+      I(lab, { display: 'block', 'font-size': '10px', 'letter-spacing': '.14em', 'text-transform': 'uppercase', color: 'rgba(243,230,236,.5)', 'margin-top': '5px' });
+      lenC.appendChild(lab);
+
+      // middle: icon and name, the time under it
+      var mainC = mk('lc-main'); I(mainC, { 'min-width': '0' });
+      var top = mk('lc-top'); I(top, { display: 'flex', 'align-items': 'center', gap: '10px', 'min-width': '0' });
+      if (bemo) { I(bemo, { background: 'none', border: 'none', width: 'auto', height: 'auto', 'font-size': '18px', padding: '0', 'box-shadow': 'none', 'grid-area': 'auto', position: 'static' }); top.appendChild(bemo); }
+      if (mid) { I(mid, { display: 'block', 'min-width': '0', flex: '1', 'grid-area': 'auto' }); top.appendChild(mid); }
+      if (what) I(what, { 'font-size': '16px', 'font-weight': '600', 'text-decoration': done ? 'line-through' : 'none' });
+      var t = mk('lc-time'); t.textContent = run ? 'now \u00b7 ends ' + clock(B.to) : clock(B.from) + ' \u2013 ' + clock(B.to);
+      I(t, { 'font-size': '12px', 'white-space': 'nowrap', color: 'rgba(243,230,236,.55)', 'margin-top': '3px', 'padding-left': bemo ? '28px' : '0' });
+      mainC.appendChild(top); mainC.appendChild(t);
+
+      // right: the countdown for the running task, then the tick
+      var endC = mk('lc-end'); I(endC, { display: 'flex', 'align-items': 'center', gap: '12px' });
+      if (run && how) { I(how, { 'grid-area': 'auto', position: 'static', transform: 'none', display: 'block', width: 'auto', height: 'auto', padding: '0', margin: '0', background: 'none', border: 'none', 'box-shadow': 'none', 'text-align': 'right' }); endC.appendChild(how); }
+      if (tick) {
+        I(tick, { 'grid-area': 'auto', position: 'static', transform: 'none', margin: '0', padding: '0', 'box-sizing': 'border-box', 'min-width': done ? '0' : '18px', 'min-height': done ? '0' : '18px', width: done ? 'auto' : '18px', height: done ? 'auto' : '18px', 'border-radius': '50%',
+          background: 'transparent', border: done ? 'none' : '1.5px solid rgba(243,230,236,.14)', 'box-shadow': 'none',
+          color: '#7fd9a4', 'font-size': '16px', 'font-weight': '600', display: 'grid', 'place-items': 'center' });
+        endC.appendChild(tick);
+      }
+      // delete: a small corner mark
+      I(bin, { 'grid-area': 'auto', position: 'absolute', left: 'auto', right: '6px', top: '4px', bottom: 'auto', width: '14px', height: '14px', 'font-size': '11px', opacity: '.35', background: 'none', border: 'none', 'box-shadow': 'none' });
+
+      L.appendChild(lenC); L.appendChild(mainC); L.appendChild(endC);
     });
+    fmtCd();
   }
   var base = window.renderDay;
   if (typeof base === 'function') window.renderDay = function () { var r = base.apply(this, arguments); build(); return r; };
