@@ -13122,7 +13122,7 @@ html:not([data-pal="zz"]):not(.lx-z):root:root:root:root:root:root:root:root:roo
     <button id="chat-clear" class="ch-clear" type="button" hidden>Start a new chat</button>
   </section>
 
-  <footer>Mr.O:18:41</footer>
+  <footer>Mr.O:19:49</footer>
 </div>
 
 <script>
@@ -29784,6 +29784,7 @@ if ('serviceWorker' in navigator) { const openedAt = Date.now();
     '#taskcard .tc-day{min-height:42px;padding:0 14px;border-radius:14px;border:1px solid color-mix(in srgb,var(--ink) 18%,transparent)!important;background:color-mix(in srgb,var(--ink) 9%,transparent)!important;font:600 14px "Inter",system-ui,sans-serif;color:var(--ink);cursor:pointer}' +
     '#taskcard .tc-cat{min-height:44px;padding:0 14px;border-radius:14px;border:1px solid color-mix(in srgb,var(--ink) 18%,transparent)!important;background:color-mix(in srgb,var(--ink) 9%,transparent)!important;font:600 14px "Inter",system-ui,sans-serif;color:var(--ink)}' +
     '#taskcard .tc-cat.on{border:1.5px solid var(--cc)!important;background:color-mix(in srgb,var(--cc) 24%,transparent)!important}' +
+    '#view-day #block-list .sheet:has(> .line.dragging) > .lc-join{visibility:hidden!important}' +   // while a card is being moved, the line steps aside
     '#taskcard .tc-x{margin-top:12px}';
   if (!document.getElementById('tc-css')) { var tcs = document.createElement('style'); tcs.id = 'tc-css'; tcs.textContent = TC_CSS; document.head.appendChild(tcs); }
   function dl(k) { if (k === planKey()) return 'Today'; if (k === shiftKey(planKey(), 1)) return 'Tomorrow'; var w = FULL[fromKey(k).getDay()] || ''; w = w.slice(0, 3); return w.charAt(0).toUpperCase() + w.slice(1).toLowerCase() + ' ' + fromKey(k).getDate(); }
@@ -30016,9 +30017,33 @@ if ('serviceWorker' in navigator) { const openedAt = Date.now();
     fmtCd();
     document.querySelectorAll('#view-day .dpart .dp-hrs').forEach(function (x) { if (!/ planned$/.test(x.textContent)) x.textContent = x.textContent + ' planned'; });
   }
+  // one thin line joins the day's tasks, card to card down the emoji side; it breaks around a heading so it never crosses the words
+  var seen = null;
+  function joinLine() {
+    var box = document.querySelector('#view-day #block-list .sheet'); if (!box) return;
+    var old = box.querySelector(':scope > .lc-join');
+    var kids = [].filter.call(box.children, function (e) { return e !== old && e.offsetHeight > 0 && getComputedStyle(e).visibility !== 'hidden'; });
+    var cards = kids.filter(function (e) { return e.classList.contains('lc'); }), html = '';
+    if (cards.length > 1 && !(typeof sortingDay !== 'undefined' && sortingDay)) {
+      I(box, { position: 'relative' });
+      var from = kids.indexOf(cards[0]), to = kids.indexOf(cards[cards.length - 1]), y = null, x = cards[0].offsetLeft + 39;
+      for (var i = from; i <= to; i++) {
+        var e = kids[i], card = e.classList.contains('lc'), top = e.offsetTop, bot = top + e.offsetHeight;
+        if (card && e.classList.contains('pl-run')) { var g = e.offsetHeight * .025 + 4; top -= g; bot += g; }   // the current card is drawn a little larger, with a ring
+        if (!card) { var m = (top + bot) / 2; if (e.classList.contains('dpart')) { top = m - 15; bot = m + 15; } }
+        if (y != null && top - y > 3) html += '<i style="position:absolute;left:' + (x - 1) + 'px;top:' + y + 'px;width:2px;height:' + (top - y) + 'px;border-radius:1px;background:color-mix(in srgb,var(--ink) 34%,transparent)"></i>';
+        y = bot;
+      }
+    }
+    if (!html) { if (old) old.remove(); return; }
+    if (!old) { old = mk('lc-join'); old.setAttribute('aria-hidden', 'true'); old.style.cssText = 'position:absolute;left:0;top:0;width:0;height:0;pointer-events:none;display:block!important'; box.appendChild(old); }
+    if (old.innerHTML !== html && old._h !== html) { old.innerHTML = html; old._h = html; }
+    // follow the cards when one grows, folds away or the screen turns
+    if (window.ResizeObserver && seen !== box) { seen = box; new ResizeObserver(function () { requestAnimationFrame(joinLine); }).observe(box); }
+  }
   var base = window.renderDay;
-  if (typeof base === 'function') window.renderDay = function () { try { renameOld(); } catch (e) {} var r = base.apply(this, arguments); build(); return r; };
-  build();
+  if (typeof base === 'function') window.renderDay = function () { try { renameOld(); } catch (e) {} var r = base.apply(this, arguments); build(); try { joinLine(); } catch (e) {} return r; };
+  build(); try { joinLine(); } catch (e) {}
 })();</script>
 </body>
 </html>
