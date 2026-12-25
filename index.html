@@ -13122,7 +13122,7 @@ html:not([data-pal="zz"]):not(.lx-z):root:root:root:root:root:root:root:root:roo
     <button id="chat-clear" class="ch-clear" type="button" hidden>Start a new chat</button>
   </section>
 
-  <footer>Mr.O:11:42</footer>
+  <footer>Mr.O:11:45</footer>
 </div>
 
 <script>
@@ -29752,9 +29752,10 @@ if ('serviceWorker' in navigator) { const openedAt = Date.now();
     var m = (rk.textContent || '').match(/^(\S+)\s+left$/);
     if (!m) return;
     rk.innerHTML = '<b></b><small></small>';
-    I(rk, { display: 'block', 'white-space': 'normal', 'text-align': 'right', margin: '0', padding: '0', color: 'var(--bc, #bdb2a6)' });
-    I(rk.querySelector('b'), { display: 'block', 'font-size': '30px', 'font-weight': '600', 'line-height': '1', 'font-variant-numeric': 'tabular-nums', color: 'var(--bc, #bdb2a6)' });
+    I(rk, { display: 'block', 'white-space': 'normal', 'text-align': 'right', margin: '0', padding: '0', color: 'var(--lc, #bdb2a6)' });
+    I(rk.querySelector('b'), { display: 'block', 'font-size': '30px', 'font-weight': '600', 'line-height': '1', 'font-variant-numeric': 'tabular-nums', color: 'var(--lc, #bdb2a6)' });
     I(rk.querySelector('small'), { display: 'block', 'font-size': '10px', 'letter-spacing': '.14em', 'text-transform': 'uppercase', color: 'rgba(243,230,236,.5)', 'margin-top': '4px' });
+    I(rk.querySelector('b'), { '-webkit-text-fill-color': 'var(--lc, #bdb2a6)' });
     rk.querySelector('b').textContent = m[1];
     rk.querySelector('small').textContent = 'left';
   }
@@ -29767,7 +29768,10 @@ if ('serviceWorker' in navigator) { const openedAt = Date.now();
     document.querySelectorAll('#view-day #block-list .line[data-i]').forEach(function (L) {
       var i = +L.dataset.i, B = bl[i];
       if (!B || L.classList.contains('lc')) return;
-      var run = L.classList.contains('pl-run'), done = !!B.done, len = B.to - B.from, col = 'var(--bc, #bdb2a6)';
+      var run = L.classList.contains('pl-run'), done = !!B.done, len = B.to - B.from;
+      var NAMEC = { 'zart': '#f2b26b', 'do puzzles': '#a9b2ff', 'breakfast': '#7fd9a4' };
+      var col = 'var(--lc)';
+      I(L, { '--lc': NAMEC[String(B.label || '').trim().toLowerCase()] || 'var(--bc, #bdb2a6)' });
       var q = function (s) { return L.querySelector(':scope > ' + s); };
       var how = q('.how'), tick = q('.tick'), bin = q('.bin'), bemo = q('.bemo'), mid = q('.mid');
       var what = mid && mid.querySelector('.what');
@@ -29789,6 +29793,7 @@ if ('serviceWorker' in navigator) { const openedAt = Date.now();
       } else {
         lenC.innerHTML = '<b style="display:block;font-size:' + (run ? '37' : '34') + 'px;font-weight:300;letter-spacing:-.02em;line-height:1;color:' + col + '">' + dur(len) + '</b>';
       }
+      I(lenC.querySelector('b'), { color: col });
       var lab = document.createElement('small'); lab.textContent = 'length';
       I(lab, { display: 'block', 'font-size': '10px', 'letter-spacing': '.14em', 'text-transform': 'uppercase', color: 'rgba(243,230,236,.5)', 'margin-top': '5px' });
       lenC.appendChild(lab);
@@ -29822,6 +29827,8 @@ if ('serviceWorker' in navigator) { const openedAt = Date.now();
       I(bin, { 'grid-area': 'auto', position: 'absolute', left: 'auto', right: '6px', top: '4px', bottom: 'auto', width: '14px', height: '14px', 'font-size': '11px', opacity: '.35', background: 'none', border: 'none', 'box-shadow': 'none' });
 
       L.appendChild(lenC); L.appendChild(mainC); L.appendChild(endC);
+      // the app sets a text fill on some numbers, which overrides the colour: match it
+      L.querySelectorAll('.lc-len b, .lc-len .how, .rk-t b, .tick').forEach(function (x) { if (x.style.color) I(x, { '-webkit-text-fill-color': x.style.color }); });
     });
     fmtCd();
   }
