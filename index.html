@@ -13122,7 +13122,7 @@ html:not([data-pal="zz"]):not(.lx-z):root:root:root:root:root:root:root:root:roo
     <button id="chat-clear" class="ch-clear" type="button" hidden>Start a new chat</button>
   </section>
 
-  <footer>Mr.O:11:37</footer>
+  <footer>Mr.O:11:42</footer>
 </div>
 
 <script>
@@ -29753,7 +29753,7 @@ if ('serviceWorker' in navigator) { const openedAt = Date.now();
     if (!m) return;
     rk.innerHTML = '<b></b><small></small>';
     I(rk, { display: 'block', 'white-space': 'normal', 'text-align': 'right', margin: '0', padding: '0', color: 'var(--bc, #bdb2a6)' });
-    I(rk.querySelector('b'), { display: 'block', 'font-size': '24px', 'font-weight': '600', 'line-height': '1', 'font-variant-numeric': 'tabular-nums', color: 'var(--bc, #bdb2a6)' });
+    I(rk.querySelector('b'), { display: 'block', 'font-size': '30px', 'font-weight': '600', 'line-height': '1', 'font-variant-numeric': 'tabular-nums', color: 'var(--bc, #bdb2a6)' });
     I(rk.querySelector('small'), { display: 'block', 'font-size': '10px', 'letter-spacing': '.14em', 'text-transform': 'uppercase', color: 'rgba(243,230,236,.5)', 'margin-top': '4px' });
     rk.querySelector('b').textContent = m[1];
     rk.querySelector('small').textContent = 'left';
@@ -29773,7 +29773,7 @@ if ('serviceWorker' in navigator) { const openedAt = Date.now();
       var what = mid && mid.querySelector('.what');
       L.classList.add('lc');
       I(L, { display: 'grid', 'grid-template-columns': '70px minmax(0,1fr) auto', 'align-items': 'center', 'column-gap': '12px',
-        height: 'auto', 'min-height': '0', padding: '16px 14px', 'border-radius': '20px', position: 'relative', overflow: 'visible',
+        height: 'auto', 'min-height': '0', padding: '11px 14px', 'border-radius': '22px', position: 'relative', overflow: 'visible',
         margin: run ? '14px 0' : '8px 0', transform: run ? 'scale(1.03)' : 'none', opacity: done ? '.42' : '',
         background: 'url("' + GR + '"), radial-gradient(120% 90% at 0% 0%, rgba(255,190,170,.10) 0%, transparent 55%), linear-gradient(170deg,#2b1d24 0%,#1d1419 55%,#150f12 100%)',
         border: run ? '1px solid color-mix(in srgb, ' + col + ' 55%, transparent)' : '1px solid rgba(255,255,255,.06)',
@@ -29784,10 +29784,10 @@ if ('serviceWorker' in navigator) { const openedAt = Date.now();
       var lenC = mk('lc-len'); I(lenC, { 'text-align': 'center' });
       if (!run && how) {
         I(how, { 'grid-area': 'auto', position: 'static', transform: 'none', display: 'block', margin: '0 auto', width: 'auto', height: 'auto', padding: '0', background: 'none', border: 'none', 'box-shadow': 'none',
-          'font-size': '30px', 'font-weight': '300', 'letter-spacing': '-.02em', 'line-height': '1', color: col });
+          'font-size': '34px', 'font-weight': '300', 'letter-spacing': '-.02em', 'line-height': '1', color: col });
         lenC.appendChild(how);
       } else {
-        lenC.innerHTML = '<b style="display:block;font-size:30px;font-weight:300;letter-spacing:-.02em;line-height:1;color:' + col + '">' + dur(len) + '</b>';
+        lenC.innerHTML = '<b style="display:block;font-size:' + (run ? '37' : '34') + 'px;font-weight:300;letter-spacing:-.02em;line-height:1;color:' + col + '">' + dur(len) + '</b>';
       }
       var lab = document.createElement('small'); lab.textContent = 'length';
       I(lab, { display: 'block', 'font-size': '10px', 'letter-spacing': '.14em', 'text-transform': 'uppercase', color: 'rgba(243,230,236,.5)', 'margin-top': '5px' });
@@ -29795,22 +29795,28 @@ if ('serviceWorker' in navigator) { const openedAt = Date.now();
 
       // middle: icon and name, the time under it
       var mainC = mk('lc-main'); I(mainC, { 'min-width': '0' });
-      var top = mk('lc-top'); I(top, { display: 'flex', 'align-items': 'center', gap: '10px', 'min-width': '0' });
-      if (bemo) { I(bemo, { background: 'none', border: 'none', width: 'auto', height: 'auto', 'font-size': '18px', padding: '0', 'box-shadow': 'none', 'grid-area': 'auto', position: 'static' }); top.appendChild(bemo); }
-      if (mid) { I(mid, { display: 'block', 'min-width': '0', flex: '1', 'grid-area': 'auto' }); top.appendChild(mid); }
+      var top = mk('lc-top'); I(top, { display: 'flex', 'align-items': 'center', gap: '12px', 'min-width': '0' });
+      if (bemo) { I(bemo, { background: 'none', border: 'none', width: '26px', 'min-width': '0', height: 'auto', 'font-size': '20px', padding: '0', margin: '0', 'box-shadow': 'none', 'grid-area': 'auto', position: 'static', 'line-height': '1', 'text-align': 'left', display: 'block', 'flex': 'none' }); top.appendChild(bemo); }
+      if (mid) { I(mid, { display: 'block', 'min-width': '0', flex: '1 1 auto', 'grid-area': 'auto', margin: '0' }); top.appendChild(mid); }
       if (what) I(what, { 'font-size': '16px', 'font-weight': '600', 'text-decoration': done ? 'line-through' : 'none' });
       var t = mk('lc-time'); t.textContent = run ? 'now \u00b7 ends ' + clock(B.to) : clock(B.from) + ' \u2013 ' + clock(B.to);
-      I(t, { 'font-size': '12px', 'white-space': 'nowrap', color: 'rgba(243,230,236,.55)', 'margin-top': '3px', 'padding-left': bemo ? '28px' : '0' });
+      I(t, { 'font-size': '12px', 'white-space': 'nowrap', color: 'rgba(243,230,236,.55)', 'margin-top': '3px', 'padding-left': '0' });
       mainC.appendChild(top); mainC.appendChild(t);
 
       // right: the countdown for the running task, then the tick
       var endC = mk('lc-end'); I(endC, { display: 'flex', 'align-items': 'center', gap: '12px' });
       if (run && how) { I(how, { 'grid-area': 'auto', position: 'static', transform: 'none', display: 'block', width: 'auto', height: 'auto', padding: '0', margin: '0', background: 'none', border: 'none', 'box-shadow': 'none', 'text-align': 'right' }); endC.appendChild(how); }
       if (tick) {
-        I(tick, { 'grid-area': 'auto', position: 'static', transform: 'none', margin: '0', padding: '0', 'box-sizing': 'border-box', 'min-width': done ? '0' : '18px', 'min-height': done ? '0' : '18px', width: done ? 'auto' : '18px', height: done ? 'auto' : '18px', 'border-radius': '50%',
-          background: 'transparent', border: done ? 'none' : '1.5px solid rgba(243,230,236,.14)', 'box-shadow': 'none',
-          color: '#7fd9a4', 'font-size': '16px', 'font-weight': '600', display: 'grid', 'place-items': 'center' });
-        endC.appendChild(tick);
+        if (done) {
+          I(tick, { 'grid-area': 'auto', position: 'static', transform: 'none', margin: '0', padding: '0', width: 'auto', height: 'auto', 'min-width': '0', 'min-height': '0',
+            background: 'transparent', border: 'none', 'box-shadow': 'none', color: '#7fd9a4', 'font-size': '18px', 'font-weight': '600', display: 'block' });
+          endC.appendChild(tick);
+        } else {
+          // not finished: nothing drawn; the tap area is the right edge of the card
+          I(tick, { 'grid-area': 'auto', position: 'absolute', left: 'auto', right: '0', top: '0', bottom: '0', transform: 'none', margin: '0', padding: '0',
+            width: '46px', height: 'auto', 'min-width': '0', 'min-height': '0', background: 'transparent', border: 'none', 'box-shadow': 'none', color: 'transparent', 'font-size': '0', display: 'block', 'z-index': '1' });
+          L.appendChild(tick);
+        }
       }
       // delete: a small corner mark
       I(bin, { 'grid-area': 'auto', position: 'absolute', left: 'auto', right: '6px', top: '4px', bottom: 'auto', width: '14px', height: '14px', 'font-size': '11px', opacity: '.35', background: 'none', border: 'none', 'box-shadow': 'none' });
