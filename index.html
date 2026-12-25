@@ -13122,7 +13122,7 @@ html:not([data-pal="zz"]):not(.lx-z):root:root:root:root:root:root:root:root:roo
     <button id="chat-clear" class="ch-clear" type="button" hidden>Start a new chat</button>
   </section>
 
-  <footer>Mr.O:16:03</footer>
+  <footer>Mr.O:16:55</footer>
 </div>
 
 <script>
@@ -25584,7 +25584,7 @@ function renderHome2() {
       '<button type="button" class="h2-c h2-t2" data-open="love" style="--c:var(--cl)"><h3><span class="h2-em" aria-hidden="true"><svg viewBox="0 0 24 24" width="26" height="26" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M12 20s-7-4.4-7-10a4 4 0 0 1 7-2.6A4 4 0 0 1 19 10c0 5.6-7 10-7 10z"/></svg></span>Love</h3>' + (P.length ? ring(pL, pc(pL)) : '') + '<em>' + loveBig + '</em><small>' + (P.length ? loveCap : 'add your people') + '</small>' + avs + '</button>' +
       '<button type="button" class="h2-c h2-t2" data-open="self" style="--c:var(--cs)"><h3><span class="h2-em" aria-hidden="true"><svg viewBox="0 0 24 24" width="26" height="26" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3c.6 4.6 2.4 6.4 7 7-4.6.6-6.4 2.4-7 7-.6-4.6-2.4-6.4-7-7 4.6-.6 6.4-2.4 7-7z"/><path d="M19 16c.2 1.4.8 2 2 2.2-1.2.2-1.8.8-2 2.2-.2-1.4-.8-2-2-2.2 1.2-.2 1.8-.8 2-2.2z"/></svg></span>Self</h3>' + (SW.length ? ring(pS, pc(pS)) : '') + '<em>' + (SW.length ? sd + '<small>/' + SW.length + '</small>' : '+') + '</em><small>' + (SW.length ? 'rewards earned this month' : 'plan something for you') + '</small><span class="h2-bar"><u style="width:' + Math.round(pS * 100) + '%"></u></span></button>' +
     '</div>' +
-    h2Goals() + h2Becoming() +
+    h2Goals() + h2Becoming().replace('class="h2-gl h2-hb h2-be" data-be="1"', 'class="h2-gl h2-hb h2-be h2-beghost" aria-hidden="true"') +
     '<button type="button" class="h2-q" aria-label="another quote"><span>' + esc(q[0]) + '</span></button>';
   box.querySelectorAll('[data-hgh]').forEach(b => b.addEventListener('click', () => { if (b.dataset.hgh === 'goals') window.wtTab = 'week'; ghGo(b.dataset.hgh); }));
   box.querySelectorAll('[data-open]').forEach(b => b.addEventListener('click', () => { lifeTab = 'week'; lifeSetup = null; areaGoalsOpen = false; wzSpend = false; lifeOpen = b.dataset.open; try { show('life'); } catch (e) { bugToast(e); } window.scrollTo(0, 0); }));
