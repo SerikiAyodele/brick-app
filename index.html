@@ -13122,7 +13122,7 @@ html:not([data-pal="zz"]):not(.lx-z):root:root:root:root:root:root:root:root:roo
     <button id="chat-clear" class="ch-clear" type="button" hidden>Start a new chat</button>
   </section>
 
-  <footer>Mr.O:17:58</footer>
+  <footer>Mr.O:18:11</footer>
 </div>
 
 <script>
@@ -15144,11 +15144,17 @@ function emojiSheet(b) {
   const el = document.createElement('div'); el.id = 'emosheet'; el.className = 'w3';
   const cur = blockEmoji(b);
   el.innerHTML = '<div class="w3-back"></div><div class="w3-sheet" role="dialog" aria-modal="true" aria-label="Pick an emoji"><span class="w3-grab"></span>' +
-    '<h2>' + esc((b.label || 'This block').trim()) + '</h2><div class="em-grid">' + EMOJI_CHOICES.map(e => '<button type="button" data-e="' + e + '"' + (e === cur ? ' class="on"' : '') + '>' + e + '</button>').join('') + '</div>' +
+    '<h2>' + esc((b.label || 'This block').trim()) + '</h2><label class="em-own"><b>' + esc(cur || '\u2728') + '</b><input type="text" autocomplete="off" aria-label="any emoji" placeholder="Or type any emoji"></label><div class="em-grid">' + EMOJI_CHOICES.map(e => '<button type="button" data-e="' + e + '"' + (e === cur ? ' class="on"' : '') + '>' + e + '</button>').join('') + '</div>' +
     (b.emoji ? '<button type="button" class="ls-cancel em-auto">Let brick choose</button>' : '') + '<button type="button" class="ls-cancel em-x">Cancel</button></div>';
   document.body.appendChild(el);
   const close = () => el.remove();
   el.querySelector('.w3-back').addEventListener('click', close); el.querySelector('.em-x').addEventListener('click', close);
+  // any emoji from the phone's keyboard: the last one typed is used; letters are ignored
+  const own = el.querySelector('.em-own input');
+  own.addEventListener('input', () => { delete el.dataset.typed;
+    const g = typeof Intl !== 'undefined' && Intl.Segmenter ? [...new Intl.Segmenter().segment(own.value)].map(x => x.segment) : [own.value.trim()];
+    const e = g.filter(x => /\p{Extended_Pictographic}|\p{Regional_Indicator}|\u20e3/u.test(x)).pop(); if (!e || e.length > 24) return;
+    b.emoji = e; save(); close(); renderDay(); });
   const au = el.querySelector('.em-auto'); if (au) au.addEventListener('click', () => { delete b.emoji; save(); close(); renderDay(); });
   el.querySelectorAll('[data-e]').forEach(x => x.addEventListener('click', () => { b.emoji = x.dataset.e; save(); close(); renderDay(); }));
 }
@@ -29760,7 +29766,11 @@ if ('serviceWorker' in navigator) { const openedAt = Date.now();
   function rowBg(run) { return run ? BG_RUN : BG_IDLE; }
   var TC_CSS = '#taskcard .tc-sheet{padding:16px 18px 22px}' +
     '#taskcard .tc-head{display:flex;align-items:center;gap:12px;margin:4px 0 12px}' +
-    '#taskcard .tc-e{font-size:30px;line-height:1}' +
+    '#taskcard .tc-e{position:relative;flex:none;width:58px;height:58px;padding:0;display:grid;place-items:center;font-size:32px;line-height:1;border-radius:18px;border:1px solid color-mix(in srgb,var(--ink) 16%,transparent)!important;background:color-mix(in srgb,var(--ink) 8%,transparent)!important;box-shadow:none!important}' +
+    '#taskcard .tc-e i{position:absolute;right:-6px;bottom:-6px;width:22px;height:22px;display:grid;place-items:center;border-radius:50%;background:#7fd9a4;color:#17201b;-webkit-text-fill-color:#17201b;font:600 12px/1 "Inter",system-ui,sans-serif}' +
+    '#emosheet .em-own{display:flex;align-items:center;gap:12px;margin:0 0 14px;padding:0 14px;border-radius:16px;border:1px solid color-mix(in srgb,var(--ink) 18%,transparent);background:color-mix(in srgb,var(--ink) 7%,transparent)}' +
+    '#emosheet .em-own b{font-size:26px;line-height:1;font-weight:400}' +
+    '#emosheet .em-own input{flex:1;min-width:0;height:50px;padding:0;border:0!important;background:none!important;box-shadow:none!important;outline:none;font:500 16px "Inter",system-ui,sans-serif!important;color:var(--ink)!important}' +
     '#taskcard .tc-tt{flex:1;min-width:0}' +
     '#taskcard .tc-in{display:block;box-sizing:border-box;width:100%;min-height:44px;margin:0;padding:6px 0;font:600 20px "Inter",system-ui,sans-serif!important;color:var(--ink)!important;background:none!important;border:0!important;border-bottom:1.5px dashed color-mix(in srgb,var(--ink) 30%,transparent)!important;border-radius:0!important;box-shadow:none!important;outline:none}' +
     '#taskcard .tc-in:focus{border-bottom:1.5px solid #7fd9a4!important}' +
@@ -29808,10 +29818,10 @@ if ('serviceWorker' in navigator) { const openedAt = Date.now();
     // the title saves itself: on Done, when you leave the field, and when the card closes
     var keep = function () { var inp = el.querySelector('.tc-in'), v = inp.value.trim(); if (v === cur) return; if (!v && !work) { inp.value = cur; return; }
       if (work) { if (v) b.title = v; else delete b.title; } else { b.label = v; delete b.free; delete b.spareTo; }
-      cur = v; save(); renderDay(); renderHabits(); el.querySelector('.tc-e').textContent = blockEmoji(b); };
+      cur = v; save(); renderDay(); renderHabits(); el.querySelector('.tc-e span').textContent = blockEmoji(b) || '\u2728'; };
     var close = function () { keep(); el.remove(); };
     el.innerHTML = '<div class="w3-back"></div><div class="w3-sheet tc-sheet" role="dialog" aria-modal="true" aria-label="task"><span class="w3-grab"></span>' +
-      '<div class="tc-head"><span class="tc-e">' + esc(blockEmoji(b) || '\u2728') + '</span><div class="tc-tt"><input type="text" class="tc-in" maxlength="60" autocomplete="off" enterkeyhint="done" aria-label="title" placeholder="' + (work ? 'What is this work about?' : 'Name this task') + '"><small class="tc-sub">' + esc(when.split(' \u00b7 ')[0]) + ' \u00b7 ' + esc(dur(len)) + '</small></div></div>' +
+      '<div class="tc-head"><button type="button" class="tc-e" aria-label="change the emoji"><span>' + esc(blockEmoji(b) || '\u2728') + '</span><i>\u270e</i></button><div class="tc-tt"><input type="text" class="tc-in" maxlength="60" autocomplete="off" enterkeyhint="done" aria-label="title" placeholder="' + (work ? 'What is this work about?' : 'Name this task') + '"><small class="tc-sub">' + esc(when.split(' \u00b7 ')[0]) + ' \u00b7 ' + esc(dur(len)) + '</small></div></div>' +
       (slot(b) ? '' : '<button type="button" class="tc-r" data-a="subs"><span>' + (f === 'agenda' ? 'Agenda' : f === 'subs' ? 'Subtasks' : 'Tasks') + '</span><i>' + (T.length ? T.filter(function (x) { return x.done; }).length + ' of ' + T.length : 'add some') + '</i><em>\u203a</em></button>') +
       '<button type="button" class="tc-r" data-a="len"><span>Length</span><i>' + esc(dur(len)) + '</i><em>\u203a</em></button>' +
       (can ? '<button type="button" class="tc-r" data-a="move"><span>Move to another day</span><em>\u203a</em></button>' +
@@ -29825,6 +29835,7 @@ if ('serviceWorker' in navigator) { const openedAt = Date.now();
     ti.addEventListener('keydown', function (e) { if (e.key === 'Enter') { e.preventDefault(); ti.blur(); } });
     ti.addEventListener('blur', keep);
     ti.addEventListener('input', function () { delete el.dataset.typed; });   // the app keeps a typed-in sheet open on an outside tap; this title saves itself, so it may close
+    el.querySelector('.tc-e').addEventListener('click', function () { close(); emojiSheet(b); });
     var sb = el.querySelector('[data-a="subs"]'); if (sb) sb.addEventListener('click', function () { close(); var o = blocksOf(viewDay)[state.days[viewDay].blocks.indexOf(b)]; openListSheet(b, f, o ? o.from : 0); });
     el.querySelector('[data-a="len"]').addEventListener('click', function () { close(); customFor = state.days[viewDay].blocks.indexOf(b); renderDay(); });
     var mv = el.querySelector('[data-a="move"]');
@@ -29845,6 +29856,7 @@ if ('serviceWorker' in navigator) { const openedAt = Date.now();
     if (!b) return;
     if (t.closest('.what') && gymFor(b)) return;   // a gym task's name still opens its workout
     e.stopPropagation();
+    if (t.closest('.bemo')) { emojiSheet(b); return; }   // the emoji opens the picker
     taskCard(L, b, idx, L.classList.contains('pl-run'));
   }
   function I(el, o) { if (!el) return; for (var k in o) { if (o[k] === '' || o[k] === null) el.style.removeProperty(k); else el.style.setProperty(k, o[k], 'important'); } }
@@ -29918,7 +29930,7 @@ if ('serviceWorker' in navigator) { const openedAt = Date.now();
       var mainC = mk('lc-main'); I(mainC, { 'min-width': '0', flex: '1 1 0' });
       var top = mk('lc-top'); I(top, { display: 'flex', 'align-items': 'center', gap: run ? '6px' : '12px', 'min-width': '0' });
       if (bemo) { I(bemo, { background: 'none', border: 'none', width: '26px', 'min-width': '0', height: 'auto', 'font-size': '20px', padding: '0', margin: '0', 'box-shadow': 'none', 'grid-area': 'auto', position: 'static', 'line-height': '1', 'text-align': 'left', display: 'block', 'flex': 'none' }); top.appendChild(bemo); }
-      if (bemo && sb0 && sb0.free && (sb0.label === EMPTY || sb0.label === 'Spare time')) I(bemo, { display: 'none' });   // its name already carries the sparkles
+      if (bemo && sb0 && sb0.free && !sb0.emoji && (sb0.label === EMPTY || sb0.label === 'Spare time')) I(bemo, { display: 'none' });   // its name already carries the sparkles
       if (mid) { I(mid, { display: 'block', 'min-width': '0', flex: '1 1 auto', 'grid-area': 'auto', margin: '0' }); top.appendChild(mid); }
       if (what) I(what, { 'font-size': '16px', 'font-weight': '600', 'text-decoration': done ? 'line-through' : 'none' });
       if (what && run) I(what, { 'white-space': 'normal', 'line-height': '1.15', display: '-webkit-box', '-webkit-box-orient': 'vertical', '-webkit-line-clamp': '2', overflow: 'hidden' });   // the current task's name wraps to a second line rather than being cut
@@ -29960,7 +29972,15 @@ if ('serviceWorker' in navigator) { const openedAt = Date.now();
         tot.addEventListener('click', function () { if (how) how.click(); });
         endC.insertBefore(tot, endC.firstChild);
       }
-      L.appendChild(lenC); L.appendChild(mainC); L.appendChild(endC);
+      if (run) { L.appendChild(lenC); L.appendChild(mainC); L.appendChild(endC); }
+      else {   // the task's emoji leads, big; its length sits on the right, clear of the x
+        var emoC = mk('lc-emo'); I(emoC, { flex: '0 0 48px', width: '48px', display: 'flex', 'align-items': 'center', 'justify-content': 'center' });
+        if (bemo) { if (!bemo.textContent) bemo.textContent = '\u2728'; I(bemo, { display: 'block', width: '48px', 'font-size': '32px', 'text-align': 'center' }); emoC.appendChild(bemo); }
+        I(lenC, { flex: '0 0 auto', width: 'auto', 'min-width': done ? '52px' : '66px', 'margin-right': done ? '-4px' : '30px' });
+        if (done) { I(lenC.querySelector('.how') || lenC.querySelector('b'), { 'font-size': '26px' }); t.textContent = clock(B.from) + ' \u2013 ' + clock(B.to); }   // finished: the check needs room, so the length is said once
+        if (done && tick) I(tick, { width: '44px', 'min-width': '44px', margin: '-11px 22px -11px 0' });
+        L.appendChild(emoC); L.appendChild(mainC); L.appendChild(lenC); L.appendChild(endC); if (!done) I(endC, { display: 'none' });
+      }
       // the app sets a text fill on some numbers, which overrides the colour: match it
       L.querySelectorAll('.lc-len b, .lc-len .how, .rk-t b, .tick').forEach(function (x) { if (x.style.color) I(x, { '-webkit-text-fill-color': x.style.color }); });
     });
