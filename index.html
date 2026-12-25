@@ -13122,7 +13122,7 @@ html:not([data-pal="zz"]):not(.lx-z):root:root:root:root:root:root:root:root:roo
     <button id="chat-clear" class="ch-clear" type="button" hidden>Start a new chat</button>
   </section>
 
-  <footer>Mr.O:17:36</footer>
+  <footer>Mr.O:17:41</footer>
 </div>
 
 <script>
@@ -29788,13 +29788,6 @@ if ('serviceWorker' in navigator) { const openedAt = Date.now();
       S.blocks.forEach(function (x) { if (x !== slot && x.startAt && !x.done && b.startAt) { delete x.startAt; delete x.played; } });   // one clock at a time: it goes back to this task
       S.blocks[j] = b; save(); renderDay(); renderHabits(); });
   }
-  // an empty slot is never "over": when its time is up it closes, and the next task starts from there
-  function closeEmpty() {
-    var d = state.days[planKey()], b = d && d.blocks ? d.blocks.find(function (x) { return x.startAt && !x.done; }) : null; if (!b || !isEmpty(b)) return false;
-    var end = b.startAt + (Number(b.mins) || 60) * 60000; if (Date.now() < end) return false;
-    b.endAt = b.doneAt = end; b.done = true; b.took = Number(b.mins) || 60; d.touched = true; save(); return true;
-  }
-  setInterval(function () { if (document.hidden || document.querySelector('.w3')) return; try { if (closeEmpty()) { if (document.body.dataset.view === 'day') renderDay(); else if (document.body.dataset.view === 'home') renderHome2(); } } catch (e) {} }, 1000);
   // the card a tap on a task opens: the title (type right on it), subtasks, length, move to another day, delete
   function taskCard(L, b, idx, run) {
     var old = document.getElementById('taskcard'); if (old) old.remove();
@@ -29930,8 +29923,9 @@ if ('serviceWorker' in navigator) { const openedAt = Date.now();
       var endC = mk('lc-end'); I(endC, { display: 'flex', 'align-items': 'center', gap: '12px', flex: '0 0 auto' });
       if (tick) {
         if (done) {
-          I(tick, { 'grid-area': 'auto', position: 'static', transform: 'none', margin: '0', padding: '0', width: 'auto', height: 'auto', 'min-width': '0', 'min-height': '0',
-            background: 'transparent', border: 'none', 'box-shadow': 'none', color: '#7fd9a4', 'font-size': '18px', 'font-weight': '600', display: 'block' });
+          // the check is small to look at but easy to hit: its tap area is the whole right end of the card
+          I(tick, { 'grid-area': 'auto', position: 'relative', transform: 'none', margin: '-11px -14px -11px 0', padding: '0', width: '64px', height: '72px', 'min-width': '64px', 'min-height': '0', 'z-index': '3',
+            background: 'transparent', border: 'none', 'box-shadow': 'none', color: '#7fd9a4', 'font-size': '18px', 'font-weight': '600', display: 'flex', 'align-items': 'center', 'justify-content': 'center', cursor: 'pointer' });
           endC.appendChild(tick);
         } else if (run) {
           tick.textContent = 'done';
@@ -29964,7 +29958,7 @@ if ('serviceWorker' in navigator) { const openedAt = Date.now();
     document.querySelectorAll('#view-day .dpart .dp-hrs').forEach(function (x) { if (!/ planned$/.test(x.textContent)) x.textContent = x.textContent + ' planned'; });
   }
   var base = window.renderDay;
-  if (typeof base === 'function') window.renderDay = function () { try { closeEmpty(); } catch (e) {} var r = base.apply(this, arguments); build(); return r; };
+  if (typeof base === 'function') window.renderDay = function () { var r = base.apply(this, arguments); build(); return r; };
   build();
 })();</script>
 </body>
