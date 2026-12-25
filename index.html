@@ -13122,7 +13122,7 @@ html:not([data-pal="zz"]):not(.lx-z):root:root:root:root:root:root:root:root:roo
     <button id="chat-clear" class="ch-clear" type="button" hidden>Start a new chat</button>
   </section>
 
-  <footer>Mr.O:12:23</footer>
+  <footer>Mr.O:13:00</footer>
 </div>
 
 <script>
@@ -29741,7 +29741,7 @@ if ('serviceWorker' in navigator) { const openedAt = Date.now();
   var P = 'html:not([data-pal="zz"]):not(.lx-z)' + ':root'.repeat(255) + ' body ' + '#view-day'.repeat(260) + ' #block-list ';
   if (!document.getElementById('lc-css')) {
     var st = document.createElement('style'); st.id = 'lc-css';
-    st.textContent = P + '.line[data-i]::before, ' + P + '.line[data-i]::after, ' + P + '.line[data-i] .how::before { display:none !important; content:none !important; }';
+    st.textContent = P + '.line[data-i]::before, ' + P + '.line[data-i]::after, ' + P + '.line[data-i] .how::before { display:none !important; content:none !important; }' + '@keyframes lcRing{0%{box-shadow:0 0 0 0 rgba(127,217,164,.5)}70%,100%{box-shadow:0 0 0 14px rgba(127,217,164,0)}}@keyframes lcBreathe{0%,100%{opacity:1}50%{opacity:.6}}';
     document.head.appendChild(st);
   }
   function I(el, o) { if (!el) return; for (var k in o) { if (o[k] === '' || o[k] === null) el.style.removeProperty(k); else el.style.setProperty(k, o[k], 'important'); } }
@@ -29754,8 +29754,8 @@ if ('serviceWorker' in navigator) { const openedAt = Date.now();
     if (!m) return;
     var c = over ? '#e8968c' : 'var(--lc, #bdb2a6)';
     rk.innerHTML = '<b></b><small></small>';
-    I(rk, { display: 'block', 'white-space': 'normal', 'text-align': 'right', margin: '0', padding: '0', color: c });
-    I(rk.querySelector('b'), { display: 'block', 'font-size': '30px', 'font-weight': '600', 'line-height': '1', 'font-variant-numeric': 'tabular-nums', color: c });
+    I(rk, { display: 'block', 'white-space': 'normal', 'text-align': 'center', margin: '0', padding: '0', color: c });
+    I(rk.querySelector('b'), { display: 'block', 'font-size': '24px', 'font-weight': '600', 'line-height': '1', 'font-variant-numeric': 'tabular-nums', color: c });
     I(rk.querySelector('small'), { display: 'block', 'font-size': '10px', 'letter-spacing': '.14em', 'text-transform': 'uppercase', color: 'rgba(243,230,236,.5)', 'margin-top': '4px' });
     I(rk.querySelector('b'), { '-webkit-text-fill-color': c });
     rk.querySelector('b').textContent = m[1];
@@ -29771,15 +29771,15 @@ if ('serviceWorker' in navigator) { const openedAt = Date.now();
       var i = +L.dataset.i, B = bl[i];
       if (!B || L.classList.contains('lc')) return;
       var run = L.classList.contains('pl-run'), done = !!B.done, len = B.to - B.from;
-      var NAMEC = { 'zart': '#f2b26b', 'do puzzles': '#a9b2ff', 'breakfast': '#7fd9a4', 'walk': '#7fd9a4' };
+      var NAMEC = { 'zart': '#f2b26b', 'do puzzles': '#a9b2ff' };
       var col = 'var(--lc)';
-      // the app's own colour for the task (calColor). the theme's stylesheet pins --bc to one dark tone, so read it here
-      I(L, { '--lc': NAMEC[String(B.label || '').trim().toLowerCase()] || (typeof calColor === 'function' ? calColor(B) : '#bdb2a6') });
+      // only the running task is green. the others take their own colour: a name from the reference, else the app's (calColor; the theme pins --bc to one dark tone, so it is read here)
+      I(L, { '--lc': run ? '#7fd9a4' : (NAMEC[String(B.label || '').trim().toLowerCase()] || (typeof calColor === 'function' ? calColor(B) : '#bdb2a6')) });
       var q = function (s) { return L.querySelector(':scope > ' + s); };
       var how = q('.how'), tick = q('.tick'), bin = q('.bin'), bemo = q('.bemo'), mid = q('.mid');
       var what = mid && mid.querySelector('.what');
       L.classList.add('lc');
-      I(L, { display: 'flex', 'align-items': 'center', 'column-gap': '12px',
+      I(L, { display: 'flex', 'align-items': 'center', 'column-gap': run ? '10px' : '12px',
         height: 'auto', 'min-height': '0', padding: '11px 14px', 'border-radius': '22px', position: 'relative', overflow: 'visible',
         margin: run ? '14px 0' : '8px 0', transform: run ? 'scale(1.03)' : 'none', opacity: done ? '.42' : '',
         background: run
@@ -29789,19 +29789,25 @@ if ('serviceWorker' in navigator) { const openedAt = Date.now();
         'box-shadow': run ? '0 14px 30px -10px color-mix(in srgb, ' + col + ' 45%, transparent), inset 0 1px 0 rgba(255,225,220,.2)' : 'inset 0 1px 0 rgba(255,225,220,.14)' });
       L.querySelectorAll(':scope > .at, :scope > .chipslot, :scope > .pbtn, :scope > .pl-bar, .pl-when, .track').forEach(function (x) { I(x, { display: 'none' }); });
 
-      // left: the length, big, with its label
-      var lenC = mk('lc-len'); I(lenC, { 'text-align': 'center', flex: '0 0 70px', width: '70px' });
-      if (!run && how) {
-        I(how, { 'grid-area': 'auto', position: 'static', transform: 'none', display: 'block', margin: '0 auto', width: 'auto', height: 'auto', padding: '0', background: 'none', border: 'none', 'box-shadow': 'none',
-          'font-size': '34px', 'font-weight': '300', 'letter-spacing': '-.02em', 'line-height': '1', color: col });
-        lenC.appendChild(how);
+      // left: the length, big, with its label. a running task's counter (left or over) takes this place; its length moves under the name
+      var lenC = mk('lc-len');
+      if (run) {
+        I(lenC, { 'text-align': 'center', flex: '0 0 auto', 'min-width': '70px' });
+        if (how) { I(how, { 'grid-area': 'auto', position: 'static', transform: 'none', display: 'block', margin: '0', width: 'auto', height: 'auto', 'min-width': '0', padding: '0', background: 'none', border: 'none', 'box-shadow': 'none', 'text-align': 'center' }); lenC.appendChild(how); }
       } else {
-        lenC.innerHTML = '<b style="display:block;font-size:' + (run ? '37' : '34') + 'px;font-weight:300;letter-spacing:-.02em;line-height:1;color:' + col + '">' + dur(len) + '</b>';
+        I(lenC, { 'text-align': 'center', flex: '0 0 70px', width: '70px' });
+        if (how) {
+          I(how, { 'grid-area': 'auto', position: 'static', transform: 'none', display: 'block', margin: '0 auto', width: 'auto', height: 'auto', padding: '0', background: 'none', border: 'none', 'box-shadow': 'none',
+            'font-size': '34px', 'font-weight': '300', 'letter-spacing': '-.02em', 'line-height': '1', color: col });
+          lenC.appendChild(how);
+        } else {
+          lenC.innerHTML = '<b style="display:block;font-size:34px;font-weight:300;letter-spacing:-.02em;line-height:1;color:' + col + '">' + dur(len) + '</b>';
+          I(lenC.querySelector('b'), { color: col });
+        }
+        var lab = document.createElement('small'); lab.textContent = 'length';
+        I(lab, { display: 'block', 'font-size': '10px', 'letter-spacing': '.14em', 'text-transform': 'uppercase', color: 'rgba(243,230,236,.5)', 'margin-top': '5px' });
+        lenC.appendChild(lab);
       }
-      I(lenC.querySelector('b'), { color: col });
-      var lab = document.createElement('small'); lab.textContent = 'length';
-      I(lab, { display: 'block', 'font-size': '10px', 'letter-spacing': '.14em', 'text-transform': 'uppercase', color: 'rgba(243,230,236,.5)', 'margin-top': '5px' });
-      lenC.appendChild(lab);
 
       // middle: icon and name, the time under it
       var mainC = mk('lc-main'); I(mainC, { 'min-width': '0', flex: '1 1 0' });
@@ -29809,26 +29815,32 @@ if ('serviceWorker' in navigator) { const openedAt = Date.now();
       if (bemo) { I(bemo, { background: 'none', border: 'none', width: '26px', 'min-width': '0', height: 'auto', 'font-size': '20px', padding: '0', margin: '0', 'box-shadow': 'none', 'grid-area': 'auto', position: 'static', 'line-height': '1', 'text-align': 'left', display: 'block', 'flex': 'none' }); top.appendChild(bemo); }
       if (mid) { I(mid, { display: 'block', 'min-width': '0', flex: '1 1 auto', 'grid-area': 'auto', margin: '0' }); top.appendChild(mid); }
       if (what) I(what, { 'font-size': '16px', 'font-weight': '600', 'text-decoration': done ? 'line-through' : 'none' });
-      var t = mk('lc-time'); t.textContent = run ? 'now \u00b7 ends ' + clock(B.to) : clock(B.from) + ' \u2013 ' + clock(B.to);
+      var t = mk('lc-time');
+      if (run) { t.innerHTML = clock(B.from) + ' \u2013 ' + clock(B.to) + ' <span class="lc-tot">' + dur(len) + ' total</span>'; var tot = t.querySelector('.lc-tot'); I(tot, { color: '#7fd9a4', '-webkit-text-fill-color': '#7fd9a4', 'font-weight': '600' }); I(t, { 'font-size': '11.5px' }); }
+      else t.textContent = clock(B.from) + ' \u2013 ' + clock(B.to);
       I(t, { 'font-size': '12px', 'white-space': 'nowrap', color: 'rgba(243,230,236,.55)', 'margin-top': '3px', 'padding-left': '0' });
       t.style.cursor = 'pointer';
       t.setAttribute('role', 'button');
       t.addEventListener('click', function () { var w = L.querySelector('.pl-when'); if (w) w.click(); });
       mainC.appendChild(top); mainC.appendChild(t);
 
-      // right: the countdown for the running task, then the tick
+      // right: the tick. a running task's is a pulsing circle that says done; a planned task's is an invisible tap area on the right edge
       var endC = mk('lc-end'); I(endC, { display: 'flex', 'align-items': 'center', gap: '12px', flex: '0 0 auto' });
-      if (run && how) { I(how, { 'grid-area': 'auto', position: 'relative', transform: 'none', display: 'block', width: 'auto', height: 'auto', padding: '0', margin: '0', background: 'none', border: 'none', 'box-shadow': 'none', 'text-align': 'right' }); endC.appendChild(how); }
       if (tick) {
         if (done) {
           I(tick, { 'grid-area': 'auto', position: 'static', transform: 'none', margin: '0', padding: '0', width: 'auto', height: 'auto', 'min-width': '0', 'min-height': '0',
             background: 'transparent', border: 'none', 'box-shadow': 'none', color: '#7fd9a4', 'font-size': '18px', 'font-weight': '600', display: 'block' });
           endC.appendChild(tick);
+        } else if (run) {
+          tick.textContent = 'done';
+          I(tick, { 'grid-area': 'auto', position: 'static', transform: 'none', margin: '0', padding: '0', width: '56px', height: '56px', 'min-width': '56px', 'min-height': '56px', 'flex': 'none',
+            'border-radius': '50%', border: '1.5px solid var(--lc)', color: 'var(--lc)', 'box-shadow': 'none', display: 'flex', 'align-items': 'center', 'justify-content': 'center',
+            'font-size': '11px', 'font-weight': '600', 'letter-spacing': '.08em', 'text-transform': 'uppercase', 'line-height': '1',
+            animation: 'lcRing 2.4s ease-out infinite, lcBreathe 2.4s ease-in-out infinite' });
+          endC.appendChild(tick);
         } else {
-          // not finished: nothing drawn. a running task's countdown is a button on the right, so its tap area is the left column (the length, which is not a button); a planned task's is the right edge of the card
-          var tapLeft = !!run;
-          I(tick, { 'grid-area': 'auto', position: 'absolute', left: tapLeft ? '0' : 'auto', right: tapLeft ? 'auto' : '0', top: '0', bottom: '0', transform: 'none', margin: '0', padding: '0',
-            width: tapLeft ? '84px' : '46px', height: '100%', 'min-width': '0', 'min-height': '0', background: 'transparent', border: 'none', 'box-shadow': 'none', color: 'transparent', 'font-size': '0', display: 'block', 'z-index': '3' });
+          I(tick, { 'grid-area': 'auto', position: 'absolute', left: 'auto', right: '0', top: '0', bottom: '0', transform: 'none', margin: '0', padding: '0',
+            width: '46px', height: '100%', 'min-width': '0', 'min-height': '0', background: 'transparent', border: 'none', 'box-shadow': 'none', color: 'transparent', 'font-size': '0', display: 'block', 'z-index': '3' });
           L.appendChild(tick);
         }
       }
