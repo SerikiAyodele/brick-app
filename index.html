@@ -13122,7 +13122,7 @@ html:not([data-pal="zz"]):not(.lx-z):root:root:root:root:root:root:root:root:roo
     <button id="chat-clear" class="ch-clear" type="button" hidden>Start a new chat</button>
   </section>
 
-  <footer>Mr.O:13:37</footer>
+  <footer>Mr.O:13:43</footer>
 </div>
 
 <script>
@@ -29744,6 +29744,75 @@ if ('serviceWorker' in navigator) { const openedAt = Date.now();
     st.textContent = P + '.line[data-i]::before, ' + P + '.line[data-i]::after, ' + P + '.line[data-i] .how::before { display:none !important; content:none !important; }' + '@keyframes lcRing{0%{box-shadow:0 0 0 0 rgba(127,217,164,.5)}70%,100%{box-shadow:0 0 0 14px rgba(127,217,164,0)}}@keyframes lcBreathe{0%,100%{opacity:1}50%{opacity:.6}}@keyframes lcPop{0%,100%{box-shadow:0 0 0 4px rgba(127,217,164,.10),0 24px 50px -12px rgba(127,217,164,.6),inset 0 1px 0 rgba(255,255,255,.22)}50%{box-shadow:0 0 0 7px rgba(127,217,164,.18),0 30px 60px -10px rgba(127,217,164,.9),inset 0 1px 0 rgba(255,255,255,.22)}}@keyframes lcOver{0%,100%{opacity:1;text-shadow:0 0 0 rgba(232,154,144,0)}50%{opacity:.55;text-shadow:0 0 12px rgba(232,154,144,.95)}}';
     document.head.appendChild(st);
   }
+  var BG_IDLE = 'url("' + GR + '"), radial-gradient(120% 90% at 0% 0%, rgba(255,190,170,.10) 0%, transparent 55%), linear-gradient(170deg,#2b1d24 0%,#1d1419 55%,#150f12 100%)';
+  var BG_RUN = 'url("' + GR + '"), radial-gradient(120% 110% at 50% 0%, rgba(169,178,255,.36) 0%, transparent 72%), linear-gradient(170deg,#2e3358 0%,#20243f 55%,#171a30 100%)';
+  var BG_OVER = 'url("' + GR + '"), radial-gradient(120% 110% at 50% 0%, rgba(232,154,144,.40) 0%, transparent 72%), linear-gradient(170deg,#4a2730 0%,#331a22 55%,#22101a 100%)';
+  function rowBg(run, over) { return run ? (over ? BG_OVER : BG_RUN) : BG_IDLE; }
+  var TC_CSS = '#taskcard .tc-sheet{padding:16px 18px 22px}' +
+    '#taskcard .tc-head{display:flex;align-items:center;gap:12px;margin:4px 0 12px}' +
+    '#taskcard .tc-e{font-size:30px;line-height:1}' +
+    '#taskcard .tc-name{display:block;font:600 20px "Inter",system-ui,sans-serif;color:var(--ink)}' +
+    '#taskcard .tc-sub{display:block;margin-top:3px;font-size:13px;color:var(--muted)}' +
+    '#taskcard .tc-r{display:flex;align-items:center;gap:10px;width:100%;min-height:54px;padding:0 4px;border:0;border-bottom:1px solid var(--hair);background:none;text-align:left;font:500 16px "Inter",system-ui,sans-serif;color:var(--ink);cursor:pointer}' +
+    '#taskcard .tc-r span{flex:1}' +
+    '#taskcard .tc-r i{font-style:normal;font-size:15px;color:var(--muted);max-width:55%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}' +
+    '#taskcard .tc-r em{font-style:normal;font-size:20px;color:var(--muted)}' +
+    '#taskcard .tc-del{color:#e89a90}' +
+    '#taskcard .tc-days{flex-wrap:wrap;gap:8px;padding:10px 4px 6px}' +
+    '#taskcard .tc-day{min-height:42px;padding:0 14px;border-radius:14px;border:1px solid var(--hair);background:var(--card);font:600 14px "Inter",system-ui,sans-serif;color:var(--ink);cursor:pointer}' +
+    '#taskcard .tc-x{margin-top:12px}';
+  if (!document.getElementById('tc-css')) { var tcs = document.createElement('style'); tcs.id = 'tc-css'; tcs.textContent = TC_CSS; document.head.appendChild(tcs); }
+  function dl(k) { if (k === planKey()) return 'Today'; if (k === shiftKey(planKey(), 1)) return 'Tomorrow'; var w = FULL[fromKey(k).getDay()] || ''; w = w.slice(0, 3); return w.charAt(0).toUpperCase() + w.slice(1).toLowerCase() + ' ' + fromKey(k).getDate(); }
+  // a task moves to another day: it leaves this day and goes last on that one; a time pinned to this day does not follow it
+  function moveTo(b, k) {
+    var src = state.days[viewDay], at = src ? src.blocks.indexOf(b) : -1; if (at < 0) return;
+    src.blocks.splice(at, 1); src.touched = true;
+    delete b.lock; delete b.lockAt; delete b.pin;
+    var dst = dayFor(k); dst.blocks.push(b); dst.touched = true;
+    save(); renderDay(); renderHabits();
+  }
+  // the card a tap on a task opens: name, length, move to another day, delete
+  function taskCard(L, b, idx, run) {
+    var old = document.getElementById('taskcard'); if (old) old.remove();
+    var B = blocksOf(viewDay)[idx] || {}, len = B.to != null ? B.to - B.from : (Number(b.mins) || 60);
+    var name = (b.label || '').trim() || 'Untitled', when = L.querySelector('.lc-time') ? L.querySelector('.lc-time').textContent : '';
+    var can = !b.done && !run;   // a task you have started or finished stays on this day
+    var base = viewDay < planKey() ? shiftKey(planKey(), -1) : viewDay;
+    var el = document.createElement('div'); el.id = 'taskcard'; el.className = 'w3';
+    var close = function () { el.remove(); };
+    el.innerHTML = '<div class="w3-back"></div><div class="w3-sheet tc-sheet" role="dialog" aria-modal="true" aria-label="task"><span class="w3-grab"></span>' +
+      '<div class="tc-head"><span class="tc-e">' + esc(blockEmoji(b)) + '</span><div><b class="tc-name">' + esc(name) + '</b><small class="tc-sub">' + esc(when) + ' \u00b7 ' + esc(dur(len)) + '</small></div></div>' +
+      '<button type="button" class="tc-r" data-a="name"><span>Name</span><i>' + esc(name) + '</i><em>\u203a</em></button>' +
+      '<button type="button" class="tc-r" data-a="len"><span>Length</span><i>' + esc(dur(len)) + '</i><em>\u203a</em></button>' +
+      (can ? '<button type="button" class="tc-r" data-a="move"><span>Move to another day</span><em>\u203a</em></button>' +
+        '<div class="tc-days" style="display:none">' + [1, 2, 3, 4, 5, 6, 7].map(function (n) { var k = shiftKey(base, n); return '<button type="button" class="tc-day" data-k="' + k + '">' + esc(dl(k)) + '</button>'; }).join('') + '</div>' : '') +
+      '<button type="button" class="tc-r tc-del"><span>Delete task</span></button>' +
+      '<button type="button" class="ls-cancel tc-x">Close</button></div>';
+    document.body.appendChild(el);
+    el.querySelector('.w3-back').addEventListener('click', close);
+    el.querySelector('.tc-x').addEventListener('click', close);
+    el.querySelector('[data-a="name"]').addEventListener('click', function () { close(); quickNameSheet(b); });
+    el.querySelector('[data-a="len"]').addEventListener('click', function () { close(); customFor = idx; renderDay(); });
+    var mv = el.querySelector('[data-a="move"]');
+    if (mv) mv.addEventListener('click', function () { var d = el.querySelector('.tc-days'); d.style.display = d.style.display === 'none' ? 'flex' : 'none'; });
+    el.querySelectorAll('.tc-day').forEach(function (x) { x.addEventListener('click', function () { close(); moveTo(b, x.dataset.k); }); });
+    var rm = el.querySelector('.tc-del');
+    rm.addEventListener('click', function () {
+      if (rm.dataset.sure !== '1') { rm.dataset.sure = '1'; rm.querySelector('span').textContent = 'Tap again to delete'; return; }
+      var d = state.days[viewDay], at = d ? d.blocks.indexOf(b) : -1; if (at >= 0) d.blocks.splice(at, 1);
+      save(); close(); renderDay(); renderHabits(); });
+  }
+  // a tap on the card opens the task card; the counter, the tick, the time and the corner × keep their own jobs
+  function openCard(L, e) {
+    if (typeof sortingDay !== 'undefined' && sortingDay) return;
+    var t = e.target; if (!t || !t.closest) return;
+    if (t.closest('.tick, .bin, .how, .lc-time, .pl-when, .rk-t')) return;
+    var day = state.days[viewDay], idx = +L.dataset.i, b = day && day.blocks ? day.blocks[idx] : null;
+    if (!b) return;
+    if (t.closest('.what') && gymFor(b)) return;   // a gym task's name still opens its workout
+    e.stopPropagation();
+    taskCard(L, b, idx, L.classList.contains('pl-run'));
+  }
   function I(el, o) { if (!el) return; for (var k in o) { if (o[k] === '' || o[k] === null) el.style.removeProperty(k); else el.style.setProperty(k, o[k], 'important'); } }
   function mk(cls) { var e = document.createElement('div'); e.className = cls; return e; }
   // the countdown reads "0:42" over "LEFT"; runPaint rewrites the text every second, so format after each write
@@ -29762,6 +29831,8 @@ if ('serviceWorker' in navigator) { const openedAt = Date.now();
     I(rk.querySelector('b'), { '-webkit-text-fill-color': c });
     rk.querySelector('b').textContent = m[1];
     rk.querySelector('small').textContent = over ? 'over' : 'left';
+    var L = rk.closest ? rk.closest('.line') : null;
+    if (L && L.classList.contains('pl-run') && L.dataset.ov !== (over ? '1' : '0')) { L.dataset.ov = over ? '1' : '0'; I(L, { background: rowBg(true, over) }); }
   }
   function fmtCd() { document.querySelectorAll('#view-day #block-list .line.pl-run .how .rk-t').forEach(fmtOne); }
   var rp = window.runPaint;
@@ -29779,13 +29850,14 @@ if ('serviceWorker' in navigator) { const openedAt = Date.now();
       var q = function (s) { return L.querySelector(':scope > ' + s); };
       var how = q('.how'), tick = q('.tick'), bin = q('.bin'), bemo = q('.bemo'), mid = q('.mid');
       var what = mid && mid.querySelector('.what');
+      var rk0 = how && how.querySelector('.rk-t'), over = run && !!rk0 && rk0.classList.contains('rk-over-t');
+      L.dataset.ov = over ? '1' : '0';
       L.classList.add('lc');
+      L.addEventListener('click', function (e) { openCard(L, e); }, true);
       I(L, { display: 'flex', 'align-items': 'center', 'column-gap': run ? '10px' : '12px',
         height: 'auto', 'min-height': '0', padding: '11px 14px', 'border-radius': '22px', position: 'relative', overflow: 'visible',
         margin: run ? '20px 0' : '8px 0', transform: run ? 'scale(1.05)' : 'none', opacity: done ? '.42' : '',
-        background: run
-          ? 'url("' + GR + '"), radial-gradient(120% 110% at 50% 0%, rgba(169,178,255,.36) 0%, transparent 72%), linear-gradient(170deg,#2e3358 0%,#20243f 55%,#171a30 100%)'
-          : 'url("' + GR + '"), radial-gradient(120% 90% at 0% 0%, rgba(255,190,170,.10) 0%, transparent 55%), linear-gradient(170deg,#2b1d24 0%,#1d1419 55%,#150f12 100%)',
+        background: rowBg(run, over),
         border: run ? '1.5px solid ' + col : '1px solid rgba(255,255,255,.06)',
         'box-shadow': run ? '0 0 0 4px color-mix(in srgb, ' + col + ' 12%, transparent), 0 24px 50px -12px color-mix(in srgb, ' + col + ' 75%, transparent), inset 0 1px 0 rgba(255,255,255,.22)' : 'inset 0 1px 0 rgba(255,225,220,.14)', animation: run ? 'lcPop 2.8s ease-in-out infinite' : '' });
       L.querySelectorAll(':scope > .at, :scope > .chipslot, :scope > .pbtn, :scope > .pl-bar, .pl-when, .track').forEach(function (x) { I(x, { display: 'none' }); });
