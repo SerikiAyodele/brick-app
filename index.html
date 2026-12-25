@@ -13123,7 +13123,7 @@ html:not([data-pal="zz"]):not(.lx-z):root:root:root:root:root:root:root:root:roo
     <button id="chat-clear" class="ch-clear" type="button" hidden>Start a new chat</button>
   </section>
 
-  <footer>Mr.O:22:40</footer>
+  <footer>Mr.O:22:44</footer>
 </div>
 
 <script>
@@ -15677,56 +15677,87 @@ function openRoomFromHome() {
 }
 
 /* ---- undo for the day page ----
-   every save compares the viewed day with how it looked last time.
-   if it changed, the old version goes on a stack. fast edits (typing)
-   within a second collapse into one step. */
-const UNDO_MAX = 50;
-let dayHist = [];          // [{ k, day, habits }] oldest first
-let daySnap = null;        // how the viewed day looked at the last save
-let lastPush = 0;
+   every save compares the days with how they looked last time. what changed goes on a list, all the days it
+   touched together (a move changes two). fast edits (typing) within a second collapse into one step.
+   the list is kept on the phone, so a refresh or an update does not lose it. */
+const UNDO_MAX = 30, UNDO_KEY = KEY + '.undo';
+let dayHist = [];          // [{ days: { k: how it was }, marks: [habit ticks that came with it] }] oldest first
+let daySnap = null;        // { days: { k: json }, marks: { habit: json } } at the last save
+let lastPush = 0, lastTouch = 0;
 let undoing = false;
+['pointerdown', 'keydown', 'input'].forEach(t => window.addEventListener(t, () => { lastTouch = Date.now(); }, { capture: true, passive: true }));
 
-function snapNow() {
-  return { k: viewDay,
-           day: JSON.stringify(state.days[viewDay] || null),
-           habits: JSON.stringify(state.habits) };
+const habitId = h => String(h.id || h.name || '');
+const bareDay = j => { try { const d = JSON.parse(j); if (d) delete d.touched; return JSON.stringify(d); } catch { return j; } };   // the "you edited this" flag is not a change you can see
+function snapNow(all) {
+  const near = all ? '' : shiftKey(planKey(), -2), days = {}, marks = {};
+  for (const k in state.days) if (k >= near || k === viewDay) days[k] = JSON.stringify(state.days[k]);
+  for (const h of state.habits || []) marks[habitId(h)] = JSON.stringify(h.marks || []);
+  return { days, marks };
 }
+function keepHist() {
+  try {
+    if (!dayHist.length) { localStorage.removeItem(UNDO_KEY); return; }
+    let j = '';
+    do { const now = {}; for (const h of dayHist) for (const k in h.days) now[k] = daySnap.days[k] || null;
+      j = JSON.stringify({ hist: dayHist, now }); if (j.length > 250000) dayHist.shift(); } while (j.length > 250000 && dayHist.length);
+    localStorage.setItem(UNDO_KEY, j);
+  } catch {}
+}
+try { // pick the list up again, but only for days that are still exactly as they were left
+  daySnap = snapNow(true);
+  const o = JSON.parse(localStorage.getItem(UNDO_KEY) || 'null');
+  if (o && Array.isArray(o.hist)) dayHist = o.hist.filter(h => h && h.days && Object.keys(h.days).every(k => (o.now[k] || null) === (daySnap.days[k] || null)));
+} catch { dayHist = []; }
 
 function recordDay() {
+  const cur = snapNow(), was = daySnap;
+  daySnap = { days: Object.assign({}, was ? was.days : {}, cur.days), marks: cur.marks };
+  if (!was) return;
   if (undoing) return;
-  const cur = snapNow();
-  if (!daySnap || daySnap.k !== cur.k) { daySnap = cur; return; }
-  if (daySnap.day === cur.day && daySnap.habits === cur.habits) return;
-  const t = Date.now();
-  if (t - lastPush > 1000) {
-    dayHist.push(daySnap);
-    if (dayHist.length > UNDO_MAX) dayHist.shift();
-    lastPush = t;
+  const ch = {};
+  for (const k in cur.days) {
+    if (was.days[k] === cur.days[k]) continue;
+    if (was.days[k] == null && !((state.days[k].blocks || []).length)) continue;   // a day that was only opened
+    if (was.days[k] != null && bareDay(was.days[k]) === bareDay(cur.days[k])) continue;
+    ch[k] = was.days[k] == null ? null : was.days[k];
   }
-  daySnap = cur;
-  updateUndo();
+  if (!Object.keys(ch).length) { if (dayHist.length) keepHist(); return; }
+  const t = Date.now(), last = dayHist[dayHist.length - 1];
+  // the Undo in the bar at the bottom puts things back too: that step is then gone, not a new one
+  if (last && Object.keys(ch).every(k => k in last.days) && Object.keys(last.days).every(k => bareDay(last.days[k]) === bareDay(cur.days[k] == null ? null : cur.days[k]))) { dayHist.pop(); keepHist(); updateUndo(); return; }
+  if (t - lastTouch > 8000) { keepHist(); return; }   // the app moved something on its own (a task starting on time): not yours to undo
+  const marks = [];
+  for (const id in cur.marks) if (was.marks[id] != null && was.marks[id] !== cur.marks[id]) { const a = JSON.parse(was.marks[id]), b = JSON.parse(cur.marks[id]); marks.push({ id, add: b.filter(x => !a.includes(x)), del: a.filter(x => !b.includes(x)) }); }
+  if (last && t - lastPush <= 1000) { for (const k in ch) if (!(k in last.days)) last.days[k] = ch[k]; last.marks.push(...marks); }
+  else { dayHist.push({ days: ch, marks }); if (dayHist.length > UNDO_MAX) dayHist.shift(); lastPush = t; }
+  keepHist(); updateUndo();
 }
 
+const canUndo = () => dayHist.some(h => viewDay in h.days);
+// today the button is always there, faint while there is nothing to undo; on other days it comes when there is
 function updateUndo() {
-  const btn = document.getElementById('day-undo');
-  if (btn) btn.disabled = !dayHist.some(h => h.k === viewDay);
+  const btn = document.getElementById('day-undo'); if (!btn) return;
+  const ok = canUndo(); btn.disabled = !ok && viewDay !== planKey(); btn.classList.toggle('off', !ok); btn.setAttribute('aria-disabled', String(!ok));
+  btn.textContent = viewDay === planKey() ? '\u21B6 Undo' : '\u21B6';   // other days also show Today: the arrow alone keeps the row on screen
+  btn.style.setProperty('opacity', ok ? '1' : '.45', 'important');
 }
 
 function undoDay() {
-  let i = dayHist.length - 1;
-  while (i >= 0 && dayHist[i].k !== viewDay) i--;
-  if (i < 0) return;
-  const prev = dayHist.splice(i, 1)[0];
-  const d = JSON.parse(prev.day);
-  if (d) state.days[prev.k] = d; else delete state.days[prev.k];
-  state.habits = JSON.parse(prev.habits);
+  if (!canUndo()) { const el = document.getElementById('undo'); if (el && !undoItem) { el.innerHTML = '<div class="undo"><span>Nothing to undo on this day</span></div>'; setTimeout(() => { if (!undoItem) el.innerHTML = ''; }, 2000); } return; }
+  const look = () => bareDay(JSON.stringify(state.days[viewDay] || null)), before = look();
+  undoItem = null; renderUndo();   // the bar's own Undo is about the same step
   customFor = null;
-  undoing = true;
-  save();
-  undoing = false;
-  daySnap = snapNow();
-  lastPush = 0;
-  renderDay(); renderHabits();
+  while (canUndo()) {
+    let i = dayHist.length - 1; while (!(viewDay in dayHist[i].days)) i--;
+    const h = dayHist.splice(i, 1)[0];
+    for (const k in h.days) { const d = JSON.parse(h.days[k] || 'null'); if (d) state.days[k] = d; else delete state.days[k]; }
+    for (const m of h.marks.slice().reverse()) { const x = (state.habits || []).find(y => habitId(y) === m.id); if (x) x.marks = (x.marks || []).filter(y => !m.add.includes(y)).concat(m.del.filter(y => !x.marks.includes(y))); }
+    undoing = true; try { save(); renderDay(); } finally { undoing = false; }
+    if (look() !== before) break;   // a step the app redoes by itself changes nothing you can see: go one further back
+  }
+  lastPush = 0; daySnap = snapNow(true); keepHist(); updateUndo();
+  renderHabits();
 }
 
 const QUICK_LENGTHS = [15, 30, 45, 60, 90, 120];
@@ -16851,15 +16882,14 @@ function renderDay() {
   // follow the clock only until you plan something or set it yourself
   if (!day.blocks.length && !day.touched && isToday) {
     day.start = nowHHMM();
-    undoing = true; save(); undoing = false;   // the clock moving is not an edit
-    daySnap = null;
+    { const u = undoing; undoing = true; save(); undoing = u; }   // the clock moving is not an edit
   }
 
   startInput.value = hhmm(toMins(day.start));
   const dv = document.getElementById('view-day');
   dv.classList.toggle('sorting', !!sortingDay);
   dv.classList.toggle('calm', day.blocks.length > 0 && !sortingDay);
-  if (!daySnap || daySnap.k !== viewDay) { try { daySnap = snapNow(); } catch {} }
+  if (daySnap && daySnap.days[viewDay] == null) { try { daySnap.days[viewDay] = JSON.stringify(state.days[viewDay] || null); } catch {} }
   updateUndo();
   blockList.innerHTML = '';
   { const oc = document.getElementById('clockline'); if (oc) oc.remove(); }
