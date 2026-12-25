@@ -13122,7 +13122,7 @@ html:not([data-pal="zz"]):not(.lx-z):root:root:root:root:root:root:root:root:roo
     <button id="chat-clear" class="ch-clear" type="button" hidden>Start a new chat</button>
   </section>
 
-  <footer>Mr.O:18:11</footer>
+  <footer>Mr.O:18:41</footer>
 </div>
 
 <script>
@@ -29782,6 +29782,8 @@ if ('serviceWorker' in navigator) { const openedAt = Date.now();
     '#taskcard .tc-del{color:#e89a90}' +
     '#taskcard .tc-days{flex-wrap:wrap;gap:8px;padding:10px 4px 6px}' +
     '#taskcard .tc-day{min-height:42px;padding:0 14px;border-radius:14px;border:1px solid color-mix(in srgb,var(--ink) 18%,transparent)!important;background:color-mix(in srgb,var(--ink) 9%,transparent)!important;font:600 14px "Inter",system-ui,sans-serif;color:var(--ink);cursor:pointer}' +
+    '#taskcard .tc-cat{min-height:44px;padding:0 14px;border-radius:14px;border:1px solid color-mix(in srgb,var(--ink) 18%,transparent)!important;background:color-mix(in srgb,var(--ink) 9%,transparent)!important;font:600 14px "Inter",system-ui,sans-serif;color:var(--ink)}' +
+    '#taskcard .tc-cat.on{border:1.5px solid var(--cc)!important;background:color-mix(in srgb,var(--cc) 24%,transparent)!important}' +
     '#taskcard .tc-x{margin-top:12px}';
   if (!document.getElementById('tc-css')) { var tcs = document.createElement('style'); tcs.id = 'tc-css'; tcs.textContent = TC_CSS; document.head.appendChild(tcs); }
   function dl(k) { if (k === planKey()) return 'Today'; if (k === shiftKey(planKey(), 1)) return 'Tomorrow'; var w = FULL[fromKey(k).getDay()] || ''; w = w.slice(0, 3); return w.charAt(0).toUpperCase() + w.slice(1).toLowerCase() + ' ' + fromKey(k).getDate(); }
@@ -29804,6 +29806,21 @@ if ('serviceWorker' in navigator) { const openedAt = Date.now();
       S.blocks.forEach(function (x) { if (x !== slot && x.startAt && !x.done && b.startAt) { delete x.startAt; delete x.played; } });   // one clock at a time: it goes back to this task
       S.blocks[j] = b; save(); renderDay(); renderHabits(); });
   }
+  // every task has a category: the one you picked, else the one you last picked for that name, else a guess from the name (same words as your Goals areas, plus home and free)
+  var CATS = [['health', 'Health', '\u{1F49A}', '#7db9e8'], ['wealth', 'Wealth', '\u{1F4B0}', '#e0b45c'], ['love', 'Love', '\u{1F496}', '#ea8a97'], ['self', 'Self', '\u{1F338}', '#b7a5ec'], ['home', 'Home', '\u{1F3E0}', '#d9a583'], ['free', 'Free', '\u2728', '#c9bcc3']];
+  function catName(b) { return String((b.title || '').trim() || b.label || '').trim().toLowerCase(); }
+  function guessCat(b) {
+    if (b.free) return 'free'; if (b.meeting) return 'wealth'; if (b.workout) return 'health';
+    var n = catName(b) + ' ' + String(b.label || '').toLowerCase();
+    if (/\bfree time\b|\bspare time\b/.test(n)) return 'free';
+    if (/\b(meetings?|clients?|stand-?up|interview)\b|\bwork\b(?!\s*out)/.test(n)) return 'wealth';
+    if (inArea(n, 'love') || /\b(sis|bro|baby|birthday|wedding|gifts?|date night|parents?|grandma|grandpa)\b/.test(n)) return 'love';
+    if (/\b(clean|cleaning|laundry|shop|shopping|grocer(y|ies)|market|errands?|dishes|tidy|chores?|iron|ironing|trash|bins?|repair|unpack|pack|packing|drive|commute|house)\b/.test(n)) return 'home';
+    if (inArea(n, 'health') || /\b(breakfast|brunch|lunch|dinner|supper|eat|eating|meals?|snacks?|food|bed|bedtime|wake( up)?|doctor|dentist|hospital|clinic|pharmacy|meds|vitamins?|jog|hike|steps|lift|legs?|abs|pt)\b/.test(n)) return 'health';
+    if (inArea(n, 'wealth') || /\b(edit|editing|content|contents|reels?|post|posting|film|filming|shoot|zart|fin|finances?|cafe|bank|bills?|invoices?|sales|save|saving|rent|tax|taxes|design|admin|report|prep|orders?|brand|website|app)\b/.test(n)) return 'wealth';
+    return 'self'; }
+  function catOf(b) { var k = b.cat || (!b.free && (state.taskCats || {})[catName(b)]) || guessCat(b); return CATS.find(function (c) { return c[0] === k; }) || CATS[3]; }
+  function setCat(b, k) { b.cat = k; var n = catName(b); if (!b.free && n) { state.taskCats = state.taskCats || {}; state.taskCats[n] = k; } state.days[viewDay].touched = true; save(); }
   // the card a tap on a task opens: the title (type right on it), subtasks, length, move to another day, delete
   var slot = function (b) { return isEmpty(b) || (!!b.free && b.label === 'Spare time'); };   // the gap before a locked time opens blank too, ready to name
   function taskCard(L, b, idx, run) {
@@ -29818,11 +29835,13 @@ if ('serviceWorker' in navigator) { const openedAt = Date.now();
     // the title saves itself: on Done, when you leave the field, and when the card closes
     var keep = function () { var inp = el.querySelector('.tc-in'), v = inp.value.trim(); if (v === cur) return; if (!v && !work) { inp.value = cur; return; }
       if (work) { if (v) b.title = v; else delete b.title; } else { b.label = v; delete b.free; delete b.spareTo; }
-      cur = v; save(); renderDay(); renderHabits(); el.querySelector('.tc-e span').textContent = blockEmoji(b) || '\u2728'; };
+      cur = v; save(); renderDay(); renderHabits(); paintCat(); el.querySelector('.tc-e span').textContent = blockEmoji(b) || '\u2728'; };
     var close = function () { keep(); el.remove(); };
     el.innerHTML = '<div class="w3-back"></div><div class="w3-sheet tc-sheet" role="dialog" aria-modal="true" aria-label="task"><span class="w3-grab"></span>' +
       '<div class="tc-head"><button type="button" class="tc-e" aria-label="change the emoji"><span>' + esc(blockEmoji(b) || '\u2728') + '</span><i>\u270e</i></button><div class="tc-tt"><input type="text" class="tc-in" maxlength="60" autocomplete="off" enterkeyhint="done" aria-label="title" placeholder="' + (work ? 'What is this work about?' : 'Name this task') + '"><small class="tc-sub">' + esc(when.split(' \u00b7 ')[0]) + ' \u00b7 ' + esc(dur(len)) + '</small></div></div>' +
       (slot(b) ? '' : '<button type="button" class="tc-r" data-a="subs"><span>' + (f === 'agenda' ? 'Agenda' : f === 'subs' ? 'Subtasks' : 'Tasks') + '</span><i>' + (T.length ? T.filter(function (x) { return x.done; }).length + ' of ' + T.length : 'add some') + '</i><em>\u203a</em></button>') +
+      '<button type="button" class="tc-r" data-a="cat"><span>Category</span><i></i><em>\u203a</em></button>' +
+      '<div class="tc-days tc-cats" style="display:none">' + CATS.map(function (c) { return '<button type="button" class="tc-cat" data-c="' + c[0] + '" style="--cc:' + c[3] + '">' + c[2] + ' ' + c[1] + '</button>'; }).join('') + '</div>' +
       '<button type="button" class="tc-r" data-a="len"><span>Length</span><i>' + esc(dur(len)) + '</i><em>\u203a</em></button>' +
       (can ? '<button type="button" class="tc-r" data-a="move"><span>Move to another day</span><em>\u203a</em></button>' +
         '<div class="tc-days" style="display:none">' + [1, 2, 3, 4, 5, 6, 7].map(function (n) { var k = shiftKey(base, n); return '<button type="button" class="tc-day" data-k="' + k + '">' + esc(dl(k)) + '</button>'; }).join('') + '</div>' : '') +
@@ -29838,8 +29857,13 @@ if ('serviceWorker' in navigator) { const openedAt = Date.now();
     el.querySelector('.tc-e').addEventListener('click', function () { close(); emojiSheet(b); });
     var sb = el.querySelector('[data-a="subs"]'); if (sb) sb.addEventListener('click', function () { close(); var o = blocksOf(viewDay)[state.days[viewDay].blocks.indexOf(b)]; openListSheet(b, f, o ? o.from : 0); });
     el.querySelector('[data-a="len"]').addEventListener('click', function () { close(); customFor = state.days[viewDay].blocks.indexOf(b); renderDay(); });
+    var cr = el.querySelector('[data-a="cat"]'), cd = el.querySelector('.tc-cats');
+    var paintCat = function () { var c = catOf(b); cr.querySelector('i').textContent = c[2] + ' ' + c[1]; cd.querySelectorAll('.tc-cat').forEach(function (x) { x.classList.toggle('on', x.dataset.c === c[0]); }); };
+    paintCat();
+    cr.addEventListener('click', function () { cd.style.display = cd.style.display === 'none' ? 'flex' : 'none'; });
+    cd.querySelectorAll('.tc-cat').forEach(function (x) { x.addEventListener('click', function () { keep(); setCat(b, x.dataset.c); paintCat(); cd.style.display = 'none'; renderDay(); }); });
     var mv = el.querySelector('[data-a="move"]');
-    if (mv) mv.addEventListener('click', function () { var d = el.querySelector('.tc-days'); d.style.display = d.style.display === 'none' ? 'flex' : 'none'; });
+    if (mv) mv.addEventListener('click', function () { var d = el.querySelector('.tc-days:not(.tc-cats)'); d.style.display = d.style.display === 'none' ? 'flex' : 'none'; });
     el.querySelectorAll('.tc-day').forEach(function (x) { x.addEventListener('click', function () { close(); moveTo(b, x.dataset.k); }); });
     var rm = el.querySelector('.tc-del');
     rm.addEventListener('click', function () {
@@ -29972,10 +29996,15 @@ if ('serviceWorker' in navigator) { const openedAt = Date.now();
         tot.addEventListener('click', function () { if (how) how.click(); });
         endC.insertBefore(tot, endC.firstChild);
       }
+      // its category, small, in its colour: under the emoji; on the current task, under its time
+      var cC = sb0 ? catOf(sb0) : null, cE = null;
+      if (cC) { cE = mk('lc-cat'); cE.textContent = cC[1]; I(cE, { 'font-size': '9.5px', 'font-weight': '600', 'letter-spacing': '.12em', 'text-transform': 'uppercase', 'line-height': '1', color: cC[3], '-webkit-text-fill-color': cC[3], 'white-space': 'nowrap' }); }
+      if (run && cE) { I(cE, { 'margin-top': '6px' }); mainC.appendChild(cE); }
       if (run) { L.appendChild(lenC); L.appendChild(mainC); L.appendChild(endC); }
       else {   // the task's emoji leads, big; its length sits on the right, clear of the x
-        var emoC = mk('lc-emo'); I(emoC, { flex: '0 0 48px', width: '48px', display: 'flex', 'align-items': 'center', 'justify-content': 'center' });
-        if (bemo) { if (!bemo.textContent) bemo.textContent = '\u2728'; I(bemo, { display: 'block', width: '48px', 'font-size': '32px', 'text-align': 'center' }); emoC.appendChild(bemo); }
+        var emoC = mk('lc-emo'); I(emoC, { flex: '0 0 48px', width: '48px', display: 'flex', 'flex-direction': 'column', gap: '7px', 'align-items': 'center', 'justify-content': 'center' });
+        if (bemo) { if (!bemo.textContent) bemo.textContent = '\u2728'; I(bemo, { display: 'block', width: '48px', 'font-size': '30px', 'text-align': 'center' }); emoC.appendChild(bemo); }
+        if (cE) { I(cE, { order: '9' }); emoC.appendChild(cE); }
         I(lenC, { flex: '0 0 auto', width: 'auto', 'min-width': done ? '52px' : '66px', 'margin-right': done ? '-4px' : '30px' });
         if (done) { I(lenC.querySelector('.how') || lenC.querySelector('b'), { 'font-size': '26px' }); t.textContent = clock(B.from) + ' \u2013 ' + clock(B.to); }   // finished: the check needs room, so the length is said once
         if (done && tick) I(tick, { width: '44px', 'min-width': '44px', margin: '-11px 22px -11px 0' });
