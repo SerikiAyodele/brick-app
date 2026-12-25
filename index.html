@@ -13122,7 +13122,7 @@ html:not([data-pal="zz"]):not(.lx-z):root:root:root:root:root:root:root:root:roo
     <button id="chat-clear" class="ch-clear" type="button" hidden>Start a new chat</button>
   </section>
 
-  <footer>Mr.O:13:43</footer>
+  <footer>Mr.O:15:55</footer>
 </div>
 
 <script>
@@ -29746,8 +29746,7 @@ if ('serviceWorker' in navigator) { const openedAt = Date.now();
   }
   var BG_IDLE = 'url("' + GR + '"), radial-gradient(120% 90% at 0% 0%, rgba(255,190,170,.10) 0%, transparent 55%), linear-gradient(170deg,#2b1d24 0%,#1d1419 55%,#150f12 100%)';
   var BG_RUN = 'url("' + GR + '"), radial-gradient(120% 110% at 50% 0%, rgba(169,178,255,.36) 0%, transparent 72%), linear-gradient(170deg,#2e3358 0%,#20243f 55%,#171a30 100%)';
-  var BG_OVER = 'url("' + GR + '"), radial-gradient(120% 110% at 50% 0%, rgba(232,154,144,.40) 0%, transparent 72%), linear-gradient(170deg,#4a2730 0%,#331a22 55%,#22101a 100%)';
-  function rowBg(run, over) { return run ? (over ? BG_OVER : BG_RUN) : BG_IDLE; }
+  function rowBg(run) { return run ? BG_RUN : BG_IDLE; }
   var TC_CSS = '#taskcard .tc-sheet{padding:16px 18px 22px}' +
     '#taskcard .tc-head{display:flex;align-items:center;gap:12px;margin:4px 0 12px}' +
     '#taskcard .tc-e{font-size:30px;line-height:1}' +
@@ -29806,7 +29805,7 @@ if ('serviceWorker' in navigator) { const openedAt = Date.now();
   function openCard(L, e) {
     if (typeof sortingDay !== 'undefined' && sortingDay) return;
     var t = e.target; if (!t || !t.closest) return;
-    if (t.closest('.tick, .bin, .how, .lc-time, .pl-when, .rk-t')) return;
+    if (t.closest('.tick, .bin, .how, .lc-time, .pl-when, .rk-t, .lc-tot')) return;
     var day = state.days[viewDay], idx = +L.dataset.i, b = day && day.blocks ? day.blocks[idx] : null;
     if (!b) return;
     if (t.closest('.what') && gymFor(b)) return;   // a gym task's name still opens its workout
@@ -29831,8 +29830,6 @@ if ('serviceWorker' in navigator) { const openedAt = Date.now();
     I(rk.querySelector('b'), { '-webkit-text-fill-color': c });
     rk.querySelector('b').textContent = m[1];
     rk.querySelector('small').textContent = over ? 'over' : 'left';
-    var L = rk.closest ? rk.closest('.line') : null;
-    if (L && L.classList.contains('pl-run') && L.dataset.ov !== (over ? '1' : '0')) { L.dataset.ov = over ? '1' : '0'; I(L, { background: rowBg(true, over) }); }
   }
   function fmtCd() { document.querySelectorAll('#view-day #block-list .line.pl-run .how .rk-t').forEach(fmtOne); }
   var rp = window.runPaint;
@@ -29850,14 +29847,12 @@ if ('serviceWorker' in navigator) { const openedAt = Date.now();
       var q = function (s) { return L.querySelector(':scope > ' + s); };
       var how = q('.how'), tick = q('.tick'), bin = q('.bin'), bemo = q('.bemo'), mid = q('.mid');
       var what = mid && mid.querySelector('.what');
-      var rk0 = how && how.querySelector('.rk-t'), over = run && !!rk0 && rk0.classList.contains('rk-over-t');
-      L.dataset.ov = over ? '1' : '0';
       L.classList.add('lc');
       L.addEventListener('click', function (e) { openCard(L, e); }, true);
       I(L, { display: 'flex', 'align-items': 'center', 'column-gap': run ? '10px' : '12px',
         height: 'auto', 'min-height': '0', padding: '11px 14px', 'border-radius': '22px', position: 'relative', overflow: 'visible',
         margin: run ? '20px 0' : '8px 0', transform: run ? 'scale(1.05)' : 'none', opacity: done ? '.42' : '',
-        background: rowBg(run, over),
+        background: rowBg(run),
         border: run ? '1.5px solid ' + col : '1px solid rgba(255,255,255,.06)',
         'box-shadow': run ? '0 0 0 4px color-mix(in srgb, ' + col + ' 12%, transparent), 0 24px 50px -12px color-mix(in srgb, ' + col + ' 75%, transparent), inset 0 1px 0 rgba(255,255,255,.22)' : 'inset 0 1px 0 rgba(255,225,220,.14)', animation: run ? 'lcPop 2.8s ease-in-out infinite' : '' });
       L.querySelectorAll(':scope > .at, :scope > .chipslot, :scope > .pbtn, :scope > .pl-bar, .pl-when, .track').forEach(function (x) { I(x, { display: 'none' }); });
@@ -29888,7 +29883,7 @@ if ('serviceWorker' in navigator) { const openedAt = Date.now();
       if (bemo) { I(bemo, { background: 'none', border: 'none', width: '26px', 'min-width': '0', height: 'auto', 'font-size': '20px', padding: '0', margin: '0', 'box-shadow': 'none', 'grid-area': 'auto', position: 'static', 'line-height': '1', 'text-align': 'left', display: 'block', 'flex': 'none' }); top.appendChild(bemo); }
       if (mid) { I(mid, { display: 'block', 'min-width': '0', flex: '1 1 auto', 'grid-area': 'auto', margin: '0' }); top.appendChild(mid); }
       if (what) I(what, { 'font-size': '16px', 'font-weight': '600', 'text-decoration': done ? 'line-through' : 'none' });
-      var t = mk('lc-time'); t.textContent = clock(B.from) + ' \u2013 ' + clock(B.to);
+      var t = mk('lc-time'); t.textContent = clock(B.from) + ' \u2013 ' + clock(B.to) + (run ? '' : ' \u00b7 ' + dur(len));   // a planned or done task's total sits beside its times; the running one's is by DONE
       I(t, { 'font-size': '12px', 'white-space': 'nowrap', color: 'rgba(243,230,236,.55)', 'margin-top': '3px', 'padding-left': '0' });
       t.style.cursor = 'pointer';
       t.setAttribute('role', 'button');
@@ -29918,6 +29913,13 @@ if ('serviceWorker' in navigator) { const openedAt = Date.now();
       // delete: a small corner mark
       I(bin, { 'grid-area': 'auto', position: 'absolute', left: 'auto', right: '6px', top: '4px', bottom: 'auto', width: '14px', height: '14px', 'font-size': '11px', opacity: '.35', background: 'none', border: 'none', 'box-shadow': 'none', 'z-index': '4' });
 
+      if (run) {
+        var tot = document.createElement('button'); tot.type = 'button'; tot.className = 'lc-tot'; tot.textContent = dur(len); tot.setAttribute('aria-label', 'change how long this runs');
+        I(tot, { background: 'none', border: 'none', padding: '0', margin: '0', 'font-size': '16px', 'font-weight': '700', 'letter-spacing': '.01em', 'line-height': '1', 'white-space': 'nowrap',
+          color: '#7fd9a4', '-webkit-text-fill-color': '#7fd9a4', 'font-variant-numeric': 'tabular-nums', 'box-shadow': 'none', cursor: 'pointer', 'text-align-last': 'center', 'align-self': 'center' });
+        tot.addEventListener('click', function () { if (how) how.click(); });
+        endC.insertBefore(tot, endC.firstChild);
+      }
       L.appendChild(lenC); L.appendChild(mainC); L.appendChild(endC);
       // the app sets a text fill on some numbers, which overrides the colour: match it
       L.querySelectorAll('.lc-len b, .lc-len .how, .rk-t b, .tick').forEach(function (x) { if (x.style.color) I(x, { '-webkit-text-fill-color': x.style.color }); });
