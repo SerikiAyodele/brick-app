@@ -13122,7 +13122,7 @@ html:not([data-pal="zz"]):not(.lx-z):root:root:root:root:root:root:root:root:roo
     <button id="chat-clear" class="ch-clear" type="button" hidden>Start a new chat</button>
   </section>
 
-  <footer>Mr.O:10:38</footer>
+  <footer>Mr.O:11:08</footer>
 </div>
 
 <script>
@@ -29735,20 +29735,70 @@ if ('serviceWorker' in navigator) { const openedAt = Date.now();
   new MutationObserver(q).observe(document.body, { childList: true, subtree: true }); q();
 })();
 </script>
-<script>/*plan list: textured cards, no length bar, the current task pops out, finished tasks fade*/
-(function(){ const GR = "data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='160' height='160'><filter id='n'><feTurbulence type='fractalNoise' baseFrequency='.9' numOctaves='2' stitchTiles='stitch'/><feColorMatrix values='0 0 0 0 1  0 0 0 0 .9  0 0 0 0 .8  0 0 0 .07 0'/></filter><rect width='100%25' height='100%25' filter='url(%23n)'/></svg>";
-  const set = (el, props) => Object.entries(props).forEach(([k, v]) => el.style.setProperty(k, v, 'important'));
-  const cards = () => { document.querySelectorAll('#block-list .line').forEach(l => {
-    const cur = l.classList.contains('cur'), done = l.classList.contains('ticked');
-    set(l, { 'border-radius': '18px',
-      'background': 'url("' + GR + '"), radial-gradient(120% 90% at 0% 0%, rgba(255,190,170,.10) 0%, transparent 55%), linear-gradient(170deg,#2b1d24 0%,#1d1419 55%,#150f12 100%)',
-      'box-shadow': cur ? 'inset 0 1px 0 rgba(255,225,220,.2), 0 14px 30px -10px rgba(169,178,255,.45), inset 0 0 0 1px rgba(169,178,255,.45)' : 'inset 0 1px 0 rgba(255,225,220,.14), inset 0 0 0 1px rgba(232,167,194,.10)',
-      'transform': cur ? 'scale(1.03)' : 'none', 'opacity': done ? '.45' : '' });
-    l.querySelectorAll('.track, .pl-bar').forEach(x => set(x, { 'display': 'none' }));
-  }); };
-  const base = window.renderDay;
-  if (typeof base === 'function') window.renderDay = function () { const r = base.apply(this, arguments); cards(); return r; };
-  document.addEventListener('DOMContentLoaded', cards); cards();
+<script>/*plan list: combo cards. length big on the left, name and time in the middle, countdown or tick on the right, current task pops out, finished tasks fade, no timeline*/
+(function(){
+  var GR = "data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='160' height='160'><filter id='n'><feTurbulence type='fractalNoise' baseFrequency='.9' numOctaves='2' stitchTiles='stitch'/><feColorMatrix values='0 0 0 0 1  0 0 0 0 .9  0 0 0 0 .8  0 0 0 .07 0'/></filter><rect width='100%25' height='100%25' filter='url(%23n)'/></svg>";
+  var PRE = 'html:not([data-pal="zz"]):not(.lx-z)' + ':root'.repeat(255) + ' body ' + '#view-day'.repeat(260) + ' #block-list .sheet > .line.lc';
+  if (!document.getElementById('lc-css')) {
+    var st = document.createElement('style'); st.id = 'lc-css';
+    st.textContent = PRE + '::before, ' + PRE + '::after { display: none !important; content: none !important; }';
+    document.head.appendChild(st);
+  }
+  function imp(el, o) { if (!el) return; for (var k in o) el.style.setProperty(k, o[k], 'important'); }
+  function mk(cls) { var e = document.createElement('div'); e.className = cls; return e; }
+  function build() {
+    if (typeof blocksOf !== 'function' || !document.querySelector('#view-day #block-list')) return;
+    var bl = blocksOf(viewDay);
+    document.querySelectorAll('#view-day #block-list .line[data-i]').forEach(function (L) {
+      var i = +L.dataset.i, B = bl[i];
+      if (!B || L.classList.contains('lc')) return;
+      var running = L.classList.contains('pl-run'), done = !!B.done, len = B.to - B.from;
+      var col = 'var(--bc, #bdb2a6)';
+      L.classList.add('lc');
+      imp(L, { display: 'grid', 'grid-template-columns': '76px minmax(0,1fr) auto', 'align-items': 'center', 'column-gap': '14px',
+        height: 'auto', 'min-height': '0', 'padding': '16px 14px', 'border-radius': '20px', 'position': 'relative', 'overflow': 'visible',
+        'margin': running ? '14px 0' : '8px 0',
+        'background': 'url("' + GR + '"), radial-gradient(120% 90% at 0% 0%, rgba(255,190,170,.10) 0%, transparent 55%), linear-gradient(170deg,#2b1d24 0%,#1d1419 55%,#150f12 100%)',
+        'box-shadow': running ? 'inset 0 1px 0 rgba(255,225,220,.2), 0 14px 30px -10px rgba(169,178,255,.45), inset 0 0 0 1px rgba(169,178,255,.45)' : 'inset 0 1px 0 rgba(255,225,220,.14), inset 0 0 0 1px rgba(232,167,194,.10)',
+        'transform': running ? 'scale(1.03)' : 'none', 'opacity': done ? '.42' : '' });
+      L.querySelectorAll(':scope > .at, :scope > .chipslot, :scope > .pbtn, :scope > .pl-bar, .pl-when, .track').forEach(function (x) { imp(x, { display: 'none' }); });
+      var how = L.querySelector(':scope > .how'), tick = L.querySelector(':scope > .tick'), bin = L.querySelector(':scope > .bin');
+      var bemo = L.querySelector(':scope > .bemo'), mid = L.querySelector(':scope > .mid'), what = mid && mid.querySelector('.what');
+
+      // left: the length, big
+      var lenC = mk('lc-len'); imp(lenC, { 'text-align': 'center' });
+      if (running || !how) {
+        lenC.innerHTML = '<b style="display:block;font-size:30px;font-weight:300;letter-spacing:-.02em;line-height:1;color:' + col + '">' + dur(len) + '</b>';
+      } else {
+        imp(how, { 'font-size': '30px', 'font-weight': '300', 'letter-spacing': '-.02em', 'line-height': '1', color: col, background: 'none', border: 'none', padding: '0', 'box-shadow': 'none', display: 'block', margin: '0 auto' });
+        lenC.appendChild(how);
+      }
+      var lab = document.createElement('small'); lab.textContent = 'length';
+      imp(lab, { display: 'block', 'font-size': '10px', 'letter-spacing': '.14em', 'text-transform': 'uppercase', color: 'rgba(243,230,236,.5)', 'margin-top': '5px' });
+      lenC.appendChild(lab);
+
+      // middle: icon and name, time under it
+      var mainC = mk('lc-main'); imp(mainC, { 'min-width': '0', 'padding-right': '0' });
+      var top = mk('lc-top'); imp(top, { display: 'flex', 'align-items': 'center', gap: '10px', 'min-width': '0' });
+      if (bemo) { imp(bemo, { background: 'none', border: 'none', width: 'auto', height: 'auto', 'font-size': '18px', padding: '0', 'box-shadow': 'none' }); top.appendChild(bemo); }
+      if (mid) { imp(mid, { display: 'block', 'min-width': '0', flex: '1' }); top.appendChild(mid); }
+      if (what) imp(what, { 'font-size': '16px', 'font-weight': '600', 'text-decoration': done ? 'line-through' : 'none' });
+      var t = mk('lc-time'); t.textContent = running ? 'now \u00b7 ends ' + clock(B.to) : clock(B.from) + ' \u2013 ' + clock(B.to);
+      imp(t, { 'font-size': '12.5px', color: 'rgba(243,230,236,.55)', 'margin-top': '3px', 'padding-left': bemo ? '28px' : '0' });
+      mainC.appendChild(top); mainC.appendChild(t);
+
+      // right: countdown for the running task, then the tick and the delete
+      var endC = mk('lc-end'); imp(endC, { display: 'flex', 'align-items': 'center' });
+      if (running && how) { imp(how, { background: 'none', border: 'none', padding: '0', 'box-shadow': 'none', color: col, 'font-size': '18px', 'font-weight': '600', 'line-height': '1.1', 'font-variant-numeric': 'tabular-nums', display: 'block', width: '60px', 'text-align': 'right', 'white-space': 'normal' }); endC.appendChild(how); }
+      if (tick) { imp(tick, { position: 'absolute', 'grid-area': 'auto', top: '10px', left: 'auto', right: '10px', width: '20px', height: '20px', 'border-radius': '50%', background: 'transparent', 'box-shadow': 'none' }); L.appendChild(tick); }
+      if (bin) { imp(bin, { position: 'absolute', 'grid-area': 'auto', bottom: '8px', left: 'auto', right: '10px', width: '20px', height: '20px', background: 'none', border: 'none', 'box-shadow': 'none', 'font-size': '13px', opacity: '.5' }); L.appendChild(bin); }
+
+      L.appendChild(lenC); L.appendChild(mainC); if (endC.childNodes.length) L.appendChild(endC);
+    });
+  }
+  var base = window.renderDay;
+  if (typeof base === 'function') window.renderDay = function () { var r = base.apply(this, arguments); build(); return r; };
+  build();
 })();</script>
 </body>
 </html>
