@@ -13122,7 +13122,7 @@ html:not([data-pal="zz"]):not(.lx-z):root:root:root:root:root:root:root:root:roo
     <button id="chat-clear" class="ch-clear" type="button" hidden>Start a new chat</button>
   </section>
 
-  <footer>Mr.O:17:52</footer>
+  <footer>Mr.O:17:58</footer>
 </div>
 
 <script>
@@ -29864,6 +29864,7 @@ if ('serviceWorker' in navigator) { const openedAt = Date.now();
     if (over) I(rk.querySelector('small'), { color: '#e89a90', '-webkit-text-fill-color': '#e89a90', 'font-size': '11px', 'font-weight': '700', animation: 'lcOver 1.6s ease-in-out infinite' });
     I(rk.querySelector('b'), { '-webkit-text-fill-color': c });
     rk.querySelector('b').textContent = m[1];
+    if (m[1].split(':').length > 2) I(rk.querySelector('b'), { 'font-size': '18px', 'line-height': '24px' });   // hours too: a little smaller, so the name keeps its room
     rk.querySelector('small').textContent = over ? 'over' : 'left';
   }
   function fmtCd() { document.querySelectorAll('#view-day #block-list .line.pl-run .how .rk-t').forEach(fmtOne); }
@@ -29885,8 +29886,8 @@ if ('serviceWorker' in navigator) { const openedAt = Date.now();
       var sb0 = state.days[viewDay].blocks[i], empty = !!sb0 && isEmpty(sb0) && !done;
       L.classList.add('lc');
       L.addEventListener('click', function (e) { openCard(L, e); }, true);
-      I(L, { display: 'flex', 'align-items': 'center', 'column-gap': run ? '10px' : '12px',
-        height: 'auto', 'min-height': '0', padding: '11px 14px', 'border-radius': '22px', position: 'relative', overflow: 'visible',
+      I(L, { display: 'flex', 'align-items': 'center', 'column-gap': run ? '8px' : '12px',
+        height: 'auto', 'min-height': '0', padding: run ? '11px 36px 11px 12px' : '11px 14px', 'border-radius': '22px', position: 'relative', overflow: 'visible',
         margin: run ? '20px 0' : '8px 0', transform: run ? 'scale(1.05)' : 'none', opacity: done ? '.42' : '',
         background: rowBg(run),
         border: run ? '1.5px solid ' + col : empty ? '1.5px dashed rgba(243,230,236,.28)' : '1px solid rgba(255,255,255,.06)',   // dashed: an empty slot, tap it to plan it
@@ -29915,11 +29916,12 @@ if ('serviceWorker' in navigator) { const openedAt = Date.now();
 
       // middle: icon and name, the time under it
       var mainC = mk('lc-main'); I(mainC, { 'min-width': '0', flex: '1 1 0' });
-      var top = mk('lc-top'); I(top, { display: 'flex', 'align-items': 'center', gap: '12px', 'min-width': '0' });
+      var top = mk('lc-top'); I(top, { display: 'flex', 'align-items': 'center', gap: run ? '6px' : '12px', 'min-width': '0' });
       if (bemo) { I(bemo, { background: 'none', border: 'none', width: '26px', 'min-width': '0', height: 'auto', 'font-size': '20px', padding: '0', margin: '0', 'box-shadow': 'none', 'grid-area': 'auto', position: 'static', 'line-height': '1', 'text-align': 'left', display: 'block', 'flex': 'none' }); top.appendChild(bemo); }
       if (bemo && sb0 && sb0.free && (sb0.label === EMPTY || sb0.label === 'Spare time')) I(bemo, { display: 'none' });   // its name already carries the sparkles
       if (mid) { I(mid, { display: 'block', 'min-width': '0', flex: '1 1 auto', 'grid-area': 'auto', margin: '0' }); top.appendChild(mid); }
       if (what) I(what, { 'font-size': '16px', 'font-weight': '600', 'text-decoration': done ? 'line-through' : 'none' });
+      if (what && run) I(what, { 'white-space': 'normal', 'line-height': '1.15', display: '-webkit-box', '-webkit-box-orient': 'vertical', '-webkit-line-clamp': '2', overflow: 'hidden' });   // the current task's name wraps to a second line rather than being cut
       var t = mk('lc-time'); t.textContent = clock(B.from) + ' \u2013 ' + clock(B.to) + (run ? '' : ' \u00b7 ' + dur(len));   // a planned or done task's total sits beside its times; the running one's is by DONE
       I(t, { 'font-size': '12px', 'white-space': 'nowrap', color: 'rgba(243,230,236,.55)', 'margin-top': '3px', 'padding-left': '0' });
       t.style.cursor = 'pointer';
@@ -29928,11 +29930,11 @@ if ('serviceWorker' in navigator) { const openedAt = Date.now();
       mainC.appendChild(top); mainC.appendChild(t);
 
       // right: the tick. a running task's is a pulsing circle that says done; a planned task's is an invisible tap area on the right edge
-      var endC = mk('lc-end'); I(endC, { display: 'flex', 'align-items': 'center', gap: '12px', flex: '0 0 auto' });
+      var endC = mk('lc-end'); I(endC, { display: 'flex', 'align-items': 'center', gap: run ? '8px' : '12px', flex: '0 0 auto' });
       if (tick) {
         if (done) {
-          // the check is small to look at but easy to hit: its tap area is the whole right end of the card
-          I(tick, { 'grid-area': 'auto', position: 'relative', transform: 'none', margin: '-11px -14px -11px 0', padding: '0', width: '64px', height: '72px', 'min-width': '64px', 'min-height': '0', 'z-index': '3',
+          // the check is small to look at but easy to hit: its tap area is as tall as the card. it lines up with DONE, and the x has the corner to itself
+          I(tick, { 'grid-area': 'auto', position: 'relative', transform: 'none', margin: '-11px 22px -11px 0', padding: '0', width: '64px', height: '72px', 'min-width': '64px', 'min-height': '0', 'z-index': '3',
             background: 'transparent', border: 'none', 'box-shadow': 'none', color: '#7fd9a4', 'font-size': '18px', 'font-weight': '600', display: 'flex', 'align-items': 'center', 'justify-content': 'center', cursor: 'pointer' });
           endC.appendChild(tick);
         } else if (run) {
@@ -29949,10 +29951,10 @@ if ('serviceWorker' in navigator) { const openedAt = Date.now();
         }
       }
       // delete: a small corner mark
-      I(bin, { 'grid-area': 'auto', position: 'absolute', left: 'auto', right: run ? '-4px' : '5px', top: run ? '-1px' : '3px', bottom: 'auto', width: '26px', height: '26px', 'min-width': '0', 'min-height': '0', padding: '0', margin: '0', display: 'flex', 'align-items': 'center', 'justify-content': 'center', 'font-size': '20px', 'font-weight': '500', 'line-height': '1', color: '#f3e6ec', '-webkit-text-fill-color': '#f3e6ec', opacity: '.85', background: 'none', border: 'none', 'box-shadow': 'none', 'z-index': '4' });
+      I(bin, { 'grid-area': 'auto', position: 'absolute', left: 'auto', right: '5px', top: '3px', bottom: 'auto', width: '26px', height: '26px', 'min-width': '0', 'min-height': '0', padding: '0', margin: '0', display: 'flex', 'align-items': 'center', 'justify-content': 'center', 'font-size': '20px', 'font-weight': '500', 'line-height': '1', color: '#f3e6ec', '-webkit-text-fill-color': '#f3e6ec', opacity: '.85', background: 'none', border: 'none', 'box-shadow': 'none', 'z-index': '4' });
 
       if (run) {
-        var tot = document.createElement('button'); tot.type = 'button'; tot.className = 'lc-tot'; tot.textContent = dur(len); tot.setAttribute('aria-label', 'change how long this runs');
+        var tot = document.createElement('button'); tot.type = 'button'; tot.className = 'lc-tot'; tot.textContent = dur(len).replace(/h (\d+)m$/, 'h$1'); tot.setAttribute('aria-label', 'change how long this runs');
         I(tot, { background: 'none', border: 'none', padding: '0', margin: '0', 'font-size': '16px', 'font-weight': '700', 'letter-spacing': '.01em', 'line-height': '1', 'white-space': 'nowrap',
           color: '#7fd9a4', '-webkit-text-fill-color': '#7fd9a4', 'font-variant-numeric': 'tabular-nums', 'box-shadow': 'none', cursor: 'pointer', 'text-align-last': 'center', 'align-self': 'center' });
         tot.addEventListener('click', function () { if (how) how.click(); });
