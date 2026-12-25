@@ -13122,7 +13122,7 @@ html:not([data-pal="zz"]):not(.lx-z):root:root:root:root:root:root:root:root:roo
     <button id="chat-clear" class="ch-clear" type="button" hidden>Start a new chat</button>
   </section>
 
-  <footer>Mr.O:17:43</footer>
+  <footer>Mr.O:17:50</footer>
 </div>
 
 <script>
@@ -17001,11 +17001,14 @@ function renderDay() {
       if (b.done) {
         // stepping back also clears everything after it. today, the one you untick picks up
         // where it was and keeps counting; anything started after it goes back to waiting
+        // the time already spent on the task you were on moves to the one you go back to, so it counts there (as over, once past its length)
+        const onto = viewDay === tk ? day.blocks.find((x, j) => j > i && x.startAt && !x.done) : null, spent = onto ? Math.max(0, Date.now() - onto.startAt) : 0;
+        if (onto && !b.startAt) { b.endAt = Date.now(); b.startAt = b.endAt - (Number(b.took || b.mins) || 60) * 60000; }   // ticked without a clock: it counts as its own length
         const resume = viewDay === tk && !!b.startAt;
         for (let j = i; j < day.blocks.length; j++) {
           const bl = day.blocks[j];
           if (bl.plan0) { bl.mins = bl.plan0; delete bl.plan0; }
-          if (resume) { if (j === i) { if (bl.endAt && bl.startAt) bl.startAt = Date.now() - (bl.endAt - bl.startAt);   // going back: it picks up from the time it had, the gap does not count
+          if (resume) { if (j === i) { if (bl.endAt && bl.startAt) bl.startAt = Date.now() - (bl.endAt - bl.startAt) - spent;   // going back: it picks up from the time it had, plus the time spent on the new task
             delete bl.endAt; delete bl.took; delete bl.doneAt; } else if (bl.startAt) { delete bl.startAt; delete bl.endAt; delete bl.took; delete bl.doneAt; } }
           if (!bl.done) continue;
           bl.done = false;
