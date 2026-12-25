@@ -13122,7 +13122,7 @@ html:not([data-pal="zz"]):not(.lx-z):root:root:root:root:root:root:root:root:roo
     <button id="chat-clear" class="ch-clear" type="button" hidden>Start a new chat</button>
   </section>
 
-  <footer>Mr.O:12:16</footer>
+  <footer>Mr.O:12:23</footer>
 </div>
 
 <script>
@@ -29771,9 +29771,10 @@ if ('serviceWorker' in navigator) { const openedAt = Date.now();
       var i = +L.dataset.i, B = bl[i];
       if (!B || L.classList.contains('lc')) return;
       var run = L.classList.contains('pl-run'), done = !!B.done, len = B.to - B.from;
-      var NAMEC = { 'zart': '#f2b26b', 'do puzzles': '#a9b2ff', 'breakfast': '#7fd9a4' };
+      var NAMEC = { 'zart': '#f2b26b', 'do puzzles': '#a9b2ff', 'breakfast': '#7fd9a4', 'walk': '#7fd9a4' };
       var col = 'var(--lc)';
-      I(L, { '--lc': NAMEC[String(B.label || '').trim().toLowerCase()] || 'var(--bc, #bdb2a6)' });
+      // the app's own colour for the task (calColor). the theme's stylesheet pins --bc to one dark tone, so read it here
+      I(L, { '--lc': NAMEC[String(B.label || '').trim().toLowerCase()] || (typeof calColor === 'function' ? calColor(B) : '#bdb2a6') });
       var q = function (s) { return L.querySelector(':scope > ' + s); };
       var how = q('.how'), tick = q('.tick'), bin = q('.bin'), bemo = q('.bemo'), mid = q('.mid');
       var what = mid && mid.querySelector('.what');
@@ -29781,7 +29782,9 @@ if ('serviceWorker' in navigator) { const openedAt = Date.now();
       I(L, { display: 'flex', 'align-items': 'center', 'column-gap': '12px',
         height: 'auto', 'min-height': '0', padding: '11px 14px', 'border-radius': '22px', position: 'relative', overflow: 'visible',
         margin: run ? '14px 0' : '8px 0', transform: run ? 'scale(1.03)' : 'none', opacity: done ? '.42' : '',
-        background: 'url("' + GR + '"), radial-gradient(120% 90% at 0% 0%, rgba(255,190,170,.10) 0%, transparent 55%), linear-gradient(170deg,#2b1d24 0%,#1d1419 55%,#150f12 100%)',
+        background: run
+          ? 'url("' + GR + '"), radial-gradient(120% 90% at 50% 0%, rgba(169,178,255,.24) 0%, transparent 70%), linear-gradient(170deg,#262842 0%,#1b1d33 55%,#141628 100%)'
+          : 'url("' + GR + '"), radial-gradient(120% 90% at 0% 0%, rgba(255,190,170,.10) 0%, transparent 55%), linear-gradient(170deg,#2b1d24 0%,#1d1419 55%,#150f12 100%)',
         border: run ? '1px solid color-mix(in srgb, ' + col + ' 55%, transparent)' : '1px solid rgba(255,255,255,.06)',
         'box-shadow': run ? '0 14px 30px -10px color-mix(in srgb, ' + col + ' 45%, transparent), inset 0 1px 0 rgba(255,225,220,.2)' : 'inset 0 1px 0 rgba(255,225,220,.14)' });
       L.querySelectorAll(':scope > .at, :scope > .chipslot, :scope > .pbtn, :scope > .pl-bar, .pl-when, .track').forEach(function (x) { I(x, { display: 'none' }); });
