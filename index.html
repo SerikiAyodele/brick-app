@@ -13122,7 +13122,7 @@ html:not([data-pal="zz"]):not(.lx-z):root:root:root:root:root:root:root:root:roo
     <button id="chat-clear" class="ch-clear" type="button" hidden>Start a new chat</button>
   </section>
 
-  <footer>Mr.O:17:20</footer>
+  <footer>Mr.O:17:36</footer>
 </div>
 
 <script>
@@ -14421,7 +14421,7 @@ function usualLabels(n) {
   const skip = /^(work|workout|meeting|break|walk|nap|shower|movie time|music|pray|do nothing)$/i;
   for (let i = 1; i <= 30; i++) {
     for (const b of ((state.days[shiftKey(planKey(), -i)] || {}).blocks || [])) {
-      const t = (b.label || '').trim(); if (!t || skip.test(t)) continue;
+      const t = (b.label || '').trim(); if (!t || b.free || skip.test(t)) continue;
       const k = t.toLowerCase(); tally[k] = (tally[k] || 0) + 1; keep[k] = keep[k] || { t, mins: b.mins };
     }
   }
@@ -14444,7 +14444,7 @@ function removeBlock(day, i) {
 function freqNames() {
   // every name and title you have used (any block), A to Z, minus the ones you removed
   const hide = new Set((state.nameHide || []).map(x => x.toLowerCase())), keep = {};
-  for (const k of Object.keys(state.days || {})) for (const b of (state.days[k].blocks || [])) {
+  for (const k of Object.keys(state.days || {})) for (const b of (state.days[k].blocks || [])) { if (b.free) continue;   // an empty slot is not a name
     for (const t0 of [b.title, b.label]) { const t = (t0 || '').trim(); if (!t || hide.has(t.toLowerCase())) continue; keep[t.toLowerCase()] = keep[t.toLowerCase()] || t; }
   }
   return Object.values(keep).sort((a, c) => a.localeCompare(c, undefined, { sensitivity: 'base' }));
@@ -29757,7 +29757,9 @@ if ('serviceWorker' in navigator) { const openedAt = Date.now();
   var TC_CSS = '#taskcard .tc-sheet{padding:16px 18px 22px}' +
     '#taskcard .tc-head{display:flex;align-items:center;gap:12px;margin:4px 0 12px}' +
     '#taskcard .tc-e{font-size:30px;line-height:1}' +
-    '#taskcard .tc-name{display:block;font:600 20px "Inter",system-ui,sans-serif;color:var(--ink)}' +
+    '#taskcard .tc-tt{flex:1;min-width:0}' +
+    '#taskcard .tc-in{display:block;box-sizing:border-box;width:100%;min-height:44px;margin:0;padding:6px 0;font:600 20px "Inter",system-ui,sans-serif!important;color:var(--ink)!important;background:none!important;border:0!important;border-bottom:1.5px dashed color-mix(in srgb,var(--ink) 30%,transparent)!important;border-radius:0!important;box-shadow:none!important;outline:none}' +
+    '#taskcard .tc-in:focus{border-bottom:1.5px solid #7fd9a4!important}' +
     '#taskcard .tc-sub{display:block;margin-top:3px;font-size:13px;color:var(--muted)}' +
     '#taskcard .tc-r{display:flex;align-items:center;gap:10px;width:100%;min-height:54px;padding:0 4px;border:0;border-bottom:1px solid var(--hair);background:none;text-align:left;font:500 16px "Inter",system-ui,sans-serif;color:var(--ink);cursor:pointer}' +
     '#taskcard .tc-r span{flex:1}' +
@@ -29765,30 +29767,52 @@ if ('serviceWorker' in navigator) { const openedAt = Date.now();
     '#taskcard .tc-r em{font-style:normal;font-size:20px;color:var(--muted)}' +
     '#taskcard .tc-del{color:#e89a90}' +
     '#taskcard .tc-days{flex-wrap:wrap;gap:8px;padding:10px 4px 6px}' +
-    '#taskcard .tc-day{min-height:42px;padding:0 14px;border-radius:14px;border:1px solid var(--hair);background:var(--card);font:600 14px "Inter",system-ui,sans-serif;color:var(--ink);cursor:pointer}' +
+    '#taskcard .tc-day{min-height:42px;padding:0 14px;border-radius:14px;border:1px solid color-mix(in srgb,var(--ink) 18%,transparent)!important;background:color-mix(in srgb,var(--ink) 9%,transparent)!important;font:600 14px "Inter",system-ui,sans-serif;color:var(--ink);cursor:pointer}' +
     '#taskcard .tc-x{margin-top:12px}';
   if (!document.getElementById('tc-css')) { var tcs = document.createElement('style'); tcs.id = 'tc-css'; tcs.textContent = TC_CSS; document.head.appendChild(tcs); }
   function dl(k) { if (k === planKey()) return 'Today'; if (k === shiftKey(planKey(), 1)) return 'Tomorrow'; var w = FULL[fromKey(k).getDay()] || ''; w = w.slice(0, 3); return w.charAt(0).toUpperCase() + w.slice(1).toLowerCase() + ' ' + fromKey(k).getDate(); }
-  // a task moves to another day: it leaves this day and goes last on that one; a time pinned to this day does not follow it
+  // a task moves to another day and leaves an Unscheduled card in its place: same time, same length. if it was running, the slot takes over its clock, so the tasks after it keep their times
+  var EMPTY = 'Unscheduled', isEmpty = function (b) { return !!b.free && b.label === EMPTY; };
   function moveTo(b, k) {
-    var src = state.days[viewDay], at = src ? src.blocks.indexOf(b) : -1; if (at < 0) return;
-    src.blocks.splice(at, 1); src.touched = true;
-    delete b.lock; delete b.lockAt; delete b.pin;
+    var where = viewDay, src = state.days[where], at = src ? src.blocks.indexOf(b) : -1; if (at < 0 || k === where) return;
+    var was = Object.assign({}, b), slot = { label: EMPTY, mins: Number(b.mins) || 60, done: false, free: true };
+    ['startAt', 'played', 'lock', 'lockAt', 'beforeLock', 'afterLock'].forEach(function (f) { if (b[f] != null) slot[f] = b[f]; });
+    src.blocks[at] = slot; src.touched = true;
+    b.mins = b.overflowNeed || b.lockMins || slot.mins;   // a task cut short by a locked time gets its own length back
+    ['startAt', 'endAt', 'played', 'took', 'doneAt', 'plan0', 'lock', 'lockAt', 'pin', 'beforeLock', 'afterLock', 'overflowNeed', 'overflowAvail', 'lockMins', 'shrunkTo', 'spareTo'].forEach(function (f) { delete b[f]; });
     var dst = dayFor(k); dst.blocks.push(b); dst.touched = true;
     save(); renderDay(); renderHabits();
+    offerUndo('=Moved to ' + dl(k), function () {
+      var D = state.days[k], S = state.days[where], i = D ? D.blocks.indexOf(b) : -1, j = S ? S.blocks.indexOf(slot) : -1; if (i < 0 || j < 0) return;
+      D.blocks.splice(i, 1); Object.keys(b).forEach(function (f) { delete b[f]; }); Object.assign(b, was);
+      S.blocks.forEach(function (x) { if (x !== slot && x.startAt && !x.done && b.startAt) { delete x.startAt; delete x.played; } });   // one clock at a time: it goes back to this task
+      S.blocks[j] = b; save(); renderDay(); renderHabits(); });
   }
-  // the card a tap on a task opens: name, length, move to another day, delete
+  // an empty slot is never "over": when its time is up it closes, and the next task starts from there
+  function closeEmpty() {
+    var d = state.days[planKey()], b = d && d.blocks ? d.blocks.find(function (x) { return x.startAt && !x.done; }) : null; if (!b || !isEmpty(b)) return false;
+    var end = b.startAt + (Number(b.mins) || 60) * 60000; if (Date.now() < end) return false;
+    b.endAt = b.doneAt = end; b.done = true; b.took = Number(b.mins) || 60; d.touched = true; save(); return true;
+  }
+  setInterval(function () { if (document.hidden || document.querySelector('.w3')) return; try { if (closeEmpty()) { if (document.body.dataset.view === 'day') renderDay(); else if (document.body.dataset.view === 'home') renderHome2(); } } catch (e) {} }, 1000);
+  // the card a tap on a task opens: the title (type right on it), subtasks, length, move to another day, delete
   function taskCard(L, b, idx, run) {
     var old = document.getElementById('taskcard'); if (old) old.remove();
     var B = blocksOf(viewDay)[idx] || {}, len = B.to != null ? B.to - B.from : (Number(b.mins) || 60);
     var name = (b.label || '').trim() || 'Untitled', when = L.querySelector('.lc-time') ? L.querySelector('.lc-time').textContent : '';
-    var can = !b.done && !run;   // a task you have started or finished stays on this day
+    var can = !b.done && !isEmpty(b);   // the current task and the next ones can move; a finished one stays on its day
+    var work = outcomeField(b.label) === 'goals', cur = isEmpty(b) ? '' : ((work ? b.title : b.label) || '').trim();   // a work block keeps its kind; what you type is its title
+    var f = b.meeting ? 'agenda' : (outcomeField(b.label) || 'subs'), T = b[f] || [];
     var base = viewDay < planKey() ? shiftKey(planKey(), -1) : viewDay;
     var el = document.createElement('div'); el.id = 'taskcard'; el.className = 'w3';
-    var close = function () { el.remove(); };
+    // the title saves itself: on Done, when you leave the field, and when the card closes
+    var keep = function () { var inp = el.querySelector('.tc-in'), v = inp.value.trim(); if (v === cur) return; if (!v && !work) { inp.value = cur; return; }
+      if (work) { if (v) b.title = v; else delete b.title; } else { b.label = v; delete b.free; }
+      cur = v; save(); renderDay(); renderHabits(); el.querySelector('.tc-e').textContent = blockEmoji(b); };
+    var close = function () { keep(); el.remove(); };
     el.innerHTML = '<div class="w3-back"></div><div class="w3-sheet tc-sheet" role="dialog" aria-modal="true" aria-label="task"><span class="w3-grab"></span>' +
-      '<div class="tc-head"><span class="tc-e">' + esc(blockEmoji(b)) + '</span><div><b class="tc-name">' + esc(name) + '</b><small class="tc-sub">' + esc(when) + ' \u00b7 ' + esc(dur(len)) + '</small></div></div>' +
-      '<button type="button" class="tc-r" data-a="name"><span>Name</span><i>' + esc(name) + '</i><em>\u203a</em></button>' +
+      '<div class="tc-head"><span class="tc-e">' + esc(blockEmoji(b)) + '</span><div class="tc-tt"><input type="text" class="tc-in" maxlength="60" autocomplete="off" enterkeyhint="done" aria-label="title" placeholder="' + (work ? 'What is this work about?' : 'Name this task') + '"><small class="tc-sub">' + esc(when) + ' \u00b7 ' + esc(dur(len)) + '</small></div></div>' +
+      (isEmpty(b) ? '' : '<button type="button" class="tc-r" data-a="subs"><span>' + (f === 'agenda' ? 'Agenda' : f === 'subs' ? 'Subtasks' : 'Tasks') + '</span><i>' + (T.length ? T.filter(function (x) { return x.done; }).length + ' of ' + T.length : 'add some') + '</i><em>\u203a</em></button>') +
       '<button type="button" class="tc-r" data-a="len"><span>Length</span><i>' + esc(dur(len)) + '</i><em>\u203a</em></button>' +
       (can ? '<button type="button" class="tc-r" data-a="move"><span>Move to another day</span><em>\u203a</em></button>' +
         '<div class="tc-days" style="display:none">' + [1, 2, 3, 4, 5, 6, 7].map(function (n) { var k = shiftKey(base, n); return '<button type="button" class="tc-day" data-k="' + k + '">' + esc(dl(k)) + '</button>'; }).join('') + '</div>' : '') +
@@ -29797,8 +29821,12 @@ if ('serviceWorker' in navigator) { const openedAt = Date.now();
     document.body.appendChild(el);
     el.querySelector('.w3-back').addEventListener('click', close);
     el.querySelector('.tc-x').addEventListener('click', close);
-    el.querySelector('[data-a="name"]').addEventListener('click', function () { close(); quickNameSheet(b); });
-    el.querySelector('[data-a="len"]').addEventListener('click', function () { close(); customFor = idx; renderDay(); });
+    var ti = el.querySelector('.tc-in'); ti.value = cur;
+    ti.addEventListener('keydown', function (e) { if (e.key === 'Enter') { e.preventDefault(); ti.blur(); } });
+    ti.addEventListener('blur', keep);
+    ti.addEventListener('input', function () { delete el.dataset.typed; });   // the app keeps a typed-in sheet open on an outside tap; this title saves itself, so it may close
+    var sb = el.querySelector('[data-a="subs"]'); if (sb) sb.addEventListener('click', function () { close(); var o = blocksOf(viewDay)[state.days[viewDay].blocks.indexOf(b)]; openListSheet(b, f, o ? o.from : 0); });
+    el.querySelector('[data-a="len"]').addEventListener('click', function () { close(); customFor = state.days[viewDay].blocks.indexOf(b); renderDay(); });
     var mv = el.querySelector('[data-a="move"]');
     if (mv) mv.addEventListener('click', function () { var d = el.querySelector('.tc-days'); d.style.display = d.style.display === 'none' ? 'flex' : 'none'; });
     el.querySelectorAll('.tc-day').forEach(function (x) { x.addEventListener('click', function () { close(); moveTo(b, x.dataset.k); }); });
@@ -29806,7 +29834,7 @@ if ('serviceWorker' in navigator) { const openedAt = Date.now();
     rm.addEventListener('click', function () {
       if (rm.dataset.sure !== '1') { rm.dataset.sure = '1'; rm.querySelector('span').textContent = 'Tap again to delete'; return; }
       var d = state.days[viewDay], at = d ? d.blocks.indexOf(b) : -1; if (at >= 0) d.blocks.splice(at, 1);
-      save(); close(); renderDay(); renderHabits(); });
+      save(); el.remove(); renderDay(); renderHabits(); });
   }
   // a tap on the card opens the task card; the counter, the tick, the time and the corner × keep their own jobs
   function openCard(L, e) {
@@ -29854,13 +29882,14 @@ if ('serviceWorker' in navigator) { const openedAt = Date.now();
       var q = function (s) { return L.querySelector(':scope > ' + s); };
       var how = q('.how'), tick = q('.tick'), bin = q('.bin'), bemo = q('.bemo'), mid = q('.mid');
       var what = mid && mid.querySelector('.what');
+      var sb0 = state.days[viewDay].blocks[i], empty = !!sb0 && isEmpty(sb0) && !done;
       L.classList.add('lc');
       L.addEventListener('click', function (e) { openCard(L, e); }, true);
       I(L, { display: 'flex', 'align-items': 'center', 'column-gap': run ? '10px' : '12px',
         height: 'auto', 'min-height': '0', padding: '11px 14px', 'border-radius': '22px', position: 'relative', overflow: 'visible',
         margin: run ? '20px 0' : '8px 0', transform: run ? 'scale(1.05)' : 'none', opacity: done ? '.42' : '',
         background: rowBg(run),
-        border: run ? '1.5px solid ' + col : '1px solid rgba(255,255,255,.06)',
+        border: run ? '1.5px solid ' + col : empty ? '1.5px dashed rgba(243,230,236,.28)' : '1px solid rgba(255,255,255,.06)',   // dashed: an empty slot, tap it to plan it
         'box-shadow': run ? '0 0 0 4px color-mix(in srgb, ' + col + ' 12%, transparent), 0 24px 50px -12px color-mix(in srgb, ' + col + ' 75%, transparent), inset 0 1px 0 rgba(255,255,255,.22)' : 'inset 0 1px 0 rgba(255,225,220,.14)', animation: run ? 'lcPop 2.8s ease-in-out infinite' : '' });
       L.querySelectorAll(':scope > .at, :scope > .chipslot, :scope > .pbtn, :scope > .pl-bar, .pl-when, .track').forEach(function (x) { I(x, { display: 'none' }); });
 
@@ -29935,7 +29964,7 @@ if ('serviceWorker' in navigator) { const openedAt = Date.now();
     document.querySelectorAll('#view-day .dpart .dp-hrs').forEach(function (x) { if (!/ planned$/.test(x.textContent)) x.textContent = x.textContent + ' planned'; });
   }
   var base = window.renderDay;
-  if (typeof base === 'function') window.renderDay = function () { var r = base.apply(this, arguments); build(); return r; };
+  if (typeof base === 'function') window.renderDay = function () { try { closeEmpty(); } catch (e) {} var r = base.apply(this, arguments); build(); return r; };
   build();
 })();</script>
 </body>
