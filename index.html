@@ -13122,7 +13122,7 @@ html:not([data-pal="zz"]):not(.lx-z):root:root:root:root:root:root:root:root:roo
     <button id="chat-clear" class="ch-clear" type="button" hidden>Start a new chat</button>
   </section>
 
-  <footer>Mr.O:12:05</footer>
+  <footer>Mr.O:12:16</footer>
 </div>
 
 <script>
@@ -29748,16 +29748,18 @@ if ('serviceWorker' in navigator) { const openedAt = Date.now();
   function mk(cls) { var e = document.createElement('div'); e.className = cls; return e; }
   // the countdown reads "0:42" over "LEFT"; runPaint rewrites the text every second, so format after each write
   function fmtOne(rk) {
-    if (!rk || rk.classList.contains('rk-over-t') || rk.querySelector('b')) return;
-    var m = (rk.textContent || '').match(/^(\S+)\s+left$/);
+    if (!rk || rk.querySelector('b')) return;
+    var over = rk.classList.contains('rk-over-t');
+    var m = (rk.textContent || '').match(over ? /^(\+\S+)\s+over$/ : /^(\S+)\s+left$/);
     if (!m) return;
+    var c = over ? '#e8968c' : 'var(--lc, #bdb2a6)';
     rk.innerHTML = '<b></b><small></small>';
-    I(rk, { display: 'block', 'white-space': 'normal', 'text-align': 'right', margin: '0', padding: '0', color: 'var(--lc, #bdb2a6)' });
-    I(rk.querySelector('b'), { display: 'block', 'font-size': '30px', 'font-weight': '600', 'line-height': '1', 'font-variant-numeric': 'tabular-nums', color: 'var(--lc, #bdb2a6)' });
+    I(rk, { display: 'block', 'white-space': 'normal', 'text-align': 'right', margin: '0', padding: '0', color: c });
+    I(rk.querySelector('b'), { display: 'block', 'font-size': '30px', 'font-weight': '600', 'line-height': '1', 'font-variant-numeric': 'tabular-nums', color: c });
     I(rk.querySelector('small'), { display: 'block', 'font-size': '10px', 'letter-spacing': '.14em', 'text-transform': 'uppercase', color: 'rgba(243,230,236,.5)', 'margin-top': '4px' });
-    I(rk.querySelector('b'), { '-webkit-text-fill-color': 'var(--lc, #bdb2a6)' });
+    I(rk.querySelector('b'), { '-webkit-text-fill-color': c });
     rk.querySelector('b').textContent = m[1];
-    rk.querySelector('small').textContent = 'left';
+    rk.querySelector('small').textContent = over ? 'over' : 'left';
   }
   function fmtCd() { document.querySelectorAll('#view-day #block-list .line.pl-run .how .rk-t').forEach(fmtOne); }
   var rp = window.runPaint;
@@ -29835,6 +29837,7 @@ if ('serviceWorker' in navigator) { const openedAt = Date.now();
       L.querySelectorAll('.lc-len b, .lc-len .how, .rk-t b, .tick').forEach(function (x) { if (x.style.color) I(x, { '-webkit-text-fill-color': x.style.color }); });
     });
     fmtCd();
+    document.querySelectorAll('#view-day .dpart .dp-hrs').forEach(function (x) { if (!/ planned$/.test(x.textContent)) x.textContent = x.textContent + ' planned'; });
   }
   var base = window.renderDay;
   if (typeof base === 'function') window.renderDay = function () { var r = base.apply(this, arguments); build(); return r; };
