@@ -13122,7 +13122,7 @@ html:not([data-pal="zz"]):not(.lx-z):root:root:root:root:root:root:root:root:roo
     <button id="chat-clear" class="ch-clear" type="button" hidden>Start a new chat</button>
   </section>
 
-  <footer>Mr.O:13:04</footer>
+  <footer>Mr.O:13:09</footer>
 </div>
 
 <script>
@@ -29741,7 +29741,7 @@ if ('serviceWorker' in navigator) { const openedAt = Date.now();
   var P = 'html:not([data-pal="zz"]):not(.lx-z)' + ':root'.repeat(255) + ' body ' + '#view-day'.repeat(260) + ' #block-list ';
   if (!document.getElementById('lc-css')) {
     var st = document.createElement('style'); st.id = 'lc-css';
-    st.textContent = P + '.line[data-i]::before, ' + P + '.line[data-i]::after, ' + P + '.line[data-i] .how::before { display:none !important; content:none !important; }' + '@keyframes lcRing{0%{box-shadow:0 0 0 0 rgba(127,217,164,.5)}70%,100%{box-shadow:0 0 0 14px rgba(127,217,164,0)}}@keyframes lcBreathe{0%,100%{opacity:1}50%{opacity:.6}}@keyframes lcOver{0%,100%{opacity:1;text-shadow:0 0 0 rgba(232,150,140,0)}50%{opacity:.55;text-shadow:0 0 12px rgba(232,150,140,.95)}}';
+    st.textContent = P + '.line[data-i]::before, ' + P + '.line[data-i]::after, ' + P + '.line[data-i] .how::before { display:none !important; content:none !important; }' + '@keyframes lcRing{0%{box-shadow:0 0 0 0 rgba(127,217,164,.5)}70%,100%{box-shadow:0 0 0 14px rgba(127,217,164,0)}}@keyframes lcBreathe{0%,100%{opacity:1}50%{opacity:.6}}@keyframes lcOver{0%,100%{opacity:1;text-shadow:0 0 0 rgba(232,154,144,0)}50%{opacity:.55;text-shadow:0 0 12px rgba(232,154,144,.95)}}';
     document.head.appendChild(st);
   }
   function I(el, o) { if (!el) return; for (var k in o) { if (o[k] === '' || o[k] === null) el.style.removeProperty(k); else el.style.setProperty(k, o[k], 'important'); } }
@@ -29752,13 +29752,13 @@ if ('serviceWorker' in navigator) { const openedAt = Date.now();
     var over = rk.classList.contains('rk-over-t');
     var m = (rk.textContent || '').match(over ? /^(\+\S+)\s+over$/ : /^(\S+)\s+left$/);
     if (!m) return;
-    var c = over ? '#e8968c' : 'var(--lc, #bdb2a6)';
+    var c = over ? '#e89a90' : 'var(--lc, #bdb2a6)';
     rk.innerHTML = '<b></b><small></small>';
     I(rk, { display: 'block', 'white-space': 'normal', 'text-align': 'center', 'text-align-last': 'center', margin: '0', padding: '0', color: c });
     I(rk.querySelector('b'), { display: 'block', 'font-size': '24px', 'font-weight': '600', 'line-height': '1', 'font-variant-numeric': 'tabular-nums', 'text-align': 'center', 'text-align-last': 'center', color: c });
     I(rk.querySelector('small'), { display: 'block', 'font-size': '10px', 'letter-spacing': '.14em', 'text-transform': 'uppercase', 'text-align': 'center', 'text-align-last': 'center', color: 'rgba(243,230,236,.5)', 'margin-top': '2px' });
     // OVER stands out: pink, bold, pulsing with a glow
-    if (over) I(rk.querySelector('small'), { color: '#e8968c', 'font-size': '11px', 'font-weight': '700', animation: 'lcOver 1.6s ease-in-out infinite' });
+    if (over) I(rk.querySelector('small'), { color: '#e89a90', '-webkit-text-fill-color': '#e89a90', 'font-size': '11px', 'font-weight': '700', animation: 'lcOver 1.6s ease-in-out infinite' });
     I(rk.querySelector('b'), { '-webkit-text-fill-color': c });
     rk.querySelector('b').textContent = m[1];
     rk.querySelector('small').textContent = over ? 'over' : 'left';
@@ -29773,10 +29773,9 @@ if ('serviceWorker' in navigator) { const openedAt = Date.now();
       var i = +L.dataset.i, B = bl[i];
       if (!B || L.classList.contains('lc')) return;
       var run = L.classList.contains('pl-run'), done = !!B.done, len = B.to - B.from;
-      var NAMEC = { 'zart': '#f2b26b', 'do puzzles': '#a9b2ff' };
       var col = 'var(--lc)';
-      // only the running task is green. the others take their own colour: a name from the reference, else the app's (calColor; the theme pins --bc to one dark tone, so it is read here)
-      I(L, { '--lc': run ? '#7fd9a4' : (NAMEC[String(B.label || '').trim().toLowerCase()] || (typeof calColor === 'function' ? calColor(B) : '#bdb2a6')) });
+      // a running task on time is green; over, and every other task's length, is the colour Shower's length has
+      I(L, { '--lc': run ? '#7fd9a4' : '#e89a90' });
       var q = function (s) { return L.querySelector(':scope > ' + s); };
       var how = q('.how'), tick = q('.tick'), bin = q('.bin'), bemo = q('.bemo'), mid = q('.mid');
       var what = mid && mid.querySelector('.what');
