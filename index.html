@@ -13122,7 +13122,7 @@ html:not([data-pal="zz"]):not(.lx-z):root:root:root:root:root:root:root:root:roo
     <button id="chat-clear" class="ch-clear" type="button" hidden>Start a new chat</button>
   </section>
 
-  <footer>Mr.O:17:41</footer>
+  <footer>Mr.O:17:43</footer>
 </div>
 
 <script>
@@ -15132,6 +15132,7 @@ const EMOJI_CHOICES = ['\u{1F4BB}', '\u{1F4BC}', '\u{1F465}', '\u{1F4E8}', '\u{1
   '\u{1F95E}', '\u{1F957}', '\u{1F35D}', '\u2615', '\u{1F634}', '\u{1F6C1}', '\u{1F9F9}', '\u{1F6D2}', '\u{1F697}', '\u{1F49E}', '\u{1F3AC}', '\u{1F3B5}', '\u{1F6CB}\uFE0F', '\u{1F4B0}', '\u{1FA7A}', '\u{1F4F8}', '\u{1F3A8}', '\u{1F4C8}', '\u{1F64F}', '\u2728', '\u{1F3AF}', '\u{1F338}', '\u{1F48E}', '\u{1F525}'];
 function blockEmoji(b) {
   if (b && b.emoji) return b.emoji;
+  if (b && b.free && String(b.label || '').charAt(0) === '\u2728') return '';   // ✨free time✨ already carries its own
   const l = String((b && b.label) || '').toLowerCase();
   if (b && b.meeting) return '\u{1F465}';
   if (b && b.workout) return '\u{1F3CB}\uFE0F';
@@ -17080,7 +17081,7 @@ function renderDay() {
     const what = document.createElement('button');
     what.type = 'button';
     what.className = 'what what-btn' + ((b.label || '').trim() ? '' : ' empty');
-    what.textContent = b.free && (b.label || '') === 'Spare time' ? 'Unscheduled time' : (b.label || '').trim() || 'What\u2019s this?';
+    what.textContent = b.free && (b.label || '') === 'Spare time' ? '\u2728free time\u2728' : (b.label || '').trim() || 'What\u2019s this?';
     what.setAttribute('aria-label', 'name this block, now ' + ((b.label || '').trim() || 'empty'));
     what.addEventListener('click', () => { const gw = gymFor(b); if (gw) { openWorkout(gw); return; } openNameSheet(b); });
     if (focusNew === i) { focusNew = null; setTimeout(() => openNameSheet(b), 60); }    // a new block asks straight away
@@ -29771,8 +29772,10 @@ if ('serviceWorker' in navigator) { const openedAt = Date.now();
     '#taskcard .tc-x{margin-top:12px}';
   if (!document.getElementById('tc-css')) { var tcs = document.createElement('style'); tcs.id = 'tc-css'; tcs.textContent = TC_CSS; document.head.appendChild(tcs); }
   function dl(k) { if (k === planKey()) return 'Today'; if (k === shiftKey(planKey(), 1)) return 'Tomorrow'; var w = FULL[fromKey(k).getDay()] || ''; w = w.slice(0, 3); return w.charAt(0).toUpperCase() + w.slice(1).toLowerCase() + ' ' + fromKey(k).getDate(); }
-  // a task moves to another day and leaves an Unscheduled card in its place: same time, same length. if it was running, the slot takes over its clock, so the tasks after it keep their times
-  var EMPTY = 'Unscheduled', isEmpty = function (b) { return !!b.free && b.label === EMPTY; };
+  // a task moves to another day and leaves a free time card in its place: same time, same length. if it was running, the slot takes over its clock, so the tasks after it keep their times
+  var EMPTY = '\u2728free time\u2728', isEmpty = function (b) { return !!b.free && b.label === EMPTY; };
+  // slots made before the new name get it too
+  function renameOld() { var hit = false; Object.keys(state.days || {}).forEach(function (k) { ((state.days[k] || {}).blocks || []).forEach(function (b) { if (b && b.free && b.label === 'Unscheduled') { b.label = EMPTY; hit = true; } }); }); if (hit) save(); }
   function moveTo(b, k) {
     var where = viewDay, src = state.days[where], at = src ? src.blocks.indexOf(b) : -1; if (at < 0 || k === where) return;
     var was = Object.assign({}, b), slot = { label: EMPTY, mins: Number(b.mins) || 60, done: false, free: true };
@@ -29789,23 +29792,24 @@ if ('serviceWorker' in navigator) { const openedAt = Date.now();
       S.blocks[j] = b; save(); renderDay(); renderHabits(); });
   }
   // the card a tap on a task opens: the title (type right on it), subtasks, length, move to another day, delete
+  var slot = function (b) { return isEmpty(b) || (!!b.free && b.label === 'Spare time'); };   // the gap before a locked time opens blank too, ready to name
   function taskCard(L, b, idx, run) {
     var old = document.getElementById('taskcard'); if (old) old.remove();
     var B = blocksOf(viewDay)[idx] || {}, len = B.to != null ? B.to - B.from : (Number(b.mins) || 60);
     var name = (b.label || '').trim() || 'Untitled', when = L.querySelector('.lc-time') ? L.querySelector('.lc-time').textContent : '';
-    var can = !b.done && !isEmpty(b);   // the current task and the next ones can move; a finished one stays on its day
-    var work = outcomeField(b.label) === 'goals', cur = isEmpty(b) ? '' : ((work ? b.title : b.label) || '').trim();   // a work block keeps its kind; what you type is its title
+    var can = !b.done && !slot(b);   // the current task and the next ones can move; a finished one stays on its day
+    var work = outcomeField(b.label) === 'goals', cur = slot(b) ? '' : ((work ? b.title : b.label) || '').trim();   // a work block keeps its kind; what you type is its title
     var f = b.meeting ? 'agenda' : (outcomeField(b.label) || 'subs'), T = b[f] || [];
     var base = viewDay < planKey() ? shiftKey(planKey(), -1) : viewDay;
     var el = document.createElement('div'); el.id = 'taskcard'; el.className = 'w3';
     // the title saves itself: on Done, when you leave the field, and when the card closes
     var keep = function () { var inp = el.querySelector('.tc-in'), v = inp.value.trim(); if (v === cur) return; if (!v && !work) { inp.value = cur; return; }
-      if (work) { if (v) b.title = v; else delete b.title; } else { b.label = v; delete b.free; }
+      if (work) { if (v) b.title = v; else delete b.title; } else { b.label = v; delete b.free; delete b.spareTo; }
       cur = v; save(); renderDay(); renderHabits(); el.querySelector('.tc-e').textContent = blockEmoji(b); };
     var close = function () { keep(); el.remove(); };
     el.innerHTML = '<div class="w3-back"></div><div class="w3-sheet tc-sheet" role="dialog" aria-modal="true" aria-label="task"><span class="w3-grab"></span>' +
-      '<div class="tc-head"><span class="tc-e">' + esc(blockEmoji(b)) + '</span><div class="tc-tt"><input type="text" class="tc-in" maxlength="60" autocomplete="off" enterkeyhint="done" aria-label="title" placeholder="' + (work ? 'What is this work about?' : 'Name this task') + '"><small class="tc-sub">' + esc(when) + ' \u00b7 ' + esc(dur(len)) + '</small></div></div>' +
-      (isEmpty(b) ? '' : '<button type="button" class="tc-r" data-a="subs"><span>' + (f === 'agenda' ? 'Agenda' : f === 'subs' ? 'Subtasks' : 'Tasks') + '</span><i>' + (T.length ? T.filter(function (x) { return x.done; }).length + ' of ' + T.length : 'add some') + '</i><em>\u203a</em></button>') +
+      '<div class="tc-head"><span class="tc-e">' + esc(blockEmoji(b) || '\u2728') + '</span><div class="tc-tt"><input type="text" class="tc-in" maxlength="60" autocomplete="off" enterkeyhint="done" aria-label="title" placeholder="' + (work ? 'What is this work about?' : 'Name this task') + '"><small class="tc-sub">' + esc(when.split(' \u00b7 ')[0]) + ' \u00b7 ' + esc(dur(len)) + '</small></div></div>' +
+      (slot(b) ? '' : '<button type="button" class="tc-r" data-a="subs"><span>' + (f === 'agenda' ? 'Agenda' : f === 'subs' ? 'Subtasks' : 'Tasks') + '</span><i>' + (T.length ? T.filter(function (x) { return x.done; }).length + ' of ' + T.length : 'add some') + '</i><em>\u203a</em></button>') +
       '<button type="button" class="tc-r" data-a="len"><span>Length</span><i>' + esc(dur(len)) + '</i><em>\u203a</em></button>' +
       (can ? '<button type="button" class="tc-r" data-a="move"><span>Move to another day</span><em>\u203a</em></button>' +
         '<div class="tc-days" style="display:none">' + [1, 2, 3, 4, 5, 6, 7].map(function (n) { var k = shiftKey(base, n); return '<button type="button" class="tc-day" data-k="' + k + '">' + esc(dl(k)) + '</button>'; }).join('') + '</div>' : '') +
@@ -29910,6 +29914,7 @@ if ('serviceWorker' in navigator) { const openedAt = Date.now();
       var mainC = mk('lc-main'); I(mainC, { 'min-width': '0', flex: '1 1 0' });
       var top = mk('lc-top'); I(top, { display: 'flex', 'align-items': 'center', gap: '12px', 'min-width': '0' });
       if (bemo) { I(bemo, { background: 'none', border: 'none', width: '26px', 'min-width': '0', height: 'auto', 'font-size': '20px', padding: '0', margin: '0', 'box-shadow': 'none', 'grid-area': 'auto', position: 'static', 'line-height': '1', 'text-align': 'left', display: 'block', 'flex': 'none' }); top.appendChild(bemo); }
+      if (bemo && sb0 && sb0.free && (sb0.label === EMPTY || sb0.label === 'Spare time')) I(bemo, { display: 'none' });   // its name already carries the sparkles
       if (mid) { I(mid, { display: 'block', 'min-width': '0', flex: '1 1 auto', 'grid-area': 'auto', margin: '0' }); top.appendChild(mid); }
       if (what) I(what, { 'font-size': '16px', 'font-weight': '600', 'text-decoration': done ? 'line-through' : 'none' });
       var t = mk('lc-time'); t.textContent = clock(B.from) + ' \u2013 ' + clock(B.to) + (run ? '' : ' \u00b7 ' + dur(len));   // a planned or done task's total sits beside its times; the running one's is by DONE
@@ -29958,7 +29963,7 @@ if ('serviceWorker' in navigator) { const openedAt = Date.now();
     document.querySelectorAll('#view-day .dpart .dp-hrs').forEach(function (x) { if (!/ planned$/.test(x.textContent)) x.textContent = x.textContent + ' planned'; });
   }
   var base = window.renderDay;
-  if (typeof base === 'function') window.renderDay = function () { var r = base.apply(this, arguments); build(); return r; };
+  if (typeof base === 'function') window.renderDay = function () { try { renameOld(); } catch (e) {} var r = base.apply(this, arguments); build(); return r; };
   build();
 })();</script>
 </body>
