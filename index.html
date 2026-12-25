@@ -13122,7 +13122,7 @@ html:not([data-pal="zz"]):not(.lx-z):root:root:root:root:root:root:root:root:roo
     <button id="chat-clear" class="ch-clear" type="button" hidden>Start a new chat</button>
   </section>
 
-  <footer>Mr.O:13:09</footer>
+  <footer>Mr.O:13:37</footer>
 </div>
 
 <script>
@@ -29741,7 +29741,7 @@ if ('serviceWorker' in navigator) { const openedAt = Date.now();
   var P = 'html:not([data-pal="zz"]):not(.lx-z)' + ':root'.repeat(255) + ' body ' + '#view-day'.repeat(260) + ' #block-list ';
   if (!document.getElementById('lc-css')) {
     var st = document.createElement('style'); st.id = 'lc-css';
-    st.textContent = P + '.line[data-i]::before, ' + P + '.line[data-i]::after, ' + P + '.line[data-i] .how::before { display:none !important; content:none !important; }' + '@keyframes lcRing{0%{box-shadow:0 0 0 0 rgba(127,217,164,.5)}70%,100%{box-shadow:0 0 0 14px rgba(127,217,164,0)}}@keyframes lcBreathe{0%,100%{opacity:1}50%{opacity:.6}}@keyframes lcOver{0%,100%{opacity:1;text-shadow:0 0 0 rgba(232,154,144,0)}50%{opacity:.55;text-shadow:0 0 12px rgba(232,154,144,.95)}}';
+    st.textContent = P + '.line[data-i]::before, ' + P + '.line[data-i]::after, ' + P + '.line[data-i] .how::before { display:none !important; content:none !important; }' + '@keyframes lcRing{0%{box-shadow:0 0 0 0 rgba(127,217,164,.5)}70%,100%{box-shadow:0 0 0 14px rgba(127,217,164,0)}}@keyframes lcBreathe{0%,100%{opacity:1}50%{opacity:.6}}@keyframes lcPop{0%,100%{box-shadow:0 0 0 4px rgba(127,217,164,.10),0 24px 50px -12px rgba(127,217,164,.6),inset 0 1px 0 rgba(255,255,255,.22)}50%{box-shadow:0 0 0 7px rgba(127,217,164,.18),0 30px 60px -10px rgba(127,217,164,.9),inset 0 1px 0 rgba(255,255,255,.22)}}@keyframes lcOver{0%,100%{opacity:1;text-shadow:0 0 0 rgba(232,154,144,0)}50%{opacity:.55;text-shadow:0 0 12px rgba(232,154,144,.95)}}';
     document.head.appendChild(st);
   }
   function I(el, o) { if (!el) return; for (var k in o) { if (o[k] === '' || o[k] === null) el.style.removeProperty(k); else el.style.setProperty(k, o[k], 'important'); } }
@@ -29782,12 +29782,12 @@ if ('serviceWorker' in navigator) { const openedAt = Date.now();
       L.classList.add('lc');
       I(L, { display: 'flex', 'align-items': 'center', 'column-gap': run ? '10px' : '12px',
         height: 'auto', 'min-height': '0', padding: '11px 14px', 'border-radius': '22px', position: 'relative', overflow: 'visible',
-        margin: run ? '14px 0' : '8px 0', transform: run ? 'scale(1.03)' : 'none', opacity: done ? '.42' : '',
+        margin: run ? '20px 0' : '8px 0', transform: run ? 'scale(1.05)' : 'none', opacity: done ? '.42' : '',
         background: run
-          ? 'url("' + GR + '"), radial-gradient(120% 90% at 50% 0%, rgba(169,178,255,.24) 0%, transparent 70%), linear-gradient(170deg,#262842 0%,#1b1d33 55%,#141628 100%)'
+          ? 'url("' + GR + '"), radial-gradient(120% 110% at 50% 0%, rgba(169,178,255,.36) 0%, transparent 72%), linear-gradient(170deg,#2e3358 0%,#20243f 55%,#171a30 100%)'
           : 'url("' + GR + '"), radial-gradient(120% 90% at 0% 0%, rgba(255,190,170,.10) 0%, transparent 55%), linear-gradient(170deg,#2b1d24 0%,#1d1419 55%,#150f12 100%)',
-        border: run ? '1px solid color-mix(in srgb, ' + col + ' 55%, transparent)' : '1px solid rgba(255,255,255,.06)',
-        'box-shadow': run ? '0 14px 30px -10px color-mix(in srgb, ' + col + ' 45%, transparent), inset 0 1px 0 rgba(255,225,220,.2)' : 'inset 0 1px 0 rgba(255,225,220,.14)' });
+        border: run ? '1.5px solid ' + col : '1px solid rgba(255,255,255,.06)',
+        'box-shadow': run ? '0 0 0 4px color-mix(in srgb, ' + col + ' 12%, transparent), 0 24px 50px -12px color-mix(in srgb, ' + col + ' 75%, transparent), inset 0 1px 0 rgba(255,255,255,.22)' : 'inset 0 1px 0 rgba(255,225,220,.14)', animation: run ? 'lcPop 2.8s ease-in-out infinite' : '' });
       L.querySelectorAll(':scope > .at, :scope > .chipslot, :scope > .pbtn, :scope > .pl-bar, .pl-when, .track').forEach(function (x) { I(x, { display: 'none' }); });
 
       // left: the length, big, with its label. a running task's counter (left or over) takes this place; its length moves under the name
