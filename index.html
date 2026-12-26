@@ -115,8 +115,14 @@ html:not([data-pal="zz"]):not([data-dark="zz"]):not(.lx-z) body:has(>#nowplay:no
 <style>/*Plan: the same letters as every other page*/@layer notap{
 html:not([data-pal="zz"]):not([data-dark="zz"]):not(.lx-z) body #view-day,html:not([data-pal="zz"]):not([data-dark="zz"]):not(.lx-z) body #view-day :is(h1,h2,h3,b,span,small,button,p,em,i,input,textarea,div,li,label,a,strong){font-family:"Helvetica Neue",Helvetica,Arial,sans-serif!important;font-style:normal!important}
 html:not([data-pal="zz"]):not([data-dark="zz"]):not(.lx-z) body #fresh-toast{font-family:"Helvetica Neue",Helvetica,Arial,sans-serif!important}
-html:not([data-pal="zz"]):not([data-dark="zz"]):not(.lx-z) body #view-day .lc .what{letter-spacing:-.3px!important}
-html:not([data-pal="zz"]):not([data-dark="zz"]):not(.lx-z) body #view-day .lc .how-over{display:block!important;width:auto!important;margin:3px 0 0!important;padding:0!important;text-align:center!important;font-size:12px!important;font-weight:600!important;letter-spacing:-.2px!important;line-height:1!important}
+html:not([data-pal="zz"]):not([data-dark="zz"]):not(.lx-z) body #view-day .lc .what{letter-spacing:-.5px!important}
+html:not([data-pal="zz"]):not([data-dark="zz"]):not(.lx-z) body #view-day .lc{-webkit-font-smoothing:antialiased}
+html:not([data-pal="zz"]):not([data-dark="zz"]):not(.lx-z) body #view-day .big{font-weight:600!important;letter-spacing:-1.9px!important;font-size:min(40px,9.1vw)!important}
+html:not([data-pal="zz"]):not([data-dark="zz"]):not(.lx-z) body #view-day .dpart{font-size:19px!important;font-weight:600!important;letter-spacing:-.6px!important;text-transform:none!important;color:var(--ink)!important;-webkit-text-fill-color:var(--ink)!important}
+html:not([data-pal="zz"]):not([data-dark="zz"]):not(.lx-z) body #view-day .dpart :is(.dp-hrs,.pf-sum,.donefold b){font-size:13px!important;letter-spacing:-.1px!important;font-weight:500!important}
+html:not([data-pal="zz"]):not([data-dark="zz"]):not(.lx-z) body #plan-week>button i,html:not([data-pal="zz"]):not([data-dark="zz"]):not(.lx-z) body #view-day .ds-pill::after,html:not([data-pal="zz"]):not([data-dark="zz"]):not(.lx-z) body #view-day .ds-pill b::after,html:not([data-pal="zz"]):not([data-dark="zz"]):not(.lx-z) body #view-day .ds-pill::before{border-radius:0!important}
+html:not([data-pal="zz"]):not([data-dark="zz"]):not(.lx-z) body #view-day .lc .tick .bx{width:22px;height:22px;display:grid;place-items:center;border:1.5px solid currentColor;font-size:14px;font-weight:700;line-height:1;font-style:normal}
+html:not([data-pal="zz"]):not([data-dark="zz"]):not(.lx-z) body #view-day .lc .how-over{display:block!important;width:auto!important;margin:3px 0 0!important;padding:0!important;text-align:center!important;text-align-last:center!important;font-size:12px!important;font-weight:600!important;letter-spacing:-.2px!important;line-height:1!important}
 html:not([data-pal="zz"]):not([data-dark="zz"]):not(.lx-z) body #view-day .addrow .addblock{gap:9px!important}
 html:not([data-pal="zz"]):not([data-dark="zz"]):not(.lx-z) body #view-day .addrow .plusbox{width:auto!important;min-width:0!important;margin:0!important;padding:0!important}
 }/**/</style>
@@ -13370,7 +13376,7 @@ html:not([data-pal="zz"]):not(.lx-z):root:root:root:root:root:root:root:root:roo
     <button id="chat-clear" class="ch-clear" type="button" hidden>Start a new chat</button>
   </section>
 
-  <footer>Mr.O:05:35</footer>
+  <footer>Mr.O:05:39</footer>
 </div>
 
 <script>
@@ -30492,7 +30498,7 @@ if ('serviceWorker' in navigator) { const openedAt = Date.now();
   var P = 'html:not([data-pal="zz"]):not(.lx-z)' + ':root'.repeat(255) + ' body ' + '#view-day'.repeat(260) + ' #block-list ';
   if (!document.getElementById('lc-css')) {
     var st = document.createElement('style'); st.id = 'lc-css';
-    st.textContent = P + '.line[data-i]::before, ' + P + '.line[data-i]::after, ' + P + '.line[data-i] .how::before { display:none !important; content:none !important; }' + '@keyframes lcRing{0%{box-shadow:0 0 0 0 rgba(127,217,164,.5)}70%,100%{box-shadow:0 0 0 14px rgba(127,217,164,0)}}@keyframes lcBreathe{0%,100%{opacity:1}50%{opacity:.6}}@keyframes lcPop{0%,100%{box-shadow:0 0 0 4px rgba(127,217,164,.10),0 24px 50px -12px rgba(127,217,164,.6),inset 0 1px 0 rgba(255,255,255,.22)}50%{box-shadow:0 0 0 7px rgba(127,217,164,.18),0 30px 60px -10px rgba(127,217,164,.9),inset 0 1px 0 rgba(255,255,255,.22)}}@keyframes lcOver{0%,100%{opacity:1;text-shadow:0 0 0 rgba(232,154,144,0)}50%{opacity:.55;text-shadow:none}}';
+    st.textContent = P + '.line[data-i]::before, ' + P + '.line[data-i]::after, ' + P + '.line[data-i] .how::before { display:none !important; content:none !important; }' + '@keyframes lcRing{0%{box-shadow:0 0 0 0 rgba(127,217,164,.5)}70%,100%{box-shadow:0 0 0 14px rgba(127,217,164,0)}}@keyframes lcBreathe{0%,100%{outline:0 solid rgba(21,122,69,0)}50%{outline:4px solid rgba(21,122,69,.2)}}@keyframes lcPop{0%,100%{box-shadow:0 0 0 4px rgba(127,217,164,.10),0 24px 50px -12px rgba(127,217,164,.6),inset 0 1px 0 rgba(255,255,255,.22)}50%{box-shadow:0 0 0 7px rgba(127,217,164,.18),0 30px 60px -10px rgba(127,217,164,.9),inset 0 1px 0 rgba(255,255,255,.22)}}@keyframes lcOver{0%,100%{opacity:1;text-shadow:0 0 0 rgba(232,154,144,0)}50%{opacity:.55;text-shadow:none}}';
     document.head.appendChild(st);
   }
   var BG_IDLE = 'url("' + GR + '"), radial-gradient(120% 90% at 0% 0%, rgba(255,190,170,.10) 0%, transparent 55%), linear-gradient(170deg,#2b1d24 0%,#1d1419 55%,#150f12 100%)';
@@ -30505,6 +30511,7 @@ if ('serviceWorker' in navigator) { const openedAt = Date.now();
       : { bg: '#23211b', '--ink': '#e2ded2', '--lcm': 'rgba(226,222,210,.55)', '--lch': 'rgba(226,222,210,.12)', '--lcx': '#e2ded2', '--lcg': '#f5574f', '--lco': '#f5574f', '--lcp': '100%' };
     return run ? { bg: '#e2ded2', '--ink': '#12110c', '--lcm': '#6b675d', '--lch': 'rgba(18,17,12,.2)', '--lcx': '#12110c', '--lcg': '#17834a', '--lco': '#d92a24', '--lcp': '55%' }
       : { bg: '#efece3', '--ink': '#12110c', '--lcm': '#7b776c', '--lch': 'rgba(18,17,12,.13)', '--lcx': '#12110c', '--lcg': '#f03933', '--lco': '#f03933', '--lcp': '55%' }; }
+  function doneSkin() { var dk = document.documentElement.dataset.dark === '1'; return dk ? { '--ink': '#97948a', '--lcm': '#7f7c73', '--lcx': '#97948a', '--lcg': '#97948a', '--lco': '#97948a' } : { '--ink': '#777367', '--lcm': '#858174', '--lcx': '#777367', '--lcg': '#777367', '--lco': '#777367' }; }
   function rowBg(run) { return skin(run).bg || (run ? BG_RUN : '#241a20'); }
   var TC_CSS = '#taskcard .tc-sheet{padding:16px 18px 22px}' +
     '#taskcard .tc-head{display:flex;align-items:center;gap:12px;margin:4px 0 12px}' +
@@ -30646,13 +30653,13 @@ if ('serviceWorker' in navigator) { const openedAt = Date.now();
       rk.querySelector('b').textContent = m[1]; rk.querySelector('small').textContent = over ? 'over' : 'left'; return;
     }
     I(rk, { display: 'block', 'white-space': 'normal', 'text-align': 'center', 'text-align-last': 'center', margin: '0', padding: '0', color: c });
-    I(rk.querySelector('b'), { display: 'block', 'font-size': '25px', 'font-weight': '700', 'letter-spacing': '-.9px', 'line-height': '1', 'font-variant-numeric': 'tabular-nums', 'text-align': 'center', 'text-align-last': 'center', color: c });
-    I(rk.querySelector('small'), { display: 'block', 'font-size': '10px', 'letter-spacing': '.14em', 'text-transform': 'uppercase', 'text-align': 'center', 'text-align-last': 'center', color: 'var(--lcm, rgba(243,230,236,.5))', 'margin-top': '2px', '-webkit-text-fill-color': (function () { var d = document.documentElement.dataset; return 'var(--lcm)'; })() });
+    I(rk.querySelector('b'), { display: 'block', 'font-size': innerWidth < 400 ? '27px' : '33px', 'font-weight': '500', 'letter-spacing': innerWidth < 400 ? '-1.5px' : '-1.8px', 'line-height': '1', 'font-variant-numeric': 'tabular-nums', 'text-align': 'center', 'text-align-last': 'center', color: c });
+    I(rk.querySelector('small'), { display: 'block', 'font-size': '11px', 'font-weight': '600', 'letter-spacing': '.06em', 'text-transform': 'uppercase', 'text-align': 'center', 'text-align-last': 'center', color: 'var(--lcm, rgba(243,230,236,.5))', 'margin-top': '2px', '-webkit-text-fill-color': (function () { var d = document.documentElement.dataset; return 'var(--lcm)'; })() });
     // OVER stands out: pink, bold, pulsing with a glow
     if (over) I(rk.querySelector('small'), { color: 'var(--lco, #e89a90)', '-webkit-text-fill-color': 'var(--lco, #e89a90)', 'font-size': '11px', 'font-weight': '700', animation: 'lcOver 1.6s ease-in-out infinite' });
     I(rk.querySelector('b'), { '-webkit-text-fill-color': c });
     rk.querySelector('b').textContent = m[1];
-    if (m[1].split(':').length > 2) I(rk.querySelector('b'), { 'font-size': '19px', 'line-height': '26px' });   // hours too: a little smaller, so the name keeps its room
+    if (m[1].split(':').length > 2) I(rk.querySelector('b'), { 'font-size': innerWidth < 400 ? '20px' : '24px', 'letter-spacing': '-1.2px', 'line-height': '30px' });   // hours too: a little smaller, so the name keeps its room
     rk.querySelector('small').textContent = over ? 'over' : 'left';
   }
   function fmtCd() { document.querySelectorAll('#view-day #block-list .line.pl-run .how .rk-t').forEach(fmtOne); }
@@ -30673,14 +30680,14 @@ if ('serviceWorker' in navigator) { const openedAt = Date.now();
       var what = mid && mid.querySelector('.what');
       var sb0 = state.days[viewDay].blocks[i], empty = !!sb0 && isEmpty(sb0) && !done;
       L.classList.add('lc');
-      { var sk = skin(run); for (var sv in sk) if (sv !== 'bg') L.style.setProperty(sv, sk[sv], 'important'); }
+      { var sk = skin(run), dsk = done ? doneSkin() : {}; for (var sv in sk) if (sv !== 'bg') L.style.setProperty(sv, dsk[sv] || sk[sv], 'important'); }
       L.addEventListener('click', function (e) { openCard(L, e); }, true);
       I(L, { display: 'flex', 'align-items': 'center', 'column-gap': run ? '8px' : '12px',
-        height: 'auto', 'min-height': '0', padding: run ? '24px 22px 24px 10px' : '11px 14px', 'border-radius': '0', position: 'relative', overflow: 'visible',
-        margin: run ? '24px 0 32px' : '8px 0', transform: run ? 'translateX(-3px) scale(1.05)' : 'none', opacity: done ? '.42' : '',
-        background: rowBg(run),
-        border: run ? '2px solid #14100c' : (empty ? '1px dashed ' : '1px solid ') + (document.documentElement.dataset.pal === 'paper' && document.documentElement.dataset.dark !== '1' ? 'rgba(20,12,8,.78)' : 'rgba(255,240,235,.22)'),   // flat, a thin line. dashed: an empty slot, tap it to plan it
-        'box-shadow': run ? '7px 7px 0 0 var(--lcs, #157a45)' : 'none', animation: 'none' });
+        height: 'auto', 'min-height': '0', padding: run ? '26px 18px 24px 14px' : '13px 14px', 'border-radius': '0', position: 'relative', overflow: 'visible',
+        margin: run ? '24px -6px 32px -10px' : '8px 0', transform: 'none', opacity: '1',   // the current one is really wider, never stretched, so its words stay sharp
+        background: done ? 'transparent' : rowBg(run),
+        border: run ? '2px solid #14100c' : (empty ? '1px dashed ' : '1px solid ') + (document.documentElement.dataset.pal === 'paper' && document.documentElement.dataset.dark !== '1' ? (done ? 'rgba(20,12,8,.36)' : 'rgba(20,12,8,.78)') : (done ? 'rgba(231,230,227,.18)' : 'rgba(231,230,227,.34)')),   // flat, a thin line. dashed: an empty slot, tap it to plan it
+        'box-shadow': run ? '6px 6px 0 0 var(--lcs, #157a45)' : 'none', animation: 'none' });
       L.querySelectorAll(':scope > .at, :scope > .chipslot, :scope > .pbtn, :scope > .pl-bar, .pl-when, .track').forEach(function (x) { I(x, { display: 'none' }); });
 
       // left: the length, big, with its label. a running task's counter (left or over) takes this place; its length moves under the name
@@ -30691,7 +30698,7 @@ if ('serviceWorker' in navigator) { const openedAt = Date.now();
       } else {
         I(lenC, { 'text-align': 'center', flex: '0 0 70px', width: '70px' });
         if (how) {
-          I(how, { 'grid-area': 'auto', position: 'static', transform: 'none', display: 'block', margin: '0 auto', width: 'auto', height: 'auto', padding: '0', background: 'none', border: 'none', 'box-shadow': 'none',
+          I(how, { 'grid-area': 'auto', position: 'static', transform: 'none', display: 'block', margin: '0 auto', width: 'auto', height: 'auto', padding: '0', background: 'none', border: 'none', 'box-shadow': 'none', 'text-align': 'center', 'text-align-last': 'center',
             'font-size': '32px', 'font-weight': '400', 'letter-spacing': '-1.4px', 'line-height': '1', color: col });
           if (done && sb0 && !sb0.startAt && sb0.endAt && !how.querySelector('.how-over')) { var pl = Number(sb0.plan0 || sb0.mins) || 60, dx = len - pl;
             if (Math.abs(dx) >= 1) how.innerHTML = minsLabel(dx > 0 ? pl : len) + '<small class="how-over">' + (dx > 0 ? '+' : '\u2212') + minsLabel(Math.abs(dx)) + '</small>'; }
@@ -30701,7 +30708,7 @@ if ('serviceWorker' in navigator) { const openedAt = Date.now();
           I(lenC.querySelector('b'), { color: col });
         }
         var lab = document.createElement('small'); lab.textContent = 'length';
-        I(lab, { display: 'block', 'font-size': '10px', 'letter-spacing': '.14em', 'text-transform': 'uppercase', color: 'var(--lcm, rgba(243,230,236,.5))', 'margin-top': '5px' });
+        I(lab, { display: 'block', 'font-size': '10px', 'font-weight': '500', 'letter-spacing': '.06em', 'text-transform': 'uppercase', color: 'var(--lcm, rgba(243,230,236,.5))', 'margin-top': '5px' });
         lenC.appendChild(lab);
       }
 
@@ -30711,10 +30718,10 @@ if ('serviceWorker' in navigator) { const openedAt = Date.now();
       if (bemo) { I(bemo, { background: 'none', border: 'none', width: '26px', 'min-width': '0', height: 'auto', 'font-size': '20px', padding: '0', margin: '0', 'box-shadow': 'none', 'grid-area': 'auto', position: 'static', 'line-height': '1', 'text-align': 'left', display: 'block', 'flex': 'none' }); top.appendChild(bemo); }
       if (bemo && sb0 && sb0.free && !sb0.emoji && (sb0.label === EMPTY || sb0.label === 'Spare time')) I(bemo, { display: 'none' });   // its name already carries the sparkles
       if (mid) { I(mid, { display: 'block', 'min-width': '0', flex: '1 1 auto', 'grid-area': 'auto', margin: '0' }); top.appendChild(mid); }
-      if (what) I(what, { 'font-size': run ? '17px' : '16px', 'font-weight': run ? '700' : '600', 'text-decoration': done ? 'line-through' : 'none' });
+      if (what) I(what, { 'font-size': run && innerWidth >= 400 ? '19px' : '17px', 'font-weight': '600', 'text-decoration': done ? 'line-through' : 'none' });
       if (what && run) I(what, { 'white-space': 'normal', 'line-height': '1.15', display: '-webkit-box', '-webkit-box-orient': 'vertical', '-webkit-line-clamp': '2', overflow: 'hidden' });   // the current task's name wraps to a second line rather than being cut
       var t = mk('lc-time'); t.textContent = clock(B.from) + ' \u2013 ' + clock(B.to);   // how long it is has its own place on the right
-      I(t, { 'font-size': '12px', 'white-space': 'nowrap', color: 'var(--lcm, rgba(243,230,236,.55))', 'margin-top': '3px', 'padding-left': '0' });
+      I(t, { 'font-size': '13px', 'letter-spacing': '-.1px', 'white-space': 'nowrap', color: 'var(--lcm, rgba(243,230,236,.55))', 'margin-top': '3px', 'padding-left': '0' });
       t.style.cursor = 'pointer';
       t.setAttribute('role', 'button');
       t.addEventListener('click', function () { var w = L.querySelector('.pl-when'); if (w) w.click(); });
@@ -30726,13 +30733,13 @@ if ('serviceWorker' in navigator) { const openedAt = Date.now();
         if (done) {
           // the check is small to look at but easy to hit: its tap area is as tall as the card. it lines up with DONE, and the x has the corner to itself
           I(tick, { 'grid-area': 'auto', position: 'relative', transform: 'none', margin: '-11px 22px -11px 0', padding: '0', width: '64px', height: '72px', 'min-width': '64px', 'min-height': '0', 'z-index': '3',
-            background: 'transparent', border: 'none', 'box-shadow': 'none', color: 'var(--lcg, #7fd9a4)', 'font-size': '18px', 'font-weight': '600', display: 'flex', 'align-items': 'center', 'justify-content': 'center', cursor: 'pointer' });
+            background: 'transparent', border: 'none', 'box-shadow': 'none', color: 'var(--lcg, #7fd9a4)', 'font-size': '18px', 'font-weight': '600', display: 'flex', 'align-items': 'center', 'justify-content': 'center', cursor: 'pointer' }); tick.innerHTML = '<i class="bx">\u2713</i>'; I(tick.firstChild, { color: 'var(--ink)', '-webkit-text-fill-color': 'var(--ink)', opacity: '1' });
           endC.appendChild(tick);
         } else if (run) {
           tick.textContent = 'done';
           I(tick, { 'grid-area': 'auto', position: 'static', transform: 'none', margin: '0', padding: '0', width: '56px', height: '56px', 'min-width': '56px', 'min-height': '56px', 'flex': 'none',
-            'border-radius': '0', border: '1.5px solid var(--lcg)', color: 'var(--lcg)', 'box-shadow': 'none', display: 'flex', 'align-items': 'center', 'justify-content': 'center',
-            'font-size': '11px', 'font-weight': '600', 'letter-spacing': '.08em', 'text-transform': 'uppercase', 'line-height': '1',
+            'border-radius': '0', border: '2px solid var(--lcg)', color: 'var(--lcg)', 'box-shadow': 'none', display: 'flex', 'align-items': 'center', 'justify-content': 'center',
+            'font-size': '12px', 'font-weight': '700', 'letter-spacing': '.04em', 'text-transform': 'uppercase', 'line-height': '1',
             animation: 'lcBreathe 2.4s ease-in-out infinite' });
           endC.appendChild(tick);
         } else {
@@ -30746,7 +30753,7 @@ if ('serviceWorker' in navigator) { const openedAt = Date.now();
 
       if (run) {
         var tot = document.createElement('button'); tot.type = 'button'; tot.className = 'lc-tot'; tot.textContent = dur(len).replace(/h (\d+)m$/, 'h$1'); tot.setAttribute('aria-label', 'change how long this runs');
-        I(tot, { background: 'none', border: 'none', padding: '0', margin: '0', 'font-size': '16px', 'font-weight': '700', 'letter-spacing': '.01em', 'line-height': '1', 'white-space': 'nowrap',
+        I(tot, { background: 'none', border: 'none', padding: '0', margin: '0', 'font-size': innerWidth < 400 ? '16px' : '18px', 'font-weight': '700', 'letter-spacing': '-.6px', 'line-height': '1', 'white-space': 'nowrap',
           color: 'var(--lcg, #7fd9a4)', '-webkit-text-fill-color': 'var(--lcg, #7fd9a4)', 'font-variant-numeric': 'tabular-nums', 'box-shadow': 'none', cursor: 'pointer', 'text-align-last': 'center', 'align-self': 'center' });
         tot.addEventListener('click', function () { if (how) how.click(); });
         endC.insertBefore(tot, endC.firstChild);
@@ -30754,12 +30761,12 @@ if ('serviceWorker' in navigator) { const openedAt = Date.now();
       if (skin(run)['--ink']) { [what, L.querySelector('.lc-top .mid'), bemo].forEach(function (x) { if (x) I(x, { color: 'var(--ink)', '-webkit-text-fill-color': 'var(--ink)' }); }); [t, lab].concat([].slice.call(L.querySelectorAll('.lc-len small'))).forEach(function (x) { if (x && !(run && /over/i.test(x.textContent))) I(x, { '-webkit-text-fill-color': 'var(--lcm, rgba(249,239,242,.6))' }); }); }
       // its category, small, in its colour: under the emoji; on the current task, under its time
       var cC = sb0 ? catOf(sb0) : null, cE = null;
-      if (cC) { cE = mk('lc-cat'); cE.textContent = cC[1]; I(cE, { 'font-size': '9.5px', 'font-weight': '600', 'letter-spacing': '.12em', 'text-transform': 'uppercase', 'line-height': '1', color: 'color-mix(in srgb, ' + cC[3] + ' var(--lcp, 100%), #12110c)', '-webkit-text-fill-color': 'color-mix(in srgb, ' + cC[3] + ' var(--lcp, 100%), #12110c)', 'white-space': 'nowrap' }); }
+      if (cC) { var cCol = done ? 'var(--lcm)' : 'color-mix(in srgb, ' + cC[3] + ' var(--lcp, 100%), #12110c)'; cE = mk('lc-cat'); cE.textContent = cC[1]; I(cE, { 'font-size': '10px', 'font-weight': '600', 'letter-spacing': '.06em', 'text-transform': 'uppercase', 'line-height': '1', color: cCol, '-webkit-text-fill-color': cCol, 'white-space': 'nowrap' }); }
       if (run && cE) { I(cE, { 'margin-top': '6px' }); mainC.appendChild(cE); }
       if (run) { L.appendChild(lenC); L.appendChild(mainC); L.appendChild(endC); }
       else {   // the task's emoji leads, big; its length sits on the right, clear of the x
         var emoC = mk('lc-emo'); I(emoC, { flex: '0 0 48px', width: '48px', display: 'flex', 'flex-direction': 'column', gap: '7px', 'align-items': 'center', 'justify-content': 'center' });
-        if (bemo) { if (!bemo.textContent) bemo.textContent = '\u2728'; I(bemo, { display: 'block', width: '48px', 'font-size': '30px', 'text-align': 'center' }); emoC.appendChild(bemo); }
+        if (bemo) { if (!bemo.textContent) bemo.textContent = '\u2728'; if (done) I(bemo, { opacity: '.6' }); I(bemo, { display: 'block', width: '48px', 'font-size': '30px', 'text-align': 'center' }); emoC.appendChild(bemo); }
         if (cE) { I(cE, { order: '9' }); emoC.appendChild(cE); }
         I(lenC, { flex: '0 0 auto', width: 'auto', 'min-width': done ? '52px' : '66px', 'margin-right': done ? '-4px' : '30px' });
         if (done) { I(lenC.querySelector('.how') || lenC.querySelector('b'), { 'font-size': '26px' }); }
@@ -30784,9 +30791,9 @@ if ('serviceWorker' in navigator) { const openedAt = Date.now();
       var from = kids.indexOf(cards[0]), to = kids.indexOf(cards[cards.length - 1]), y = null, x = cards[0].offsetLeft + 39;
       for (var i = from; i <= to; i++) {
         var e = kids[i], card = e.classList.contains('lc'), top = e.offsetTop, bot = top + e.offsetHeight;
-        if (card && e.classList.contains('pl-run')) { var g = e.offsetHeight * .025; top -= g; bot += g + 7; }   // the current card is drawn a little larger, with a solid edge under it
+        if (card && e.classList.contains('pl-run')) bot += 6;   // its solid edge
         if (!card) { var m = (top + bot) / 2; if (e.classList.contains('dpart')) { top = m - 17; bot = m + 17; } }
-        if (y != null && top - y > 3) html += '<i style="position:absolute;left:' + (x - 1) + 'px;top:' + y + 'px;width:2px;height:' + (top - y) + 'px;border-radius:1px;background:color-mix(in srgb,var(--ink) 34%,transparent)"></i>';
+        if (y != null && top - y > 3) html += '<i style="position:absolute;left:' + (x - 1) + 'px;top:' + y + 'px;width:1px;height:' + (top - y) + 'px;background:color-mix(in srgb,var(--ink) 78%,transparent)"></i>';
         y = bot;
       }
     }
