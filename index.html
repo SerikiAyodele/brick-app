@@ -13381,7 +13381,7 @@ html:not([data-pal="zz"]):not(.lx-z):root:root:root:root:root:root:root:root:roo
     <button id="chat-clear" class="ch-clear" type="button" hidden>Start a new chat</button>
   </section>
 
-  <footer>Mr.O:05:49</footer>
+  <footer>Mr.O:05:56</footer>
 </div>
 
 <script>
@@ -26155,7 +26155,7 @@ function renderHome2() {
       return '<div class="h2-ghr"><button type="button" class="g" data-hgh="goals"><b>Goals</b><small>' + (WL.length ? WL.filter(x => x.done).length + ' of ' + WL.length : 'Set') + '</small>' + AR + '</button>' +
         '<button type="button" class="h" data-hgh="habits"><b>Habits</b><small>' + (HB.length ? HB.filter(h => (h.marks || []).includes(tk)).length + ' of ' + HB.length : 'Start') + '</small>' + AR + '</button></div>'; })() +
     '<div class="h2-grid">' +
-      '<button type="button" class="h2-c h2-t2" data-open="wealth" style="--c:var(--cw)"><h3><span class="h2-em" aria-hidden="true"><svg viewBox="0 0 24 24" width="26" height="26" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M6 3h12l3 6-9 12L3 9z"/><path d="M3 9h18M9 3l3 6 3-6M12 9v12"/></svg></span>Wealth</h3>' + (pW != null ? ring(pW, pc(pW)) : '') + '<em>' + W.big + '</em><small>' + shortNaira(sp) + ' spent in ' + cap(MONTHS[now.getMonth()].slice(0, 3)) + (bud ? ' \u00b7 ' + pc(pW) + ' left' : '') + '</small>' + chg + '<span class="h2-sp">' + spark + '</span></button>' +
+      '<button type="button" class="h2-c h2-t2" data-open="wealth" style="--c:var(--cw)"><h3><span class="h2-em" aria-hidden="true"><svg viewBox="0 0 24 24" width="26" height="26" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M6 3h12l3 6-9 12L3 9z"/><path d="M3 9h18M9 3l3 6 3-6M12 9v12"/></svg></span>Wealth</h3>' + (pW != null ? ring(pW, pc(pW)) : '') + '<em>' + W.big + '</em><small>' + (WEALTH_BILLS ? (bud ? shortNaira(bud) + ' bills in ' + cap(MONTHS[now.getMonth()].slice(0, 3)) : 'Add your bills') : shortNaira(sp) + ' spent in ' + cap(MONTHS[now.getMonth()].slice(0, 3)) + (bud ? ' \u00b7 ' + pc(pW) + ' left' : '')) + '</small>' + chg + '<span class="h2-sp">' + spark + '</span></button>' +
       '<button type="button" class="h2-c h2-t2" data-open="health" style="--c:var(--ch)"><h3><span class="h2-em" aria-hidden="true"><svg viewBox="0 0 24 24" width="26" height="26" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M3 12h4l2-5 4 10 2-5h6"/></svg></span>Health</h3>' + ring(pH, wn + '/' + WATER_GOAL) + '<em>' + HL.big + '</em><small>' + esc(HL.cap) + '</small>' + dots + '</button>' +
       '<button type="button" class="h2-c h2-t2" data-open="love" style="--c:var(--cl)"><h3><span class="h2-em" aria-hidden="true"><svg viewBox="0 0 24 24" width="26" height="26" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M12 20s-7-4.4-7-10a4 4 0 0 1 7-2.6A4 4 0 0 1 19 10c0 5.6-7 10-7 10z"/></svg></span>Love</h3>' + (P.length ? ring(pL, pc(pL)) : '') + '<em>' + loveBig + '</em><small>' + (P.length ? loveCap : 'add your people') + '</small>' + avs + '</button>' +
       '<button type="button" class="h2-c h2-t2" data-open="self" style="--c:var(--cs)"><h3><span class="h2-em" aria-hidden="true"><svg viewBox="0 0 24 24" width="26" height="26" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3c.6 4.6 2.4 6.4 7 7-4.6.6-6.4 2.4-7 7-.6-4.6-2.4-6.4-7-7 4.6-.6 6.4-2.4 7-7z"/><path d="M19 16c.2 1.4.8 2 2 2.2-1.2.2-1.8.8-2 2.2-.2-1.4-.8-2-2-2.2 1.2-.2 1.8-.8 2-2.2z"/></svg></span>Self</h3>' + (SW.length ? ring(pS, pc(pS)) : '') + '<em>' + (SW.length ? sd + '<small>/' + SW.length + '</small>' : '+') + '</em><small>' + (SW.length ? 'rewards earned this month' : 'plan something for you') + '</small><span class="h2-bar"><u style="width:' + Math.round(pS * 100) + '%"></u></span></button>' +
@@ -28338,7 +28338,82 @@ function tripPage(box) {
   const es = Q('.tp-ess'); if (es) es.addEventListener('click', keepY(() => { TP_PACK.forEach(n => { if (!t.pack.some(x => x.t.toLowerCase() === n.toLowerCase())) t.pack.push({ id: tpId(), t: n, done: false }); }); re(); }));
   const nt = Q('.tp-notes'); let ntT = 0; nt.addEventListener('input', () => { clearTimeout(ntT); ntT = setTimeout(() => { t.notes = nt.value; save(); }, 400); }); nt.addEventListener('blur', () => { t.notes = nt.value; save(); });
 }
+// Wealth is one page now: the month's bills as a table, and what they add up to. the older pages (cards, payments, trips) are hidden, not gone: set WEALTH_BILLS to false and they are back, with everything saved in them
+const WEALTH_BILLS = true;
+const BILL_EM = [[/salar|wage|staff|driver|nanny|cook\b/, '\u{1F4BC}'], [/grocer|food|market/, '\u{1F6D2}'], [/light|electric|nepa|power/, '\u{1F4A1}'], [/fuel|petrol|diesel/, '\u26FD'], [/clean/, '\u{1F9F9}'], [/laundry|wash/, '\u{1F9FA}'], [/estate|rent|house|home/, '\u{1F3E0}'], [/data|internet|wifi|airtime|phone/, '\u{1F4F6}'], [/debt|loan|owe/, '\u{1F4B8}'], [/offering|tithe|church/, '\u{1F64F}'], [/subscri|netflix|dstv|spotify/, '\u{1F501}'], [/school|tuition|course/, '\u{1F393}'], [/fee|tax/, '\u{1F9FE}'], [/sav|invest/, '\u{1F416}'], [/\bgas\b/, '\u{1F525}'], [/water/, '\u{1F4A7}'], [/gym|health|hospital|drug|medic/, '\u{1F48A}'], [/hair|nail|beauty|skin/, '\u{1F487}\u200D\u2640\uFE0F'], [/cloth|shoe|dress/, '\u{1F457}'], [/gift|birthday/, '\u{1F381}'], [/car\b|transport|uber|bolt/, '\u{1F697}'], [/travel|trip|flight/, '\u2708\uFE0F']];
+const billEm = n => (BILL_EM.find(([re]) => re.test(String(n).toLowerCase())) || [0, '\u{1F9FE}'])[1];
+let billYm = null;   // the month on show; empty = this one
+const billMonth = (ym, yr) => cap(MONTHS[Number(ym.slice(5)) - 1]) + (yr || ym.slice(0, 4) !== ymOf(Date.now()).slice(0, 4) ? ' ' + ym.slice(0, 4) : '');
+const billSum = L => L.reduce((a, b) => a + (Number(b.amount) || 0), 0);
+// an amount box: type 300k, 300,000 or 300 and tap K
+const BILL_K = '<button type="button" class="kk" tabindex="-1" aria-label="thousand" hidden>K</button>';
+function billMoney(i, done) {
+  const K = i.parentElement.querySelector('.kk'), raw = () => /^[\s\u20a6]*$/.test(i.value) ? 0 : moneyFull(moneyOf(i.value)), show = () => { K.hidden = !(i.matches(':focus') && /^\s*\d+(\.\d+)?\s*$/.test(i.value) && parseFloat(i.value) < 1000); };
+  i.addEventListener('focus', () => { i.select(); show(); }); i.addEventListener('input', show);
+  i.addEventListener('blur', () => { const v = raw(); i.value = v ? v.toLocaleString('en-NG') : ''; show(); if (done) done(v); });
+  K.addEventListener('pointerdown', e => e.preventDefault()); K.addEventListener('click', () => { i.value = (moneyOf(i.value) * 1000).toLocaleString('en-NG'); show(); });
+  return raw;
+}
+function billsPage(box) {
+  const cur = ymOf(Date.now()), ym = billYm || cur, dk = document.documentElement.dataset.dark === '1', ln = dk ? 'rgba(231,230,227,.26)' : 'rgba(20,12,8,.78)', pan = dk ? '#23211b' : '#f1eee6', quiet = dk ? '#a09d93' : '#6c685d';
+  const list = make => { const P = moneyPlan(); linesFor(cur); return P.months[ym] ? P.months[ym].lines : make ? (P.months[ym] = { lines: [] }).lines : []; };
+  box.innerHTML = '<div class="hf-host" style="display:block!important;margin:0!important;padding:0!important;background:none!important"></div>';
+  const r = box.firstElementChild.attachShadow({ mode: 'open' });
+  r.innerHTML = '<style>' + FLAT_CSS + '*{font-family:"Helvetica Neue",Helvetica,Arial,sans-serif!important;font-style:normal!important}:host{color:' + (dk ? '#e7e6e3' : '#12110c') + '}.hd{display:flex;align-items:center;gap:12px;height:44px}.hd button{flex:none;width:44px;height:44px;display:grid;place-items:center;border:1px solid ' + ln + ';background:' + pan + '}.hd .nw{background:#dbecf1;color:#0b0705}h1{flex:1;font-size:27px;font-weight:600;letter-spacing:-.8px;line-height:1}' +
+    '.fd{margin-top:16px;padding:14px 16px 16px;background:#4ba25e;color:#0b0705}.mo{display:inline-flex;align-items:center;gap:8px;height:40px;padding:0 11px 0 13px;border:1px solid rgba(20,12,8,.78);background:rgba(255,255,255,.3);font-size:17px;font-weight:600;letter-spacing:-.4px}.mo svg{width:17px;height:17px}.fd small{display:block;margin-top:26px;font-size:14px;font-weight:500;line-height:1.2}.sum{display:block;margin-top:5px;font-weight:500;letter-spacing:-.055em;line-height:1;white-space:nowrap}' +
+    '.tb{margin-top:8px;border:1px solid ' + ln + ';background:' + pan + '}.rw{display:flex;min-height:56px;border-top:1px solid ' + ln + '}.rw:first-child{border-top:0;min-height:36px;font-size:13px;font-weight:500;color:' + quiet + '}.rw:first-child>*{align-self:center}.a{flex:1;min-width:0;display:flex;align-items:center;gap:11px;padding:7px 10px 7px 13px;text-align:left}.a b{flex:1;min-width:0;font-size:17px;font-weight:500;letter-spacing:-.35px;line-height:1.2;overflow-wrap:anywhere}.a em{flex:none;width:23px;font-size:20px;line-height:1;text-align:center}.a svg{flex:none;width:15px;height:15px;opacity:.6}' +
+    '.c{position:relative;flex:none;width:132px;display:flex;align-items:center;border-left:1px solid ' + ln + '}.rw:first-child .c{align-self:stretch;justify-content:flex-end;padding-right:13px}.c input{width:100%;height:100%;min-height:54px;padding:0 13px 0 8px;text-align:right;font-size:18px;font-weight:500;letter-spacing:-.5px;color:inherit;-webkit-text-fill-color:currentColor}.c .kk:not([hidden])+input{padding-left:40px}.c input:focus{background:#dbecf1;color:#0b0705}.kk{position:absolute;left:6px;top:50%;width:32px;height:32px;margin-top:-16px;background:#14100c;color:#f1eee6;font-size:15px;font-weight:600;text-align:center}.kk[hidden]{display:none}' +
+    '.ad .a{padding:0}.ad .in{flex:1;min-width:0;width:100%;height:54px;padding:0 6px 0 13px;font-size:17px;letter-spacing:-.35px;color:inherit;-webkit-text-fill-color:currentColor}input::placeholder{color:' + quiet + ';-webkit-text-fill-color:' + quiet + ';opacity:1;font-weight:400}.ad .c{width:112px}.ad .c input{padding:0 10px 0 6px;font-size:16px}.pu{flex:none;width:50px;display:grid;place-items:center;background:' + (dk ? '#dbecf1' : '#14100c') + ';color:' + (dk ? '#0b0705' : '#f1eee6') + '}.no{padding:18px 13px;font-size:15px;line-height:1.4}.cp{display:block;width:100%;height:50px;margin-top:8px;border:1px solid rgba(20,12,8,.78);background:#dbecf1;color:#0b0705;font-size:16px;font-weight:600;letter-spacing:-.3px}@media (max-width:359px){.c{width:112px}.ad .c{width:92px}}</style>' +
+    '<div class="hd"><button type="button" class="bk" aria-label="back">' + HL_SVG('M15 5l-7 7 7 7') + '</button><h1>Wealth</h1><button type="button" class="nw" aria-label="add a bill">' + HL_SVG(HL_IC.plus) + '</button></div>' +
+    '<div class="fd"><button type="button" class="mo" aria-label="change month">' + billMonth(ym) + HL_SVG('M5 9l7 7 7-7') + '</button><small>Total bills</small><b class="sum"></b></div><div class="tb"></div><div class="ex"></div><div class="gap" style="height:22px"></div>';
+  const Q = x => r.querySelector(x), tb = Q('.tb');
+  const total = () => { const t = naira0(billSum(list())), e = Q('.sum'); e.textContent = t; e.style.fontSize = Math.min(58, Math.floor((Math.min(innerWidth, 560) - 76) / (t.length * .56))) + 'px'; };
+  const paint = () => {
+    const L = list().slice().sort((a, b) => (Number(b.amount) || 0) - (Number(a.amount) || 0)); total();
+    tb.innerHTML = '<div class="rw"><span class="a">Bills</span><span class="c">' + cap(MONTHS[Number(ym.slice(5)) - 1]).slice(0, 3) + '</span></div>' +
+      (L.length ? L.map(b => '<div class="rw" data-b="' + esc(b.id) + '"><button type="button" class="a" aria-label="open ' + esc(b.name) + '"><em aria-hidden="true">' + billEm(b.name) + '</em><b>' + esc(b.name) + '</b>' + HL_SVG('M9 5l7 7-7 7') + '</button><span class="c">' + BILL_K + '<input class="am" type="text" inputmode="decimal" enterkeyhint="done" autocomplete="off" aria-label="amount for ' + esc(b.name) + '" value="' + (b.amount > 0 ? Number(b.amount).toLocaleString('en-NG') : '') + '"></span></div>').join('') : '<div class="rw"><p class="no">No bills for ' + billMonth(ym) + ' yet. Type one below.</p></div>') +
+      '<div class="rw ad"><span class="a"><input class="in" type="text" maxlength="40" autocomplete="off" enterkeyhint="next" placeholder="Add a bill" aria-label="add a bill"></span><span class="c">' + BILL_K + '<input class="ap" type="text" inputmode="decimal" enterkeyhint="done" autocomplete="off" placeholder="\u20a6" aria-label="amount"></span><button type="button" class="pu" aria-label="add">' + HL_SVG(HL_IC.plus) + '</button></div>';
+    const P = moneyPlan().months || {}, have = L.length ? [] : Object.keys(P).filter(m => m !== ym && P[m].lines.some(b => !b.unplanned)).sort(), from = have.filter(m => m < ym).pop() || have[0];
+    Q('.ex').innerHTML = from ? '<button type="button" class="cp">Copy the bills from ' + billMonth(from) + '</button>' : '';
+    if (from) Q('.cp').addEventListener('click', () => { const T = list(true); P[from].lines.filter(b => !b.unplanned).forEach(b => T.push({ ...b })); save(); paint(); });
+    // change an amount right in the table. it goes back in order once you leave the numbers
+    tb.querySelectorAll('.am').forEach(i => { const b = list().find(x => String(x.id) === i.closest('.rw').dataset.b); billMoney(i, v => { if (v !== (Number(b.amount) || 0)) { b.amount = v; save(); total(); } setTimeout(() => { if (i.isConnected && !(r.activeElement && tb.contains(r.activeElement))) { if (!Q('.in').value && !Q('.ap').value) paint(); } }, 60); }); i.addEventListener('keydown', e => { if (e.key === 'Enter') i.blur(); }); });
+    tb.querySelectorAll('button.a').forEach(x => x.addEventListener('click', () => billSheet(ym, x.closest('.rw').dataset.b, paint)));
+    const n = Q('.in'), a = Q('.ap'), val = billMoney(a);
+    const add = () => { let t = n.value.trim(), v = val(); const m = v ? null : /^(.*\S)\s+\u20a6?(\d[\d,.]*\s*[km]?)$/i.exec(t); if (m && (/[km]$/i.test(m[2]) || moneyOf(m[2]) >= 50)) { t = m[1]; v = moneyOf(m[2]); } if (!t) { n.focus(); return; }
+      list(true).push({ id: 'b' + Date.now().toString(36) + Math.random().toString(36).slice(2, 5), name: cap(t), amount: v, area: '' }); n.value = a.value = ''; save(); paint(); Q('.in').focus(); };
+    n.addEventListener('keydown', e => { if (e.key === 'Enter') { e.preventDefault(); if (n.value.trim() && !/\d\s*[km]?$/i.test(n.value)) a.focus(); else add(); } }); a.addEventListener('keydown', e => { if (e.key === 'Enter') { e.preventDefault(); add(); } });
+    Q('.pu').addEventListener('pointerdown', e => e.preventDefault()); Q('.pu').addEventListener('click', add);
+  };
+  Q('.bk').addEventListener('click', () => { billYm = null; lifeOpen = null; show('home'); window.scrollTo(0, 0); });
+  Q('.nw').addEventListener('click', () => { const n = Q('.in'); n.focus(); n.scrollIntoView({ block: 'center' }); });
+  Q('.mo').addEventListener('click', () => billMonths(ym, m => { billYm = m === cur ? null : m; billsPage(box); }));
+  paint();
+  // the last row can always be scrolled clear of the menu, and of the task bar when it shows
+  const gap = Q('.gap'); fillTo(box.firstElementChild, end => { const under = document.documentElement.scrollHeight - scrollY - gap.getBoundingClientRect().top; if (document.documentElement.scrollHeight > innerHeight + 1 || end < tb.getBoundingClientRect().bottom) gap.style.height = Math.max(22, Math.ceil(innerHeight - end + 6 - (under - gap.offsetHeight))) + 'px'; });
+}
+// one bill, opened from the table
+function billSheet(ym, id, after) {
+  const L = moneyPlan().months[ym].lines, b = L.find(x => String(x.id) === id); if (!b || document.getElementById('billsheet')) return;
+  const q = flatSheet('billsheet', 'Bill', '.bg{align-items:center}.f{display:block;margin-bottom:10px;font-size:13px}.f span{position:relative;display:block;margin-top:5px;border:1px solid rgba(20,12,8,.78);background:#fff}.f input{width:100%;height:52px;padding:0 13px;font-size:18px;font-weight:500;letter-spacing:-.4px}.kk{position:absolute;right:9px;top:50%;width:36px;height:34px;margin-top:-17px;background:#14100c;color:#f1eee6;font-size:15px;font-weight:600;text-align:center}.kk[hidden]{display:none}.rm{display:block;width:100%;height:48px;margin-top:8px;border:1px solid rgba(20,12,8,.78);font-size:16px;font-weight:600;color:#a8130a}',
+    '<p class="k">' + billMonth(ym) + '</p><h3>' + billEm(b.name) + ' ' + esc(b.name) + '</h3><label class="f">Name<span><input class="n" type="text" maxlength="40" autocomplete="off" enterkeyhint="done"></span></label><label class="f">Amount (\u20a6)<span>' + BILL_K + '<input class="m" type="text" inputmode="decimal" autocomplete="off" enterkeyhint="done"></span></label><button type="button" class="go">Save</button><button type="button" class="rm">Delete this bill</button>');
+  const n = q.r.querySelector('.n'), m = q.r.querySelector('.m'), val = billMoney(m); n.value = b.name; m.value = b.amount > 0 ? Number(b.amount).toLocaleString('en-NG') : '';
+  const ok = () => { b.name = n.value.trim() || b.name; b.amount = val(); save(); q.close(); after(); };
+  q.r.querySelector('.go').addEventListener('click', ok); [n, m].forEach(i => i.addEventListener('keydown', e => { if (e.key === 'Enter') { e.preventDefault(); ok(); } }));
+  q.r.querySelector('.rm').addEventListener('click', () => { const i = L.indexOf(b); L.splice(i, 1); save(); q.close(); after(); offerUndo('"' + b.name + '"', () => { if (!L.includes(b)) L.splice(Math.min(i, L.length), 0, b); save(); if (document.body.dataset.view === 'life') renderLife(); }); });
+}
+// which month: a year at a time, with what each one adds up to
+function billMonths(ym, pick) {
+  if (document.getElementById('billmon')) return;
+  let y = Number(ym.slice(0, 4)); const q = flatSheet('billmon', 'Which month', '.bg{align-items:center}.yr{display:flex;align-items:center;justify-content:center;gap:14px;margin:0 36px 14px}.yr b{font-size:23px;font-weight:600;letter-spacing:-.6px}.yr button{width:40px;height:40px;display:grid;place-items:center}.g{display:grid;grid-template-columns:repeat(3,1fr);gap:7px}.g button{min-width:0;height:66px;border:1px solid rgba(20,12,8,.78);background:rgba(255,255,255,.4);display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center}.g b{display:block;font-size:17px;font-weight:600;letter-spacing:-.4px;line-height:1.2}.g small{display:block;margin-top:3px;font-size:12.5px;line-height:1.2}.g small:empty{display:none}.g .on{background:#4ba25e}.g .td{outline:2px solid #14100c;outline-offset:-2px}',
+    '<div class="yr"><button type="button" data-y="-1" aria-label="year before">' + HL_SVG('M15 5l-7 7 7 7') + '</button><b></b><button type="button" data-y="1" aria-label="next year">' + HL_SVG('M9 5l7 7-7 7') + '</button></div><div class="g"></div>');
+  const draw = () => { const P = moneyPlan().months || {}, now = ymOf(Date.now()); q.r.querySelector('.yr b').textContent = y;
+    q.r.querySelector('.g').innerHTML = MONTHS.map((n, i) => { const k = y + '-' + String(i + 1).padStart(2, '0'), t = P[k] ? billSum(P[k].lines) : 0; return '<button type="button" data-m="' + k + '" class="' + (k === ym ? 'on ' : '') + (k === now ? 'td' : '') + '"><b>' + cap(n).slice(0, 3) + '</b><small>' + (t ? shortNaira(t) : '') + '</small></button>'; }).join(''); };
+  q.r.querySelectorAll('[data-y]').forEach(b => b.addEventListener('click', () => { y += Number(b.dataset.y); draw(); }));
+  q.r.querySelector('.g').addEventListener('click', e => { const b = e.target.closest('[data-m]'); if (b) { q.close(); pick(b.dataset.m); } }); draw();
+}
 function wealthPage(box) {
+  if (WEALTH_BILLS) return billsPage(box);
   if (wzTrip) return tripPage(box);
   if (wzSpend) return wealthSpendPage(box);
   const C = wealthCats(), sp = wealthSpend();
