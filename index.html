@@ -13571,7 +13571,7 @@ html:not([data-pal="zz"]):not(.lx-z):root:root:root:root:root:root:root:root:roo
     <button id="chat-clear" class="ch-clear" type="button" hidden>Start a new chat</button>
   </section>
 
-  <footer>Mr.O:20:07</footer>
+  <footer>Mr.O:20:10</footer>
 </div>
 
 <script>
@@ -31908,14 +31908,16 @@ if ('serviceWorker' in navigator) { const openedAt = Date.now();
     let done = false; try { done = sessionStorage.getItem('brick-reloaded') === '1'; } catch {}
     let recent = false; try { recent = Date.now() - Number(localStorage.getItem('brick.autoreload') || 0) < 120000; } catch {}
     if (Date.now() - openedAt < 20000 && !done && !recent) { try { localStorage.setItem('brick.autoreload', String(Date.now())); } catch {} try { sessionStorage.setItem('brick-reloaded', '1'); } catch {} location.reload(); return; }
-    if (document.getElementById('fresh-toast')) return;
-    const t = document.createElement('button'); t.id = 'fresh-toast'; t.type = 'button'; t.textContent = 'brick updated \u00b7 tap to refresh'; { const q = '#sandroom, #subsheet, #medstory, #wkstory, #pguide', st = document.createElement('style'); st.textContent = q.split(', ').map(x => 'body:has(' + x + ') #fresh-toast').join(',') + '{visibility:hidden!important}'; document.head.appendChild(st); }   // it waits until you leave the full screen pages, so it never covers a button there
-    t.style.cssText = 'position:fixed;left:50%;bottom:calc(90px + env(safe-area-inset-bottom));transform:translateX(-50%);z-index:9999;padding:13px 18px;border:1px solid #14100c;border-radius:0;font:600 14px BrickCode,monospace;letter-spacing:-.2px;color:#0b0705;background:#dbecf1;white-space:nowrap';
-    // tap: fetch the new page straight from the server into the saved copy, then reload, so the reload cannot show the old one
-    t.addEventListener('click', () => { if (t.dataset.go) return; t.dataset.go = '1'; t.textContent = 'refreshing\u2026';
+    if (window.freshReady) return; window.freshReady = true;
+    // nothing pops up: the small stamp at the end of the plan says it, and the app takes the new version by itself when you come back after a while
+    const ft = document.querySelector('footer'); let going = false;
+    // fetch the new page straight from the server into the saved copy, then reload, so the reload cannot show the old one
+    const take = () => { if (going) return; going = true; try { localStorage.setItem('brick.autoreload', String(Date.now())); } catch {}
       fetch('index.html?fresh=' + Date.now(), { cache: 'no-store' }).then(r => r.ok ? caches.keys().then(ks => Promise.all(ks.filter(k => k.startsWith('brick-v')).map(k => caches.open(k).then(c => c.put('index.html', r.clone()))))) : null)
-        .catch(() => {}).then(() => location.reload()); });
-    document.body.appendChild(t);
+        .catch(() => {}).then(() => location.reload()); };
+    if (ft) { ft.dataset.v = ft.textContent; ft.textContent = ft.dataset.v + ' \u00b7 update'; ft.setAttribute('role', 'button'); ft.setAttribute('aria-label', 'a new version is ready, tap to update'); ft.style.setProperty('text-decoration', 'underline', 'important'); ft.style.setProperty('text-underline-offset', '3px', 'important'); ft.style.setProperty('pointer-events', 'auto', 'important'); ft.addEventListener('click', () => { ft.textContent = 'updating\u2026'; take(); }); }
+    let hid = 0; document.addEventListener('visibilitychange', () => { if (document.hidden) { hid = Date.now(); return; }
+      if (hid && Date.now() - hid > 10 * 60000 && !document.querySelector('#sandroom, #subsheet, #taskcard, #medstory, #wkstory, #pguide, #hlpage, .w3, .focus:not([hidden])')) take(); });
   });
   document.addEventListener('visibilitychange', () => { if (document.visibilityState === 'visible') navigator.serviceWorker.getRegistration().then(r => r && r.update()).catch(() => {}); });
   // a new version took over (checked each time the app comes back): reload into it, unless you are typing
