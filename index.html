@@ -13178,7 +13178,7 @@ html:not([data-pal="zz"]):not(.lx-z):root:root:root:root:root:root:root:root:roo
     <button id="chat-clear" class="ch-clear" type="button" hidden>Start a new chat</button>
   </section>
 
-  <footer>Mr.O:03:17</footer>
+  <footer>Mr.O:03:24</footer>
 </div>
 
 <script>
@@ -24010,7 +24010,7 @@ const rateAt = () => /^\d\d:\d\d$/.test(state.rateAt || '') ? state.rateAt : '19
 function rateSheet(k) {
   if (document.getElementById('ratesheet')) return;
   const day = dayFor(k), r0 = rateOf(k); let v = r0 ? r0.v : 0;
-  const nB = (day.blocks || []).length, nD = (day.blocks || []).filter(b => b.done).length;
+  const { n: nB, d: nD } = dayTally(k);
   const { r, close } = flatSheet('ratesheet', 'Rate the day', '.bg{align-items:flex-end}.row{display:flex;gap:6px}.row button{flex:1;min-width:0;height:78px;border:1px solid rgba(20,12,8,.78);background:var(--rc);display:flex;flex-direction:column;align-items:center;justify-content:center;gap:6px;opacity:.55}.row b{font-size:28px;line-height:1;font-weight:500;letter-spacing:-1px}.row small{font-size:11px;font-weight:500}.row.no button{opacity:1}.row button.on{opacity:1;outline:3px solid #14100c;outline-offset:-1px}' +
     'textarea{display:block;width:100%;height:66px;margin:12px 0;padding:12px;border:1px solid rgba(20,12,8,.78);font-size:16px;line-height:1.35;resize:none}.at{display:flex;align-items:center;justify-content:space-between;gap:10px;margin-top:14px;font-size:14px}.at label{position:relative;display:flex;align-items:center;height:40px;padding:0 14px;border:1px solid rgba(20,12,8,.78);background:#dbecf1;font-weight:600;font-size:15px}.at input{position:absolute;inset:0;width:100%;height:100%;opacity:0;font-size:16px}.at input::-webkit-calendar-picker-indicator{position:absolute;inset:0;width:100%;height:100%}',
     '<p class="k">' + esc(rateDayWord(k)) + (nB ? ' \u00b7 ' + nD + ' of ' + nB + ' tasks done' : '') + '</p><h3>How was ' + esc(rateDayWord(k)) + '?</h3>' +
@@ -24066,14 +24066,44 @@ function rateCard() {
   c.innerHTML = r ? '<i style="color:#2a2220 !important;-webkit-text-fill-color:#2a2220 !important;opacity:1 !important">' + r.v + '</i><span><b>' + R[1] + ' day</b><small>' + (r.note ? esc(r.note) : 'tap to change') + '</small></span>'
                   : '<i style="color:#2a2220 !important;-webkit-text-fill-color:#2a2220 !important;opacity:1 !important">★</i><span><b>Rate ' + esc(rateDayWord(k)) + '</b><small>how did it feel, 1 to 5</small></span><em>›</em>';
 }
+// the end of the day: how many tasks you planned and how many you did. sleep and free time are not counted
+const isSleepTask = b => /^\s*(sleep|bed ?time|go to bed)\b/i.test(b.label || ''), isFreeTask = b => !!b.free || /^\W*(free|spare) time\W*$/i.test(b.label || '');
+function dayTally(k) { const L = ((state.days[k] || {}).blocks || []).filter(b => !isSleepTask(b) && !isFreeTask(b)); return { L, n: L.length, d: L.filter(b => b.done).length }; }
+// today is over once the task right before sleep is ticked or sleep has started, or (from 6pm on) once every task is done; a day that just ran out is told the next time you open the app
+function dayEnded(k) { const B = (state.days[k] || {}).blocks || [], t = dayTally(k); if (!t.n) return false; if (k < planKey()) return true;
+  const z = B.length - 1; if (z > 0 && isSleepTask(B[z])) { if (B[z].startAt || B[z].done) return true; let i = z - 1; while (i >= 0 && isFreeTask(B[i])) i--; return i >= 0 && !!B[i].done; }
+  return planMin(k) >= 1080 && t.d === t.n; }
+// ticking the task before sleep tells you right away. if another card is up first (why it ran over), it comes after that one
+document.addEventListener('click', () => { const k = planKey(), was = dayEnded(k); if (was) return; let n = 0;
+  const look = () => { if (dayEnded(k)) { if (document.querySelector('#overask, #lensheet, #ratesheet, #todosheet, #endsheet, #wkstory, .w3')) { if (n++ < 240) setTimeout(look, 500); } else endNudge(k, null, true); } else if (n++ < 6) setTimeout(look, 300); };
+  setTimeout(look, 500); }, true);
+function endSheet(k) {
+  if (document.getElementById('endsheet')) return;
+  const { L, n, d } = dayTally(k), w = rateDayWord(k), left = L.filter(b => !b.done).map(b => (b.label || 'Task').trim());
+  const { r, close } = flatSheet('endsheet', 'Your day', '.bg{align-items:flex-end}.nn{display:flex;gap:8px}.nn div{flex:1;border:1px solid rgba(20,12,8,.78);padding:12px 12px 14px;background:#dbecf1}.nn div+div{background:#4ba25e}.nn b{display:block;margin-top:8px;font-size:66px;line-height:.9;font-weight:400;letter-spacing:-3px;font-variant-numeric:tabular-nums}.nn span{font-size:14px;font-weight:600}' +
+    '.sq{display:flex;gap:4px;margin:14px 0 0}.sq i{flex:1;height:12px;border:1px solid rgba(20,12,8,.78)}.sq i.on{background:#4ba25e}.say{margin:14px 0 16px;font-size:16px;line-height:1.35}.say small{display:block;margin-top:5px;font-size:14px;opacity:.7}',
+    '<p class="k">' + esc(w) + '</p><h3>' + (k < planKey() ? 'How your day went' : 'Your day is done') + '</h3><div class="nn"><div><span>You planned</span><b>' + n + '</b></div><div><span>You did</span><b>' + d + '</b></div></div>' +
+    '<div class="sq">' + L.map((b, i) => '<i' + (i < d ? ' class="on"' : '') + '></i>').join('') + '</div>' +
+    '<p class="say">' + (d === n ? 'Everything you planned. Well done.' : d ? n - d + (n - d === 1 ? ' task' : ' tasks') + ' left.' : 'None ticked off this time.') + (d < n ? '<small>' + esc(left.slice(0, 4).join(', ')) + (left.length > 4 ? ' and ' + (left.length - 4) + ' more' : '') + '</small>' : '') + '</p>' +
+    '<button type="button" class="go">' + (rateOf(k) ? 'Close' : 'Rate ' + esc(w)) + '</button>');
+  r.querySelector('.go').addEventListener('click', () => { const ask = !rateOf(k); close(); if (ask) rateSheet(k); });
+}
+// told once a day. if you did more after that, the final numbers come once the day is over
+function endNudge(t, y, now) {
+  for (const k of [t, y]) { if (!k || !dayEnded(k)) continue;
+    const q = dayTally(k), ek = KEY + '.dayEnd.' + k, v = q.d + '/' + q.n; try { const had = localStorage.getItem(ek); if (had === v || (had && k === t && !now)) continue; localStorage.setItem(ek, v); if (!rateOf(k) && (k < t || rateDue(k))) localStorage.setItem(KEY + '.rateAsked.' + k, '1'); } catch (e) { return false; }
+    endSheet(k); return true; }
+  return false;
+}
 // every day at the time you chose (7pm to start with), and the next morning for yesterday if you missed it
 function rateDue(k) { const m = toMins(rateAt()); return planMin(k) >= m + (m < 300 ? 1440 : 0); }   // a time after midnight belongs to the night before
 let lastTap = 0; document.addEventListener('pointerdown', () => { lastTap = Date.now(); }, true);
 function rateNudge() {
-  if (document.hidden || document.querySelector('#ratesheet, #todosheet, #lensheet, #overask, #wkstory, #taskcard, #emosheet, .w3')) return;
+  if (document.hidden || document.querySelector('#ratesheet, #endsheet, #todosheet, #lensheet, #overask, #wkstory, #taskcard, #emosheet, .w3')) return;
   if (Date.now() - lastTap < 5000) return;   // never under your finger: it waits for a pause
   { const a = document.activeElement; if (a && /^(INPUT|TEXTAREA)$/.test(a.tagName)) return; }   // mid-typing: it waits
   const t = planKey(), y = shiftKey(t, -1), h = new Date().getHours(); let k = null;
+  if (endNudge(t, y)) return;
   if (rateDue(t) && !rateOf(t)) k = t;
   else if (h >= 6 && h < 13 && !rateOf(y) && ((state.days[y] || {}).blocks || []).length) k = y;
   if (!k) return;
@@ -30401,7 +30431,7 @@ if ('serviceWorker' in navigator) { const openedAt = Date.now();
   function auto() {
     if (document.hidden || document.body.dataset.view !== 'home') return;
     var on = window.weekReady(); if (on !== !!document.querySelector('#hm2 .h2-ghr .w') && document.querySelector('#hm2 .h2-ghr')) renderHome2();   // the button comes and goes with it
-    if (!on || document.getElementById('wkstory') || document.querySelector('.w3, #bigpage, #overask, #ratesheet, #todosheet')) return;
+    if (!on || document.getElementById('wkstory') || document.querySelector('.w3, #bigpage, #overask, #ratesheet, #endsheet, #todosheet')) return;
     var mon = due(), seen = ''; try { seen = localStorage.getItem(SEEN + '.auto') || ''; } catch (e) {}
     if (seen === mon) return;
     try { localStorage.setItem(SEEN + '.auto', mon); } catch (e) {}
