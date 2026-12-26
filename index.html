@@ -13567,7 +13567,7 @@ html:not([data-pal="zz"]):not(.lx-z):root:root:root:root:root:root:root:root:roo
     <button id="chat-clear" class="ch-clear" type="button" hidden>Start a new chat</button>
   </section>
 
-  <footer>Mr.O:08:18</footer>
+  <footer>Mr.O:08:22</footer>
 </div>
 
 <script>
@@ -26864,6 +26864,40 @@ function gLabel(x, n) { const txt = (x.text || '').trim(), t = gTarget(x); if (!
   let r = txt.replace(G_RE, String(n)); if (n === 1) r = r.replace(/\b1 (\w+?)s\b/, '1 $1'); return r; }
 const G_COL = ['var(--pink)', 'var(--pink)', 'var(--pink)'];
 // smart weekly picks: read this month's goals (or the quarter's), split numbers over the weeks left, take the next step otherwise
+// how to plan, in place of the tip until the goals are set: brain dump first, pick from it, then give each goal its days (or steps)
+const gPlanWord = { week: 'week', month: 'month', q: 'quarter', year: 'year' }, gMax = per => per === 'year' || per === 'q' ? 3 : 5;
+const gGuideStep = (per, L) => { const A = (L || []).filter(x => (x.text || '').trim()); if (!A.length) return hlOf('brain').some(x => !x.done) ? 2 : 1;
+  return A.every(x => x.done || x.miss) || A.some(x => (x.days || []).length || gTarget(x) || (x.steps || []).some(y => (y.text || '').trim())) ? 0 : 3; };
+const gGuideOff = () => { try { return JSON.parse(localStorage.getItem('brick.gguide') || '[]'); } catch (e) { return []; } };
+function gGuideOn(per, wk, L) { return !!gGuideStep(per, L) && !gGuideOff().includes(per + ':' + wk); }
+function gGuide(host, per, wk, L) {
+  const w = gPlanWord[per], at = gGuideStep(per, L), dk = document.documentElement.dataset.dark === '1', ln = dk ? 'rgba(231,230,227,.26)' : 'rgba(20,12,8,.78)', q = dk ? '#a8a499' : '#5d594f';
+  const ROWS = [['Start with a brain dump', per === 'week' || per === 'month' ? 'Everything on your mind, plus the things you do every ' + w + '.' : 'Everything you want from this ' + w + '.'], ['Pick up to ' + gMax(per) + ' for this ' + w, 'The ones that matter most.'], per === 'week' ? ['Tap a goal to choose its days', 'It goes into your plan on those days.'] : ['Tap a goal to add its steps', 'Small enough to start.']];
+  const r = host.shadowRoot || host.attachShadow({ mode: 'open' });
+  r.innerHTML = '<style>' + FLAT_CSS + '.gd{position:relative;padding:15px 16px 16px;border:1px solid ' + ln + ';background:' + (dk ? '#23211b' : '#f1eee6') + ';color:' + (dk ? '#e7e6e3' : '#0b0705') + ';font-family:"Helvetica Neue",Helvetica,Arial,sans-serif}.gd h4{font-size:20px;font-weight:600;letter-spacing:-.6px;line-height:1.15}.gd .cl{position:absolute;right:2px;top:2px;width:44px;height:44px;display:grid;place-items:center}.gd .cl svg{width:18px;height:18px}ol{list-style:none;padding:0;margin:13px 0 0}li{display:flex;gap:12px;padding:9px 0}li>i{flex:none;display:grid;place-items:center;width:28px;height:28px;border:1px solid ' + ln + ';font-style:normal;font-size:15px;font-weight:600}li.dn>i{background:#4ba25e;color:#0b0705}li.dn>i svg{width:18px;height:18px}li.at>i{background:#dbecf1;color:#0b0705}li b{display:block;padding-top:4px;font-size:16.5px;font-weight:600;letter-spacing:-.4px;line-height:1.2}li small{display:block;margin-top:3px;font-size:14px;letter-spacing:-.1px;line-height:1.3;color:' + q + '}li:not(.at) b{font-weight:500}' +
+    '.bdb{display:flex;align-items:center;justify-content:center;gap:9px;width:100%;height:50px;margin-top:9px;background:' + (dk ? '#f1eee6' : '#14100c') + ';color:' + (dk ? '#14100c' : '#f1eee6') + ';font-size:17px;font-weight:600;letter-spacing:-.4px}.bdb svg{width:21px;height:21px}.bdb.q{background:none;color:inherit;border:1px solid ' + ln + '}</style><section class="gd"><h4>Plan your ' + w + '</h4><button type="button" class="cl" aria-label="hide these steps">' + HL_SVG('M6 6l12 12M18 6L6 18') + '</button><ol>' +
+    ROWS.map(([t, d], i) => '<li class="' + (i + 1 < at ? 'dn' : i + 1 === at ? 'at' : '') + '"><i>' + (i + 1 < at ? HL_SVG('M5 12.500l4.500 4.500L19 7.500') : i + 1) + '</i><div><b>' + t + '</b>' + (i + 1 === at ? '<small>' + d + '</small>' : '') + '</div></li>').join('') + '</ol>' +
+    (L.length < gMax(per) ? '<button type="button" class="bdb' + (at === 3 ? ' q' : '') + '">' + HL_SVG(HL_IC.brain) + 'Brain dump</button>' : '') + '</section>';
+  { const b = r.querySelector('.bdb'); if (b) b.addEventListener('click', () => gDumpSheet(per, L)); }
+  r.querySelector('.cl').addEventListener('click', () => { try { localStorage.setItem('brick.gguide', JSON.stringify([...gGuideOff(), per + ':' + wk].slice(-60))); } catch (e) {} renderGoals(); });
+}
+// the brain dump, opened from Goals: write more down, tick the ones that become goals. nothing leaves the brain dump
+function gDumpSheet(per, L) {
+  if (document.getElementById('gdump')) return;
+  const w = gPlanWord[per], on = new Set(), low = t => (t || '').trim().toLowerCase();
+  const { r, close } = flatSheet('gdump', 'Brain dump', '.bg{align-items:center}.bx{display:flex;flex-direction:column;max-height:calc(100dvh - 90px)}.s{margin:-6px 0 13px;font-size:15px;letter-spacing:-.2px;line-height:1.35;color:#5d594f}form{flex:none;display:flex;border:1px solid rgba(20,12,8,.78);background:#fff}form input{flex:1;min-width:0;height:50px;padding:0 13px;font-size:16.5px;letter-spacing:-.3px}form button{flex:none;width:50px;display:grid;place-items:center;border-left:1px solid rgba(20,12,8,.78);background:#dbecf1}ul{list-style:none;padding:0;margin:10px 0 0;flex:0 1 auto;min-height:0;overflow-y:auto;-webkit-overflow-scrolling:touch;overscroll-behavior:contain}li{border-bottom:1px solid rgba(20,12,8,.2)}li button{display:flex;align-items:center;gap:12px;width:100%;min-height:52px;padding:9px 2px;text-align:left}li i{flex:none;display:grid;place-items:center;width:26px;height:26px;border:1px solid rgba(20,12,8,.78);background:#fff}li i svg{width:18px;height:18px;opacity:0}li .on i{background:#4ba25e}li .on i svg{opacity:1}li span{flex:1;min-width:0;font-size:16.5px;letter-spacing:-.3px;line-height:1.28;overflow-wrap:anywhere;display:-webkit-box;-webkit-line-clamp:3;-webkit-box-orient:vertical;overflow:hidden}.e{padding:16px 0 4px;font-size:15.5px;line-height:1.4;color:#5d594f}.go{flex:none;margin-top:14px}.go:disabled{opacity:.35}',
+    '<h3>Brain dump</h3><p class="s"></p><form><input type="text" maxlength="500" placeholder="What is on your mind?" aria-label="add to your brain dump" enterkeyhint="done" autocomplete="off"><button type="submit" aria-label="add">' + HL_SVG(HL_IC.plus) + '</button></form><ul></ul><button type="button" class="go"></button>');
+  const room = () => gMax(per) - L.length, items = () => { const have = new Set(L.map(x => low(x.text))), seen = new Set(); return hlOf('brain').filter(x => !x.done && low(x.text) && !have.has(low(x.text))).sort((a, b) => (b.at || 0) - (a.at || 0)).filter(x => !seen.has(low(x.text)) && seen.add(low(x.text))); };
+  const foot = () => { const n = on.size, g = r.querySelector('.go'); g.disabled = !n; g.textContent = n ? 'Add ' + n + (n === 1 ? ' goal' : ' goals') : 'Add to goals'; r.querySelector('.s').textContent = n >= room() ? 'That is ' + gMax(per) + ', the most for one ' + w + '.' : 'Write it all down, then tick up to ' + room() + ' for this ' + w + '.'; };
+  const paint = () => { const A = items(); r.querySelector('ul').innerHTML = A.length ? A.map(x => '<li><button type="button" data-id="' + esc(x.id) + '" class="' + (on.has(x.id) ? 'on' : '') + '" aria-pressed="' + on.has(x.id) + '"><i>' + HL_SVG('M5 12.500l4.500 4.500L19 7.500') + '</i><span>' + esc(x.text.trim()) + '</span></button></li>').join('') : '<li class="e" style="border:0">Nothing here yet. Try work, home, people, and things you do every week.</li>'; foot(); };
+  r.querySelector('form').addEventListener('submit', e => { e.preventDefault(); const i = r.querySelector('form input'), t = i.value.trim(); if (!t) { i.focus(); return; }
+    const B = hlAll('brain')[0]; hlOf('brain').push({ id: Date.now().toString(36) + Math.random().toString(36).slice(2, 5), text: t, done: false, at: Date.now(), ...(B && B.id ? { l: B.id } : {}) }); save(); i.value = ''; i.focus(); paint(); r.querySelector('ul').scrollTop = 0; });
+  r.querySelector('ul').addEventListener('click', e => { const b = e.target.closest('[data-id]'); if (!b) return; const id = b.dataset.id; if (on.has(id)) on.delete(id); else if (on.size < room()) on.add(id); b.className = on.has(id) ? 'on' : ''; b.setAttribute('aria-pressed', on.has(id)); foot(); });
+  r.querySelector('.go').addEventListener('click', () => { const add = items().filter(x => on.has(x.id)).slice(0, room()).map(x => ({ text: x.text.trim(), done: false, at: Date.now() })); if (!add.length) return; L.push(...add); save(); close(); renderGoals();
+    offerUndo('=Added to goals', () => { add.forEach(g => { const j = L.indexOf(g); if (j > -1) L.splice(j, 1); }); save(); renderGoals(); }); });
+  { const redraw = () => { if (document.body.dataset.view === 'goals') renderGoals(); }; r.querySelector('.x').addEventListener('click', redraw); r.querySelector('.bg').addEventListener('click', e => { if (e.target === r.querySelector('.bg')) redraw(); }); }
+  paint();
+}
 function gWeekPicks(wk, L) {
   const mid = fromKey(shiftKey(wk, 3)), y = mid.getFullYear(), m = mid.getMonth(), q = Math.floor(m / 3), w0 = fromKey(wk);
   const wks = end => Math.max(1, Math.ceil((Math.round((end - w0) / 864e5) + 1) / 7));
@@ -27058,7 +27092,8 @@ function renderGoals() {
       '<ul class="g2-l">' + VL.map((x, i) => row2(x, i)).join('') + (isCur && L.length < ((per === 'year' || per === 'q') ? 3 : 5) ? '<li class="g2-add"><button type="button" class="gc-add" aria-label="add a goal">+<span>Add a goal</span></button></li>' : '') + (!isCur && !VL.some(x => (x.text || '').trim()) ? '<li class="g2-none">No goals set</li>' : '') + '</ul>' +
       (() => { if (per !== 'week' || !isCur) return ''; if (L.length >= 5) return ''; const P0 = gWeekPicks(wk, L), lw = P0.some(o => o.from === 'last'), P = lw ? P0.slice(0, 5 - L.length) : P0.slice(0, Math.min(5 - L.length, Math.max(3, P0.filter(o => o.from === 'month').length))); window.gPicks = P; if (!P.length) return '';
         return '<div class="g2-sg' + (lw ? ' lw' : '') + '"><p><span>' + (lw ? 'Not done last week' : 'Suggested for this week') + '</span>' + (lw && P.length > 1 && L.length + P.length <= 5 ? '<button type="button" data-gpall>Add all</button>' : '') + '</p>' + P.map((o, i) => '<div class="g2-sgr"><button type="button" data-gpk="' + i + '"><b>+</b><span>' + esc(o.text) + '</span></button><button type="button" class="g2-sgx" data-gpx="' + i + '" aria-label="remove suggestion"><svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M7 7l10 10M17 7L7 17"/></svg></button></div>').join('') + '</div>'; })() +
-      '</div>' + cal9 + '</section>' + tip9 + '</div>';
+      '</div>' + cal9 + '</section>' + (isCur && gGuideOn(per, wk, L) ? '<div class="g2-gd" style="display:block!important;width:100%!important;margin:14px 0 auto!important;padding:0 0 14px!important;background:none!important;border:0!important;box-shadow:none!important"></div>' : tip9) + '</div>';
+  { const gd = box.querySelector('.g2-gd'); if (gd) { box.querySelector('.g2-fr').style.setProperty('flex', 'none', 'important'); gGuide(gd, per, wk, L); } }
   box.querySelectorAll('[data-gpx]').forEach(b => b.addEventListener('click', e => { e.stopPropagation(); const o = (window.gPicks || [])[Number(b.dataset.gpx)]; if (!o) return;   // not for me this week
     const SKx = (state.goalSkip = state.goalSkip || {}), key = 'weekTodo:' + wk, sk = (SKx[key] = SKx[key] || []); if (!sk.includes(o.text)) sk.push(o.text); save(); renderGoals();
     try { offerUndo('"' + o.text + '"', () => { const j = sk.indexOf(o.text); if (j > -1) sk.splice(j, 1); save(); renderGoals(); }); } catch (e2) {} }));
