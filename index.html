@@ -13272,7 +13272,7 @@ html:not([data-pal="zz"]):not(.lx-z):root:root:root:root:root:root:root:root:roo
     <button id="chat-clear" class="ch-clear" type="button" hidden>Start a new chat</button>
   </section>
 
-  <footer>Mr.O:03:56</footer>
+  <footer>Mr.O:03:59</footer>
 </div>
 
 <script>
@@ -25823,7 +25823,12 @@ function homeDress(box) {
     homeClock(); } }
   const row = box.querySelector('.h2-ghr'); if (!row) return;
   const more = (cls, name, val, fn) => { const b = document.createElement('button'); b.type = 'button'; b.className = cls; b.innerHTML = '<b>' + name + '</b><small>' + val + '</small>'; b.addEventListener('click', fn); row.appendChild(b); };
-  if (window.weekReady && window.weekReady()) more('w', 'Highlights', 'ready', () => window.openWeek && window.openWeek());
+  // the week's highlights: a small red button at the top right, on the date line, while they are ready
+  { const top = box.querySelector('.h2-top'); if (top && window.weekReady && window.weekReady() && !top.querySelector('.h2-hl')) { const b = document.createElement('button'); b.type = 'button'; b.className = 'h2-hl'; b.setAttribute('aria-label', 'Highlights of your week'); b.addEventListener('click', () => window.openWeek && window.openWeek()); top.appendChild(b);
+    imp(top, { position: 'relative', overflow: 'visible' });
+    imp(b, { position: 'absolute', right: '0', top: '-10px', left: 'auto', bottom: 'auto', width: 'auto', 'min-width': '0', height: '34px', 'min-height': '0', padding: '0', margin: '0', border: '0', 'border-radius': '0', background: 'none', 'box-shadow': 'none', transform: 'none', display: 'block', overflow: 'visible', 'z-index': '3' });
+    put(b, '<style>span{display:flex;align-items:center;gap:7px;height:34px;padding:0 11px;box-sizing:border-box;background:#f03933;border:1px solid #14100c;color:#0b0705;-webkit-text-fill-color:#0b0705;font-family:"Helvetica Neue",Helvetica,Arial,sans-serif;font-style:normal;font-size:14px;font-weight:600;letter-spacing:-.2px;line-height:1;white-space:nowrap;text-shadow:none}svg{width:14px;height:14px}</style><span>Highlights<svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.7"><path d="M1.5 8h12.6M9.6 3.4L14.2 8l-4.6 4.6"/></svg></span>');
+    b.querySelector('.hd-in').style.setProperty('position', 'static', 'important'); } }
   const nTodo = hlOpen('todo') + hlOpen('shop'), rt = rateOf(planKey());
   more('td', 'List', nTodo ? nTodo + ' open' : 'Add', () => hlSheet());
   more('rt', 'Rating', rt ? rt.v + '/5' : 'Rate', () => rateSheet(planKey()));
@@ -30577,7 +30582,7 @@ if ('serviceWorker' in navigator) { const openedAt = Date.now();
   // by itself, once, when you are on Home
   function auto() {
     if (document.hidden || document.body.dataset.view !== 'home') return;
-    var on = window.weekReady(); if (on !== !!document.querySelector('#hm2 .h2-ghr .w') && document.querySelector('#hm2 .h2-ghr')) renderHome2();   // the button comes and goes with it
+    var on = window.weekReady(); if (on !== !!document.querySelector('#hm2 .h2-hl') && document.querySelector('#hm2 .h2-ghr')) renderHome2();   // the button comes and goes with it
     if (!on || document.getElementById('wkstory') || document.querySelector('.w3, #bigpage, #overask, #ratesheet, #endsheet, #hlsheet, #hlpage')) return;
     var mon = due(), seen = ''; try { seen = localStorage.getItem(SEEN + '.auto') || ''; } catch (e) {}
     if (seen === mon) return;
