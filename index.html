@@ -13126,7 +13126,7 @@ html:not([data-pal="zz"]):not(.lx-z):root:root:root:root:root:root:root:root:roo
     <button id="chat-clear" class="ch-clear" type="button" hidden>Start a new chat</button>
   </section>
 
-  <footer>Mr.O:01:53</footer>
+  <footer>Mr.O:02:01</footer>
 </div>
 
 <script>
@@ -25526,14 +25526,14 @@ function hm2Fit() { h2Stamp();
   { const h = b.querySelector('.h2-top'); if (h) { imp(h, 'min-height', '0'); imp(h, 'padding-bottom', '0'); const c = h.firstElementChild; if (c) imp(h, 'height', Math.ceil(c.offsetHeight) + 'px'); } }
   [...b.children].forEach(x => { if (x !== q && !kids.includes(x)) imp(x, 'margin', '0'); });
   const TW = (g.getBoundingClientRect().width - GAP) / 2, rest = kids.filter(x => x !== now && x !== g).reduce((m, x) => m + x.offsetHeight, 0);
-  let gp = 12, nh = now ? 132 : 0, th = TW * .7;
+  let gp = 12, nh = now ? 116 : 0, th = TW * .7;
   let room = avail - rest - nh - th * 2 - gp * kids.length;   // the gaps between the cards, plus the one between the folder rows
   const give = (want, n) => { const d = Math.max(0, Math.min(want, room / n)); room -= d * n; return d; };
   if (room > 0) {   // shared out in turn: a little air, taller folders, a taller current task, and what is left goes to the gaps
     gp += give(4, kids.length); th += give(TW * .1, 2); if (now) nh += give(34, 1); th += give(TW * .1, 2); if (now) nh += give(24, 1); gp += give(12, kids.length); }
   else { const cut = (max, n) => { const d = Math.max(0, Math.min(max, -room / n)); room += d * n; return d; }; if (now) nh -= cut(10, 1); th -= cut(Math.max(0, Math.min(TW * .09, th - 98)), 2); gp -= cut(3, kids.length); }
   kids.forEach((x, i) => imp(x, 'margin-top', i ? gp.toFixed(1) + 'px' : '0'));
-  if (now) { imp(now, 'height', nh.toFixed(1) + 'px'); imp(now, 'min-height', '0'); imp(now, 'max-height', 'none'); const h = now.querySelector('.hd-in'); if (h) h.toggleAttribute('data-s', nh < 152); }
+  if (now) { imp(now, 'height', nh.toFixed(1) + 'px'); imp(now, 'min-height', '0'); imp(now, 'max-height', 'none'); const h = now.querySelector('.hd-in'); if (h) h.toggleAttribute('data-s', nh < 136); }
   imp(g, 'gap', gp.toFixed(1) + 'px ' + GAP + 'px'); imp(g, 'height', 'auto'); imp(g, 'grid-template-rows', 'repeat(2, ' + th.toFixed(1) + 'px)');
   if (room < -1) { imp(b, 'overflow-y', 'auto'); imp(b, 'padding-bottom', '24px'); } else b.style.removeProperty('padding-bottom');   // a small phone: the page scrolls, with room above the menu
 }
@@ -25569,21 +25569,19 @@ function homeDress(box) {
       'small{position:absolute;left:12px;right:38px;bottom:12px;font-size:10px;line-height:1.25;font-weight:500;letter-spacing:.7px;text-transform:uppercase;text-align:left}' +
       'svg{position:absolute;right:12px;bottom:10px;width:16px;height:16px}</style><div class="z"><i class="o"></i><i class="f"></i><i class="q"></i><b>' + esc(name) + '</b><small>' + (k === 'wealth' ? esc(cap).replace(' \u00b7 ', '<br>') : esc(cap)) + '</small>' +
       '<svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5"><path d="M1.5 8h12.6M9.6 3.4L14.2 8l-4.6 4.6"/></svg></div>'); });
-  // the current task: a wide folder, with its clock written big like the week highlights
+  // the current task: a plain card, with its clock written big like the week highlights
   { const el = box.querySelector('.h2-now'); if (el) { const run = el.classList.contains('pl-run'), T = s => (el.querySelector(s) || {}).textContent || '';
     const name = T('.h2-nm > b'), cap = T('.h2-nm > small'), e = T('.h2-e');
     imp(el, { position: 'relative', background: 'transparent', 'background-image': 'none', border: '0', 'box-shadow': 'none', 'border-radius': '0', overflow: 'visible', '-webkit-backdrop-filter': 'none', 'backdrop-filter': 'none', outline: 'none', padding: '0', animation: 'none' });
     el.setAttribute('aria-label', name + ', ' + cap);
     put(el, '<style>.z{position:absolute;inset:0;font-family:"Helvetica Neue",Helvetica,Arial,sans-serif;font-style:normal;text-shadow:none;text-align:left;color:#0b0705;-webkit-text-fill-color:#0b0705}*{box-sizing:border-box}' +
-      '.o,.f{position:absolute;inset:0;background:rgba(20,12,8,.78);clip-path:polygon(0 0,34% 0,calc(34% + 14px) 16px,100% 16px,100% 100%,0 100%)}' +
-      '.f{inset:1px;background:#dbecf1;clip-path:polygon(0 0,calc(34% - .6px) 0,calc(34% + 13.4px) 16px,100% 16px,100% 100%,0 100%)}' +
-      '.q{position:absolute;left:12px;top:12px;width:7px;height:7px;border:1px solid rgba(20,12,8,.85)}' +
-      '.t{position:absolute;left:12px;right:14px;top:33px;display:flex;align-items:center;gap:8px;font-size:21px;line-height:1.2;font-weight:600;letter-spacing:-.4px}.t i{font-style:normal;font-size:20px;flex:none}.t span{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}' +
+      '.f{position:absolute;inset:0;background:#dbecf1;border:1px solid rgba(20,12,8,.78)}' +
+      '.t{position:absolute;left:12px;right:14px;top:16px;display:flex;align-items:center;gap:8px;font-size:21px;line-height:1.2;font-weight:600;letter-spacing:-.4px}.t i{font-style:normal;font-size:20px;flex:none}.t span{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}' +
       '.c{position:absolute;left:11px;bottom:34px;display:flex;align-items:baseline;gap:7px;line-height:1;white-space:nowrap}.c b{font-size:50px;line-height:.86;font-weight:400;letter-spacing:-2px;font-variant-numeric:tabular-nums}.c span{font-size:21px;font-weight:500;letter-spacing:-.5px}' +
-      ':host([data-s]) .c{bottom:30px}:host([data-s]) .c b{font-size:35px;letter-spacing:-1.2px}:host([data-s]) .c span{font-size:17px}:host([data-s]) .t{top:29px;font-size:19px}' +
+      ':host([data-s]) .c{bottom:30px}:host([data-s]) .c b{font-size:35px;letter-spacing:-1.2px}:host([data-s]) .c span{font-size:17px}:host([data-s]) .t{top:12px;font-size:19px}' +
       '.c.ok b,.c.ok span{color:#157a45;-webkit-text-fill-color:#157a45}.c.ov b,.c.ov span{color:#d92a24;-webkit-text-fill-color:#d92a24}' +
       'small{position:absolute;left:12px;right:40px;bottom:12px;font-size:10px;line-height:1.25;font-weight:500;letter-spacing:.7px;text-transform:uppercase}' +
-      'svg{position:absolute;right:12px;bottom:10px;width:16px;height:16px}</style><div class="z"><i class="o"></i><i class="f"></i><i class="q"></i><div class="t">' + (e ? '<i>' + esc(e) + '</i>' : '') + '<span>' + esc(name) + '</span></div>' + (run ? '<div class="c"><b></b><span></span></div>' : '') + '<small>' + esc(cap) + '</small>' +
+      'svg{position:absolute;right:12px;bottom:10px;width:16px;height:16px}</style><div class="z"><i class="f"></i><div class="t">' + (e ? '<i>' + esc(e) + '</i>' : '') + '<span>' + esc(name) + '</span></div>' + (run ? '<div class="c"><b></b><span></span></div>' : '') + '<small>' + esc(cap) + '</small>' +
       '<svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5"><path d="M1.5 8h12.6M9.6 3.4L14.2 8l-4.6 4.6"/></svg></div>');
     { const o = el.querySelector('.h2-t'); if (o) imp(o, { visibility: 'hidden', position: 'absolute', opacity: '0' }); }
     homeClock(); } }
