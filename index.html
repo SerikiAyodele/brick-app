@@ -13567,7 +13567,7 @@ html:not([data-pal="zz"]):not(.lx-z):root:root:root:root:root:root:root:root:roo
     <button id="chat-clear" class="ch-clear" type="button" hidden>Start a new chat</button>
   </section>
 
-  <footer>Mr.O:10:42</footer>
+  <footer>Mr.O:11:38</footer>
 </div>
 
 <script>
@@ -26589,7 +26589,7 @@ function h2Habits() {
       return '<span class="h2-hr"><button type="button" class="h2-hck' + (on ? ' d' : '') + '" data-hck="' + h.id + '">' + (on ? '\u2713' : '') + '</button><b>' + esc(h.name) + '</b><span class="h2-hw">' + wd.map(k => '<i class="' + (M.has(k) ? 'f' : '') + (k > tk ? ' u' : '') + '"></i>').join('') + '</span></span>'; }).join('') + '</div>';
 }
 function hmLen(m) { m = Math.round(m); const h = Math.floor(m / 60), r = m % 60; return h ? h + 'h' + (r ? ' ' + r + 'm' : '') : r + 'm'; }
-function renderHome2() {
+function renderHome2() { selfIn = false;
   const view = document.getElementById('view-home'); if (!view) return;
   { const ed = document.querySelector('#hm2 .h2-bei'); if (ed && document.activeElement === ed) return; } // writing the note: leave it be
   let box = document.getElementById('hm2');
@@ -28678,6 +28678,52 @@ function rewardSheet(x) {
     if (!y) { y = { id: 'd' + Date.now().toString(36), text: v, done: false, at: Date.now() }; D.push(y); } link(y); };
   i.addEventListener('keydown', e => { if (e.key === 'Enter') add(); }); q.r.querySelector('.a button').addEventListener('click', add);
 }
+// Self opens on two cards: the rewards, and a board of pictures
+let selfIn = false;
+function selfHome(box) {
+  const W = selfMonthList(todayKey().slice(0, 7)), P = state.board || [];
+  flatCards(box, 'Self', [
+    ['rw', 'Rewards', '#e9c95a', W.length ? W.filter(x => x.done).length + '/' + W.length + '<u>this month</u>' : '+'],
+    ['mb', 'Mood board', '#c8a1b6', P.length ? P.length + '<u>picture' + (P.length === 1 ? '' : 's') + '</u>' : '+']
+  ], h => { if (h === 'mb') return boardPage(); selfIn = true; selfMonth = null; renderLife(); window.scrollTo(0, 0); });
+  // the newest pictures peek out on the card when it is tall enough
+  if (P.length) { const c = box.firstElementChild.shadowRoot.querySelector('[data-h="mb"]'), d = document.createElement('div'); d.style.cssText = 'position:absolute;left:16px;right:96px;top:52px;bottom:100px;display:flex;gap:8px;overflow:hidden;pointer-events:none'; c.appendChild(d);
+    P.slice(0, 3).forEach(async p => { const im = document.createElement('img'); im.alt = ''; im.style.cssText = 'flex:0 1 calc(33.33% - 5.4px);min-width:0;height:100%;object-fit:cover;border:1px solid rgba(20,12,8,.78);background:rgba(255,255,255,.3)'; d.appendChild(im); const u = await evUrl(p.id); if (u) im.src = u; else im.remove(); });
+    const fit = () => { d.style.visibility = c.offsetHeight >= 230 ? '' : 'hidden'; }; fit(); if (window.ResizeObserver) new ResizeObserver(fit).observe(c); }
+}
+// one picture, made smaller and kept in the phone's own picture store; the list keeps its id and its shape
+async function boardAdd(file) {
+  const u = URL.createObjectURL(file), im = new Image();
+  try { await new Promise((ok, no) => { im.onload = ok; im.onerror = no; im.src = u; });
+    const k = Math.min(1, 1400 / Math.max(im.naturalWidth, im.naturalHeight)), c = document.createElement('canvas'); c.width = Math.max(1, Math.round(im.naturalWidth * k)); c.height = Math.max(1, Math.round(im.naturalHeight * k));
+    const g = c.getContext('2d'); g.fillStyle = '#fff'; g.fillRect(0, 0, c.width, c.height); g.drawImage(im, 0, 0, c.width, c.height);
+    const b = await new Promise(ok => c.toBlob(ok, 'image/jpeg', .82)); if (!b) throw 0;
+    const p = { id: 'mb' + Date.now().toString(36) + Math.random().toString(36).slice(2, 7), w: c.width, h: c.height, at: Date.now() }; await FDB.put(p.id, b); return p;
+  } finally { URL.revokeObjectURL(u); }
+}
+function boardPage() {
+  const dk = document.documentElement.dataset.dark === '1', ln = dk ? 'rgba(231,230,227,.26)' : 'rgba(20,12,8,.78)', B = () => state.board || (state.board = []);
+  const { el, r } = hlShell(['Mood board', '#c8a1b6'], null, '<style>.ad{position:relative;flex:none;width:44px;height:44px;display:grid;place-items:center;border:1px solid ' + ln + ';background:#dbecf1;color:#0b0705;overflow:hidden}.ad svg{width:20px;height:20px}.ad input,.em input{position:absolute;inset:0;width:100%;height:100%;opacity:0;font-size:0;cursor:pointer}.st{min-height:18px;margin:14px 0 9px;font-size:10.5px;font-weight:600;letter-spacing:.8px;text-transform:uppercase;line-height:18px;opacity:.7}.co{display:flex;gap:8px;align-items:flex-start}.co>div{flex:1 1 0;min-width:0}.pc{position:relative;display:block;width:100%;margin-bottom:8px;border:1px solid ' + ln + ';background:' + (dk ? '#23211b' : '#f1eee6') + ';overflow:hidden}.pc img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;display:block}.pc small{position:absolute;inset:0;display:grid;place-items:center;padding:8px;font-size:13px;text-align:center}.em{position:relative;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:10px;height:300px;border:1px dashed ' + (dk ? 'rgba(231,230,227,.5)' : 'rgba(20,12,8,.6)') + ';text-align:center;overflow:hidden}.em svg{width:30px;height:30px;stroke-width:1.4}.em b{font-size:21px;font-weight:600;letter-spacing:-.6px}.em small{font-size:14.5px;letter-spacing:-.15px;line-height:1.35;opacity:.75}</style><p class="st" role="status"></p><div class="bd2"></div>');
+  const IN = '<input type="file" accept="image/*" multiple aria-label="add pictures">', st = r.querySelector('.st'), bd = r.querySelector('.bd2');
+  const lab = document.createElement('label'); lab.className = 'ad'; lab.innerHTML = HL_SVG(HL_IC.plus) + IN; r.querySelector('.hd').appendChild(lab);
+  const paint = () => { const P = B(); st.textContent = P.length ? P.length + ' picture' + (P.length === 1 ? '' : 's') : '';
+    if (!P.length) { bd.innerHTML = '<label class="em">' + HL_SVG('M4 5h16v14H4zM4 16l4.500-4.500 3.500 3.500 3-3 5 5M15.500 9.200h.01') + '<b>Add your pictures</b><small>Places, outfits, words,<br>the life you want</small>' + IN + '</label>'; return; }
+    // two columns; each picture keeps its shape and goes where there is most room
+    bd.innerHTML = '<div class="co"><div></div><div></div></div>'; const C = [...bd.querySelectorAll('.co>div')], H = [0, 0];
+    P.forEach((p, i) => { const q = Math.max(.5, Math.min(2, (p.h || 1) / (p.w || 1))), j = H[1] < H[0] ? 1 : 0; H[j] += q + .04; const b = document.createElement('button'); b.type = 'button'; b.className = 'pc'; b.style.aspectRatio = '1 / ' + q; b.setAttribute('aria-label', 'picture ' + (i + 1)); C[j].appendChild(b); b.addEventListener('click', () => big(p));
+      evUrl(p.id).then(u => { if (!u) { b.innerHTML = '<small>This picture is not on this phone</small>'; return; } const im = new Image(); im.alt = ''; im.src = u; b.appendChild(im); }); }); };
+  const big = async p => { const u = await evUrl(p.id); if (document.getElementById('mbpic')) return;
+    const q = flatSheet('mbpic', 'Picture', '.bg{align-items:center}.bx{padding:56px 12px 12px}.im{display:block;max-width:100%;max-height:calc(100dvh - 250px);margin:0 auto 12px;border:1px solid rgba(20,12,8,.78)}.rm{display:block;width:100%;height:50px;border:1px solid rgba(20,12,8,.78);background:#fff;color:#a8130a;font-size:16px;font-weight:600;text-align:center}', (u ? '<img class="im" alt="" src="' + u + '">' : '<p style="padding:20px;text-align:center">This picture is not on this phone</p>') + '<button type="button" class="rm">Remove from board</button>');
+    q.r.querySelector('.rm').addEventListener('click', () => { const L = B(), i = L.indexOf(p); q.close(); if (i < 0) return; L.splice(i, 1);
+      const bin = state.boardBin || (state.boardBin = []); bin.push(p.id); while (bin.length > 10) FDB.del(bin.shift()).catch(() => {});   // the last few stay, so undo can bring them back
+      save(); paint(); offerUndo('=Picture removed', () => { state.boardBin = (state.boardBin || []).filter(x => x !== p.id); B().splice(Math.min(i, B().length), 0, p); save(); if (el.isConnected) paint(); else renderLife(); }); }); };
+  let busy = false;
+  r.addEventListener('change', async e => { const t = e.target; if (t.type !== 'file' || busy) return; const F = [...t.files]; t.value = ''; if (!F.length) return; busy = true; let bad = 0;
+    try { navigator.storage && navigator.storage.persist && navigator.storage.persist().catch(() => {}); } catch (x) {}
+    for (let i = 0; i < F.length; i++) { st.textContent = 'Adding ' + (i + 1) + ' of ' + F.length; try { const p = await boardAdd(F[i]); B().unshift(p); save(); if (el.isConnected) { paint(); st.textContent = 'Adding ' + (i + 1) + ' of ' + F.length; } } catch (x) { bad++; } }
+    busy = false; if (el.isConnected) { paint(); if (bad) st.textContent = bad + ' picture' + (bad === 1 ? '' : 's') + ' could not be added'; } else if (lifeOpen === 'self' && !selfIn) renderLife(); });
+  paint();
+}
 function selfPage(box) {
   const tk = todayKey(), SWK = (state.selfWeeks || (state.selfWeeks = {}));
   if (!selfMonth) selfMonth = tk.slice(0, 7);
@@ -28700,7 +28746,7 @@ function selfPage(box) {
   const open_ = mDays.filter(k => k >= tk);
   const goals = AREAS.flatMap(x => areaGoals(x.k).map(g => g.text)).filter(Boolean);
   const done = W.filter(x => x.done).length, mN = fromKey(m0);
-  box.innerHTML = '<div class="sfg-h"><button type="button" class="lf-back" aria-label="back">' + HL_SVG('M15 5l-7 7 7 7') + '</button><h1 class="hp-title sfg-t">Self</h1></div>' +
+  box.innerHTML = '<div class="sfg-h"><button type="button" class="lf-back" aria-label="back">' + HL_SVG('M15 5l-7 7 7 7') + '</button><h1 class="hp-title sfg-t">Rewards</h1></div>' +
     '<section class="sfg"><header class="sfg-hd"><b>' + cap(MONTHS[mN.getMonth()]) + (mN.getFullYear() !== new Date().getFullYear() ? ' ' + mN.getFullYear() : '') + '</b>' +
       '<span><button type="button" data-mo="-1" aria-label="last month"><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M15 6l-6 6 6 6"/></svg></button><button type="button" data-mo="1" aria-label="next month"><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M9 6l6 6-6 6"/></svg></button></span>' +
       '<div class="sfr-pg"><p>' + (!W.length ? 'What will you do for yourself this month?' : done ? 'You took care of you ' + (done === 1 ? 'once' : done === 2 ? 'twice' : done + ' times') + ' this month' : W.length + ' little thing' + (W.length === 1 ? '' : 's') + ' planned for you') + '</p>' +
@@ -28722,7 +28768,7 @@ function selfPage(box) {
         return h + '</ul>'; })()
       : '') + (selfAdding ? '<div class="sf-add sfr-add"><input type="text" maxlength="80" placeholder="Your reward">' +
       '<div class="sfr-ab"><button type="button" class="sf-plus sfr-x">Cancel</button><button type="button" class="sf-save">Add</button></div></div>' : '<button type="button" class="sf-plus sfr-new"><i>+</i>Add a reward</button>') + '</div></section>';
-  box.querySelector('.lf-back').addEventListener('click', () => { lifeOpen = null; show('home'); window.scrollTo(0, 0); });
+  box.querySelector('.lf-back').addEventListener('click', () => { selfIn = false; selfAdding = false; selfPick = -1; selfEdit = -1; selfDel = -1; renderLife(); window.scrollTo(0, 0); });
   box.querySelectorAll('[data-mo]').forEach(b => b.addEventListener('click', () => { const d = fromKey(m0); d.setMonth(d.getMonth() + Number(b.dataset.mo)); selfMonth = key(d).slice(0, 7); selfPick = -1; selfDel = -1; selfAsk = ''; renderLife(); }));
   box.querySelectorAll('[data-rw]').forEach(b => b.addEventListener('click', () => rewardSheet(W[Number(b.dataset.rw)])));
   box.querySelectorAll('[data-dy]').forEach(b => b.addEventListener('click', () => { const i = Number(b.dataset.dy); selfEdit = -1; selfPick = selfPick === i ? -1 : i; selfAsk = ''; selfDel = -1; renderLife(); }));
@@ -29213,7 +29259,7 @@ function wealthPage(box) {
 let moneyCat = null;
 function areaPortals(box, a) {
   if (a.k === 'health') return healthPage(box);
-  if (a.k === 'self') return selfPage(box);
+  if (a.k === 'self') return selfIn ? selfPage(box) : selfHome(box);
   if (a.k === 'wealth') return wealthPage(box);
   if (a.k === 'love') return loveFlat(box);
   const gs = areaGoals(a.k), j = a.k === 'health' ? activeJourney() : null;
