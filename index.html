@@ -13574,7 +13574,7 @@ html:not([data-pal="zz"]):not(.lx-z):root:root:root:root:root:root:root:root:roo
     <button id="chat-clear" class="ch-clear" type="button" hidden>Start a new chat</button>
   </section>
 
-  <footer>Mr.O:12:54</footer>
+  <footer>Mr.O:12:56</footer>
 </div>
 
 <script>
@@ -31801,7 +31801,14 @@ if ('serviceWorker' in navigator) { const openedAt = Date.now();
         I(tot, { background: 'none', border: 'none', padding: '0', margin: '0', 'font-size': innerWidth < 400 ? '16px' : '18px', 'font-weight': '700', 'letter-spacing': '-.6px', 'line-height': '1', 'white-space': 'nowrap',
           color: 'var(--lcg, #7fd9a4)', '-webkit-text-fill-color': 'var(--lcg, #7fd9a4)', 'font-variant-numeric': 'tabular-nums', 'box-shadow': 'none', cursor: 'pointer', 'text-align-last': 'center', 'align-self': 'center' });
         tot.addEventListener('click', function () { if (how) how.click(); });
-        endC.insertBefore(tot, endC.firstChild);
+        // under it, past a dashed line: how long the tasks still to come add up to. sleep and free time are not counted
+        var rest = ((state.days[viewDay] || {}).blocks || []).reduce(function (m, x) { return m + (x === sb0 || x.done || isSleepTask(x) || isFreeTask(x) ? 0 : Number(x.mins) || 60); }, 0), sum = mk('lc-sum');
+        I(sum, { display: 'flex', 'flex-direction': 'column', 'align-items': 'stretch', gap: '6px', flex: 'none', 'text-align': 'center' }); sum.appendChild(tot); I(tot, { 'align-self': 'stretch', 'text-align': 'center', 'min-height': '0', height: 'auto' });
+        if (rest) { var dash = mk('lc-dash'), rs = mk('lc-rest'); I(dash, { height: '0', 'border-top': '1.5px dashed rgba(20,12,8,.6)' });
+          rs.textContent = dur(rest).replace(/h (\d+)m$/, 'h$1'); rs.setAttribute('aria-label', rs.textContent + ' of tasks left after this');
+          I(rs, { 'font-size': innerWidth < 400 ? '16px' : '18px', 'font-weight': '700', 'letter-spacing': '-.6px', 'line-height': '1', 'white-space': 'nowrap', 'font-variant-numeric': 'tabular-nums', color: '#f03933', '-webkit-text-fill-color': '#f03933' });
+          sum.appendChild(dash); sum.appendChild(rs); }
+        endC.insertBefore(sum, endC.firstChild);
       }
       if (skin(run)['--ink']) { [what, L.querySelector('.lc-top .mid'), bemo].forEach(function (x) { if (x) I(x, { color: 'var(--ink)', '-webkit-text-fill-color': 'var(--ink)' }); }); [t, lab].concat([].slice.call(L.querySelectorAll('.lc-len small'))).forEach(function (x) { if (x && !(run && /over/i.test(x.textContent))) I(x, { '-webkit-text-fill-color': 'var(--lcm, rgba(249,239,242,.6))' }); }); }
       // its category, small, in its colour: under the emoji; on the current task, under its time
