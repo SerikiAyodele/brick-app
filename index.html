@@ -13272,7 +13272,7 @@ html:not([data-pal="zz"]):not(.lx-z):root:root:root:root:root:root:root:root:roo
     <button id="chat-clear" class="ch-clear" type="button" hidden>Start a new chat</button>
   </section>
 
-  <footer>Mr.O:03:59</footer>
+  <footer>Mr.O:04:02</footer>
 </div>
 
 <script>
@@ -25826,8 +25826,10 @@ function homeDress(box) {
   // the week's highlights: a small red button at the top right, on the date line, while they are ready
   { const top = box.querySelector('.h2-top'); if (top && window.weekReady && window.weekReady() && !top.querySelector('.h2-hl')) { const b = document.createElement('button'); b.type = 'button'; b.className = 'h2-hl'; b.setAttribute('aria-label', 'Highlights of your week'); b.addEventListener('click', () => window.openWeek && window.openWeek()); top.appendChild(b);
     imp(top, { position: 'relative', overflow: 'visible' });
-    imp(b, { position: 'absolute', right: '0', top: '-10px', left: 'auto', bottom: 'auto', width: 'auto', 'min-width': '0', height: '34px', 'min-height': '0', padding: '0', margin: '0', border: '0', 'border-radius': '0', background: 'none', 'box-shadow': 'none', transform: 'none', display: 'block', overflow: 'visible', 'z-index': '3' });
-    put(b, '<style>span{display:flex;align-items:center;gap:7px;height:34px;padding:0 11px;box-sizing:border-box;background:#f03933;border:1px solid #14100c;color:#0b0705;-webkit-text-fill-color:#0b0705;font-family:"Helvetica Neue",Helvetica,Arial,sans-serif;font-style:normal;font-size:14px;font-weight:600;letter-spacing:-.2px;line-height:1;white-space:nowrap;text-shadow:none}svg{width:14px;height:14px}</style><span>Highlights<svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.7"><path d="M1.5 8h12.6M9.6 3.4L14.2 8l-4.6 4.6"/></svg></span>');
+    // just an icon, level with the greeting; if the greeting reaches that far (narrow phones) it is smaller and sits on the date line
+    const h1 = top.querySelector('h1'), sm = top.querySelector('small'), g = document.createRange(); g.selectNodeContents(h1); const T = top.getBoundingClientRect(), G = g.getBoundingClientRect(), tight = G.right > T.right - 48 || h1.offsetHeight > 60, z = tight ? 30 : 40, at = tight ? sm.getBoundingClientRect() : G;
+    imp(b, { position: 'absolute', right: '0', top: Math.round(at.top - T.top + at.height / 2 - z / 2) + 'px', left: 'auto', bottom: 'auto', width: z + 'px', 'min-width': '0', height: z + 'px', 'min-height': '0', padding: '0', margin: '0', border: '0', 'border-radius': '0', background: 'none', 'box-shadow': 'none', transform: 'none', display: 'block', overflow: 'visible', 'z-index': '3' });
+    put(b, '<style>span{display:grid;place-items:center;width:' + z + 'px;height:' + z + 'px;box-sizing:border-box;background:#f03933;border:1px solid #14100c}svg{width:' + Math.round(z * .58) + 'px;height:' + Math.round(z * .58) + 'px;display:block;fill:#0b0705}</style><span><svg viewBox="0 0 24 24"><path d="M12 1.500c.9 6.300 4.200 9.600 10.500 10.500-6.300.9-9.600 4.200-10.500 10.500-.9-6.300-4.200-9.600-10.500-10.500 6.300-.9 9.600-4.200 10.500-10.500z"/></svg></span>');
     b.querySelector('.hd-in').style.setProperty('position', 'static', 'important'); } }
   const nTodo = hlOpen('todo') + hlOpen('shop'), rt = rateOf(planKey());
   more('td', 'List', nTodo ? nTodo + ' open' : 'Add', () => hlSheet());
