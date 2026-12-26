@@ -13272,7 +13272,7 @@ html:not([data-pal="zz"]):not(.lx-z):root:root:root:root:root:root:root:root:roo
     <button id="chat-clear" class="ch-clear" type="button" hidden>Start a new chat</button>
   </section>
 
-  <footer>Mr.O:03:51</footer>
+  <footer>Mr.O:03:56</footer>
 </div>
 
 <script>
@@ -24122,23 +24122,44 @@ function rateSheet(k) {
     try { tickBurst(null); } catch (e) {} if (document.body.dataset.view === 'day') renderDay(); if (document.body.dataset.view === 'stats') renderStats(); });
   paint(); paintT();
 }
-// To do: the brain dump, one tap from Home. the same list the plan and the chat already use
-function todoSheet() {
-  if (document.getElementById('todosheet')) return;
+// List, one tap from Home: shopping, to do or brain dump, each on its own page. to do is the same list the plan and the chat already use
+const HL_LISTS = { shop: ['Shopping', '#e9c95a', 'Add something to buy', 'to buy', 'Nothing to buy yet.'], todo: ['To-do list', '#4ba25e', 'Add something to do', 'open', 'Nothing to do yet.'], brain: ['Brain dump', '#c8a1b6', 'What is on your mind?', 'saved', 'Nothing here yet. Get it out of your head.'] };
+const hlOf = k => { if (k === 'todo') return state.dump || (state.dump = []); const A = state.lists || (state.lists = {}); return A[k] || (A[k] = []); };
+const hlOpen = k => { const A = k === 'todo' ? state.dump : (state.lists || {})[k]; return (A || []).filter(x => !x.done).length; };
+function hlSheet() {
+  if (document.getElementById('hlsheet')) return;
   movePastDump();
-  const { r, close } = flatSheet('todosheet', 'To do', '.bg{align-items:flex-start}.add{display:flex;border:1px solid rgba(20,12,8,.78);background:#fff}.add input{flex:1;min-width:0;height:48px;padding:0 12px;font-size:16px}.add button{flex:none;width:66px;background:#14100c;color:#f1eee6;font-size:15px;font-weight:600}' +
-    'ul{list-style:none;padding:0;margin-top:12px}li{display:flex;align-items:center;min-height:52px;border-bottom:1px solid rgba(20,12,8,.2)}li:last-child{border-bottom:0}.ck{flex:none;width:44px;height:52px;margin-left:-10px;display:grid;place-items:center}.ck i{width:22px;height:22px;border:1.5px solid #14100c;display:grid;place-items:center;font:700 14px/1 "Helvetica Neue",Arial,sans-serif}li.d .ck i{background:#4ba25e}li span{flex:1;min-width:0;padding:8px 6px 8px 2px;font-size:16px;line-height:1.3;overflow-wrap:anywhere}li.d span{text-decoration:line-through;opacity:.5}.pl{flex:none;height:34px;padding:0 10px;border:1px solid rgba(20,12,8,.78);background:#dbecf1;font-size:12px;font-weight:600}.dl{flex:none;width:40px;height:52px;margin-right:-10px;font-size:20px}.none{padding:18px 2px 6px;font-size:15px;opacity:.6}',
-    '<p class="k"></p><h3>To do</h3><form class="add"><input type="text" maxlength="140" placeholder="Dump a thought or a task" aria-label="add a to do" enterkeyhint="done" autocomplete="off"><button type="submit">Add</button></form><div class="ls"></div>');
-  const inp = r.querySelector('input'), one = b => (state.dump || []).find(y => y.id === b.closest('li').dataset.id);
-  const paint = () => { const L = state.dump || [], t = todayKey(), op = L.filter(x => !x.done), dn = L.filter(x => x.done && key(new Date(x.doneAt || x.at)) === t);
-    r.querySelector('.k').textContent = op.length ? op.length + ' open' + (dn.length ? ' \u00b7 ' + dn.length + ' done today' : '') : dn.length ? 'all done' : 'empty your head';
-    r.querySelector('.ls').innerHTML = op.length + dn.length ? '<ul>' + op.slice().reverse().concat(dn).map(x => '<li data-id="' + esc(x.id) + '"' + (x.done ? ' class="d"' : '') + '><button type="button" class="ck" aria-label="' + (x.done ? 'not done' : 'done') + '"><i>' + (x.done ? '\u2713' : '') + '</i></button><span>' + esc(x.text) + '</span>' + (x.done ? '' : '<button type="button" class="pl">Plan it</button>') + '<button type="button" class="dl" aria-label="delete">\u00d7</button></li>').join('') + '</ul>' : '<p class="none">Nothing here yet. Type it, tap Add, and it waits for you.</p>'; };
-  r.querySelector('form').addEventListener('submit', e => { e.preventDefault(); const v = inp.value.trim(); inp.focus(); if (!v) return; (state.dump = state.dump || []).push({ id: Date.now().toString(36), text: v, done: false, at: Date.now() }); inp.value = ''; save(); paint(); });
+  const { r, close } = flatSheet('hlsheet', 'Which list', '.bg{align-items:center}.bx{text-align:center;padding:22px 16px 16px;max-width:360px}h3{margin:4px 36px 18px}.o{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:5px;width:100%;height:92px;margin-top:8px;border:1px solid #14100c;text-align:center}.o b{font-size:23px;font-weight:600;letter-spacing:-.6px;line-height:1.1}.o small{font-size:13.5px;line-height:1.1}',
+    '<h3>Which list?</h3>' + Object.keys(HL_LISTS).map(k => { const n = hlOpen(k); return '<button type="button" class="o" data-k="' + k + '" style="background:' + HL_LISTS[k][1] + '"><b>' + HL_LISTS[k][0] + '</b><small>' + (n ? n + ' ' + HL_LISTS[k][3] : 'Empty') + '</small></button>'; }).join(''));
+  r.querySelectorAll('.o').forEach(b => b.addEventListener('click', () => { close(); hlPage(b.dataset.k); }));
+}
+function hlPage(k) {
+  const old = document.getElementById('hlpage'); if (old) old.remove();
+  const [name, col, ph, word, none] = HL_LISTS[k], dk = document.documentElement.dataset.dark === '1', el = document.createElement('div'); el.id = 'hlpage';
+  el.style.cssText = 'position:fixed!important;inset:0!important;z-index:8!important;display:block!important;padding:0!important;margin:0!important;background:' + (dk ? '#12110c' : '#e2ded2') + '!important';
+  const r = el.attachShadow({ mode: 'open' });
+  r.innerHTML = '<style>' + FLAT_CSS + '.pg{position:absolute;inset:0;overflow:auto;overscroll-behavior:contain;-webkit-overflow-scrolling:touch;padding:calc(env(safe-area-inset-top,0px) + 28px) 18px calc(env(safe-area-inset-bottom,0px) + 170px);font-family:"Helvetica Neue",Helvetica,Arial,sans-serif;font-style:normal;text-align:left;color:' + (dk ? '#e7e6e3' : '#12110c') + '}' +
+    '.hd{display:flex;align-items:center;gap:12px;height:44px}.hd button{width:44px;height:44px;display:grid;place-items:center;border:1px solid ' + (dk ? 'rgba(231,230,227,.26)' : 'rgba(20,12,8,.78)') + ';background:' + (dk ? '#23211b' : '#f1eee6') + '}.hd h1{font-size:27px;font-weight:600;letter-spacing:-.8px;line-height:1}' +
+    '.fd{margin-top:16px;padding:15px 16px 6px;background:' + col + ';color:#0b0705}.n{font-size:10.5px;font-weight:600;letter-spacing:.8px;text-transform:uppercase;margin-bottom:12px}' +
+    '.add{display:flex;border:1px solid rgba(20,12,8,.78);background:rgba(255,255,255,.45);margin-bottom:14px}.add input{flex:1;min-width:0;height:50px;padding:0 12px;font-size:16px}.add input::placeholder{color:rgba(11,7,5,.6);-webkit-text-fill-color:rgba(11,7,5,.6);opacity:1}.add button{flex:none;width:68px;background:#14100c;color:#f1eee6;font-size:15px;font-weight:600}' +
+    'ul{list-style:none;padding:0}li{display:flex;align-items:center;min-height:52px;border-top:1px solid rgba(20,12,8,.35)}.ck{flex:none;width:40px;height:52px;margin-left:-9px;display:grid;place-items:center}.ck i{width:22px;height:22px;border:1.6px solid #0b0705;display:grid;place-items:center;font:700 14px/1 "Helvetica Neue",Arial,sans-serif}li span{flex:1;min-width:0;padding:9px 8px 9px 4px;font-size:17px;letter-spacing:-.3px;line-height:1.3;overflow-wrap:anywhere}li.b span{padding-left:0}li.d span{text-decoration:line-through;opacity:.6}.pl{flex:none;height:36px;padding:0 10px;border:1px solid rgba(20,12,8,.78);background:rgba(255,255,255,.35);font-size:12.5px;font-weight:600}.dl{flex:none;width:42px;height:52px;margin-right:-12px;font-size:21px}.none{border-top:1px solid rgba(20,12,8,.35);padding:16px 0 12px;font-size:16px}</style>' +
+    '<div class="pg"><div class="hd"><button type="button" class="bk" aria-label="back"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M15 5l-7 7 7 7"/></svg></button><h1>' + name + '</h1></div>' +
+    '<div class="fd"><p class="n"></p><form class="add"><input type="text" maxlength="' + (k === 'brain' ? 500 : 140) + '" placeholder="' + ph + '" aria-label="' + ph + '" enterkeyhint="done" autocomplete="off"><button type="submit">Add</button></form><div class="ls"></div></div></div>';
+  const onTab = e => { if (e.target.closest && e.target.closest('.tabs [role="tab"]')) close(); };   // the menu under the page still works
+  const close = () => { document.removeEventListener('click', onTab, true); el.remove(); if (document.body.dataset.view === 'home') renderHome2(); };
+  const inp = r.querySelector('input'), one = b => hlOf(k).find(y => y.id === b.closest('li').dataset.id);
+  const paint = () => { const L = hlOf(k), t = todayKey(), op = L.filter(x => !x.done), dn = L.filter(x => x.done && key(new Date(x.doneAt || x.at)) === t);
+    r.querySelector('.n').textContent = op.length ? op.length + ' ' + word + (dn.length ? ' \u00b7 ' + dn.length + (k === 'shop' ? ' bought' : ' done') + ' today' : '') : dn.length ? (k === 'shop' ? 'all bought' : 'all done') : 'empty';
+    r.querySelector('.ls').innerHTML = op.length + dn.length ? '<ul>' + op.slice().reverse().concat(dn).map(x => '<li data-id="' + esc(x.id) + '" class="' + (x.done ? 'd' : '') + (k === 'brain' ? ' b' : '') + '">' + (k === 'brain' ? '' : '<button type="button" class="ck" aria-label="' + (x.done ? 'not done' : 'done') + '"><i>' + (x.done ? '\u2713' : '') + '</i></button>') + '<span>' + esc(x.text) + '</span>' + (x.done || k === 'shop' ? '' : '<button type="button" class="pl">' + (k === 'brain' ? 'To do' : 'Plan it') + '</button>') + '<button type="button" class="dl" aria-label="delete">\u00d7</button></li>').join('') + '</ul>' : '<p class="none">' + none + '</p>'; };
+  const again = () => { save(); if (document.getElementById('hlpage') === el) paint(); else if (document.body.dataset.view === 'home') renderHome2(); };
+  r.querySelector('.bk').addEventListener('click', close); document.addEventListener('click', onTab, true);
+  r.querySelector('form').addEventListener('submit', e => { e.preventDefault(); const v = inp.value.trim(); inp.focus(); if (!v) return; hlOf(k).push({ id: Date.now().toString(36) + Math.random().toString(36).slice(2, 5), text: v, done: false, at: Date.now() }); inp.value = ''; save(); paint(); });
   r.querySelector('.ls').addEventListener('click', e => { const b = e.target.closest('button'); if (!b) return; const x = one(b); if (!x) return;
     if (b.className === 'ck') { x.done = !x.done; if (x.done) x.doneAt = Date.now(); else { delete x.doneAt; delete x.planned; } save(); paint(); }
-    else if (b.className === 'dl') { const i = state.dump.indexOf(x); state.dump.splice(i, 1); save(); paint(); offerUndo('to do', () => { state.dump.splice(i, 0, x); save(); if (document.getElementById('todosheet')) paint(); else if (document.body.dataset.view === 'home') renderHome2(); }); }
+    else if (b.className === 'dl') { const L = hlOf(k), i = L.indexOf(x); L.splice(i, 1); again(); offerUndo('"' + x.text + '"', () => { const L2 = hlOf(k); if (!L2.some(y => y.id === x.id)) L2.splice(Math.min(i, L2.length), 0, x); again(); }); }
+    else if (k === 'brain') { const L = hlOf(k), i = L.indexOf(x); L.splice(i, 1); hlOf('todo').push(x); again(); offerUndo('=Moved to To-do list', () => { const T = hlOf('todo'), j = T.findIndex(y => y.id === x.id); if (j > -1) T.splice(j, 1); const L2 = hlOf(k); if (!L2.some(y => y.id === x.id)) L2.splice(Math.min(i, L2.length), 0, x); again(); }); }
     else { close(); viewDay = planKey(); show('day'); planTodoSheet(x); } });
-  paint(); if (!(state.dump || []).some(x => !x.done)) inp.focus();
+  document.body.appendChild(el); paint(); if (!hlOpen(k)) inp.focus();
 }
 // the quote that used to sit on Home: at the very bottom of the plan, tap for another
 function planQuote() {
@@ -24169,7 +24190,7 @@ function dayEnded(k) { const B = (state.days[k] || {}).blocks || [], t = dayTall
   return planMin(k) >= 1080 && t.d === t.n; }
 // ticking the task before sleep tells you right away. if another card is up first (why it ran over), it comes after that one
 document.addEventListener('click', () => { const k = planKey(), was = dayEnded(k); if (was) return; let n = 0;
-  const look = () => { if (dayEnded(k)) { if (document.querySelector('#overask, #lensheet, #ratesheet, #todosheet, #endsheet, #wkstory, .w3')) { if (n++ < 240) setTimeout(look, 500); } else endNudge(k, null, true); } else if (n++ < 6) setTimeout(look, 300); };
+  const look = () => { if (dayEnded(k)) { if (document.querySelector('#overask, #lensheet, #ratesheet, #hlsheet, #hlpage, #endsheet, #wkstory, .w3')) { if (n++ < 240) setTimeout(look, 500); } else endNudge(k, null, true); } else if (n++ < 6) setTimeout(look, 300); };
   setTimeout(look, 500); }, true);
 function endSheet(k) {
   if (document.getElementById('endsheet')) return;
@@ -24193,7 +24214,7 @@ function endNudge(t, y, now) {
 function rateDue(k) { const m = toMins(rateAt()); return planMin(k) >= m + (m < 300 ? 1440 : 0); }   // a time after midnight belongs to the night before
 let lastTap = 0; document.addEventListener('pointerdown', () => { lastTap = Date.now(); }, true);
 function rateNudge() {
-  if (document.hidden || document.querySelector('#ratesheet, #endsheet, #todosheet, #lensheet, #overask, #wkstory, #taskcard, #emosheet, .w3')) return;
+  if (document.hidden || document.querySelector('#ratesheet, #endsheet, #hlsheet, #hlpage, #lensheet, #overask, #wkstory, #taskcard, #emosheet, .w3')) return;
   if (Date.now() - lastTap < 5000) return;   // never under your finger: it waits for a pause
   { const a = document.activeElement; if (a && /^(INPUT|TEXTAREA)$/.test(a.tagName)) return; }   // mid-typing: it waits
   const t = planKey(), y = shiftKey(t, -1), h = new Date().getHours(); let k = null;
@@ -25803,8 +25824,8 @@ function homeDress(box) {
   const row = box.querySelector('.h2-ghr'); if (!row) return;
   const more = (cls, name, val, fn) => { const b = document.createElement('button'); b.type = 'button'; b.className = cls; b.innerHTML = '<b>' + name + '</b><small>' + val + '</small>'; b.addEventListener('click', fn); row.appendChild(b); };
   if (window.weekReady && window.weekReady()) more('w', 'Highlights', 'ready', () => window.openWeek && window.openWeek());
-  const nTodo = (state.dump || []).filter(x => !x.done).length, rt = rateOf(planKey());
-  more('td', 'To do', nTodo ? nTodo + ' open' : 'Add', () => todoSheet());
+  const nTodo = hlOpen('todo') + hlOpen('shop'), rt = rateOf(planKey());
+  more('td', 'List', nTodo ? nTodo + ' open' : 'Add', () => hlSheet());
   more('rt', 'Rating', rt ? rt.v + '/5' : 'Rate', () => rateSheet(planKey()));
   imp(row, { display: 'flex', gap: '6px', 'justify-content': 'flex-start', 'grid-template-columns': 'none' });
   row.querySelectorAll('button').forEach(el => { const t = el.querySelector('b').textContent, n = (el.querySelector('small') || {}).textContent || '', num = n.replace(/^(\d+) of (\d+)$/, '$1/$2');
@@ -30557,7 +30578,7 @@ if ('serviceWorker' in navigator) { const openedAt = Date.now();
   function auto() {
     if (document.hidden || document.body.dataset.view !== 'home') return;
     var on = window.weekReady(); if (on !== !!document.querySelector('#hm2 .h2-ghr .w') && document.querySelector('#hm2 .h2-ghr')) renderHome2();   // the button comes and goes with it
-    if (!on || document.getElementById('wkstory') || document.querySelector('.w3, #bigpage, #overask, #ratesheet, #endsheet, #todosheet')) return;
+    if (!on || document.getElementById('wkstory') || document.querySelector('.w3, #bigpage, #overask, #ratesheet, #endsheet, #hlsheet, #hlpage')) return;
     var mon = due(), seen = ''; try { seen = localStorage.getItem(SEEN + '.auto') || ''; } catch (e) {}
     if (seen === mon) return;
     try { localStorage.setItem(SEEN + '.auto', mon); } catch (e) {}
