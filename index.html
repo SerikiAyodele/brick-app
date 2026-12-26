@@ -13410,7 +13410,7 @@ html:not([data-pal="zz"]):not(.lx-z):root:root:root:root:root:root:root:root:roo
     <button id="chat-clear" class="ch-clear" type="button" hidden>Start a new chat</button>
   </section>
 
-  <footer>Mr.O:07:20</footer>
+  <footer>Mr.O:07:21</footer>
 </div>
 
 <script>
@@ -18584,7 +18584,7 @@ function routineSheet(kind) {
   let list = R ? R.blocks.map(b => ({ label: b.label, mins: Number(b.mins) || 30 })) : [];
   const el = document.createElement('div'); el.id = 'rtsheet'; el.className = 'w3';
   const LENS = [5, 10, 15, 20, 30, 45, 60, 90, 120];
-  const close = () => el.remove();
+  const close = () => { el.remove(); if (document.body.dataset.view === 'home') setTimeout(renderHome2, 0); };   // opened from Home: its card and squares follow
   const draw = () => {
     el.innerHTML = '<div class="w3-back"></div><div class="w3-sheet ptm" role="dialog" aria-modal="true" aria-label="' + name + '"><span class="w3-grab"></span><button type="button" class="ns-x rt-x" aria-label="close">\u00d7</button>' +
       '<h2>' + name + '</h2><p class="cr-sub">' + (list.length ? hrsLabel(list.reduce((t, b) => t + b.mins, 0)) + ' \u00b7 ' + ((state.dayRoutines || {})[kind] ? 'yours' : 'learned from your days') : 'List what you usually do, once. brick remembers it.') + '</p>' +
@@ -26209,6 +26209,8 @@ function homeDress(box) {
   // each list has its own square, and opens on the last one
   [['brain', 'Brain dump'], ['shop', 'Shopping'], ['todo', 'To-do']].forEach(([k, name]) => { const n = hlOpen(k); more('td', name, n ? n + ' ' + HL_LISTS[k][3] : 'Add', () => { movePastDump(); hlLast(k); }); });
   more('rt', 'Rating', rt ? rt.v + '/5' : 'Rate', () => rateSheet(planKey()));
+  // the two routines: once one is on today's plan, how far along it is
+  [['am', 'Morning'], ['pm', 'Night']].forEach(([k, name]) => { const L = ((state.days[planKey()] || {}).blocks || []).filter(b => b.rt === k); more('rn', name, L.length ? L.filter(b => b.done).length + ' of ' + L.length : 'Routine', () => { viewDay = planKey(); routineSheet(k); }); });
   // your own order once you have dragged one, a to z until then. in one line you can swipe; it stays where you left it when Home is drawn again
   { const my = Array.isArray(state.homeRow) ? state.homeRow : [], nm = b => b.querySelector('b').textContent, at = b => { const i = my.indexOf(nm(b)); return i < 0 ? 999 : i; };
     [...row.children].sort((a, b) => at(a) - at(b) || nm(a).localeCompare(nm(b))).forEach(b => row.appendChild(b)); }
