@@ -13362,7 +13362,7 @@ html:not([data-pal="zz"]):not(.lx-z):root:root:root:root:root:root:root:root:roo
     <button id="chat-clear" class="ch-clear" type="button" hidden>Start a new chat</button>
   </section>
 
-  <footer>Mr.O:05:09</footer>
+  <footer>Mr.O:05:17</footer>
 </div>
 
 <script>
@@ -27811,7 +27811,7 @@ function healthFlat(box) {
   const F = [...r.querySelectorAll('.f')];
   fillTo(box.firstElementChild, end => { const h = Math.max(124, Math.floor((end - F[0].getBoundingClientRect().top - scrollY - 8 * (F.length - 1)) / F.length)); F.forEach(c => { c.style.height = h + 'px'; c.querySelector('.v').style.fontSize = Math.max(62, Math.min(92, Math.round(h * .44))) + 'px'; }); });
 }
-// the food week as a real table: a row for each day, a column for each meal. it is the same meal week the rest of brick uses
+// the food week as a real table: a row for each day, a column for each meal (snacks saved earlier are kept, just not shown). it is the same meal week the rest of brick uses
 // a meal is a few foods, each in its own box. it is still kept as 'Rice + Stew', which the rest of brick reads
 const mealItems = v => tidyMeal(v).split(/\s*[+,]\s*/).filter(Boolean).map(t => cap(t));
 // one suggestion while you type a food: what you had before comes first, most used on top, then common foods
@@ -27830,7 +27830,7 @@ function mealGuess(v, L, had) {
   return ok.find(t => l(t).startsWith(q) && l(t) !== q) || ok.find(t => l(t) === q) || ok.find(t => l(t).includes(' ' + q)) || '';
 }
 const mealLearn = v => mealItems(v).forEach(t => { if (t.length < 2) return; const A = state.mealNames || (state.mealNames = []), i = A.findIndex(x => x.toLowerCase() === t.toLowerCase()); if (i > -1) A.splice(i, 1); A.unshift(t); if (A.length > 200) A.length = 200; });
-const TT_COLS = [['b', 'Breakfast'], ['l', 'Lunch'], ['d', 'Dinner'], ['s', 'Snack']];
+const TT_COLS = [['b', 'Breakfast'], ['l', 'Lunch'], ['d', 'Dinner']];
 // the food week drawn as a picture, to share. always on light paper so it reads anywhere
 function ttPicture() {
   const W = 1200, P = 50, D = 120, C = (W - 2 * P - D) / TT_COLS.length, F = '"Helvetica Neue",Helvetica,Arial,sans-serif', c = document.createElement('canvas'), x = c.getContext('2d'), LH = 32, IN = 14;
