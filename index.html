@@ -298,7 +298,7 @@ html[data-pal="paper"]:not([data-dark="1"]):not([data-dark="zz"]):not(.lx-z) bod
     var a = 'blue';
     try { a = localStorage.getItem('paper.by.mia.v2.accent') || 'blue'; } catch (e) {}
     document.documentElement.setAttribute('data-accent', a);
-    var bgc = '#e2ded2'; try { if (/dark$/.test(localStorage.getItem('brick.lux') || '')) bgc = '#12110c'; } catch (e) {}   // always Paper: light or dark
+    var bgc = '#e2ded2'; try { if (localStorage.getItem('brick.luxauto') === '1') localStorage.setItem('brick.lux', matchMedia('(prefers-color-scheme: dark)').matches ? 'paperdark' : 'paper'); } catch (e) {} try { if (/dark$/.test(localStorage.getItem('brick.lux') || '')) bgc = '#12110c'; } catch (e) {}   // always Paper: light or dark
     document.documentElement.style.background = bgc;
     var m = document.querySelector('meta[name=theme-color]');
     if (m) m.setAttribute('content', bgc);
@@ -13395,7 +13395,7 @@ html:not([data-pal="zz"]):not(.lx-z):root:root:root:root:root:root:root:root:roo
     <button id="chat-clear" class="ch-clear" type="button" hidden>Start a new chat</button>
   </section>
 
-  <footer>Mr.O:06:12</footer>
+  <footer>Mr.O:06:15</footer>
 </div>
 
 <script>
@@ -22359,6 +22359,7 @@ const LAGOS_PRICES = [
   [/\bsoap\b|\bdetergent\b/, 1500, 'each'], [/\bwater\b/, 300, 'each'], [/\bjuice\b|\bchivita\b|\bvitamilk\b/, 1800, 'pack'],
   [/\bbutter\b/, 3000, 'each'], [/\bcheese\b/, 4000, 'pack'], [/\bpotato(e)?s?\b/, 3000, 'kg']
 ];
+const myName = () => typeof state.name === 'string' ? state.name : 'Mrs.O';
 const naira0 = n => '\u20a6' + Math.round(n).toLocaleString('en-NG');
 const priceKey = t => String(t || '').toLowerCase().replace(/[^a-z ]/g, ' ').replace(/\s+/g, ' ').trim();
 const round50 = n => Math.max(50, Math.round(n / 50) * 50);
@@ -26126,7 +26127,7 @@ function h2Becoming() {
   const t = (state.becoming || '').trim();
   const nE = (state.evidence || []).length;
   return '<div class="h2-gl h2-hb h2-be" data-be="1"><span class="h2-bq">\u201C</span><button type="button" class="h2-bep" aria-label="add evidence">+</button><span class="h2-beh"><i>\u2726</i>Who I am becoming</span>' +
-    (t ? '<p class="h2-bet" style="display:block!important;-webkit-line-clamp:unset!important;overflow:visible!important;max-height:none!important">' + esc(t) + '</p><span class="h2-bes"><u></u>Mrs.O' + (nE ? '<button type="button" class="h2-bec">' + nE + ' proof' + (nE > 1 ? 's' : '') + ' \u203a</button>' : '') + '</span>' : '<p class="h2-bet e">The woman you are becoming, in one line.</p><span class="h2-bew">Write it \u203a</span>') + '</div>';
+    (t ? '<p class="h2-bet" style="display:block!important;-webkit-line-clamp:unset!important;overflow:visible!important;max-height:none!important">' + esc(t) + '</p><span class="h2-bes"><u></u>' + esc(myName()) + (nE ? '<button type="button" class="h2-bec">' + nE + ' proof' + (nE > 1 ? 's' : '') + ' \u203a</button>' : '') + '</span>' : '<p class="h2-bet e">The woman you are becoming, in one line.</p><span class="h2-bew">Write it \u203a</span>') + '</div>';
 }
 function h2Habits() {
   const H = (state.habits || []).filter(h => h && h.name).slice(0, 3);
@@ -26192,7 +26193,7 @@ function renderHome2() {
   const pW = bud ? 1 - sp / bud : null, pH = wn / WATER_GOAL, pL = P.length ? (P.length - due.length) / P.length : 0, pS = SW.length ? sd / SW.length : 0;
   const pc = x => Math.round(Math.max(0, x) * 100) + '%';
   box.innerHTML =
-    '<header class="h2-top"><div><small>' + DAYS[now.getDay()] + ' · ' + now.getDate() + ' ' + cap(MONTHS[now.getMonth()].slice(0, 3)) + '</small><h1>' + hi + ', <i>Mrs.O</i></h1></div></header>' +
+    '<header class="h2-top"><div><small>' + DAYS[now.getDay()] + ' · ' + now.getDate() + ' ' + cap(MONTHS[now.getMonth()].slice(0, 3)) + '</small><h1>' + hi + (myName() ? ', <i>' + esc(myName()) + '</i>' : '') + '</h1></div></header>' +
     nowH + nextH +
     (() => { const WL = ((state.weekTodo || {})[mondayOf(planKey())] || []).filter(x => (x.text || '').trim()), HB = state.habits || [], tk = todayKey();   // Goals and Habits, one tap from Home
       const AR = '<i><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M4 12h15M13 6l6 6-6 6"/></svg></i>';
@@ -28415,7 +28416,7 @@ function billsPage(box) {
     '.tb{margin-top:8px;border:1px solid ' + ln + ';background:' + pan + '}.rw{display:flex;min-height:56px;border-top:1px solid ' + ln + '}.rw:first-child{border-top:0;min-height:36px;font-size:13px;font-weight:500;color:' + quiet + '}.rw:first-child>*{align-self:center}.a{flex:1;min-width:0;display:flex;align-items:center;gap:7px;padding:7px 5px 7px 9px;text-align:left}.a b{flex:1;min-width:0;font-size:15.5px;font-weight:500;letter-spacing:-.4px;line-height:1.2;overflow-wrap:break-word}.a em{flex:none;width:20px;font-size:17px;line-height:1;text-align:center}.a svg{flex:none;width:15px;height:15px;opacity:.6}' +
     '.dl{flex:none;width:32px;display:grid;place-items:center;font-size:20px;line-height:1;border-left:1px solid ' + ln + '}.c{position:relative;flex:none;width:var(--w);display:flex;align-items:center;border-left:1px solid ' + ln + '}.rw:first-child .c{align-self:stretch;justify-content:flex-end;padding-right:7px}.lf{justify-content:flex-end;padding-right:7px;font-size:16px;font-weight:500;letter-spacing:-.6px;white-space:nowrap}.rw:first-child .lf{font-size:13px;letter-spacing:0}.lf.ov{color:' + (dk ? '#ff6a5e' : '#d92a24') + '}.sp2{display:flex;gap:18px;margin-top:12px;font-size:15px;font-weight:500;letter-spacing:-.3px;line-height:1.2}.sp2 b{font-weight:700}.c input{width:100%;height:100%;min-height:54px;padding:0 7px 0 2px;text-align:right;font-size:16px;font-weight:500;letter-spacing:-.6px;color:inherit;-webkit-text-fill-color:currentColor}.c .kk{left:3px;width:26px;height:30px;margin-top:-15px;font-size:14px}.c .kk:not([hidden])+input{padding-left:31px}.c input:focus{background:#dbecf1;color:#0b0705}.kk{position:absolute;left:6px;top:50%;width:32px;height:32px;margin-top:-16px;background:#14100c;color:#f1eee6;font-size:15px;font-weight:600;text-align:center}.kk[hidden]{display:none}' +
     '.ad .a{padding:0}.ad .in{flex:1;min-width:0;width:100%;height:54px;padding:0 4px 0 9px;font-size:16px;letter-spacing:-.35px;color:inherit;-webkit-text-fill-color:currentColor}input::placeholder{color:' + quiet + ';-webkit-text-fill-color:' + quiet + ';opacity:1;font-weight:400}.ad .c input{padding:0 7px 0 2px;font-size:16px}.pu{flex:none;width:calc(var(--w)*2 + 32px);display:grid;place-items:center;background:' + (dk ? '#dbecf1' : '#14100c') + ';color:' + (dk ? '#0b0705' : '#f1eee6') + '}.no{padding:18px 13px;font-size:15px;line-height:1.4}.cp{display:block;width:100%;height:50px;margin-top:8px;border:1px solid rgba(20,12,8,.78);background:#dbecf1;color:#0b0705;font-size:16px;font-weight:600;letter-spacing:-.3px}@media (max-width:399px){.a em{display:none}.a b{font-size:13.5px}.dl{width:25px}.pu{width:calc(var(--w)*2 + 25px)}}@media (max-width:359px){.a b{font-size:13px;letter-spacing:-.5px}.dl{width:22px}.pu{width:calc(var(--w)*2 + 22px)}h1{font-size:19px}.c input,.lf{letter-spacing:-.9px}.c input{padding-right:4px}.lf{padding-right:4px}}</style>' +
-    '<div class="hd"><button type="button" class="bk" aria-label="back">' + HL_SVG('M15 5l-7 7 7 7') + '</button><h1>Wealth</h1><button type="button" class="ud" hidden>' + HL_SVG('M9 14L4 9l5-5M4 9h10.500a5.500 5.500 0 0 1 0 11H11') + '</button><button type="button" class="cl" aria-label="clear the table">' + HL_SVG('M4.500 7h15M9.500 7V4h5v3M6.500 7l.9 13.500h9.200L17.500 7M10.300 11v5.500M13.700 11v5.500') + '</button><button type="button" class="nw" aria-label="add a bill">' + HL_SVG(HL_IC.plus) + '</button></div>' +
+    (showOn() ? '<style>.sum,.sp2 b,.am,.lf{filter:blur(7px);pointer-events:none}</style>' : '') + '<div class="hd"><button type="button" class="bk" aria-label="back">' + HL_SVG('M15 5l-7 7 7 7') + '</button><h1>Wealth</h1><button type="button" class="ud" hidden>' + HL_SVG('M9 14L4 9l5-5M4 9h10.500a5.500 5.500 0 0 1 0 11H11') + '</button><button type="button" class="cl" aria-label="clear the table">' + HL_SVG('M4.500 7h15M9.500 7V4h5v3M6.500 7l.9 13.500h9.200L17.500 7M10.300 11v5.500M13.700 11v5.500') + '</button><button type="button" class="nw" aria-label="add a bill">' + HL_SVG(HL_IC.plus) + '</button></div>' +
     '<div class="fd"><button type="button" class="mo" aria-label="change month">' + billMonth(ym) + HL_SVG('M5 9l7 7 7-7') + '</button><small>Total bills</small><b class="sum"></b><p class="sp2"></p></div><div class="tb"></div><div class="ex"></div><div class="gap" style="height:22px"></div>';
   const Q = x => r.querySelector(x), tb = Q('.tb');
   let udT = null; const ud = Q('.ud'), cl = Q('.cl'), mine = () => billBack.filter(o => o.L === list()), udShow = () => { billBack = billBack.filter(o => o.till > Date.now()); const o = mine().pop(); ud.hidden = !o; if (o) ud.setAttribute('aria-label', 'undo: bring back ' + o.what); clearTimeout(udT); if (o && r.host.isConnected) udT = setTimeout(udShow, o.till - Date.now() + 50); };
@@ -29383,6 +29384,7 @@ function applyShow() {
   const on = showOn();
   document.body.classList.toggle('showmode', on);
   document.getElementById('showbar').hidden = !on;
+  try { setAgain(); } catch {}
   const t = document.getElementById('show-toggle');
   if (t) t.textContent = on ? 'Show mode is on' : 'Show mode';
 }
@@ -29504,7 +29506,7 @@ const TABS = {
   settings: [document.getElementById('tab-more'), document.getElementById('view-settings')]
 };
 // the old "more" panel lives on the Settings page now; habits sit under goals on one page
-{ const vs = document.getElementById('view-settings'), mp = document.getElementById('more-panel'); if (vs && mp) { vs.appendChild(mp); mp.hidden = false; }
+{ const vs = document.getElementById('view-settings'), mp = document.getElementById('more-panel'); if (vs && mp) { vs.appendChild(mp); mp.hidden = true; mp.style.setProperty('display', 'none', 'important'); }
   const vg = document.getElementById('view-goals'), vh = document.getElementById('view-habits'); if (vg && vh) vg.after(vh); }
 
 /* ---- now pill ----
@@ -29611,6 +29613,7 @@ function show(which) {
   if (which === 'ideas') renderIdeas();
   if (which === 'life')  renderLife();
   if (which === 'money') renderMoney();
+  if (which === 'settings') renderSettings();
   if (which === 'people') renderPeople();
   if (which === 'goals') { renderGoals(); renderHabits(); }
   if (which === 'chat')  renderChat();
@@ -29635,7 +29638,7 @@ function toCurrent() {
 function fillHeads() {
   const t = todayKey(), d = new Date(), set = (id, v) => { const el = document.getElementById(id); if (el) el.textContent = v; };
   const h = d.getHours();
-  set('home-hi', (h < 12 ? 'Good morning' : h < 17 ? 'Good afternoon' : 'Good evening') + ', Mrs.O');
+  set('home-hi', (h < 12 ? 'Good morning' : h < 17 ? 'Good afternoon' : 'Good evening') + (myName() ? ', ' + myName() : ''));
   set('home-date', FULL[d.getDay()].replace(/^./, c => c.toUpperCase()) + ' ' + d.getDate() + ' ' + MONTHS[d.getMonth()].replace(/^./, c => c.toUpperCase()));
   set('food-sub', state.food.filter(f => key(new Date(f.at)) === t).length + ' today');
   set('ideas-sub', 'only you');
@@ -29648,6 +29651,77 @@ function fillHeads() {
 const IN_MORE = ['stats', 'ideas', 'people'];
 const moreBtn = document.getElementById('tab-more');
 const morePanel = document.getElementById('more-panel');
+/* Settings: groups of rows, all from one list. to add a setting, add a row here:
+   { ic, c: icon colour, n: name, s: a line under it, v: () => what it is now, go: what a tap does, ...or seg / time / file / sw } */
+const setAgo = t => { if (!t) return 'Never'; const d = Math.round((fromKey(todayKey()) - fromKey(key(new Date(t)))) / 864e5); return d <= 0 ? 'Today' : d === 1 ? 'Yesterday' : d + ' days ago'; };
+const setLS = k => { try { return localStorage.getItem(k) || ''; } catch { return ''; } };
+const cloudOn = () => !!(cloudPass() && setLS(KEY + '.synced'));
+const SETTINGS = () => [
+  ['General', [
+    { id: 'look', ic: 'M12 3.500a8.500 8.500 0 1 0 0 17zM12 3.500a8.500 8.500 0 0 1 0 17', c: '#dbecf1', n: 'Appearance', seg: [['paper', 'Light'], ['paperdark', 'Dark'], ['auto', 'Auto']], v: () => luxMode(), set: v => luxPick(v) },
+    { id: 'rate', ic: 'M12 3.500l2.600 5.400 5.900.8-4.300 4.100 1 5.900-5.200-2.800-5.200 2.800 1-5.900-4.300-4.100 5.900-.8z', c: '#e9c95a', n: 'Rate my day', time: true, v: () => rateAt(), set: v => { state.rateAt = v; save(); if (!rateDue(planKey())) try { localStorage.removeItem(KEY + '.rateAsked.' + planKey()); } catch (e) {} } },
+    { id: 'alarm', ic: 'M6 17V11a6 6 0 0 1 12 0v6l1.500 2h-15zM10 21.500h4', c: '#ef6b3a', n: 'Task alarms', v: () => 'Today', go: () => bellSheet(planKey()) } ]],
+  ['Your data', [
+    { id: 'cloud', ic: 'M7 18.500a4.500 4.500 0 0 1-.4-9 6 6 0 0 1 11.500 1.300 3.900 3.900 0 0 1-.6 7.700z', c: '#4ba25e', n: 'Cloud backup', v: () => cloudOn() ? 'On' : 'Off', go: setCloud },
+    { id: 'save', ic: 'M12 4v11M7.500 10.500L12 15l4.500-4.500M4.500 19.500h15', c: '#4ba25e', n: 'Save a copy', v: () => setAgo(Number(setLS(KEY + '.backup'))), go: async () => { await saveBackup(); renderSettings(); }, hide: showOn },
+    { id: 'load', ic: 'M12 15V4M7.500 8.500L12 4l4.500 4.500M4.500 19.500h15', c: '#4ba25e', n: 'Bring back a copy', file: true, set: setRestore, hide: showOn } ]],
+  ['Privacy', [
+    { id: 'show', ic: 'M2.500 12S6 5.500 12 5.500 21.500 12 21.500 12 18 18.500 12 18.500 2.500 12 2.500 12zM12 9a3 3 0 1 0 0 6 3 3 0 0 0 0-6z', c: '#c8a1b6', n: 'Show mode', s: 'Blurs private things. A PIN turns it off.', sw: true, v: () => showOn(), go: () => document.getElementById('show-toggle').click() } ]],
+  ['More', [
+    { id: 'stats', ic: 'M5 20V12M12 20V4M19 20v-6', c: '#dbecf1', n: 'Stats', go: () => { show('stats'); window.scrollTo(0, 0); } },
+    { id: 'tweets', ic: 'M4 5h16v11.500H10L5.500 20v-3.500H4z', c: '#dbecf1', n: 'Tweets', go: () => { show('ideas'); window.scrollTo(0, 0); } } ]],
+  ['About', [
+    { id: 'upd', ic: 'M19.500 12a7.500 7.500 0 1 1-2.300-5.400M19.500 3.500v4h-4', c: '#f1eee6', n: 'Check for updates', go: setUpdate },
+    { id: 'ver', ic: 'M12 11v5.500M12 7.500h.01M12 3.500a8.500 8.500 0 1 0 0 17 8.500 8.500 0 0 0 0-17z', c: '#f1eee6', n: 'Version', v: () => (document.querySelector('footer') || {}).textContent || '' } ]]
+];
+function renderSettings() {
+  const vs = document.getElementById('view-settings'), dk = document.documentElement.dataset.dark === '1', ln = dk ? 'rgba(231,230,227,.26)' : 'rgba(20,12,8,.78)', pan = dk ? '#23211b' : '#f1eee6', quiet = dk ? '#a09d93' : '#6c685d';
+  let el = document.getElementById('set-host'); if (!el) { vs.querySelector('.pghead').style.setProperty('display', 'none', 'important'); el = document.createElement('div'); el.id = 'set-host'; el.style.cssText = 'display:block!important;margin:0!important;padding:0!important;background:none!important'; vs.prepend(el); el.attachShadow({ mode: 'open' }); }
+  const r = el.shadowRoot, nm = myName(), G = SETTINGS().map(([t, L]) => [t, L.filter(x => !(x.hide && x.hide()))]).filter(g => g[1].length), all = G.flatMap(g => g[1]);
+  const row = x => { const v = x.v ? x.v() : '', tag = x.time || x.file ? 'label' : x.go ? 'button' : 'div';
+    return '<' + tag + (tag === 'button' ? ' type="button"' : '') + ' class="r" data-id="' + x.id + '"' + (x.sw ? ' role="switch" aria-checked="' + !!v + '"' : '') + '><i style="background:' + x.c + '">' + HL_SVG(x.ic) + '</i><span class="n">' + x.n + (x.s ? '<small>' + x.s + '</small>' : '') + '</span>' +
+      (x.seg ? '<span class="sg" role="radiogroup" aria-label="' + x.n + '">' + x.seg.map(([k, w]) => '<button type="button" role="radio" aria-checked="' + (k === v) + '" data-v="' + k + '" class="' + (k === v ? 'on' : '') + '">' + w + '</button>').join('') + '</span>' :
+       x.sw ? '<span class="sw' + (v ? ' on' : '') + '"><u></u></span>' : (v !== '' ? '<span class="v">' + esc(x.time ? clock(toMins(v)) : v) + '</span>' : '') + (x.go || x.time || x.file ? '<span class="ch">' + HL_SVG('M9 5l7 7-7 7') + '</span>' : '')) +
+      (x.time ? '<input type="time" value="' + v + '" aria-label="' + x.n + '">' : x.file ? '<input type="file" accept=".json,application/json" aria-label="' + x.n + '">' : '') + '</' + tag + '>'; };
+  r.innerHTML = '<style>' + FLAT_CSS + '*{font-family:"Helvetica Neue",Helvetica,Arial,sans-serif!important;font-style:normal!important}:host{color:' + (dk ? '#e7e6e3' : '#12110c') + '}h1{font-size:30px;font-weight:600;letter-spacing:-1px;line-height:1.1;margin:0 0 16px}h2{font-size:14px;font-weight:600;letter-spacing:-.1px;line-height:1.2;color:' + quiet + ';margin:26px 0 8px}' +
+    '.me{display:flex;align-items:center;gap:14px;width:100%;min-height:84px;padding:12px 14px;border:1px solid rgba(20,12,8,.78);background:#dbecf1;color:#0b0705;text-align:left}.me>b{flex:none;width:58px;height:58px;display:grid;place-items:center;background:#14100c;color:#f1eee6;font-size:28px;font-weight:600;letter-spacing:-1px}.me span{flex:1;min-width:0}.me .ch{color:#0b0705}.me strong{display:block;font-size:22px;font-weight:600;letter-spacing:-.6px;line-height:1.15;overflow-wrap:anywhere}.me small{display:block;margin-top:4px;font-size:14px;letter-spacing:-.1px;line-height:1.25}' +
+    '.g{border:1px solid ' + ln + ';background:' + pan + '}.r{position:relative;display:flex;align-items:center;gap:13px;width:100%;min-height:58px;padding:8px 13px 8px 12px;border-top:1px solid ' + ln + ';text-align:left;box-sizing:border-box}.r:first-child{border-top:0}.r i{flex:none;width:34px;height:34px;display:grid;place-items:center;border:1px solid rgba(20,12,8,.78);color:#0b0705}.r i svg{width:18px;height:18px}.n{flex:1;min-width:0;font-size:17px;font-weight:500;letter-spacing:-.35px;line-height:1.2}.n small{display:block;margin-top:3px;font-size:13px;font-weight:400;letter-spacing:-.1px;line-height:1.25;color:' + quiet + '}.v{flex:none;font-size:16px;letter-spacing:-.3px;color:' + quiet + '}.ch{flex:none;margin-left:-7px;color:' + quiet + ';display:grid}.ch svg{width:16px;height:16px}' +
+    '.r input{position:absolute;inset:0;width:100%;height:100%;opacity:0;font-size:16px;cursor:pointer}.r input::-webkit-calendar-picker-indicator{position:absolute;inset:0;width:100%;height:100%}.r:has(.sg){padding-right:0;padding-top:0;padding-bottom:0}.sg{flex:none;align-self:stretch;display:flex}.sg button{width:58px;font-size:15px;font-weight:500;letter-spacing:-.3px;text-align:center;border-left:1px solid ' + ln + ';color:' + quiet + '}.sg .on{background:#dbecf1;color:#0b0705;font-weight:600}.sw{flex:none;width:52px;height:30px;border:1px solid ' + ln + ';padding:3px;box-sizing:border-box}.sw u{display:block;width:22px;height:22px;background:' + quiet + '}.sw.on{background:#4ba25e}.sw.on u{margin-left:22px;background:#14100c}@media (max-width:359px){.sg button{width:44px;font-size:14px}.n{font-size:16px}.r{gap:10px}}</style>' +
+    '<h1>Settings</h1><button type="button" class="me" aria-label="your name"><b aria-hidden="true">' + esc((nm || 'b').slice(0, 1).toUpperCase()) + '</b><span><strong>' + esc(nm || 'Add your name') + '</strong><small>' + (cloudOn() ? 'Backed up to the cloud' : 'Saved on this phone only') + '</small></span><span class="ch" style="flex:none">' + HL_SVG('M9 5l7 7-7 7') + '</span></button>' +
+    G.map(([t, L]) => '<h2>' + t + '</h2><div class="g">' + L.map(row).join('') + '</div>').join('') + '<div style="height:22px"></div>';
+  r.querySelector('.me').addEventListener('click', setName);
+  all.forEach(x => { const e = r.querySelector('[data-id="' + x.id + '"]'), i = e.querySelector('input');
+    if (x.seg) e.querySelectorAll('[data-v]').forEach(b => b.addEventListener('click', () => { x.set(b.dataset.v); renderSettings(); }));
+    else if (x.time) { i.addEventListener('click', () => { try { i.showPicker && i.showPicker(); } catch (z) {} }); i.addEventListener('change', () => { if (/^\d\d:\d\d/.test(i.value)) { x.set(i.value.slice(0, 5)); e.querySelector('.v').textContent = clock(toMins(i.value.slice(0, 5))); } else i.value = x.v(); }); }
+    else if (x.file) i.addEventListener('change', () => { const q = i.files && i.files[0]; if (q) x.set(q); i.value = ''; });
+    else if (x.go) e.addEventListener('click', () => x.go(e)); });
+}
+const setAgain = () => { if (document.body.dataset.view === 'settings') renderSettings(); };
+function setName() {
+  const q = flatSheet('setname', 'Your name', '.bg{align-items:center}.in{width:100%;height:54px;padding:0 14px;margin-bottom:10px;border:1px solid rgba(20,12,8,.78);background:#fff;font-size:18px;font-weight:500;letter-spacing:-.3px}', '<h3>What should brick call you?</h3><input class="in" type="text" maxlength="20" autocomplete="off" autocapitalize="words" enterkeyhint="done" aria-label="your name"><button type="button" class="go">Save</button>');
+  const i = q.r.querySelector('.in'), ok = () => { state.name = i.value.trim(); save(); q.close(); setAgain(); }; i.value = myName(); i.focus();
+  q.r.querySelector('.go').addEventListener('click', ok); i.addEventListener('keydown', e => { if (e.key === 'Enter') ok(); });
+}
+function setCloud() {
+  const on = cloudOn(), q = flatSheet('setcloud', 'Cloud backup', '.bg{align-items:center}.p{margin:0 0 16px;font-size:16px;line-height:1.4}', '<h3>Cloud backup</h3><p class="p">' + (on ? 'On. Every change is saved a few seconds after you make it, so a new phone can get everything back.' + (cloudState ? ' Last try: ' + esc(cloudState) + '.' : '') : 'Off. Everything is only on this phone. Turn it on with your brick passcode.') + '</p><button type="button" class="go">' + (on ? 'Back up now' : 'Turn on') + '</button>'), b = q.r.querySelector('.go');
+  b.addEventListener('click', async () => { if (!on) { q.close(); if (cloudPass()) { await cloudPull(); setAgain(); } else aiPassSheet(); return; }
+    if (b.dataset.go) return; b.dataset.go = '1'; b.textContent = 'Saving\u2026'; await cloudPush(); delete b.dataset.go; b.textContent = /^saved/.test(cloudState) ? 'Backed up \u2713' : cloudState === 'offline' ? 'No internet. Try again' : 'It did not save. Try again'; setAgain(); });
+}
+// a saved copy replaces what is on the phone, so it always asks first, and keeps what was there
+function setRestore(file) {
+  const rd = new FileReader(); rd.onload = () => { let d = null; try { const j = JSON.parse(rd.result); d = j && j.data ? j.data : j; if (!d || typeof d !== 'object' || !('days' in d) || !('food' in d)) d = null; } catch {}
+    const q = flatSheet('setrestore', 'Bring back a copy', '.bg{align-items:center}.p{margin:0 0 16px;font-size:16px;line-height:1.4}.go+.go{margin-top:8px;background:#fff;color:#0b0705;border:1px solid rgba(20,12,8,.78)}', d ? '<h3>Replace what is on this phone?</h3><p class="p">This copy has ' + Object.keys(d.days || {}).length + ' planned days and ' + (d.habits || []).length + ' habits. It takes the place of everything in brick now.</p><button type="button" class="go" data-y>Replace</button><button type="button" class="go" data-n>Cancel</button>' : '<h3>That is not a brick copy</h3><p class="p">Pick the file that starts with brick-backup.</p><button type="button" class="go" data-n>OK</button>');
+    q.r.querySelector('[data-n]').addEventListener('click', q.close); const y = q.r.querySelector('[data-y]');
+    if (y) y.addEventListener('click', () => { try { localStorage.setItem(KEY + '.before-restore', JSON.stringify(state)); localStorage.setItem(KEY, JSON.stringify(d)); localStorage.setItem(KEY + '.at', String(Date.now())); } catch { y.textContent = 'It did not work. Nothing changed'; return; } location.reload(); }); };
+  rd.readAsText(file);
+}
+// ask the server for the page itself: the same version means nothing to do, a newer one is saved and opened
+async function setUpdate(e) {
+  if (e.dataset.go) return; e.dataset.go = '1'; let v = e.querySelector('.v'); if (!v) { v = document.createElement('span'); v.className = 'v'; e.insertBefore(v, e.querySelector('.ch')); } v.textContent = 'Checking\u2026';
+  try { const a = await fetch('index.html?fresh=' + Date.now(), { cache: 'no-store' }); if (!a.ok) throw 0; const c = a.clone(), m = /<footer>([^<]*)<\/footer>/.exec(await a.text()), mine = document.querySelector('footer').textContent;
+    if (!m || m[1] === mine) v.textContent = 'Up to date'; else { v.textContent = 'Updating\u2026'; const ks = window.caches ? await caches.keys() : []; await Promise.all(ks.filter(k => k.startsWith('brick-v')).map(k => caches.open(k).then(o => o.put('index.html', c.clone())))); location.reload(); return; }
+  } catch { v.textContent = 'No internet'; } delete e.dataset.go;
+}
 
 function setMore(open) {}   // more is a page (Settings) now, nothing to open
 
@@ -30595,6 +30669,12 @@ function calmHue(HU = 140, CS = .14) {   // Calm: any lilac or purple left in th
     document.querySelectorAll('#lux-seg [data-lux]').forEach(b => b.classList.toggle('on', b.dataset.lux === v));
     document.querySelectorAll('#lux-seg .lx-row').forEach(r => r.classList.toggle('on', r.dataset.p === t)); };
   let v0 = 'paper'; try { v0 = localStorage.getItem('brick.lux') || 'paper'; } catch {}
+  // auto: the same as the phone. it waits if you are typing, since a change of look reloads the page
+  const mq = matchMedia('(prefers-color-scheme: dark)'), isAuto = () => { try { return localStorage.getItem('brick.luxauto') === '1'; } catch { return false; } };
+  const follow = () => { if (!isAuto() || document.hidden) return; const a = document.activeElement; if (a && (/^(INPUT|TEXTAREA)$/.test(a.tagName) || (a.shadowRoot && a.shadowRoot.activeElement && /^(INPUT|TEXTAREA)$/.test(a.shadowRoot.activeElement.tagName)))) return; const v = mq.matches ? 'paperdark' : 'paper'; if (v !== document.documentElement.dataset.look) setLux(v); };
+  try { mq.addEventListener('change', follow); } catch {} document.addEventListener('visibilitychange', follow);
+  window.luxMode = () => isAuto() ? 'auto' : document.documentElement.dataset.look;
+  window.luxPick = m => { try { if (m === 'auto') localStorage.setItem('brick.luxauto', '1'); else localStorage.removeItem('brick.luxauto'); } catch {} if (m === 'auto') follow(); else setLux(m); };
   setLux(v0); document.querySelectorAll('#lux-seg [data-lux]').forEach(b => b.addEventListener('click', e => { e.stopPropagation(); setLux(b.dataset.lux); }));
   document.querySelectorAll('#lux-seg .lx-row').forEach(r => r.addEventListener('click', () => { const cur = document.documentElement.dataset.look || ''; setLux(r.dataset.p + (cur.endsWith('dark') ? 'dark' : '')); }));
   try { const bt = sessionStorage.getItem('brick.backTo'); if (bt) { sessionStorage.removeItem('brick.backTo'); if (bt === 'settings') setTimeout(() => { try { show('settings'); } catch {} }, 0); } } catch {} }
