@@ -3,8 +3,8 @@
   "short_name": "brick",
   "start_url": "./",
   "display": "standalone",
-  "background_color": "#1c2229",
-  "theme_color": "#1c2229",
+  "background_color": "#e2ded2",
+  "theme_color": "#e2ded2",
   "icons": [
     {
       "src": "icon-180.png",
