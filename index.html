@@ -13362,7 +13362,7 @@ html:not([data-pal="zz"]):not(.lx-z):root:root:root:root:root:root:root:root:roo
     <button id="chat-clear" class="ch-clear" type="button" hidden>Start a new chat</button>
   </section>
 
-  <footer>Mr.O:04:31</footer>
+  <footer>Mr.O:04:41</footer>
 </div>
 
 <script>
@@ -27770,6 +27770,27 @@ function healthFlat(box) {
   fillTo(box.firstElementChild, end => { const h = Math.max(124, Math.floor((end - F[0].getBoundingClientRect().top - scrollY - 8 * (F.length - 1)) / F.length)); F.forEach(c => { c.style.height = h + 'px'; c.querySelector('.v').style.fontSize = Math.max(62, Math.min(92, Math.round(h * .44))) + 'px'; }); });
 }
 // the food week as a real table: a row for each day, a column for each meal. it is the same meal week the rest of brick uses
+// one suggestion while you type a meal: what you had before comes first, most used on top, then common meals. after a + it goes by the last food
+const MEAL_STARTERS = 'Toast + Eggs|Toast + Eggs + Coffee|Tea + Bread|Oats|Oats + Banana|Overnight oats|Parfait|Pancakes|Pancakes + Eggs|Sandwich|Sandwich + Coffee|Chicken sandwich|Akara + Pap|Moi moi|Moi moi + Pap|Yam + Eggs|Yam + Stew|Yam + Stew + Fish|Plantain + Eggs|Plantain + Beans|Plantain + Eggs + Tea|Rice + Stew|Rice + Stew + Chicken|Rice + Beans|Jollof rice|Jollof rice + Chicken|Jollof rice + Turkey|Jollof pasta|Fried rice|Fried rice + Chicken|Pasta|Pasta + Stew|Spaghetti|Noodles|Noodles + Eggs|Beans|Beans + Plantain|Amala + Ewedu|Eba + Egusi|Eba + Okra|Pounded yam + Egusi|Semo + Vegetable soup|Efo riro|Ogbono soup|Pepper soup|Vegetable soup|Tuwo|Suya|Shawarma|Chicken|Chicken breast|Chicken wrap|Turkey|Fish|Fish + Chips|Salmon + Potatoes|Beef|Burger|Pizza|Salad|Chicken salad|Tuna salad|Fruit|Fruit salad|Yoghurt|Yoghurt + Granola|Yoghurt + Banana|Smoothie|Granola|Cereal|Croissant|Bagel|Avocado toast|Omelette|Potatoes|Potatoes + Eggs|Porridge|Nuts|Almonds|Apple|Banana|Orange|Mango|Pineapple|Watermelon|Popcorn|Chin chin|Puff puff|Meat pie|Biscuits|Chocolate|Cheese|Couscous|Lentil soup|Curry + Rice|Stir fry|Stew|Soup|Eggs|Coffee|Tea|Water|Juice'.split('|');
+function mealKnown() {
+  const n = new Map(), add = (t, w) => { t = tidyMeal(t); if (t.length < 2) return; const k = t.toLowerCase(), o = n.get(k); if (o) o.w += w; else n.set(k, { t, w }); };
+  const many = (t, w) => { add(t, w); const P = tidyMeal(t).split(' + '); if (P.length > 1) P.forEach(p => add(cap(p), w * .4)); };
+  for (const d of MEAL_DAYS) for (const c of TT_COLS) many(mealsFor(d)[c[0]] || '', 3);
+  (state.mealNames || []).forEach(t => many(t, 2));
+  try { for (const x of (state.food || []).slice(0, 300)) if (!isDrink(x) && !entryKinds(x).includes('cannabis') && String(x.what || '').length < 60) many(x.what, 1); } catch (e) {}
+  const mine = [...n.values()].sort((a, b) => b.w - a.w).map(o => o.t), have = new Set(mine.map(t => t.toLowerCase()));
+  return mine.concat(MEAL_STARTERS.filter(t => !have.has(t.toLowerCase())));
+}
+function mealGuess(v, L) {
+  const find = q => { q = q.toLowerCase(); return L.find(t => { const l = t.toLowerCase(); return l !== q && l.startsWith(q); }) || L.find(t => { const l = t.toLowerCase(); return l !== q && l.includes(' ' + q); }); };
+  const all = v.replace(/\s+/g, ' ').replace(/^ /, ''); if (!all.trim()) return '';
+  const whole = L.find(t => { const l = t.toLowerCase(), q = tidyMeal(all).toLowerCase(); return l !== q && l.startsWith(all.includes('+') ? q : all.toLowerCase()); }); if (whole) return whole;
+  const i = all.lastIndexOf('+'); if (i < 0) return find(all) || '';
+  const last = all.slice(i + 1).trim(), had = all.slice(0, i).split('+').map(x => x.trim()).filter(Boolean); if (!last) return '';
+  const L1 = L.filter(t => !t.includes('+') && !had.some(h => h.toLowerCase() === t.toLowerCase())), q = last.toLowerCase(), g = L1.find(t => t.toLowerCase() !== q && t.toLowerCase().startsWith(q));
+  return g ? had.concat(g).join(' + ') : '';
+}
+const mealLearn = t => { t = tidyMeal(t); if (t.length < 2) return; const A = state.mealNames || (state.mealNames = []), i = A.findIndex(x => x.toLowerCase() === t.toLowerCase()); if (i > -1) A.splice(i, 1); A.unshift(t); if (A.length > 150) A.length = 150; };
 const TT_COLS = [['b', 'Breakfast'], ['l', 'Lunch'], ['d', 'Dinner'], ['s', 'Snack']];
 function ttPage() {
   const now = fromKey(planKey()).getDay(), mon = mondayOf(planKey()), dk = document.documentElement.dataset.dark === '1', ln = dk ? 'rgba(231,230,227,.26)' : 'rgba(20,12,8,.78)';
@@ -27778,8 +27799,10 @@ function ttPage() {
   const paint = () => { r.querySelector('tbody').innerHTML = MEAL_DAYS.map((d, i) => '<tr' + (d === now ? ' class="now"' : '') + '><th scope="row">' + cap(FULL[d]).slice(0, 3) + '<small>' + fromKey(shiftKey(mon, i)).getDate() + '</small></th>' +
     TT_COLS.map(([k, n]) => { const v = val(d, k); return '<td data-r="' + d + k + '"><button type="button" lang="en" aria-label="' + cap(FULL[d]) + ' ' + n.toLowerCase() + ', ' + esc(v || 'empty') + '">' + (v ? esc(v) : '<span class="e p">+</span>') + '</button></td>'; }).join('') + '</tr>').join(''); cl.hidden = !any(); };
   r.querySelector('tbody').addEventListener('click', e => { const b = e.target.closest('[data-r]'); if (!b || document.getElementById('ttsheet')) return; const d = Number(b.dataset.r[0]), k = b.dataset.r[1], nm = TT_COLS.find(c => c[0] === k)[1];
-    const q = flatSheet('ttsheet', cap(FULL[d]) + ' ' + nm.toLowerCase(), '.bg{align-items:flex-start;padding-top:calc(env(safe-area-inset-top,0px) + 90px)}.in{display:block;width:100%;height:52px;margin-bottom:10px;padding:0 12px;border:1px solid rgba(20,12,8,.78);background:#e9c95a;font-size:17px}', '<p class="k">' + cap(FULL[d]) + '</p><h3>' + nm + '</h3><input class="in" type="text" maxlength="80" autocomplete="off" enterkeyhint="done" aria-label="' + nm + '" value="' + esc(val(d, k)) + '"><button type="button" class="go">Save</button>');
-    const i = q.r.querySelector('.in'), ok = () => { mealsFor(d)[k] = tidyMeal(i.value); save(); q.close(); paint(); }; i.focus(); try { i.setSelectionRange(99, 99); } catch (x) {}
+    const q = flatSheet('ttsheet', cap(FULL[d]) + ' ' + nm.toLowerCase(), '.bg{align-items:flex-start;padding-top:calc(env(safe-area-inset-top,0px) + 90px)}.in{display:block;width:100%;height:52px;margin-bottom:10px;padding:0 12px;border:1px solid rgba(20,12,8,.78);background:#e9c95a;font-size:17px}.sg{display:flex;align-items:center;gap:10px;width:100%;min-height:46px;margin:-2px 0 10px;padding:8px 12px;border:1px solid rgba(20,12,8,.78);background:#dbecf1;font-size:16px;font-weight:500;letter-spacing:-.2px;line-height:1.25;text-align:left}.sg[hidden]{display:none}.sg span{flex:1;min-width:0;overflow-wrap:anywhere}.sg svg{flex:none;width:19px;height:19px}', '<p class="k">' + cap(FULL[d]) + '</p><h3>' + nm + '</h3><input class="in" type="text" maxlength="80" autocomplete="off" enterkeyhint="done" aria-label="' + nm + '" value="' + esc(val(d, k)) + '"><button type="button" class="sg" hidden><span></span>' + HL_SVG('M7 17V7h10M7 7l11 11') + '</button><button type="button" class="go">Save</button>');
+    const i = q.r.querySelector('.in'), ok = () => { mealsFor(d)[k] = tidyMeal(i.value); mealLearn(i.value); save(); q.close(); paint(); }; i.focus(); try { i.setSelectionRange(99, 99); } catch (x) {}
+    const sg = q.r.querySelector('.sg'), L = mealKnown(), hint = () => { const g = mealGuess(i.value, L); sg.hidden = !g; sg.firstElementChild.textContent = g; sg.setAttribute('aria-label', 'use ' + g); };
+    i.addEventListener('input', hint); sg.addEventListener('pointerdown', x => x.preventDefault()); sg.addEventListener('click', () => { i.value = sg.firstElementChild.textContent; hint(); i.focus(); });   // keeps the keyboard up so you can add to it
     q.r.querySelector('.go').addEventListener('click', ok); i.addEventListener('keydown', x => { if (x.key === 'Enter') { x.preventDefault(); ok(); } }); });
   // empty the whole week: asks first, and Undo brings it back
   const cl = document.createElement('button'); cl.type = 'button'; cl.className = 'cl'; cl.textContent = 'Clear'; cl.setAttribute('aria-label', 'clear the table'); r.querySelector('.hd').appendChild(cl);
@@ -27787,7 +27810,7 @@ function ttPage() {
   cl.addEventListener('click', () => { if (document.getElementById('ttsheet')) return;
     const q = flatSheet('ttsheet', 'Clear the table', HL_BOX + '.o{height:56px}.o b{font-size:17px}', '<h3>Clear the whole table?</h3><button type="button" class="o" data-y="1" style="background:#14100c;color:#f1eee6"><b>Clear it</b></button><button type="button" class="o" style="background:#dbecf1"><b>Keep it</b></button>');
     q.r.querySelectorAll('.o').forEach(o => o.addEventListener('click', () => { q.close(); if (!o.dataset.y) return;
-      const was = MEAL_DAYS.map(d => TT_COLS.map(c => val(d, c[0]))), put = f => { MEAL_DAYS.forEach((d, i) => TT_COLS.forEach((c, j) => { mealsFor(d)[c[0]] = f(d, i, j, c[0]); })); save(); if (r.host.isConnected) paint(); };
+      const was = MEAL_DAYS.map(d => TT_COLS.map(c => val(d, c[0]))); was.flat().forEach(mealLearn); const put = f => { MEAL_DAYS.forEach((d, i) => TT_COLS.forEach((c, j) => { mealsFor(d)[c[0]] = f(d, i, j, c[0]); })); save(); if (r.host.isConnected) paint(); };
       put(() => ''); offerUndo('=Table cleared', () => put((d, i, j, k) => val(d, k) || was[i][j])); })); });
   paint(); const tb = r.querySelector('table'), pg = r.querySelector('.pg');
   fillTo(document.getElementById('hlpage'), end => { tb.style.height = Math.max(0, Math.floor(end - tb.getBoundingClientRect().top - pg.scrollTop)) + 'px'; });
