@@ -13567,7 +13567,7 @@ html:not([data-pal="zz"]):not(.lx-z):root:root:root:root:root:root:root:root:roo
     <button id="chat-clear" class="ch-clear" type="button" hidden>Start a new chat</button>
   </section>
 
-  <footer>Mr.O:10:36</footer>
+  <footer>Mr.O:10:42</footer>
 </div>
 
 <script>
@@ -24608,7 +24608,7 @@ function rateCal(k0) {
   draw();
 }
 // List, one tap from Home: shopping, to do or brain dump, each on its own page. to do is the same list the plan and the chat already use
-const HL_LISTS = { shop: ['Shopping', '#e9c95a', 'Add something to buy', 'to buy', 'Nothing to buy yet.'], todo: ['Jots', '#4ba25e', 'Add a jot', 'open', 'No jots yet.'], brain: ['Brain dump', '#c8a1b6', 'What is on your mind?', 'saved', 'Nothing here yet. Get it out of your head.'] };
+const HL_LISTS = { shop: ['Shopping', '#e9c95a', 'Add something to buy', 'to buy', 'Nothing to buy yet.'], todo: ['Jots', '#dbecf1', 'Add a jot', 'open', 'No jots yet.'], brain: ['Brain dump', '#c8a1b6', 'What is on your mind?', 'saved', 'Nothing here yet. Get it out of your head.'] };
 const hlOf = k => { if (k === 'todo') return state.dump || (state.dump = []); const A = state.lists || (state.lists = {}); return A[k] || (A[k] = []); };
 const hlOpen = k => { const A = k === 'todo' ? state.dump : (state.lists || {})[k]; return (A || []).filter(x => !x.done).length; };
 // every list you make: { id, name, at } by kind. an item on it carries its id (l); items without one are on the first list, which the plan and the chat add to
