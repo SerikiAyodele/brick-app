@@ -13567,7 +13567,7 @@ html:not([data-pal="zz"]):not(.lx-z):root:root:root:root:root:root:root:root:roo
     <button id="chat-clear" class="ch-clear" type="button" hidden>Start a new chat</button>
   </section>
 
-  <footer>Mr.O:08:05</footer>
+  <footer>Mr.O:08:07</footer>
 </div>
 
 <script>
@@ -28224,7 +28224,18 @@ function loveFlat(box) {
   flatCards(box, 'Love', [
     ['people', 'People', '#c8a1b6', !P.length ? '+' : due ? due + '<u>to say hi to</u>' : P.length + '<u>all caught up</u>'],
     ['love', 'Time together this week', '#e9c95a', t.big + '<u>' + (t.big === 1 ? 'hour' : 'hours') + '</u>']
-  ], h => { if (h === 'love') { lifeOpen = null; goalsTab = 'week'; show('goals'); return; } show(h); window.scrollTo(0, 0); });
+  ], h => { if (h === 'love') return togetherPage(); show(h); window.scrollTo(0, 0); });
+}
+// the tasks behind 'Time together': the same ones the number counts, newest day first. a tap opens that day on the plan
+function togetherPage() {
+  const L = blocksIn(weekKeys(0), 'love'), n = tileFor('love').big, dk = document.documentElement.dataset.dark === '1', ln = dk ? 'rgba(231,230,227,.26)' : 'rgba(20,12,8,.78)', days = [...new Set(L.map(x => x.k))].sort().reverse();
+  const row = x => { const b = x.b, i = state.days[x.k].blocks.indexOf(b), o = blocksOf(x.k).find(y => y.i === i), at = realRun(b) ? clockOf(b.startAt) + ' \u2013 ' + clockOf(b.endAt) : o ? clock(o.from) + ' \u2013 ' + clock(o.to) : '';
+    return '<button type="button" class="tr" data-k="' + x.k + '"><i>' + blockEmoji(b) + '</i><span><b>' + esc((b.title || '').trim() || b.label || 'Task') + '</b><small>' + at + '</small></span><em>' + minsLabel(Number(b.mins) || 0) + '</em></button>'; };
+  const { r, close } = hlShell(['Time together', '#e9c95a'], null, '<style>.tc{margin-top:16px;padding:16px;background:#e9c95a;color:#0b0705' + (dk ? '' : ';border:1px solid rgba(20,12,8,.78)') + '}.tc p{font-size:16px;font-weight:600;letter-spacing:-.35px}.tc div{display:flex;align-items:baseline;gap:8px;margin-top:20px;font-size:62px;font-weight:400;letter-spacing:-3px;line-height:.86}.tc u{text-decoration:none;font-size:20px;font-weight:600;letter-spacing:-.5px}' +
+    'h2{margin:18px 0 7px;font-size:15px;font-weight:600;letter-spacing:-.25px}.tl{border:1px solid ' + ln + ';background:' + (dk ? '#23211b' : '#f1eee6') + '}.tr{display:flex;align-items:center;gap:12px;width:100%;min-height:62px;padding:9px 14px 9px 12px;text-align:left}.tr+.tr{border-top:1px solid ' + ln + '}.tr i{flex:none;width:30px;font-style:normal;font-size:24px;line-height:1;text-align:center}.tr span{flex:1;min-width:0}.tr b{display:block;font-size:17px;font-weight:600;letter-spacing:-.4px;line-height:1.2;overflow-wrap:anywhere}.tr small{display:block;margin-top:3px;font-size:13.5px;line-height:1.2;color:' + (dk ? '#a8a499' : '#5d594f') + '}.tr em{flex:none;font-style:normal;font-size:19px;font-weight:500;letter-spacing:-.6px}.no{margin-top:8px;padding:17px 14px;border:1px solid ' + ln + ';font-size:16px;line-height:1.4}</style>' +
+    '<section class="tc"><p>Last 7 days</p><div>' + n + '<u>' + (n === 1 ? 'hour' : 'hours') + '</u></div></section>' +
+    (days.length ? days.map(k => '<h2>' + dayLong(k) + '</h2><div class="tl">' + L.filter(x => x.k === k).map(row).join('') + '</div>').join('') : '<p class="no">Nothing yet. Tasks with your people, like a date, a call or family time, show up here once you tick them.</p>'));
+  r.querySelectorAll('.tr').forEach(b => b.addEventListener('click', () => { const k = b.dataset.k; close(); viewDay = k; show('day'); viewDay = k; renderDay(); window.scrollTo(0, 0); }));
 }
 // a page of big cards that fill the screen. cards = [id, name, colour, value]
 function flatCards(box, title, cards, tap) {
