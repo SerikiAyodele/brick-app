@@ -15,6 +15,11 @@ html[data-pal="paper"]:not([data-dark="1"]):not([data-dark="zz"]):not(.lx-z) bod
 html:not([data-pal="zz"]):not([data-dark="zz"]):not(.lx-z) body #rate-card{background-image:none!important}
 html:not([data-pal="zz"]):not([data-dark="zz"]):not(.lx-z) body .addrow .plusbox{border-radius:0!important;box-shadow:none!important;background:none!important}
 html:not([data-pal="zz"]):not([data-dark="zz"]):not(.lx-z) body #rate-card>i{border-radius:0!important;box-shadow:none!important}
+html:not([data-pal="zz"]):not([data-dark="zz"]):not(.lx-z) body #dump-slot,html:not([data-pal="zz"]):not([data-dark="zz"]):not(.lx-z) body #rate-card,html:not([data-pal="zz"]):not([data-dark="zz"]):not(.lx-z) body #pt-open.pt-next,html:not([data-pal="zz"]):not([data-dark="zz"]):not(.lx-z) body #pl-quote{display:none!important}
+html:not([data-pal="zz"]):not([data-dark="zz"]):not(.lx-z) body #hm2 .h2-ghr button{border:1px solid color-mix(in srgb,var(--ink) 26%,transparent)!important;box-shadow:none!important;border-radius:0!important}
+html[data-pal="paper"]:not([data-dark="1"]):not([data-dark="zz"]):not(.lx-z) body #hm2 .h2-ghr button{border-color:rgba(20,12,8,.78)!important}
+html[data-pal="paper"]:not([data-dark="1"]):not([data-dark="zz"]):not(.lx-z) body #addsheet .w3-sheet{background:#f1eee6!important}
+html[data-pal="paper"]:not([data-dark="1"]):not([data-dark="zz"]):not(.lx-z) body #addsheet .abx-c span{color:#12110c!important;-webkit-text-fill-color:#12110c!important}
 html:not([data-pal="zz"]):not([data-dark="zz"]):not(.lx-z) body #view-day .lc .how-over{color:var(--lcx,var(--ink))!important;-webkit-text-fill-color:var(--lcx,var(--ink))!important}
 }/**/</style>
 <style>/*the bar: flat with straight edges and a thin line, like the cards on Home. the page you are on is a pale blue block*/@layer notap{
@@ -13148,7 +13153,7 @@ html:not([data-pal="zz"]):not(.lx-z):root:root:root:root:root:root:root:root:roo
     <button id="chat-clear" class="ch-clear" type="button" hidden>Start a new chat</button>
   </section>
 
-  <footer>Mr.O:02:10</footer>
+  <footer>Mr.O:02:20</footer>
 </div>
 
 <script>
@@ -23963,24 +23968,58 @@ function renderEvidence() {
 const RATE = [[1, 'Rough', '#c4643f'], [2, 'Meh', '#d9a27a'], [3, 'Okay', '#e6d5b8'], [4, 'Good', '#a9c29a'], [5, 'Great', '#6fae84']];
 const rateOf = k => { const r = (state.days[k] || {}).rate; return r && r.v ? r : null; };
 function rateDayWord(k) { const t = planKey(); if (k === t) return 'today'; if (k === shiftKey(t, -1)) return 'yesterday'; const d = fromKey(k); return cap(FULL[d.getDay()]) + ' ' + d.getDate() + ' ' + cap(MONTHS[d.getMonth()].slice(0, 3)); }
+// a flat card over the page, drawn in its own shadow box so no theme rule can bend it
+const FLAT_CSS = '*{box-sizing:border-box;margin:0}button,input,textarea{font:inherit;color:inherit;-webkit-text-fill-color:currentColor;background:none;border:0;border-radius:0;padding:0;-webkit-appearance:none;appearance:none;outline:none}button{cursor:pointer;touch-action:manipulation}' +
+  '.bg{position:absolute;inset:0;background:rgba(10,8,6,.6);display:flex;justify-content:center;padding:calc(env(safe-area-inset-top,0px) + 14px) 16px calc(env(safe-area-inset-bottom,0px) + 16px);font-family:"Helvetica Neue",Helvetica,Arial,sans-serif;font-style:normal;text-align:left;color:#14100c}' +
+  '.bx{position:relative;width:100%;max-width:440px;max-height:100%;overflow:auto;-webkit-overflow-scrolling:touch;background:#f1eee6;border:2px solid #14100c;padding:18px 16px 16px}' +
+  '.x{position:absolute;z-index:2;right:6px;top:6px;width:44px;height:44px;font-size:26px;line-height:1}.k{font-size:10px;font-weight:500;letter-spacing:.7px;text-transform:uppercase;opacity:.65}h3{margin:6px 40px 16px 0;font-size:26px;line-height:1.05;font-weight:600;letter-spacing:-.7px}' +
+  '.go{display:block;width:100%;height:50px;background:#14100c;color:#f1eee6;font-size:16px;font-weight:600;text-align:center}.go:disabled{opacity:.3}';
+function flatSheet(id, label, css, html) {
+  const el = document.createElement('div'); el.id = id; el.style.cssText = 'position:fixed!important;inset:0!important;z-index:9300!important;display:block!important;padding:0!important;margin:0!important;background:none!important';
+  const r = el.attachShadow({ mode: 'open' }); r.innerHTML = '<style>' + FLAT_CSS + css + '</style><div class="bg"><div class="bx" role="dialog" aria-modal="true" aria-label="' + label + '"><button type="button" class="x" aria-label="close">\u00d7</button>' + html + '</div></div>';
+  const close = () => { el.remove(); if (document.body.dataset.view === 'home') renderHome2(); };
+  r.querySelector('.x').addEventListener('click', close); r.querySelector('.bg').addEventListener('click', e => { if (e.target === r.querySelector('.bg')) close(); });
+  document.body.appendChild(el); return { el, r, close };
+}
+const rateAt = () => /^\d\d:\d\d$/.test(state.rateAt || '') ? state.rateAt : '19:00';   // when the app asks how the day was
 function rateSheet(k) {
   if (document.getElementById('ratesheet')) return;
   const day = dayFor(k), r0 = rateOf(k); let v = r0 ? r0.v : 0;
   const nB = (day.blocks || []).length, nD = (day.blocks || []).filter(b => b.done).length;
-  const el = document.createElement('div'); el.id = 'ratesheet';
-  el.innerHTML = '<div class="rs-card" role="dialog" aria-modal="true"><button type="button" class="rs-x" aria-label="close">×</button>' +
-    '<p class="rs-k">' + esc(rateDayWord(k)) + (nB ? ' · ' + nD + ' of ' + nB + ' tasks done' : '') + '</p><h3>How was ' + esc(rateDayWord(k)) + '?</h3>' +
-    '<div class="rs-row">' + RATE.map(([n, w, c]) => '<button type="button" data-v="' + n + '" style="--rc:' + c + '"><b>' + n + '</b><small>' + w + '</small></button>').join('') + '</div>' +
-    '<textarea maxlength="200" rows="2" placeholder="One line about the day (optional)"></textarea><button type="button" class="rs-save" disabled>Save</button></div>';
-  const ta = el.querySelector('textarea'); ta.value = r0 && r0.note || '';
-  const paint = () => { el.querySelectorAll('[data-v]').forEach(x => x.classList.toggle('on', Number(x.dataset.v) === v)); el.querySelector('.rs-save').disabled = !v; };
-  el.querySelectorAll('[data-v]').forEach(x => x.addEventListener('click', () => { v = Number(x.dataset.v); paint(); }));
-  const close = () => el.remove();
-  el.querySelector('.rs-x').addEventListener('click', close);
-  el.addEventListener('click', e => { if (e.target === el) close(); });
-  el.querySelector('.rs-save').addEventListener('click', () => { if (!v) return; const d = dayFor(k); d.rate = { v, note: ta.value.trim(), at: Date.now() }; save(); close();
+  const { r, close } = flatSheet('ratesheet', 'Rate the day', '.bg{align-items:flex-end}.row{display:flex;gap:6px}.row button{flex:1;min-width:0;height:78px;border:1px solid rgba(20,12,8,.78);background:var(--rc);display:flex;flex-direction:column;align-items:center;justify-content:center;gap:6px;opacity:.55}.row b{font-size:28px;line-height:1;font-weight:500;letter-spacing:-1px}.row small{font-size:11px;font-weight:500}.row.no button{opacity:1}.row button.on{opacity:1;outline:3px solid #14100c;outline-offset:-1px}' +
+    'textarea{display:block;width:100%;height:66px;margin:12px 0;padding:12px;border:1px solid rgba(20,12,8,.78);font-size:16px;line-height:1.35;resize:none}.at{display:flex;align-items:center;justify-content:space-between;gap:10px;margin-top:14px;font-size:14px}.at label{position:relative;display:flex;align-items:center;height:40px;padding:0 14px;border:1px solid rgba(20,12,8,.78);background:#dbecf1;font-weight:600;font-size:15px}.at input{position:absolute;inset:0;width:100%;height:100%;opacity:0;font-size:16px}.at input::-webkit-calendar-picker-indicator{position:absolute;inset:0;width:100%;height:100%}',
+    '<p class="k">' + esc(rateDayWord(k)) + (nB ? ' \u00b7 ' + nD + ' of ' + nB + ' tasks done' : '') + '</p><h3>How was ' + esc(rateDayWord(k)) + '?</h3>' +
+    '<div class="row">' + RATE.map(([n, w, c]) => '<button type="button" data-v="' + n + '" style="--rc:' + c + '"><b>' + n + '</b><small>' + w + '</small></button>').join('') + '</div>' +
+    '<textarea maxlength="200" placeholder="One line about the day (optional)" aria-label="one line about the day"></textarea><button type="button" class="go" disabled>Save</button>' +
+    '<div class="at"><span>Ask me every day at</span><label><b></b><input type="time" aria-label="time to ask"></label></div>');
+  const ta = r.querySelector('textarea'), ti = r.querySelector('.at input'), tb = r.querySelector('.at b'); ta.value = r0 && r0.note || '';
+  const paint = () => { r.querySelector('.row').classList.toggle('no', !v); r.querySelectorAll('[data-v]').forEach(x => x.classList.toggle('on', Number(x.dataset.v) === v)); r.querySelector('.go').disabled = !v; };
+  const paintT = () => { ti.value = rateAt(); tb.textContent = clock(toMins(rateAt())); };
+  r.querySelectorAll('[data-v]').forEach(x => x.addEventListener('click', () => { v = Number(x.dataset.v); paint(); }));
+  ti.addEventListener('click', () => { try { ti.showPicker && ti.showPicker(); } catch (e) {} });
+  ti.addEventListener('change', () => { if (!/^\d\d:\d\d/.test(ti.value)) { paintT(); return; } state.rateAt = ti.value.slice(0, 5); save(); paintT();
+    if (!rateDue(planKey())) try { localStorage.removeItem(KEY + '.rateAsked.' + planKey()); } catch (e) {} });   // moved to later today: ask again then
+  r.querySelector('.go').addEventListener('click', () => { if (!v) return; const d = dayFor(k); d.rate = { v, note: ta.value.trim(), at: Date.now() }; save(); close();
     try { tickBurst(null); } catch (e) {} if (document.body.dataset.view === 'day') renderDay(); if (document.body.dataset.view === 'stats') renderStats(); });
-  paint(); document.body.appendChild(el);
+  paint(); paintT();
+}
+// To do: the brain dump, one tap from Home. the same list the plan and the chat already use
+function todoSheet() {
+  if (document.getElementById('todosheet')) return;
+  movePastDump();
+  const { r, close } = flatSheet('todosheet', 'To do', '.bg{align-items:flex-start}.add{display:flex;border:1px solid rgba(20,12,8,.78);background:#fff}.add input{flex:1;min-width:0;height:48px;padding:0 12px;font-size:16px}.add button{flex:none;width:66px;background:#14100c;color:#f1eee6;font-size:15px;font-weight:600}' +
+    'ul{list-style:none;padding:0;margin-top:12px}li{display:flex;align-items:center;min-height:52px;border-bottom:1px solid rgba(20,12,8,.2)}li:last-child{border-bottom:0}.ck{flex:none;width:44px;height:52px;margin-left:-10px;display:grid;place-items:center}.ck i{width:22px;height:22px;border:1.5px solid #14100c;display:grid;place-items:center;font:700 14px/1 "Helvetica Neue",Arial,sans-serif}li.d .ck i{background:#4ba25e}li span{flex:1;min-width:0;padding:8px 6px 8px 2px;font-size:16px;line-height:1.3;overflow-wrap:anywhere}li.d span{text-decoration:line-through;opacity:.5}.pl{flex:none;height:34px;padding:0 10px;border:1px solid rgba(20,12,8,.78);background:#dbecf1;font-size:12px;font-weight:600}.dl{flex:none;width:40px;height:52px;margin-right:-10px;font-size:20px}.none{padding:18px 2px 6px;font-size:15px;opacity:.6}',
+    '<p class="k"></p><h3>To do</h3><form class="add"><input type="text" maxlength="140" placeholder="Dump a thought or a task" aria-label="add a to do" enterkeyhint="done" autocomplete="off"><button type="submit">Add</button></form><div class="ls"></div>');
+  const inp = r.querySelector('input'), one = b => (state.dump || []).find(y => y.id === b.closest('li').dataset.id);
+  const paint = () => { const L = state.dump || [], t = todayKey(), op = L.filter(x => !x.done), dn = L.filter(x => x.done && key(new Date(x.doneAt || x.at)) === t);
+    r.querySelector('.k').textContent = op.length ? op.length + ' open' + (dn.length ? ' \u00b7 ' + dn.length + ' done today' : '') : dn.length ? 'all done' : 'empty your head';
+    r.querySelector('.ls').innerHTML = op.length + dn.length ? '<ul>' + op.slice().reverse().concat(dn).map(x => '<li data-id="' + esc(x.id) + '"' + (x.done ? ' class="d"' : '') + '><button type="button" class="ck" aria-label="' + (x.done ? 'not done' : 'done') + '"><i>' + (x.done ? '\u2713' : '') + '</i></button><span>' + esc(x.text) + '</span>' + (x.done ? '' : '<button type="button" class="pl">Plan it</button>') + '<button type="button" class="dl" aria-label="delete">\u00d7</button></li>').join('') + '</ul>' : '<p class="none">Nothing here yet. Type it, tap Add, and it waits for you.</p>'; };
+  r.querySelector('form').addEventListener('submit', e => { e.preventDefault(); const v = inp.value.trim(); inp.focus(); if (!v) return; (state.dump = state.dump || []).push({ id: Date.now().toString(36), text: v, done: false, at: Date.now() }); inp.value = ''; save(); paint(); });
+  r.querySelector('.ls').addEventListener('click', e => { const b = e.target.closest('button'); if (!b) return; const x = one(b); if (!x) return;
+    if (b.className === 'ck') { x.done = !x.done; if (x.done) x.doneAt = Date.now(); else { delete x.doneAt; delete x.planned; } save(); paint(); }
+    else if (b.className === 'dl') { const i = state.dump.indexOf(x); state.dump.splice(i, 1); save(); paint(); offerUndo('to do', () => { state.dump.splice(i, 0, x); save(); if (document.getElementById('todosheet')) paint(); else if (document.body.dataset.view === 'home') renderHome2(); }); }
+    else { close(); viewDay = planKey(); show('day'); planTodoSheet(x); } });
+  paint(); if (!(state.dump || []).some(x => !x.done)) inp.focus();
 }
 // the quote that used to sit on Home: at the very bottom of the plan, tap for another
 function planQuote() {
@@ -24002,17 +24041,21 @@ function rateCard() {
   c.innerHTML = r ? '<i style="color:#2a2220 !important;-webkit-text-fill-color:#2a2220 !important;opacity:1 !important">' + r.v + '</i><span><b>' + R[1] + ' day</b><small>' + (r.note ? esc(r.note) : 'tap to change') + '</small></span>'
                   : '<i style="color:#2a2220 !important;-webkit-text-fill-color:#2a2220 !important;opacity:1 !important">★</i><span><b>Rate ' + esc(rateDayWord(k)) + '</b><small>how did it feel, 1 to 5</small></span><em>›</em>';
 }
-// once in the evening (from 9pm) for today, and the next morning for yesterday if you missed it
+// every day at the time you chose (7pm to start with), and the next morning for yesterday if you missed it
+function rateDue(k) { const m = toMins(rateAt()); return planMin(k) >= m + (m < 300 ? 1440 : 0); }   // a time after midnight belongs to the night before
+let lastTap = 0; document.addEventListener('pointerdown', () => { lastTap = Date.now(); }, true);
 function rateNudge() {
-  if (document.hidden || document.getElementById('ratesheet') || document.getElementById('lensheet') || document.getElementById('overask')) return;
-  const t = planKey(), h = new Date().getHours(); let k = null;
-  if (h >= 21 && !rateOf(t) && (state.days[t] || {}).blocks && state.days[t].blocks.length) k = t;
-  else if (h >= 6 && h < 13 && !rateOf(shiftKey(t, -1)) && ((state.days[shiftKey(t, -1)] || {}).blocks || []).length) k = shiftKey(t, -1);
+  if (document.hidden || document.querySelector('#ratesheet, #todosheet, #lensheet, #overask, #wkstory, #taskcard, #emosheet, .w3')) return;
+  if (Date.now() - lastTap < 5000) return;   // never under your finger: it waits for a pause
+  { const a = document.activeElement; if (a && /^(INPUT|TEXTAREA)$/.test(a.tagName)) return; }   // mid-typing: it waits
+  const t = planKey(), y = shiftKey(t, -1), h = new Date().getHours(); let k = null;
+  if (rateDue(t) && !rateOf(t)) k = t;
+  else if (h >= 6 && h < 13 && !rateOf(y) && ((state.days[y] || {}).blocks || []).length) k = y;
   if (!k) return;
   const ak = KEY + '.rateAsked.' + k; try { if (localStorage.getItem(ak)) return; localStorage.setItem(ak, '1'); } catch (e) { return; }
   rateSheet(k);
 }
-setTimeout(rateNudge, 4000); setInterval(rateNudge, 5 * 60000); document.addEventListener('visibilitychange', () => { if (!document.hidden) setTimeout(rateNudge, 1500); });
+setTimeout(rateNudge, 4000); setInterval(rateNudge, 15000); document.addEventListener('visibilitychange', () => { if (!document.hidden) setTimeout(rateNudge, 1500); });
 // stats: how your days felt
 function rateDash(keys) {
   const K = keys.slice().reverse(), R = K.map(k => rateOf(k)), got = K.map((k, i) => [k, R[i]]).filter(x => x[1]);
@@ -25548,14 +25591,14 @@ function hm2Fit() { h2Stamp();
   { const h = b.querySelector('.h2-top'); if (h) { imp(h, 'min-height', '0'); imp(h, 'padding-bottom', '0'); const c = h.firstElementChild; if (c) imp(h, 'height', Math.ceil(c.offsetHeight) + 'px'); } }
   [...b.children].forEach(x => { if (x !== q && !kids.includes(x)) imp(x, 'margin', '0'); });
   const TW = (g.getBoundingClientRect().width - GAP) / 2, rest = kids.filter(x => x !== now && x !== g).reduce((m, x) => m + x.offsetHeight, 0);
-  let gp = 12, nh = now ? 116 : 0, th = TW * .7;
+  let gp = 12, nh = now ? 163 : 0, th = TW * .7;
   let room = avail - rest - nh - th * 2 - gp * kids.length;   // the gaps between the cards, plus the one between the folder rows
   const give = (want, n) => { const d = Math.max(0, Math.min(want, room / n)); room -= d * n; return d; };
   if (room > 0) {   // shared out in turn: a little air, taller folders, a taller current task, and what is left goes to the gaps
-    gp += give(4, kids.length); th += give(TW * .1, 2); if (now) nh += give(34, 1); th += give(TW * .1, 2); if (now) nh += give(24, 1); gp += give(12, kids.length); }
+    gp += give(4, kids.length); if (now) nh += give(22, 1); th += give(TW * .1, 2); if (now) nh += give(34, 1); th += give(TW * .1, 2); if (now) nh += give(24, 1); gp += give(12, kids.length); }
   else { const cut = (max, n) => { const d = Math.max(0, Math.min(max, -room / n)); room += d * n; return d; }; if (now) nh -= cut(10, 1); th -= cut(Math.max(0, Math.min(TW * .09, th - 98)), 2); gp -= cut(3, kids.length); }
   kids.forEach((x, i) => imp(x, 'margin-top', i ? gp.toFixed(1) + 'px' : '0'));
-  if (now) { imp(now, 'height', nh.toFixed(1) + 'px'); imp(now, 'min-height', '0'); imp(now, 'max-height', 'none'); const h = now.querySelector('.hd-in'); if (h) h.toggleAttribute('data-s', nh < 136); }
+  if (now) { imp(now, 'height', nh.toFixed(1) + 'px'); imp(now, 'min-height', '0'); imp(now, 'max-height', 'none'); const h = now.querySelector('.hd-in'); if (h) h.toggleAttribute('data-s', nh < 176); }
   imp(g, 'gap', gp.toFixed(1) + 'px ' + GAP + 'px'); imp(g, 'height', 'auto'); imp(g, 'grid-template-rows', 'repeat(2, ' + th.toFixed(1) + 'px)');
   if (room < -1) { imp(b, 'overflow-y', 'auto'); imp(b, 'padding-bottom', '24px'); } else b.style.removeProperty('padding-bottom');   // a small phone: the page scrolls, with room above the menu
 }
@@ -25599,21 +25642,26 @@ function homeDress(box) {
     put(el, '<style>.z{position:absolute;inset:0;font-family:"Helvetica Neue",Helvetica,Arial,sans-serif;font-style:normal;text-shadow:none;text-align:left;color:#0b0705;-webkit-text-fill-color:#0b0705}*{box-sizing:border-box}' +
       '.f{position:absolute;inset:0;background:#dbecf1;border:1px solid rgba(20,12,8,.78)}' +
       '.t{position:absolute;left:12px;right:14px;top:16px;display:flex;align-items:center;gap:8px;font-size:21px;line-height:1.2;font-weight:600;letter-spacing:-.4px}.t i{font-style:normal;font-size:20px;flex:none}.t span{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}' +
-      '.c{position:absolute;left:11px;bottom:34px;display:flex;align-items:baseline;gap:7px;line-height:1;white-space:nowrap}.c b{font-size:50px;line-height:.86;font-weight:400;letter-spacing:-2px;font-variant-numeric:tabular-nums}.c span{font-size:21px;font-weight:500;letter-spacing:-.5px}' +
-      ':host([data-s]) .c{bottom:30px}:host([data-s]) .c b{font-size:35px;letter-spacing:-1.2px}:host([data-s]) .c span{font-size:17px}:host([data-s]) .t{top:12px;font-size:19px}' +
+      '.c{position:absolute;left:11px;bottom:81px;display:flex;align-items:baseline;gap:7px;line-height:1;white-space:nowrap}.c b{font-size:50px;line-height:.86;font-weight:400;letter-spacing:-2px;font-variant-numeric:tabular-nums}.c span{font-size:21px;font-weight:500;letter-spacing:-.5px}' +
+      ':host([data-s]) .c{bottom:76px}:host([data-s]) .c b{font-size:35px;letter-spacing:-1.2px}:host([data-s]) .c span{font-size:17px}:host([data-s]) .t{top:12px;font-size:19px}' +
       '.c.ok b,.c.ok span{color:#157a45;-webkit-text-fill-color:#157a45}.c.ov b,.c.ov span{color:#d92a24;-webkit-text-fill-color:#d92a24}' +
-      'small{position:absolute;left:12px;right:40px;bottom:12px;font-size:10px;line-height:1.25;font-weight:500;letter-spacing:.7px;text-transform:uppercase}' +
-      'svg{position:absolute;right:12px;bottom:10px;width:16px;height:16px}</style><div class="z"><i class="f"></i><div class="t">' + (e ? '<i>' + esc(e) + '</i>' : '') + '<span>' + esc(name) + '</span></div>' + (run ? '<div class="c"><b></b><span></span></div>' : '') + '<small>' + esc(cap) + '</small>' +
-      '<svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5"><path d="M1.5 8h12.6M9.6 3.4L14.2 8l-4.6 4.6"/></svg></div>');
+      'small{position:absolute;left:12px;right:40px;bottom:59px;font-size:10px;line-height:1.25;font-weight:500;letter-spacing:.7px;text-transform:uppercase}' +
+      '.qt{position:absolute;left:12px;right:12px;bottom:0;height:49px;border-top:1px solid rgba(20,12,8,.3);display:flex;align-items:center}.qt em{font-size:13px;line-height:1.3;font-style:italic;font-weight:400;display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:2;overflow:hidden}' +
+      'svg{position:absolute;right:12px;bottom:57px;width:16px;height:16px}</style><div class="z"><i class="f"></i><div class="t">' + (e ? '<i>' + esc(e) + '</i>' : '') + '<span>' + esc(name) + '</span></div>' + (run ? '<div class="c"><b></b><span></span></div>' : '') + '<small>' + esc(cap) + '</small>' +
+      '<svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5"><path d="M1.5 8h12.6M9.6 3.4L14.2 8l-4.6 4.6"/></svg>' + (typeof hm2Q === 'number' ? '<div class="qt"><em>\u201c' + esc(QUOTES[hm2Q % QUOTES.length][0]) + '\u201d</em></div>' : '') + '</div>');
     { const o = el.querySelector('.h2-t'); if (o) imp(o, { visibility: 'hidden', position: 'absolute', opacity: '0' }); }
     homeClock(); } }
   const row = box.querySelector('.h2-ghr'); if (!row) return;
-  if (window.weekReady && window.weekReady()) { const b = document.createElement('button'); b.type = 'button'; b.className = 'w'; b.innerHTML = '<b>Highlights</b>'; b.addEventListener('click', () => window.openWeek && window.openWeek()); row.appendChild(b); }
-  imp(row, { display: 'flex', gap: '8px', 'justify-content': 'flex-start', 'grid-template-columns': 'none' });
-  row.querySelectorAll('button').forEach(el => { const t = el.querySelector('b').textContent, n = (el.querySelector('small') || {}).textContent || '', num = /\d/.test(n) ? n.replace(' of ', '/') : '';
-    imp(el, { position: 'relative', display: 'block', flex: 'none', width: 'auto', 'min-width': '0', height: '36px', 'min-height': '0', padding: '0', margin: '0', 'border-radius': '18px', overflow: 'visible' });
-    el.setAttribute('aria-label', t + (num ? ', ' + n : ''));
-    put(el, '<style>:host{color:var(--ink);font:600 14px/36px inherit;font-family:inherit}span{display:flex;align-items:center;gap:7px;height:36px;padding:0 15px;font-size:14px;font-weight:600;line-height:1;white-space:nowrap}em{font-style:normal;font-size:12px;font-weight:500;opacity:.6}</style><span>' + esc(t) + (num ? '<em>' + num + '</em>' : '') + '</span>');
+  const more = (cls, name, val, fn) => { const b = document.createElement('button'); b.type = 'button'; b.className = cls; b.innerHTML = '<b>' + name + '</b><small>' + val + '</small>'; b.addEventListener('click', fn); row.appendChild(b); };
+  if (window.weekReady && window.weekReady()) more('w', 'Highlights', 'ready', () => window.openWeek && window.openWeek());
+  const nTodo = (state.dump || []).filter(x => !x.done).length, rt = rateOf(planKey());
+  more('td', 'To do', nTodo ? nTodo + ' open' : 'Add', () => todoSheet());
+  more('rt', 'Rating', rt ? rt.v + '/5' : 'Rate', () => rateSheet(planKey()));
+  imp(row, { display: 'flex', gap: '6px', 'justify-content': 'flex-start', 'grid-template-columns': 'none' });
+  row.querySelectorAll('button').forEach(el => { const t = el.querySelector('b').textContent, n = (el.querySelector('small') || {}).textContent || '', num = n.replace(/^(\d+) of (\d+)$/, '$1/$2');
+    imp(el, { position: 'relative', display: 'block', flex: '1 1 auto', width: 'auto', 'min-width': '0', height: '46px', 'min-height': '0', padding: '0', margin: '0', 'border-radius': '0', overflow: 'hidden' });
+    el.setAttribute('aria-label', t + ', ' + n);
+    put(el, '<style>:host{color:var(--ink)}span{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:4px;height:44px;padding:0 4px;font-family:"Helvetica Neue",Helvetica,Arial,sans-serif;font-style:normal;font-size:12.5px;font-weight:600;letter-spacing:-.1px;line-height:1;white-space:nowrap}em{font-style:normal;font-size:10px;font-weight:500;letter-spacing:.5px;text-transform:uppercase;opacity:.65}</style><span>' + esc(t) + '<em>' + esc(num) + '</em></span>');
     el.querySelector('.hd-in').style.setProperty('position', 'static', 'important'); });
 }
 function h2Today() {
@@ -30033,16 +30081,17 @@ if ('serviceWorker' in navigator) { const openedAt = Date.now();
     var over = rk.classList.contains('rk-over-t');
     var m = (rk.textContent || '').match(over ? /^(\+\S+)\s+over$/ : /^(\S+)\s+left$/);
     if (!m) return;
+    { var card = rk.closest('.line'); if (card) I(card, { '--lcs': over ? '#d92a24' : '#157a45' }); }
     var c = over ? 'var(--lco, #e89a90)' : 'var(--lc, #bdb2a6)';
     rk.innerHTML = '<b></b><small></small>';
     I(rk, { display: 'block', 'white-space': 'normal', 'text-align': 'center', 'text-align-last': 'center', margin: '0', padding: '0', color: c });
-    I(rk.querySelector('b'), { display: 'block', 'font-size': '24px', 'font-weight': '600', 'line-height': '1', 'font-variant-numeric': 'tabular-nums', 'text-align': 'center', 'text-align-last': 'center', color: c });
+    I(rk.querySelector('b'), { display: 'block', 'font-size': '25px', 'font-weight': '700', 'line-height': '1', 'font-variant-numeric': 'tabular-nums', 'text-align': 'center', 'text-align-last': 'center', color: c });
     I(rk.querySelector('small'), { display: 'block', 'font-size': '10px', 'letter-spacing': '.14em', 'text-transform': 'uppercase', 'text-align': 'center', 'text-align-last': 'center', color: 'var(--lcm, rgba(243,230,236,.5))', 'margin-top': '2px', '-webkit-text-fill-color': (function () { var d = document.documentElement.dataset; return d.pal === 'paper' ? 'var(--lcm)' : d.dark === '1' ? 'var(--ink)' : 'rgba(249,239,242,.75)'; })() });
     // OVER stands out: pink, bold, pulsing with a glow
     if (over) I(rk.querySelector('small'), { color: 'var(--lco, #e89a90)', '-webkit-text-fill-color': 'var(--lco, #e89a90)', 'font-size': '11px', 'font-weight': '700', animation: 'lcOver 1.6s ease-in-out infinite' });
     I(rk.querySelector('b'), { '-webkit-text-fill-color': c });
     rk.querySelector('b').textContent = m[1];
-    if (m[1].split(':').length > 2) I(rk.querySelector('b'), { 'font-size': '18px', 'line-height': '24px' });   // hours too: a little smaller, so the name keeps its room
+    if (m[1].split(':').length > 2) I(rk.querySelector('b'), { 'font-size': '19px', 'line-height': '26px' });   // hours too: a little smaller, so the name keeps its room
     rk.querySelector('small').textContent = over ? 'over' : 'left';
   }
   function fmtCd() { document.querySelectorAll('#view-day #block-list .line.pl-run .how .rk-t').forEach(fmtOne); }
@@ -30066,11 +30115,11 @@ if ('serviceWorker' in navigator) { const openedAt = Date.now();
       { var sk = skin(run); for (var sv in sk) if (sv !== 'bg') L.style.setProperty(sv, sk[sv], 'important'); }
       L.addEventListener('click', function (e) { openCard(L, e); }, true);
       I(L, { display: 'flex', 'align-items': 'center', 'column-gap': run ? '8px' : '12px',
-        height: 'auto', 'min-height': '0', padding: run ? '11px 36px 11px 12px' : '11px 14px', 'border-radius': '0', position: 'relative', overflow: 'visible',
-        margin: run ? '20px 0' : '8px 0', transform: run ? 'scale(1.05)' : 'none', opacity: done ? '.42' : '',
+        height: 'auto', 'min-height': '0', padding: run ? '24px 22px 24px 10px' : '11px 14px', 'border-radius': '0', position: 'relative', overflow: 'visible',
+        margin: run ? '24px 0 32px' : '8px 0', transform: run ? 'translateX(-3px) scale(1.05)' : 'none', opacity: done ? '.42' : '',
         background: rowBg(run),
-        border: run ? '1px solid rgba(20,12,8,.78)' : (empty ? '1px dashed ' : '1px solid ') + (document.documentElement.dataset.pal === 'paper' && document.documentElement.dataset.dark !== '1' ? 'rgba(20,12,8,.78)' : 'rgba(255,240,235,.22)'),   // flat, a thin line. dashed: an empty slot, tap it to plan it
-        'box-shadow': 'none', animation: 'none' });
+        border: run ? '2px solid #14100c' : (empty ? '1px dashed ' : '1px solid ') + (document.documentElement.dataset.pal === 'paper' && document.documentElement.dataset.dark !== '1' ? 'rgba(20,12,8,.78)' : 'rgba(255,240,235,.22)'),   // flat, a thin line. dashed: an empty slot, tap it to plan it
+        'box-shadow': run ? '7px 7px 0 0 var(--lcs, #157a45)' : 'none', animation: 'none' });
       L.querySelectorAll(':scope > .at, :scope > .chipslot, :scope > .pbtn, :scope > .pl-bar, .pl-when, .track').forEach(function (x) { I(x, { display: 'none' }); });
 
       // left: the length, big, with its label. a running task's counter (left or over) takes this place; its length moves under the name
@@ -30099,7 +30148,7 @@ if ('serviceWorker' in navigator) { const openedAt = Date.now();
       if (bemo) { I(bemo, { background: 'none', border: 'none', width: '26px', 'min-width': '0', height: 'auto', 'font-size': '20px', padding: '0', margin: '0', 'box-shadow': 'none', 'grid-area': 'auto', position: 'static', 'line-height': '1', 'text-align': 'left', display: 'block', 'flex': 'none' }); top.appendChild(bemo); }
       if (bemo && sb0 && sb0.free && !sb0.emoji && (sb0.label === EMPTY || sb0.label === 'Spare time')) I(bemo, { display: 'none' });   // its name already carries the sparkles
       if (mid) { I(mid, { display: 'block', 'min-width': '0', flex: '1 1 auto', 'grid-area': 'auto', margin: '0' }); top.appendChild(mid); }
-      if (what) I(what, { 'font-size': '16px', 'font-weight': '600', 'text-decoration': done ? 'line-through' : 'none' });
+      if (what) I(what, { 'font-size': run ? '17px' : '16px', 'font-weight': run ? '700' : '600', 'text-decoration': done ? 'line-through' : 'none' });
       if (what && run) I(what, { 'white-space': 'normal', 'line-height': '1.15', display: '-webkit-box', '-webkit-box-orient': 'vertical', '-webkit-line-clamp': '2', overflow: 'hidden' });   // the current task's name wraps to a second line rather than being cut
       var t = mk('lc-time'); t.textContent = clock(B.from) + ' \u2013 ' + clock(B.to) + (run ? '' : ' \u00b7 ' + dur(len));   // a planned or done task's total sits beside its times; the running one's is by DONE
       I(t, { 'font-size': '12px', 'white-space': 'nowrap', color: 'var(--lcm, rgba(243,230,236,.55))', 'margin-top': '3px', 'padding-left': '0' });
@@ -30327,7 +30376,7 @@ if ('serviceWorker' in navigator) { const openedAt = Date.now();
   function auto() {
     if (document.hidden || document.body.dataset.view !== 'home') return;
     var on = window.weekReady(); if (on !== !!document.querySelector('#hm2 .h2-ghr .w') && document.querySelector('#hm2 .h2-ghr')) renderHome2();   // the button comes and goes with it
-    if (!on || document.getElementById('wkstory') || document.querySelector('.w3, #bigpage, #overask, #ratesheet')) return;
+    if (!on || document.getElementById('wkstory') || document.querySelector('.w3, #bigpage, #overask, #ratesheet, #todosheet')) return;
     var mon = due(), seen = ''; try { seen = localStorage.getItem(SEEN + '.auto') || ''; } catch (e) {}
     if (seen === mon) return;
     try { localStorage.setItem(SEEN + '.auto', mon); } catch (e) {}
