@@ -158,7 +158,7 @@ html[data-pal="paper"]:not([data-dark="1"]):not([data-dark="zz"]):not(.lx-z) bod
     var a = 'blue';
     try { a = localStorage.getItem('paper.by.mia.v2.accent') || 'blue'; } catch (e) {}
     document.documentElement.setAttribute('data-accent', a);
-    var bgc = '#1b221e'; try { var lx = localStorage.getItem('brick.lux'); if (!localStorage.getItem('brick.sage1')) lx = 'sage'; if (!localStorage.getItem('brick.plum1')) lx = 'plum'; if (lx === 'pop') bgc = '#23190E'; if (lx === 'sage') bgc = '#1c2229'; bgc = '#FFFDEB'; if (lx === 'nook') bgc = '#F6F2EA'; if (lx === 'nookdark') bgc = '#121815'; if (lx === 'indigodark') bgc = '#160A1F'; if (lx === 'plum') bgc = '#FBF3F5'; if (lx === 'plumdark') bgc = '#1A0E1A'; if (!localStorage.getItem('brick.wine1')) lx = 'wine'; if (lx === 'wine') bgc = '#FBF4F5'; if (lx === 'winedark') bgc = '#170E14'; if (!localStorage.getItem('brick.berry1')) lx = 'berry'; if (lx === 'berry') bgc = '#F5F3F6'; if (lx === 'berrydark') bgc = '#12161C'; if (!localStorage.getItem('brick.calm1')) lx = 'calm'; if (lx === 'calm') bgc = '#F4EFE8'; if (lx === 'calmdark') bgc = '#141815'; if (!localStorage.getItem('brick.rose1')) lx = 'rose'; if (lx === 'rose') bgc = '#FFF6F8'; if (lx === 'rosedark') bgc = '#1A1015'; if (lx === 'ember') bgc = '#C64335'; if (lx === 'emberdark') bgc = '#1B1919'; if (lx === 'paper') bgc = '#e2ded2'; if (lx === 'paperdark') bgc = '#12110c'; } catch (e) {}
+    var bgc = '#e2ded2'; try { if (/dark$/.test(localStorage.getItem('brick.lux') || '')) bgc = '#12110c'; } catch (e) {}   // always Paper: light or dark
     document.documentElement.style.background = bgc;
     var m = document.querySelector('meta[name=theme-color]');
     if (m) m.setAttribute('content', bgc);
@@ -13046,17 +13046,8 @@ html:not([data-pal="zz"]):not(.lx-z):root:root:root:root:root:root:root:root:roo
     <button class="brick flat" id="tab-stats"  role="tab" aria-selected="false" aria-controls="view-stats">stats</button>
     <button class="brick flat" id="show-toggle" type="button">Show mode</button>
     <div class="mp-lux">
-      <span>Style</span>
       <div class="mp-luxs" id="lux-seg">
-        <div class="lx-row" data-p="paper"><i class="lx-sw"><b style="background:#f03933"></b><b style="background:#e2ded2"></b><b style="background:#d0cec2"></b><b style="background:#12110c"></b></i><span class="lx-nm">Paper<small>Cream, red, ink</small></span><span class="lx-ld"><button type="button" data-lux="paper">Light</button><button type="button" data-lux="paperdark">Dark</button></span></div>
-        <div class="lx-row" data-p="rose"><i class="lx-sw"><b style="background:#D6456F"></b><b style="background:#F9CAD6"></b><b style="background:#F3A3B9"></b><b style="background:#9A8490"></b></i><span class="lx-nm">Rose<small>Raspberry, blush, petal, mauve</small></span><span class="lx-ld"><button type="button" data-lux="rose">Light</button><button type="button" data-lux="rosedark">Dark</button></span></div>
-        <div class="lx-row" data-p="calm"><i class="lx-sw"><b style="background:#6B7F6E"></b><b style="background:#A7B8A7"></b><b style="background:#D9E1D9"></b><b style="background:#C9BDAF"></b></i><span class="lx-nm">Calm<small>Sage, moss, mist, ivory, sand</small></span><span class="lx-ld"><button type="button" data-lux="calm">Light</button><button type="button" data-lux="calmdark">Dark</button></span></div>
-        <div class="lx-row" data-p="ember"><i class="lx-sw"><b style="background:#C64335"></b><b style="background:#312C2B"></b><b style="background:#F4EFE3"></b><b style="background:#1B1919"></b></i><span class="lx-nm">Ember<small>Brick red, charcoal, cream</small></span><span class="lx-ld"><button type="button" data-lux="ember">Light</button><button type="button" data-lux="emberdark">Dark</button></span></div>
-        <div class="lx-row" data-p="berry"><i class="lx-sw"><b style="background:#53061C"></b><b style="background:#8B4A5C"></b><b style="background:#678DB0"></b><b style="background:#2B3E50"></b></i><span class="lx-nm">Berry<small>Black forest, berry, denim, navy</small></span><span class="lx-ld"><button type="button" data-lux="berry">Light</button><button type="button" data-lux="berrydark">Dark</button></span></div>
-        <div class="lx-row" data-p="wine"><i class="lx-sw"><b style="background:#7A1F3D"></b><b style="background:#F2D9DE"></b><b style="background:#C97B8B"></b><b style="background:#2B1B26"></b></i><span class="lx-nm">Wine<small>Wine red, blush, dusty rose</small></span><span class="lx-ld"><button type="button" data-lux="wine">Light</button><button type="button" data-lux="winedark">Dark</button></span></div>
-        <div class="lx-row" data-p="plum"><i class="lx-sw"><b style="background:#6B1F2F"></b><b style="background:#B9A6D0"></b><b style="background:#F0D3DA"></b><b style="background:#3A1F3F"></b></i><span class="lx-nm">Plum<small>Burgundy, lavender, powder pink</small></span><span class="lx-ld"><button type="button" data-lux="plum">Light</button><button type="button" data-lux="plumdark">Dark</button></span></div>
-        <div class="lx-row" data-p="indigo"><i class="lx-sw"><b style="background:#23003F"></b><b style="background:#F94500"></b><b style="background:#BCACCE"></b><b style="background:#FFFDB4"></b></i><span class="lx-nm">Indigo<small>Ink, orange, lavender, butter</small></span><span class="lx-ld"><button type="button" data-lux="indigo">Light</button><button type="button" data-lux="indigodark">Dark</button></span></div>
-        <div class="lx-row" data-p="nook"><i class="lx-sw"><b style="background:#2E6B4E"></b><b style="background:#F26B4D"></b><b style="background:#F5C451"></b><b style="background:#F6F2EA"></b></i><span class="lx-nm">Nook<small>Moss, coral, sun, cream</small></span><span class="lx-ld"><button type="button" data-lux="nook">Light</button><button type="button" data-lux="nookdark">Dark</button></span></div>
+        <div class="lx-row" data-p="paper"><span class="lx-nm">Light or dark</span><span class="lx-ld"><button type="button" data-lux="paper">Light</button><button type="button" data-lux="paperdark">Dark</button></span></div>
       </div>
     </div>
     <div class="mp-theme">
@@ -13264,7 +13255,7 @@ html:not([data-pal="zz"]):not(.lx-z):root:root:root:root:root:root:root:root:roo
     <button id="chat-clear" class="ch-clear" type="button" hidden>Start a new chat</button>
   </section>
 
-  <footer>Mr.O:03:33</footer>
+  <footer>Mr.O:03:48</footer>
 </div>
 
 <script>
@@ -30000,8 +29991,8 @@ function calmHue(HU = 140, CS = .14) {   // Calm: any lilac or purple left in th
   for (const sh of document.styleSheets) { try { walk(sh.cssRules); } catch {} }
   doStyle(document.documentElement.style); doStyle(document.body.style);
 }
-{ const LOOKS = ['rose', 'rosedark', 'calm', 'calmdark', 'nook', 'nookdark', 'indigo', 'indigodark', 'plum', 'plumdark', 'wine', 'winedark', 'berry', 'berrydark', 'ember', 'emberdark', 'paper', 'paperdark'];
-  const setLux = v => { if (!LOOKS.includes(v)) v = 'indigo';
+{ const LOOKS = ['paper', 'paperdark'];   // Paper is the one style
+  const setLux = v => { if (!LOOKS.includes(v)) v = /dark$/.test(v || '') ? 'paperdark' : 'paper';
     const cur = document.documentElement.dataset.look;
     try { localStorage.setItem('brick.lux', v); localStorage.setItem('brick.sage1', '1'); } catch {}
     if (cur && cur !== v) {   // a new style needs a fresh start: answer the tap at once, then come back to Settings
@@ -30021,7 +30012,7 @@ function calmHue(HU = 140, CS = .14) {   // Calm: any lilac or purple left in th
     const tm = document.querySelector('meta[name=theme-color]'); if (tm) tm.setAttribute('content', bgc);
     document.querySelectorAll('#lux-seg [data-lux]').forEach(b => b.classList.toggle('on', b.dataset.lux === v));
     document.querySelectorAll('#lux-seg .lx-row').forEach(r => r.classList.toggle('on', r.dataset.p === t)); };
-  let v0 = 'indigo'; try { v0 = localStorage.getItem('brick.lux') || 'indigo'; if (!localStorage.getItem('brick.ind1')) { v0 = 'indigo'; localStorage.setItem('brick.ind1', '1'); } if (!localStorage.getItem('brick.plum1')) { v0 = 'plum'; localStorage.setItem('brick.plum1', '1'); } if (!localStorage.getItem('brick.wine1')) { v0 = 'wine'; localStorage.setItem('brick.wine1', '1'); } if (!localStorage.getItem('brick.berry1')) { v0 = 'berry'; localStorage.setItem('brick.berry1', '1'); } if (!localStorage.getItem('brick.calm1')) { v0 = 'calm'; localStorage.setItem('brick.calm1', '1'); } if (!localStorage.getItem('brick.rose1')) { v0 = 'rose'; localStorage.setItem('brick.rose1', '1'); } } catch {}
+  let v0 = 'paper'; try { v0 = localStorage.getItem('brick.lux') || 'paper'; } catch {}
   setLux(v0); document.querySelectorAll('#lux-seg [data-lux]').forEach(b => b.addEventListener('click', e => { e.stopPropagation(); setLux(b.dataset.lux); }));
   document.querySelectorAll('#lux-seg .lx-row').forEach(r => r.addEventListener('click', () => { const cur = document.documentElement.dataset.look || ''; setLux(r.dataset.p + (cur.endsWith('dark') ? 'dark' : '')); }));
   try { const bt = sessionStorage.getItem('brick.backTo'); if (bt) { sessionStorage.removeItem('brick.backTo'); if (bt === 'settings') setTimeout(() => { try { show('settings'); } catch {} }, 0); } } catch {} }
