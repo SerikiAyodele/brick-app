@@ -13570,7 +13570,7 @@ html:not([data-pal="zz"]):not(.lx-z):root:root:root:root:root:root:root:root:roo
     <button id="chat-clear" class="ch-clear" type="button" hidden>Start a new chat</button>
   </section>
 
-  <footer>Mr.O:19:37</footer>
+  <footer>Mr.O:19:40</footer>
 </div>
 
 <script>
@@ -24796,8 +24796,10 @@ function subNow(b, L) {   // the one being timed: the next open one below the la
   return L.slice(i + 1).find(g => !g.done) || L.find(g => !g.done) || null; }
 function subTick(b, g, L) {
   const n = Date.now(), run = subRun(b), m = run ? subMark(b, L) : null;
+  if (!g.done && !run && g.took != null) { g.done = true; return; }
   if (!g.done) { const had = run ? subHad(b, g) : 0; delete g.took; delete g.from; if (m !== null) { g.from = m; g.took = had + Math.max(0, n - m); } g.at = n; g.done = true; if (run) b.subAt = n; return; }
-  g.done = false; if (!run || !g.at || g.took == null) { delete g.at; delete g.from; delete g.took; return; }
+  g.done = false; if (!run && g.took != null) return;   // the task is over: its time is kept in case it is ticked again
+  if (!run || !g.at || g.took == null) { delete g.at; delete g.from; delete g.took; return; }
   if (g.at === m) { b.subAt = g.from; g.took = Math.max(0, g.took - (g.at - g.from)); }   // the last tick taken back: its clock goes on as if it never stopped
 }
 const subNew = (b, L) => { if (subRun(b) && !L.some(g => !g.done)) b.subAt = Date.now(); };   // nothing was open, so a new one counts from when you add it
@@ -31829,6 +31831,18 @@ if ('serviceWorker' in navigator) { const openedAt = Date.now();
       : { bg: '#23211b', '--ink': '#e2ded2', '--lcm': 'rgba(226,222,210,.55)', '--lch': 'rgba(226,222,210,.12)', '--lcx': '#e2ded2', '--lcg': '#f5574f', '--lco': '#f5574f', '--lcp': '100%' };
     return run ? { bg: '#e2ded2', '--ink': '#12110c', '--lcm': '#6b675d', '--lch': 'rgba(18,17,12,.2)', '--lcx': '#12110c', '--lcg': '#17834a', '--lco': '#d92a24', '--lcp': '55%' }
       : { bg: '#efece3', '--ink': '#12110c', '--lcm': '#7b776c', '--lch': 'rgba(18,17,12,.13)', '--lcx': '#12110c', '--lcg': '#f03933', '--lco': '#f03933', '--lcp': '55%' }; }
+  // a task's subtasks, listed on its card with the time each took. the heading folds them, a tap on the list opens it to change
+  function subsOn(L, b, done) {
+    if (!b) return; var f = b.meeting ? 'agenda' : (outcomeField(b.label) || 'subs'), T = f === 'agenda' ? [] : (b[f] || []).filter(function (g) { return g && (g.text || '').trim(); }); if (!T.length) return;
+    var h = mk('lc-subs'), dk = document.documentElement.dataset.dark === '1', ln = dk ? 'rgba(231,230,227,.2)' : 'rgba(20,12,8,.24)'; I(L, { 'flex-wrap': 'wrap', 'row-gap': '0', 'align-content': 'flex-start' });
+    I(h, { flex: '0 0 100%', width: '100%', 'min-width': '0', position: 'relative', 'z-index': '4', margin: '11px 0 -13px', padding: '0', cursor: 'pointer' });
+    h.attachShadow({ mode: 'open' }).innerHTML = '<style>*{box-sizing:border-box;margin:0;padding:0;font-family:BrickCode,monospace;font-style:normal;color:var(--ink);-webkit-text-fill-color:var(--ink)}.hd{all:unset;box-sizing:border-box;display:flex;align-items:center;gap:8px;width:100%;height:38px;border-top:1px solid ' + ln + ';font:700 11px/1 BrickCode,monospace;letter-spacing:.06em;text-transform:uppercase;cursor:pointer}.hd b{flex:1;font-weight:700}.hd svg{width:16px;height:16px;transition:transform .2s;stroke:var(--ink)}.f .hd svg{transform:rotate(-90deg)}.f ul{display:none}ul{list-style:none;padding:0 0 10px}li{display:flex;align-items:flex-start;gap:10px;padding:5px 0;font-size:14px;line-height:1.3;font-weight:500;letter-spacing:-.25px}li i{flex:none;width:15px;height:15px;margin-top:1px;border:1.3px solid var(--ink);display:grid;place-items:center;font-size:10px;font-weight:700;line-height:1}li span{flex:1;min-width:0;overflow-wrap:anywhere}li em{flex:none;font-size:13px;font-weight:600;font-variant-numeric:tabular-nums}</style>' +
+      '<div class="' + (b.subFold ? 'f' : '') + '"><button type="button" class="hd" aria-expanded="' + !b.subFold + '"><b>' + (f === 'goals' ? 'Tasks' : 'Subtasks') + '</b><span>' + T.filter(function (g) { return g.done; }).length + '/' + T.length + '</span><svg viewBox="0 0 24 24" fill="none" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M5 9l7 7 7-7"/></svg></button><ul>' +
+      T.map(function (g) { return '<li><i>' + (g.done ? '\u2713' : '') + '</i><span>' + esc(g.text.trim()) + '</span>' + (g.done && g.took != null ? '<em>' + subTime(g.took) + '</em>' : '') + '</li>'; }).join('') + '</ul></div>';
+    h.tapSub = function (e) { if ((e.composedPath ? e.composedPath() : []).some(function (x) { return x.classList && x.classList.contains('hd'); })) { if (b.subFold) delete b.subFold; else b.subFold = true; save(); h.shadowRoot.querySelector('div').className = b.subFold ? 'f' : ''; h.shadowRoot.querySelector('.hd').setAttribute('aria-expanded', !b.subFold); joinLine(); return; }
+      var o = blocksOf(viewDay)[state.days[viewDay].blocks.indexOf(b)]; openListSheet(b, f, o ? o.from : 0); };
+    L.appendChild(h);
+  }
   function doneSkin() { var dk = document.documentElement.dataset.dark === '1'; return dk ? { '--ink': '#97948a', '--lcm': '#7f7c73', '--lcx': '#97948a', '--lcg': '#97948a', '--lco': '#97948a' } : { '--ink': '#777367', '--lcm': '#858174', '--lcx': '#777367', '--lcg': '#777367', '--lco': '#777367' }; }
   function rowBg(run) { return skin(run).bg || (run ? BG_RUN : '#241a20'); }
   var TC_CSS = '#taskcard .tc-sheet{padding:16px 18px 22px}' +
@@ -32005,6 +32019,7 @@ if ('serviceWorker' in navigator) { const openedAt = Date.now();
     if (t.closest('.tick, .bin, .how, .lc-time, .pl-when, .rk-t, .lc-tot')) return;
     var day = state.days[viewDay], idx = +L.dataset.i, b = day && day.blocks ? day.blocks[idx] : null;
     if (!b) return;
+    { var sh = t.closest('.lc-subs'); if (sh) { e.stopPropagation(); e.preventDefault(); sh.tapSub(e); return; } }
     if (t.closest('.what') && gymFor(b)) return;   // a gym task's name still opens its workout
     e.stopPropagation();
     if (t.closest('.bemo')) { emojiSheet(b); return; }   // the emoji opens the picker
@@ -32157,7 +32172,7 @@ if ('serviceWorker' in navigator) { const openedAt = Date.now();
         I(lenC, { flex: '0 0 auto', width: 'auto', 'min-width': done ? '52px' : '58px', 'margin-right': done ? '-4px' : '28px' });
         if (done) { I(lenC.querySelector('.how') || lenC.querySelector('b'), { 'font-size': '26px' }); }
         if (done && tick) I(tick, { width: '44px', 'min-width': '44px', margin: '-11px 22px -11px 0' });
-        L.appendChild(emoC); L.appendChild(mainC); L.appendChild(lenC); L.appendChild(endC); if (!done) I(endC, { display: 'none' });
+        L.appendChild(emoC); L.appendChild(mainC); L.appendChild(lenC); L.appendChild(endC); if (!done) I(endC, { display: 'none' }); subsOn(L, sb0, done);
       }
       // the app sets a text fill on some numbers, which overrides the colour: match it
       L.querySelectorAll('.lc-len b, .lc-len .how, .rk-t b, .tick').forEach(function (x) { if (x.style.color) I(x, { '-webkit-text-fill-color': x.style.color }); });
