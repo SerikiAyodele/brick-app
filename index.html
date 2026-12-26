@@ -13395,7 +13395,7 @@ html:not([data-pal="zz"]):not(.lx-z):root:root:root:root:root:root:root:root:roo
     <button id="chat-clear" class="ch-clear" type="button" hidden>Start a new chat</button>
   </section>
 
-  <footer>Mr.O:06:15</footer>
+  <footer>Mr.O:06:17</footer>
 </div>
 
 <script>
@@ -28428,7 +28428,7 @@ function billsPage(box) {
     const m = Math.max(0, ...L.map(b => Math.max(billN(b.amount || 0).length, billN(S.get(b)).length, billN((b.amount || 0) - S.get(b)).length)), 7), n = innerWidth < 360; tb.style.setProperty('--w', Math.round(m * (n ? 8.1 : 8.7) + (n ? 9 : 12)) + 'px'); };
   const paint = () => {
     const L = list().slice().sort((a, b) => (Number(b.amount) || 0) - (Number(a.amount) || 0)), S = billSpent(ym, L); udShow(); cl.hidden = !L.length;
-    tb.innerHTML = '<div class="rw"><span class="a">Bills</span><span class="c">' + cap(MONTHS[Number(ym.slice(5)) - 1]).slice(0, 3) + '</span><span class="c">Spent</span><span class="c lf">Left</span><span class="dl"></span></div>' +
+    tb.innerHTML = '<div class="rw"><span class="a">Bills</span><span class="c">Budget</span><span class="c">Spent</span><span class="c lf">Left</span><span class="dl"></span></div>' +
       (L.length ? L.map(b => '<div class="rw" data-b="' + esc(b.id) + '"><button type="button" class="a" aria-label="open ' + esc(b.name) + '"><em aria-hidden="true">' + billEm(b.name) + '</em><b>' + esc(b.name) + '</b></button><span class="c">' + BILL_K + '<input class="am" data-f="amount" type="text" inputmode="decimal" enterkeyhint="done" autocomplete="off" aria-label="amount for ' + esc(b.name) + '" value="' + (b.amount > 0 ? billN(b.amount) : '') + '"></span><span class="c">' + BILL_K + '<input class="am" data-f="spent" type="text" inputmode="decimal" enterkeyhint="done" autocomplete="off" aria-label="spent for ' + esc(b.name) + '" value="' + (S.get(b) > 0 ? billN(S.get(b)) : '') + '"></span><span class="c lf"></span><button type="button" class="dl" aria-label="remove ' + esc(b.name) + '">\u00d7</button></div>').join('') : '<div class="rw"><p class="no">No bills for ' + billMonth(ym) + ' yet. Type one below.</p></div>') +
       '<div class="rw ad"><span class="a"><input class="in" type="text" maxlength="40" autocomplete="off" enterkeyhint="next" placeholder="Add a bill" aria-label="add a bill"></span><span class="c">' + BILL_K + '<input class="ap" type="text" inputmode="decimal" enterkeyhint="done" autocomplete="off" placeholder="\u20a6" aria-label="amount"></span><button type="button" class="pu" aria-label="add">' + HL_SVG(HL_IC.plus) + '</button></div>';
     total();
@@ -28472,7 +28472,7 @@ function billClear(ym, L, after) {
 function billSheet(ym, id, after) {
   const L = moneyPlan().months[ym].lines, b = L.find(x => String(x.id) === id); if (!b || document.getElementById('billsheet')) return;
   const q = flatSheet('billsheet', 'Bill', '.bg{align-items:center}.f{display:block;margin-bottom:10px;font-size:13px}.f span{position:relative;display:block;margin-top:5px;border:1px solid rgba(20,12,8,.78);background:#fff}.f input{width:100%;height:52px;padding:0 13px;font-size:18px;font-weight:500;letter-spacing:-.4px}.kk{position:absolute;right:9px;top:50%;width:36px;height:34px;margin-top:-17px;background:#14100c;color:#f1eee6;font-size:15px;font-weight:600;text-align:center}.kk[hidden]{display:none}.rm{display:block;width:100%;height:48px;margin-top:8px;border:1px solid rgba(20,12,8,.78);font-size:16px;font-weight:600;color:#a8130a}',
-    '<p class="k">' + billMonth(ym) + '</p><h3>' + billEm(b.name) + ' ' + esc(b.name) + '</h3><label class="f">Name<span><input class="n" type="text" maxlength="40" autocomplete="off" enterkeyhint="done"></span></label><label class="f">Amount (\u20a6)<span>' + BILL_K + '<input class="m" type="text" inputmode="decimal" autocomplete="off" enterkeyhint="done"></span></label><label class="f">Spent (\u20a6)<span>' + BILL_K + '<input class="s" type="text" inputmode="decimal" autocomplete="off" enterkeyhint="done"></span></label><button type="button" class="go">Save</button><button type="button" class="rm">Delete this bill</button>');
+    '<p class="k">' + billMonth(ym) + '</p><h3>' + billEm(b.name) + ' ' + esc(b.name) + '</h3><label class="f">Name<span><input class="n" type="text" maxlength="40" autocomplete="off" enterkeyhint="done"></span></label><label class="f">Budget (\u20a6)<span>' + BILL_K + '<input class="m" type="text" inputmode="decimal" autocomplete="off" enterkeyhint="done"></span></label><label class="f">Spent (\u20a6)<span>' + BILL_K + '<input class="s" type="text" inputmode="decimal" autocomplete="off" enterkeyhint="done"></span></label><button type="button" class="go">Save</button><button type="button" class="rm">Delete this bill</button>');
   const n = q.r.querySelector('.n'), m = q.r.querySelector('.m'), val = billMoney(m); n.value = b.name; m.value = b.amount > 0 ? Number(b.amount).toLocaleString('en-NG') : '';
   const z = q.r.querySelector('.s'), zv = billMoney(z), z0 = Math.round(billSpent(ym, L).get(b)); z.value = z0 > 0 ? billN(z0) : '';
   const ok = () => { b.name = n.value.trim() || b.name; b.amount = val(); if (zv() !== z0) { b.spent = zv(); b.spentAt = Date.now(); } save(); q.close(); after(); };
