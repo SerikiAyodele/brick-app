@@ -13568,7 +13568,7 @@ html:not([data-pal="zz"]):not(.lx-z):root:root:root:root:root:root:root:root:roo
     <button id="chat-clear" class="ch-clear" type="button" hidden>Start a new chat</button>
   </section>
 
-  <footer>Mr.O:13:30</footer>
+  <footer>Mr.O:13:34</footer>
 </div>
 
 <script>
@@ -17030,7 +17030,7 @@ function npUpdate() {
   const b = d.blocks[i], pm = (Number(b.mins) || 60) * 60000, f = Math.min(1, (Date.now() - b.startAt) / pm);
   if (!np) { np = document.createElement('div'); np.id = 'nowplay'; np.setAttribute('role', 'button');
     np.innerHTML = '<span class="np-e"></span><span class="np-m"><b></b><small></small></span><span class="np-t"></span><span class="np-r"><i></i></span>';
-    np.addEventListener('click', () => { const dd = state.days[planKey()], j = dd ? dd.blocks.findIndex(x => x.startAt && !x.done) : -1; viewDay = planKey(); show('day'); if (j >= 0) { customFor = j; renderDay(); } });
+    np.addEventListener('click', () => { const dd = state.days[planKey()], j = dd ? dd.blocks.findIndex(x => x.startAt && !x.done) : -1; if (j >= 0) sandRoom(dd.blocks[j], i => { viewDay = planKey(); show('day'); customFor = i; renderDay(); }); });
     document.body.appendChild(np); }
   np.hidden = false;
   np.style.bottom = (innerHeight - tabs.getBoundingClientRect().top + 8) + 'px'; document.body.style.setProperty('--npb', np.style.bottom);
@@ -24721,6 +24721,74 @@ const FLAT_CSS = '*{box-sizing:border-box;margin:0}button,input,textarea{font:in
   '.bx{position:relative;width:100%;max-width:440px;max-height:100%;overflow:auto;-webkit-overflow-scrolling:touch;background:#f1eee6;border:2px solid #14100c;padding:18px 16px 16px}' +
   '.x{position:absolute;z-index:2;right:6px;top:6px;width:44px;height:44px;font-size:26px;line-height:1}.k{font-size:10px;font-weight:500;letter-spacing:.7px;text-transform:uppercase;opacity:.65}h3{margin:6px 40px 16px 0;font-size:26px;line-height:1.05;font-weight:600;letter-spacing:-.7px}' +
   '.go{display:block;width:100%;height:50px;background:#dbecf1;color:#0b0705;font-size:16px;font-weight:600;text-align:center;border:1px solid #14100c;box-sizing:border-box}.go:disabled{opacity:.3}';
+// the focus room: tap the current task and it fills the screen as an hourglass. The sand is the time: what is left is on top, what has gone is below
+function sandRoom(b, edit) {
+  if (!b || !b.startAt || b.done || document.getElementById('sandroom')) return;
+  const dk = document.documentElement.dataset.dark === '1', ink = dk ? '#e7e6e3' : '#0b0705', ln = dk ? 'rgba(231,230,227,.4)' : 'rgba(20,12,8,.78)', calm = matchMedia('(prefers-reduced-motion: reduce)').matches;
+  const el = document.createElement('div'); el.id = 'sandroom'; el.setAttribute('role', 'dialog'); el.setAttribute('aria-modal', 'true'); el.setAttribute('aria-label', 'focus timer');
+  el.style.cssText = 'position:fixed!important;inset:0!important;z-index:9200!important;display:block!important;padding:0!important;margin:0!important;background:none!important';
+  const r = el.attachShadow({ mode: 'open' });
+  r.innerHTML = '<style>' + FLAT_CSS + '.rm{position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;padding:calc(env(safe-area-inset-top,0px) + 18px) 18px calc(env(safe-area-inset-bottom,0px) + 16px);background:' + (dk ? '#12110c' : '#e2ded2') + ';color:' + ink + ';font-family:BrickCode,monospace;text-align:center;overflow:hidden;animation:in .25s ease-out}@keyframes in{from{opacity:0}}' +
+    '.hd{display:flex;align-items:center;gap:10px;width:100%;min-height:44px;text-align:left}.hd i{flex:none;font-style:normal;font-size:28px;line-height:1}.hd h2{flex:1;min-width:0;font-size:24px;line-height:1.15;font-weight:700;letter-spacing:-.6px;overflow:hidden;display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:2}.cl{flex:none;width:44px;height:44px;display:grid;place-items:center;background:' + (dk ? '#23211b' : '#f1eee6') + ';border:1px solid ' + ln + '}.cl svg{width:20px;height:20px}' +
+    '.gl{flex:1;min-height:0;width:100%;display:grid;place-items:center;padding:14px 0}canvas{display:block}' +
+    '.t{font-size:clamp(50px,17vw,76px);line-height:1;font-weight:500;letter-spacing:-.06em;color:var(--c);font-variant-numeric:tabular-nums}.l{margin-top:8px;font-size:16px;font-weight:700;color:var(--c)}.p{margin-top:10px;font-size:14px;line-height:1.5;color:' + (dk ? '#a8a499' : '#5d594f') + '}.p b{color:' + ink + ';font-weight:700}' +
+    '.ac{display:flex;gap:8px;width:100%;max-width:440px;margin-top:18px}.ac button{flex:1;height:56px;background:' + (dk ? '#23211b' : '#fff') + ';border:1px solid ' + ln + ';font-size:16px;font-weight:700;letter-spacing:-.3px}.ac .dn{flex:1.6;background:#4ba25e;border-color:#14100c;color:#0b0705}@media (max-height:700px){.t{font-size:48px}.l{margin-top:4px}.p{margin-top:5px;font-size:13px}.ac{margin-top:12px}.ac button{height:50px}}</style>' +
+    '<div class="rm"><div class="hd"><i></i><h2></h2><button type="button" class="cl" aria-label="close">' + HL_SVG('M6 6l12 12M18 6L6 18') + '</button></div><div class="gl"><canvas aria-hidden="true"></canvas></div><div class="t" role="timer"></div><p class="l"></p><p class="p"></p>' +
+    '<div class="ac"><button type="button" data-a="more">+5m</button><button type="button" data-a="edit">Edit</button><button type="button" data-a="done" class="dn">Done</button></div></div>';
+  const $ = q => r.querySelector(q), cv = $('canvas'), x = cv.getContext('2d');
+  // the glass is a grid of small squares: HW is how many squares wide each row is either side of the middle, row 0 sits at the neck
+  const M = 25, RAD = 16, HW = Array.from({ length: M }, (_, h) => h < 2 ? 0 : Math.min(RAD, Math.round(RAD * Math.pow((h - 1) / (M * .74), .85))));
+  const cells = []; HW.forEach((w, h) => { for (let c = -w; c <= w; c++) cells.push([c, h]); });
+  const N = Math.round(cells.length * .74), nz = (c, h) => ((c * 73 + h * 151) % 17 + 17) % 17 / 17;
+  // above: the sand sinks in the middle first. Below (h counted from the neck, so M-1 is the floor): it piles into a heap
+  const top = cells.slice().sort((p, q) => (p[1] - Math.abs(p[0]) * .45 + nz(p[0], p[1])) - (q[1] - Math.abs(q[0]) * .45 + nz(q[0], q[1]))).slice(0, N);
+  const low = cells.slice().sort((p, q) => (M - p[1] + Math.abs(p[0]) * .55 + nz(p[0], p[1])) - (M - q[1] + Math.abs(q[0]) * .55 + nz(q[0], q[1]))).slice(0, N);
+  let sz = 0, dpr = 1, raf = 0, last = 0, born = performance.now(), fall = [], gone = false, wake = null;
+  const size = () => { const g = $('.gl').getBoundingClientRect(); dpr = Math.min(3, window.devicePixelRatio || 1); sz = Math.max(3, Math.floor(Math.min((g.height - 28) / (2 * M + 5), (g.width - 20) / (2 * RAD + 7)) * dpr)); cv.width = (2 * RAD + 7) * sz; cv.height = (2 * M + 5) * sz; cv.style.width = cv.width / dpr + 'px'; cv.style.height = cv.height / dpr + 'px'; };
+  const SAND = ['#e9c95a', '#e0bb45', '#efd47a', '#d4a93a'], RED = ['#f03933', '#e02d28', '#f45a50', '#c92520'];
+  const draw = now => {
+    const pl = (Number(b.mins) || 60) * 60000, real = Math.min(1, Math.max(0, (Date.now() - b.startAt) / pl)), over = Date.now() - b.startAt > pl;
+    const k = calm ? 1 : Math.max(0, Math.min(1, (now - born) / 1100)), f = real * (1 - Math.pow(1 - k, 3)), dn = Math.min(N, Math.round(N * f)), C = over ? RED : SAND;
+    const cx = RAD + 3, y0 = 2, gap = Math.max(1, Math.round(sz * .14)), sq = (c, y, col) => { x.fillStyle = col; x.fillRect((cx + c) * sz, y * sz, sz - gap, sz - gap); };
+    const lw = Math.max(1, Math.round(1.5 * dpr)); x.clearRect(0, 0, cv.width, cv.height);
+    // the glass, then its stepped outline
+    const rows = []; for (let h = M - 1; h >= 0; h--) rows.push(HW[h]); for (let h = 0; h < M; h++) rows.push(HW[h]);
+    const o = -gap / 2, path = () => { x.beginPath(); rows.forEach((w, i) => { const X = (cx + w + 1) * sz + o, Y = (y0 + i) * sz + o; i ? x.lineTo(X, Y) : x.moveTo(X, Y); x.lineTo(X, Y + sz); }); for (let i = rows.length - 1; i >= 0; i--) { const X = (cx - rows[i]) * sz + o, Y = (y0 + i) * sz + o; x.lineTo(X, Y + sz); x.lineTo(X, Y); } x.closePath(); };
+    path(); x.fillStyle = dk ? '#23211b' : '#dbecf1'; x.fill();
+    for (let i = 0; i < N - dn; i++) { const [c, h] = top[i]; sq(c, y0 + M - 1 - h, C[Math.floor(nz(c, h) * 4)]); }
+    for (let i = 0; i < dn; i++) { const [c, h] = low[i]; sq(c, y0 + M + h, C[Math.floor(nz(c, h + 7) * 4)]); }
+    // the stream: grains drop from the neck to the top of the heap
+    if (!over && real < 1 && !calm) { let ht = M; for (let i = 0; i < dn; i++) if (low[i][0] === 0 && low[i][1] < ht) ht = low[i][1];
+      const dt = Math.min(.1, (now - last) / 1000 || 0); fall.forEach(g => { g.v += 60 * dt; g.y += g.v * dt; }); fall = fall.filter(g => g.y < ht - .5);
+      if (!fall.length || fall[fall.length - 1].y > 1.6) fall.push({ y: 0, v: 9, s: Math.floor(Math.random() * 4) });
+      fall.forEach(g => sq(0, y0 + M + g.y, C[g.s])); }
+    path(); x.strokeStyle = ink; x.lineWidth = lw; x.lineJoin = 'miter'; x.stroke();
+    [0, 2 * M + y0].forEach((y, i) => { const X = lw, W = cv.width - 2 * lw, Y = i ? y * sz + o : lw, H = i ? 2 * sz : 2 * sz + o - lw; x.fillStyle = '#c8a1b6'; x.fillRect(X, Y, W, H); x.strokeRect(X, Y, W, H); });
+    last = now;
+  };
+  const loop = now => { if (gone) return; raf = requestAnimationFrame(loop); if (now - last < 30) return; draw(now); };
+  const paint = () => {
+    if (b.done || !b.startAt || !((state.days[planKey()] || {}).blocks || []).includes(b)) { close(); return; }   // finished or moved somewhere else
+    const pl = (Number(b.mins) || 60) * 60000, end = b.startAt + pl, over = Date.now() > end, e = new Date(end);
+    el.style.setProperty('--c', over ? (dk ? '#ff5a50' : '#d92a24') : (dk ? '#5fbb73' : '#157a45'));
+    $('.hd i').textContent = blockEmoji(b) || '\u2728'; $('.hd h2').textContent = (b.title || b.label || 'Task').trim();
+    const t = over ? '+' + runClock(end) : runClock(2 * Date.now() - end); if ($('.t').textContent !== t) $('.t').textContent = t;
+    $('.l').textContent = over ? 'over' : 'left';
+    const h = '<b>' + minsLabel(Number(b.mins) || 60) + '</b> planned \u00b7 ' + (over ? 'was due ' : 'ends ') + '<b>' + clock(e.getHours() * 60 + e.getMinutes()) + '</b>' + (b.also ? '<br>\u{1F3A7} ' + esc(b.also) : '') + (b.out ? (b.also ? ' \u00b7 ' : '<br>') + '\u{1F3AF} ' + esc(b.out) : '');
+    if ($('.p').dataset.h !== h) { $('.p').dataset.h = h; $('.p').innerHTML = h; }
+  };
+  const awake = () => { try { if (navigator.wakeLock && !document.hidden && !gone) navigator.wakeLock.request('screen').then(w => { if (gone) w.release(); else wake = w; }).catch(() => {}); } catch {} };   // the screen stays on while you are in the room
+  const close = () => { if (gone) return; gone = true; cancelAnimationFrame(raf); clearInterval(tick); removeEventListener('resize', size); document.removeEventListener('visibilitychange', awake); try { wake && wake.release(); } catch {} el.remove(); if (document.body.dataset.view === 'home') renderHome2(); };
+  $('.cl').addEventListener('click', close);
+  r.addEventListener('click', e => { const a = e.target.closest && e.target.closest('[data-a]'); if (!a) return; const D = state.days[planKey()], i = D.blocks.indexOf(b);
+    if (a.dataset.a === 'more') { b.mins = Math.min(1440, (Number(b.mins) || 60) + 5); delete b.spareTo; delete b.lockMins; D.touched = true; save(); if (document.body.dataset.view === 'day') renderDay(); paint(); }
+    else if (a.dataset.a === 'edit') { close(); edit(i); }
+    else { close(); const t = document.body.dataset.view === 'day' && viewDay === planKey() && document.querySelector('#block-list .line[data-i="' + i + '"] .tick');   // the same as Done on the Plan
+      if (t && !t.disabled) t.click(); else { viewDay = planKey(); finishB(b); D.touched = true; save(); renderDay(); renderHabits(); if (document.body.dataset.view === 'home') renderHome2(); } } });
+  el.addEventListener('touchmove', e => e.preventDefault(), { passive: false });
+  document.body.appendChild(el); paint(); const tick = setInterval(paint, 250); if (gone) { clearInterval(tick); return; }
+  size(); addEventListener('resize', size); document.addEventListener('visibilitychange', awake); awake(); raf = requestAnimationFrame(loop);
+}
 function flatSheet(id, label, css, html) {
   const el = document.createElement('div'); el.id = id; el.style.cssText = 'position:fixed!important;inset:0!important;z-index:9300!important;display:block!important;padding:0!important;margin:0!important;background:none!important';
   const r = el.attachShadow({ mode: 'open' }); r.innerHTML = '<style>' + FLAT_CSS + css + '</style><div class="bg"><div class="bx" role="dialog" aria-modal="true" aria-label="' + label + '"><button type="button" class="x" aria-label="close">\u00d7</button>' + html + '</div></div>';
@@ -26834,7 +26902,7 @@ function renderHome2() { selfIn = false;
   box.querySelectorAll('[data-goals]').forEach(b => b.addEventListener('click', () => { window.wtTab = 'week'; show('goals'); window.scrollTo(0, 0); }));
   box.querySelectorAll('[data-go]').forEach(b => b.addEventListener('click', () => { { const dd = state.days[planKey()], L = dd && dd.blocks ? dd.blocks : [], j0 = L.findIndex(x => x.startAt && !x.done), j1 = j0 >= 0 ? j0 : L.findIndex(x => !x.done), gw = j1 >= 0 ? gymFor(L[j1]) : null; if (gw) { openWorkout(gw); return; } }
     viewDay = planKey(); show('day'); toCurrent();
-    if (b.dataset.go === 'run') { const dd = state.days[planKey()], j = dd ? dd.blocks.findIndex(x => x.startAt && !x.done) : -1; if (j >= 0) { customFor = j; renderDay(); } } }));
+    if (b.dataset.go === 'run') { const dd = state.days[planKey()], j = dd ? dd.blocks.findIndex(x => x.startAt && !x.done) : -1; if (j >= 0) sandRoom(dd.blocks[j], i => { viewDay = planKey(); customFor = i; renderDay(); }); } }));
   box.querySelectorAll('.h2-bep, .h2-bec').forEach(x => x.addEventListener('click', e => { e.stopPropagation(); openEvidence(); }));
   { const be = box.querySelector('[data-be]'); if (be) be.addEventListener('click', () => { if (be.querySelector('textarea')) return;
     const p0 = be.querySelector('.h2-bet'), ta = document.createElement('textarea'); ta.className = 'h2-bei'; ta.maxLength = 600; ta.rows = 4; ta.placeholder = 'I am a woman who\u2026'; ta.value = state.becoming || '';
@@ -31757,6 +31825,7 @@ if ('serviceWorker' in navigator) { const openedAt = Date.now();
     if (t.closest('.what') && gymFor(b)) return;   // a gym task's name still opens its workout
     e.stopPropagation();
     if (t.closest('.bemo')) { emojiSheet(b); return; }   // the emoji opens the picker
+    if (b.startAt && !b.done && viewDay === planKey()) { sandRoom(b, function () { taskCard(L.isConnected ? L : document.querySelector('#view-day #block-list .line[data-i="' + state.days[viewDay].blocks.indexOf(b) + '"]') || L, b, state.days[viewDay].blocks.indexOf(b), true); }); return; }   // the current task opens the sand timer; Edit there opens this card
     taskCard(L, b, idx, L.classList.contains('pl-run'));
   }
   function I(el, o) { if (!el) return; for (var k in o) { if (o[k] === '' || o[k] === null) el.style.removeProperty(k); else el.style.setProperty(k, o[k], 'important'); } }
