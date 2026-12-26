@@ -13126,7 +13126,7 @@ html:not([data-pal="zz"]):not(.lx-z):root:root:root:root:root:root:root:root:roo
     <button id="chat-clear" class="ch-clear" type="button" hidden>Start a new chat</button>
   </section>
 
-  <footer>Mr.O:01:45</footer>
+  <footer>Mr.O:01:53</footer>
 </div>
 
 <script>
@@ -25518,32 +25518,46 @@ function hm2Fit() { h2Stamp();
   const setRows = h => imp(g, 'grid-template-rows', 'repeat(2, minmax(' + Math.round(h) + 'px, 1fr))');
   g.querySelectorAll('.h2-c').forEach(x => { imp(x, 'box-sizing', 'border-box'); imp(x, 'height', 'auto'); imp(x, 'min-height', '0'); imp(x, 'padding-top', '8px'); imp(x, 'padding-bottom', '8px'); imp(x, 'padding-left', '10px'); imp(x, 'padding-right', '10px'); });
   if (td) td.style.setProperty('display', 'none', 'important');
-  imp(g, 'gap', GAP + 'px'); imp(g, 'margin-top', '10px');
-  b.querySelectorAll(':scope > .h2-gl').forEach(x => { if (x.offsetParent === null) return; imp(x, 'margin-top', GAP + 'px'); imp(x, 'flex', 'none'); imp(x, 'height', 'auto'); imp(x, 'min-height', '0'); });
-  imp(q, 'margin-top', 'auto'); imp(q, 'padding-top', GAP + 'px'); imp(q, 'flex', 'none');
-  imp(b, 'overflow-y', 'hidden'); b.style.removeProperty('padding-bottom');
-  b.classList.remove('t1', 't2', 't3'); const TW = (g.getBoundingClientRect().width - GAP) / 2, TALL = Math.round(TW * 0.74); setRows(TALL); q.style.removeProperty('display');
-  const cards = () => [...b.children].filter(x => x !== q && x.offsetParent !== null).reduce((m, x) => Math.max(m, x.getBoundingClientRect().bottom), 0);
-  const end = b.getBoundingClientRect().bottom - 8;
-  let room = end - cards() - q.offsetHeight - GAP;            // room left once every card sits at its smallest
-  // the quote goes first; once hidden it needs clear room to come back, so the page never flips between the two
-  const wasHid = true;   // the quote lives at the bottom of the plan now
-  if (true || room < 0 || (wasHid && room < 24)) { imp(q, 'display', 'none'); room = end - cards(); b.dataset.qh = '1'; } else b.dataset.qh = '';
-  if (room < 0) { setRows(Math.max(MIN, TALL + room / 2 - 2)); room = end - cards(); }   // taller tiles, but never a scroll: they give back what the page needs
-  for (const t of ['t1', 't2', 't3']) { if (room >= 0) break; b.classList.add(t); room = end - cards(); }   // then tighter, step by step, so the page never has to scroll
-  if (room >= 0) { if (room > 14) imp(g, 'gap', Math.min(30, GAP + room - 6) + 'px ' + GAP + 'px'); }
-  else { imp(b, 'overflow-y', 'auto'); imp(b, 'padding-bottom', '24px'); }   // a small phone: the page scrolls, with room above the menu
+  imp(q, 'display', 'none');   // the quote lives at the bottom of the plan now
+  imp(b, 'overflow-y', 'hidden'); b.classList.remove('t1', 't2', 't3');
+  const now = b.querySelector('.h2-now'), kids = [...b.children].filter(x => x !== q && x.offsetParent !== null && x.offsetHeight > 0), tail = 18;
+  const pad = parseFloat(getComputedStyle(b).paddingTop) || 0, avail = b.clientHeight - pad - tail;
+  kids.forEach(x => { imp(x, 'margin-bottom', '0'); imp(x, 'flex', 'none'); });
+  { const h = b.querySelector('.h2-top'); if (h) { imp(h, 'min-height', '0'); imp(h, 'padding-bottom', '0'); const c = h.firstElementChild; if (c) imp(h, 'height', Math.ceil(c.offsetHeight) + 'px'); } }
+  [...b.children].forEach(x => { if (x !== q && !kids.includes(x)) imp(x, 'margin', '0'); });
+  const TW = (g.getBoundingClientRect().width - GAP) / 2, rest = kids.filter(x => x !== now && x !== g).reduce((m, x) => m + x.offsetHeight, 0);
+  let gp = 12, nh = now ? 132 : 0, th = TW * .7;
+  let room = avail - rest - nh - th * 2 - gp * kids.length;   // the gaps between the cards, plus the one between the folder rows
+  const give = (want, n) => { const d = Math.max(0, Math.min(want, room / n)); room -= d * n; return d; };
+  if (room > 0) {   // shared out in turn: a little air, taller folders, a taller current task, and what is left goes to the gaps
+    gp += give(4, kids.length); th += give(TW * .1, 2); if (now) nh += give(34, 1); th += give(TW * .1, 2); if (now) nh += give(24, 1); gp += give(12, kids.length); }
+  else { const cut = (max, n) => { const d = Math.max(0, Math.min(max, -room / n)); room += d * n; return d; }; if (now) nh -= cut(10, 1); th -= cut(Math.max(0, Math.min(TW * .09, th - 98)), 2); gp -= cut(3, kids.length); }
+  kids.forEach((x, i) => imp(x, 'margin-top', i ? gp.toFixed(1) + 'px' : '0'));
+  if (now) { imp(now, 'height', nh.toFixed(1) + 'px'); imp(now, 'min-height', '0'); imp(now, 'max-height', 'none'); const h = now.querySelector('.hd-in'); if (h) h.toggleAttribute('data-s', nh < 152); }
+  imp(g, 'gap', gp.toFixed(1) + 'px ' + GAP + 'px'); imp(g, 'height', 'auto'); imp(g, 'grid-template-rows', 'repeat(2, ' + th.toFixed(1) + 'px)');
+  if (room < -1) { imp(b, 'overflow-y', 'auto'); imp(b, 'padding-bottom', '24px'); } else b.style.removeProperty('padding-bottom');   // a small phone: the page scrolls, with room above the menu
 }
 // Home: the four areas are paper folders, and Goals, Habits and Highlights are small buttons above them.
 // each one is drawn in its own little shadow box, so no theme rule can bend it
 const FOLDERS = { wealth: '#4ba25e', health: '#ef6b3a', love: '#c8a1b6', self: '#e9c95a' };
+// the clock on the current task: time left, then how far over
+function homeClock() {
+  const el = document.querySelector('#hm2 .h2-now.pl-run'), h = el && el.querySelector('.hd-in'), c = h && h.shadowRoot.querySelector('.c'); if (!c) return;
+  const left = Number(el.dataset.ppplan) - (Date.now() - Number(el.querySelector('.h2-t').dataset.run)), ov = left < 0, t = Math.floor(Math.abs(left) / 1000), p = n => String(n).padStart(2, '0');
+  const H = Math.floor(t / 3600), txt = (ov ? '+' : '') + (H ? H + ':' + p(Math.floor(t / 60) % 60) : Math.floor(t / 60)) + ':' + p(t % 60);
+  if (c.firstChild.textContent !== txt) c.firstChild.textContent = txt;
+  c.lastChild.textContent = ov ? 'over' : 'left'; c.className = 'c ' + (ov ? 'ov' : 'ok');
+}
+setInterval(homeClock, 1000);
 function homeDress(box) {
   const put = (el, html) => { [...el.children].forEach(x => x.style.setProperty('display', 'none', 'important'));
     const h = document.createElement('span'); h.className = 'hd-in'; h.style.cssText = 'display:block!important;position:absolute!important;inset:0!important;margin:0!important;padding:0!important;width:auto!important;height:auto!important;opacity:1!important;pointer-events:none';
     h.attachShadow({ mode: 'open' }).innerHTML = html; el.appendChild(h); };
   const imp = (el, o) => { for (const k in o) el.style.setProperty(k, o[k], 'important'); };
   box.querySelectorAll('.h2-grid .h2-c[data-open]').forEach(el => { const c = FOLDERS[el.dataset.open]; if (!c) return;
-    const name = el.querySelector('h3').textContent.trim(), cap = (el.querySelector(':scope > small') || {}).textContent || '';
+    const name = el.querySelector('h3').textContent.trim(), k = el.dataset.open, em = ((el.querySelector(':scope > em') || {}).textContent || '').trim(); let cap = ((el.querySelector(':scope > small') || {}).textContent || '').trim();
+    if (k === 'health' && /^without/.test(cap)) cap = em + ' ' + cap; else if (k === 'health' && /^Day /.test(em)) cap = em + ' \u00b7 ' + cap;
+    if (k === 'self' && /^rewards/.test(cap)) cap = em.replace('/', ' of ') + ' rewards this month';
     imp(el, { position: 'relative', background: 'transparent', 'background-image': 'none', border: '0', 'box-shadow': 'none', 'border-radius': '0', overflow: 'visible', '-webkit-backdrop-filter': 'none', 'backdrop-filter': 'none', outline: 'none' });
     el.setAttribute('aria-label', name + ', ' + cap);
     // the outline sits behind, the colour one pixel inside it: same shape, so the line follows the tab
@@ -25553,10 +25567,28 @@ function homeDress(box) {
       '.q{position:absolute;left:12px;top:12px;width:7px;height:7px;border:1px solid rgba(20,12,8,.85)}' +
       'b{position:absolute;left:12px;right:10px;top:35px;font-size:19px;line-height:1.1;font-weight:600;letter-spacing:-.3px}' +
       'small{position:absolute;left:12px;right:38px;bottom:12px;font-size:10px;line-height:1.25;font-weight:500;letter-spacing:.7px;text-transform:uppercase;text-align:left}' +
-      'svg{position:absolute;right:12px;bottom:10px;width:16px;height:16px}</style><div class="z"><i class="o"></i><i class="f"></i><i class="q"></i><b>' + esc(name) + '</b><small>' + esc(cap) + '</small>' +
+      'svg{position:absolute;right:12px;bottom:10px;width:16px;height:16px}</style><div class="z"><i class="o"></i><i class="f"></i><i class="q"></i><b>' + esc(name) + '</b><small>' + (k === 'wealth' ? esc(cap).replace(' \u00b7 ', '<br>') : esc(cap)) + '</small>' +
       '<svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5"><path d="M1.5 8h12.6M9.6 3.4L14.2 8l-4.6 4.6"/></svg></div>'); });
+  // the current task: a wide folder, with its clock written big like the week highlights
+  { const el = box.querySelector('.h2-now'); if (el) { const run = el.classList.contains('pl-run'), T = s => (el.querySelector(s) || {}).textContent || '';
+    const name = T('.h2-nm > b'), cap = T('.h2-nm > small'), e = T('.h2-e');
+    imp(el, { position: 'relative', background: 'transparent', 'background-image': 'none', border: '0', 'box-shadow': 'none', 'border-radius': '0', overflow: 'visible', '-webkit-backdrop-filter': 'none', 'backdrop-filter': 'none', outline: 'none', padding: '0', animation: 'none' });
+    el.setAttribute('aria-label', name + ', ' + cap);
+    put(el, '<style>.z{position:absolute;inset:0;font-family:"Helvetica Neue",Helvetica,Arial,sans-serif;font-style:normal;text-shadow:none;text-align:left;color:#0b0705;-webkit-text-fill-color:#0b0705}*{box-sizing:border-box}' +
+      '.o,.f{position:absolute;inset:0;background:rgba(20,12,8,.78);clip-path:polygon(0 0,34% 0,calc(34% + 14px) 16px,100% 16px,100% 100%,0 100%)}' +
+      '.f{inset:1px;background:#dbecf1;clip-path:polygon(0 0,calc(34% - .6px) 0,calc(34% + 13.4px) 16px,100% 16px,100% 100%,0 100%)}' +
+      '.q{position:absolute;left:12px;top:12px;width:7px;height:7px;border:1px solid rgba(20,12,8,.85)}' +
+      '.t{position:absolute;left:12px;right:14px;top:33px;display:flex;align-items:center;gap:8px;font-size:21px;line-height:1.2;font-weight:600;letter-spacing:-.4px}.t i{font-style:normal;font-size:20px;flex:none}.t span{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}' +
+      '.c{position:absolute;left:11px;bottom:34px;display:flex;align-items:baseline;gap:7px;line-height:1;white-space:nowrap}.c b{font-size:50px;line-height:.86;font-weight:400;letter-spacing:-2px;font-variant-numeric:tabular-nums}.c span{font-size:21px;font-weight:500;letter-spacing:-.5px}' +
+      ':host([data-s]) .c{bottom:30px}:host([data-s]) .c b{font-size:35px;letter-spacing:-1.2px}:host([data-s]) .c span{font-size:17px}:host([data-s]) .t{top:29px;font-size:19px}' +
+      '.c.ok b,.c.ok span{color:#157a45;-webkit-text-fill-color:#157a45}.c.ov b,.c.ov span{color:#d92a24;-webkit-text-fill-color:#d92a24}' +
+      'small{position:absolute;left:12px;right:40px;bottom:12px;font-size:10px;line-height:1.25;font-weight:500;letter-spacing:.7px;text-transform:uppercase}' +
+      'svg{position:absolute;right:12px;bottom:10px;width:16px;height:16px}</style><div class="z"><i class="o"></i><i class="f"></i><i class="q"></i><div class="t">' + (e ? '<i>' + esc(e) + '</i>' : '') + '<span>' + esc(name) + '</span></div>' + (run ? '<div class="c"><b></b><span></span></div>' : '') + '<small>' + esc(cap) + '</small>' +
+      '<svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5"><path d="M1.5 8h12.6M9.6 3.4L14.2 8l-4.6 4.6"/></svg></div>');
+    { const o = el.querySelector('.h2-t'); if (o) imp(o, { visibility: 'hidden', position: 'absolute', opacity: '0' }); }
+    homeClock(); } }
   const row = box.querySelector('.h2-ghr'); if (!row) return;
-  { const b = document.createElement('button'); b.type = 'button'; b.className = 'w'; b.innerHTML = '<b>Highlights</b>'; b.addEventListener('click', () => window.openWeek && window.openWeek()); row.appendChild(b); }
+  if (window.weekReady && window.weekReady()) { const b = document.createElement('button'); b.type = 'button'; b.className = 'w'; b.innerHTML = '<b>Highlights</b>'; b.addEventListener('click', () => window.openWeek && window.openWeek()); row.appendChild(b); }
   imp(row, { display: 'flex', gap: '8px', 'justify-content': 'flex-start', 'grid-template-columns': 'none' });
   row.querySelectorAll('button').forEach(el => { const t = el.querySelector('b').textContent, n = (el.querySelector('small') || {}).textContent || '', num = /\d/.test(n) ? n.replace(' of ', '/') : '';
     imp(el, { position: 'relative', display: 'block', flex: 'none', width: 'auto', 'min-width': '0', height: '36px', 'min-height': '0', padding: '0', margin: '0', 'border-radius': '18px', overflow: 'visible' });
@@ -30136,10 +30168,13 @@ if ('serviceWorker' in navigator) { const openedAt = Date.now();
   build(); try { joinLine(); } catch (e) {}
 })();</script>
 <script>/* ---- week highlights: the week as full screen cards, one thing at a time. tap right or left, hold to pause ----
-   opens by itself once on Sunday evening (or on Monday, for the week that ended), and from the Highlights button on Home any time */
+   a week here runs Saturday to Friday, so the weekend counts. it comes out on Friday at 8pm and stays for 24 hours:
+   it opens by itself once, and the Highlights button is on Home until Saturday 8pm */
 (function () {
   var SEEN = KEY + '.wkseen', MIN_DAYS = 3, HOLD = 6500;   // a week counts for the streak when tasks were finished on 3 days or more
-  var DN = ['Monday', 'Tuesday', 'Wednesday', 'Thursday', 'Friday', 'Saturday', 'Sunday'];
+  var OUT = 20;   // the hour it comes out on Friday
+  var DN = ['Saturday', 'Sunday', 'Monday', 'Tuesday', 'Wednesday', 'Thursday', 'Friday'];
+  var satOf = function (k) { return shiftKey(k, -((fromKey(k).getDay() + 1) % 7)); };
   var pl = function (n, w) { return n + ' ' + w + (n === 1 ? '' : 's'); };
   var nm = function (b) { return ((b.title || '').trim() || (b.label || '').trim() || 'Untitled'); };
   var real = function (b) { return realRun(b) ? Math.round((b.endAt - b.startAt) / 60000) : Number(b.took || b.mins) || 0; };
@@ -30153,15 +30188,15 @@ if ('serviceWorker' in navigator) { const openedAt = Date.now();
 
   function streak(mon) {
     var first = Object.keys(state.days).sort()[0]; if (!first) return { now: 0, best: 0 };
-    var runs = [], run = 0, w = mondayOf(first);
-    for (var g = 0; w <= mon && g < 600; g++, w = shiftKey(w, 7)) { if (active(w) >= MIN_DAYS) run++; else if (w !== mon) { runs.push(run); run = 0; } }   // a week still going does not break it
+    var runs = [], run = 0, w = satOf(first);
+    for (var g = 0; w <= mon && g < 600; g++, w = shiftKey(w, 7)) { if (active(w) >= MIN_DAYS) run++; else { runs.push(run); run = 0; } }
     return { now: run, best: Math.max.apply(null, [0].concat(runs)) };
   }
 
   function slides(mon) {
-    var ks = daysOf(mon), tk = planKey(), D = ks.map(doneOn), all = [].concat.apply([], D), out = [], live = tk >= mon && tk <= ks[6];
+    var ks = daysOf(mon), tk = planKey(), D = ks.map(doneOn), all = [].concat.apply([], D), out = [], live = tk <= shiftKey(ks[6], 2);   // weekly goals run to Sunday
     if (!all.length) return out;
-    var dots = function (on) { return '<div class="dots">' + ks.map(function (k, i) { return '<div class="d' + (on(k, i) ? ' on' : k === tk ? ' now' : '') + (k === tk ? ' t' : '') + '"><i>' + TICK + '</i><small>' + 'MTWTFSS'[i] + '</small></div>'; }).join('') + '</div>'; };
+    var dots = function (on) { return '<div class="dots">' + ks.map(function (k, i) { return '<div class="d' + (on(k, i) ? ' on' : k === tk ? ' now' : '') + (k === tk ? ' t' : '') + '"><i>' + TICK + '</i><small>' + 'SSMTWTF'[i] + '</small></div>'; }).join('') + '</div>'; };
 
     var s = streak(mon);
     if (s.now) out.push({ t: 'Your Week Streak', n: String(s.now), u: s.now === 1 ? 'week' : 'weeks', m: dots(function (k, i) { return D[i].length; }),
@@ -30170,7 +30205,7 @@ if ('serviceWorker' in navigator) { const openedAt = Date.now();
 
     var mx = Math.max.apply(null, D.map(function (x) { return x.length; })), bi = D.findIndex(function (x) { return x.length === mx; }), tie = D.filter(function (x) { return x.length === mx; }).length > 1;
     out.push({ t: 'Tasks Finished', n: String(all.length), u: all.length === 1 ? 'task' : 'tasks',
-      m: '<div class="cols">' + D.map(function (x, i) { return '<div class="c' + (x.length === mx ? ' on' : '') + '"><b>' + (x.length || '') + '</b><i style="height:' + (x.length ? Math.max(8, Math.round(x.length / mx * 130)) : 4) + 'px"></i><small>' + 'MTWTFSS'[i] + '</small></div>'; }).join('') + '</div>',
+      m: '<div class="cols">' + D.map(function (x, i) { return '<div class="c' + (x.length === mx ? ' on' : '') + '"><b>' + (x.length || '') + '</b><i style="height:' + (x.length ? Math.max(8, Math.round(x.length / mx * 130)) : 4) + 'px"></i><small>' + 'SSMTWTF'[i] + '</small></div>'; }).join('') + '</div>',
       p: tie ? 'Your best days had ' + mx + ' finished each' : DN[bi] + ' was your best day, with ' + mx + ' finished' });
 
     var C = {}, tot = 0; all.forEach(function (b) { var c = catOf(b)[1], m = real(b); C[c] = (C[c] || 0) + m; tot += m; });
@@ -30194,13 +30229,13 @@ if ('serviceWorker' in navigator) { const openedAt = Date.now();
     if (hc) out.push({ t: 'Your Habits', n: String(hc), u: hc === 1 ? 'tick' : 'ticks', m: '<div class="hab">' + H.slice(0, 4).map(function (h) { return '<div><span>' + esc(h.n) + '</span><p>' + h.d.map(function (x) { return '<i class="' + (x ? 'on' : '') + '"></i>'; }).join('') + '</p></div>'; }).join('') + '</div>',
       p: H[0].n + ' was your strongest, ' + H[0].c + ' of 7 days' });
 
-    var G = ((state.weekTodo || {})[mon] || []).filter(function (x) { return (x.text || '').trim(); }), gd = G.filter(function (x) { return x.done; }).length;
+    var G = ((state.weekTodo || {})[shiftKey(mon, 2)] || []).filter(function (x) { return (x.text || '').trim(); }), gd = G.filter(function (x) { return x.done; }).length;
     if (G.length) out.push({ t: 'This Week\u2019s Goals', n: String(gd), u: 'of ' + G.length, m: '<div class="gl">' + G.slice(0, 5).map(function (x) { return '<div class="' + (x.done ? 'on' : '') + '"><i>' + TICK + '</i><span>' + esc(x.text.trim()) + '</span></div>'; }).join('') + '</div>',
       p: gd === G.length ? 'Every goal done, enjoy that' : gd ? pl(gd, 'goal') + ' done, ' + (live ? 'there is still time for the rest' : 'the rest can go into next week') : live ? 'There is still time to finish one' : 'A fresh start next week' });
 
     var P = [].concat.apply([], daysOf(shiftKey(mon, -7)).map(doneOn)).length, dd = all.length - P;
     if (P) out.push({ t: 'Compared With Last Week', n: dd ? String(Math.abs(dd)) : 'Same', u: dd ? (dd > 0 ? 'more' : 'fewer') : '', m: bars([['Last week', P, pl(P, 'task')], ['This week', all.length, pl(all.length, 'task')]], 1),
-      p: dd > 0 ? 'You did more than last week, well done' : dd < 0 ? (live ? 'The week is not over yet' : 'A lighter week, and that is fine') : 'Steady, the same as last week' });
+      p: dd > 0 ? 'You did more than last week, well done' : dd < 0 ? 'A lighter week, and that is fine' : 'Steady, the same as last week' });
     return out;
   }
 
@@ -30227,7 +30262,7 @@ if ('serviceWorker' in navigator) { const openedAt = Date.now();
     '@media(max-height:700px){.n{top:108px}.n b{font-size:96px}.n span{font-size:40px}.mid{top:56%}.p{font-size:24px;line-height:28px;bottom:calc(24px + env(safe-area-inset-bottom,0px))}.c i{max-height:96px}.em{font-size:48px;margin-bottom:16px}.bars{gap:9px}.gl,.hab{gap:10px}}';
 
   function openWeek(mon) {
-    var A = slides(mon), tk = planKey(), cur = mondayOf(tk), other = mon === cur ? shiftKey(cur, -7) : cur, i = 0, down = 0, moved = false, sx = 0, sy = 0;
+    var A = slides(mon), cur = due() || satOf(planKey()), other = mon === cur ? shiftKey(cur, -7) : cur, i = 0, down = 0, moved = false, sx = 0, sy = 0;
     var old = document.getElementById('wkstory'); if (old) old.remove();
     if (!A.length) A = [{ t: 'Your Week', n: '0', u: 'tasks', m: '', p: 'Finish a task on your plan and your week will show up here' }];
     try { localStorage.setItem(SEEN + '.auto', mon); } catch (e) {}
@@ -30260,16 +30295,20 @@ if ('serviceWorker' in navigator) { const openedAt = Date.now();
     document.addEventListener('keydown', key2);
     document.body.appendChild(host); draw();
   }
-  // on Monday the week to look back on is the one that just ended
-  var due = function () { var tk = planKey(), mon = mondayOf(tk); return tk === mon ? shiftKey(mon, -7) : mon; };
-  window.openWeek = function () { openWeek(due()); };
-
-  // by itself, once: Sunday from 6pm, or the Monday after if you missed it
+  // the week that is out right now: from Friday 8pm, for 24 hours. nothing the rest of the time
+  function due() {
+    var now = new Date();
+    for (var n = 0; n < 2; n++) { var d = new Date(now.getFullYear(), now.getMonth(), now.getDate() - n, OUT); if (d.getDay() === 5 && now >= d && now - d < 864e5) return shiftKey(key(d), -6); }
+    return ''; }
+  window.weekReady = function () { try { var m = due(); return !!m && slides(m).length > 0; } catch (e) { return false; } };
+  window.openWeek = function () { var m = due(); if (m) openWeek(m); };
+  // by itself, once, when you are on Home
   function auto() {
-    if (document.hidden || document.body.dataset.view !== 'home' || document.getElementById('wkstory') || document.querySelector('.w3, #bigpage, #overask')) return;
-    var tk = planKey(), dow = fromKey(tk).getDay(), mon = due(); if (!(dow === 1 || (dow === 0 && (new Date().getHours() >= 18 || todayKey() !== tk)))) return;
-    var seen = ''; try { seen = localStorage.getItem(SEEN + '.auto') || ''; } catch (e) {}
-    if (seen === mon || !slides(mon).length) return;
+    if (document.hidden || document.body.dataset.view !== 'home') return;
+    var on = window.weekReady(); if (on !== !!document.querySelector('#hm2 .h2-ghr .w') && document.querySelector('#hm2 .h2-ghr')) renderHome2();   // the button comes and goes with it
+    if (!on || document.getElementById('wkstory') || document.querySelector('.w3, #bigpage, #overask, #ratesheet')) return;
+    var mon = due(), seen = ''; try { seen = localStorage.getItem(SEEN + '.auto') || ''; } catch (e) {}
+    if (seen === mon) return;
     try { localStorage.setItem(SEEN + '.auto', mon); } catch (e) {}
     openWeek(mon);
   }
