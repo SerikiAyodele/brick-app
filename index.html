@@ -13304,7 +13304,7 @@ html:not([data-pal="zz"]):not(.lx-z):root:root:root:root:root:root:root:root:roo
     <button id="chat-clear" class="ch-clear" type="button" hidden>Start a new chat</button>
   </section>
 
-  <footer>Mr.O:04:23</footer>
+  <footer>Mr.O:04:26</footer>
 </div>
 
 <script>
@@ -27687,7 +27687,13 @@ function cyclePage() {
 let skinOpen = false;
 // Health is only these two for now. the others are hidden, not gone: their data stays, add a name here to bring one back (sleep, water, food, checkin, skin)
 const HEALTH_KEEP = ['gym', 'cycle'];
-// Health: three matching cards, the same ones as Habits. a big value and a square arrow each
+// how far down a page can go: the top of the task bar when it shows, else the menu. keeps a page filled to there while it is open
+function fillTo(el, fit) {
+  let seen = null; const run = () => { if (!el.isConnected) { removeEventListener('resize', run); mo.disconnect(); return; } const n = document.getElementById('nowplay'), m = document.querySelector('.tabs'); if (n && n !== seen) { seen = n; mo.observe(n, { attributes: true, attributeFilter: ['hidden', 'style'] }); } const a = n && n.offsetHeight ? n.getBoundingClientRect().top : m && m.offsetHeight ? m.getBoundingClientRect().top : innerHeight; if (el.offsetHeight) fit(a - 8); };
+  const mo = new MutationObserver(() => { run(); requestAnimationFrame(run); }); mo.observe(document.body, { attributes: true, attributeFilter: ['style', 'data-view'] });   // the bar tells the body its height when it comes and goes
+  addEventListener('resize', run); run(); requestAnimationFrame(run);
+}
+// Health: three matching cards that fill the page, the same ones as Habits. a big value and a square arrow each
 function healthFlat(box) {
   const g = tileFor('gym'), C = cycleInfo(), dk = document.documentElement.dataset.dark === '1', d = fromKey(planKey()).getDay();
   const un = String(g.unit || '').trim(), of = /^\/\s*\d+/.exec(un), mv = String(g.big == null ? '' : g.big).replace(/<[^>]+>/g, '') + (of ? of[0].replace(/\s/g, '') : '');
@@ -27695,31 +27701,30 @@ function healthFlat(box) {
   const r = box.firstElementChild.attachShadow({ mode: 'open' });
   const card = (h, name, col, v) => '<button type="button" class="f" data-h="' + h + '" style="background:' + col + '"><b>' + name + '</b><span class="v">' + v + '</span><i>' + HL_SVG('M4 12h16M13 5l7 7-7 7') + '</i></button>';
   r.innerHTML = '<style>' + FLAT_CSS + '*{font-family:"Helvetica Neue",Helvetica,Arial,sans-serif!important;font-style:normal!important}.hd{display:flex;align-items:center;gap:12px;height:44px;margin-bottom:18px;color:' + (dk ? '#e7e6e3' : '#12110c') + '}.hd button{width:44px;height:44px;display:grid;place-items:center;border:1px solid ' + (dk ? 'rgba(231,230,227,.26)' : 'rgba(20,12,8,.78)') + ';background:' + (dk ? '#23211b' : '#f1eee6') + '}h1{font-size:27px;font-weight:600;letter-spacing:-.8px;line-height:1}' +
-    '.f{position:relative;display:flex;flex-direction:column;align-items:flex-start;justify-content:space-between;width:100%;height:124px;margin:0 0 8px;padding:14px 92px 14px 16px;text-align:left;color:#0b0705' + (dk ? '' : ';border:1px solid rgba(20,12,8,.78)') + '}.f b{font-size:19px;font-weight:600;letter-spacing:-.5px;line-height:1.2}.v{display:flex;align-items:baseline;gap:8px;font-size:62px;font-weight:400;letter-spacing:-3px;line-height:.86;white-space:nowrap}.v u{text-decoration:none;font-size:20px;font-weight:600;letter-spacing:-.5px}.f i{position:absolute;right:14px;top:50%;width:64px;height:64px;margin-top:-32px;border:1.5px solid #14100c;background:rgba(255,255,255,.3);display:grid;place-items:center}</style>' +
+    '.f{position:relative;display:flex;flex-direction:column;align-items:flex-start;justify-content:space-between;width:100%;height:124px;margin:0 0 8px;padding:16px 92px 16px 16px;text-align:left;color:#0b0705' + (dk ? '' : ';border:1px solid rgba(20,12,8,.78)') + '}.f b{font-size:19px;font-weight:600;letter-spacing:-.5px;line-height:1.2}.v{display:flex;align-items:baseline;gap:8px;font-size:62px;font-weight:400;letter-spacing:-3px;line-height:.86;white-space:nowrap}.v u{text-decoration:none;font-size:20px;font-weight:600;letter-spacing:-.5px}.f i{position:absolute;right:14px;top:50%;width:64px;height:64px;margin-top:-32px;border:1.5px solid #14100c;background:rgba(255,255,255,.3);display:grid;place-items:center}</style>' +
     '<div class="hd"><button type="button" class="bk" aria-label="back">' + HL_SVG('M15 5l-7 7 7 7') + '</button><h1>Health</h1></div>' +
     card('gym', 'Move', '#ef6b3a', esc(mv) + (of ? '<u>' + esc(un.slice(of[0].length).trim()) + '</u>' : '')) +
     card('cycle', 'Cycle', '#c8a1b6', C.last ? '<u>Day</u>' + C.day : '+') +
     card('tt', 'Timetable', '#e9c95a', cap(FULL[d]).slice(0, 3));
   r.querySelector('.bk').addEventListener('click', () => { lifeOpen = null; show('home'); window.scrollTo(0, 0); });
   r.querySelectorAll('[data-h]').forEach(b => b.addEventListener('click', () => { const h = b.dataset.h; if (h === 'cycle') return cyclePage(); if (h === 'tt') return ttPage(); show(h); window.scrollTo(0, 0); }));
+  const F = [...r.querySelectorAll('.f')];
+  fillTo(box.firstElementChild, end => { const h = Math.max(124, Math.floor((end - F[0].getBoundingClientRect().top - scrollY - 8 * (F.length - 1)) / F.length)); F.forEach(c => { c.style.height = h + 'px'; c.querySelector('.v').style.fontSize = Math.max(62, Math.min(92, Math.round(h * .44))) + 'px'; }); });
 }
-// the week as a real table: a row for each day, a column for the workout and each meal. it is the same meal week and workout days the rest of brick uses
-const TT_COLS = [['g', 'Move'], ['b', 'Breakfast'], ['l', 'Lunch'], ['d', 'Dinner']];
+// the food week as a real table: a row for each day, a column for each meal. it is the same meal week the rest of brick uses
+const TT_COLS = [['b', 'Breakfast'], ['l', 'Lunch'], ['d', 'Dinner'], ['s', 'Snack']];
 function ttPage() {
   const now = fromKey(planKey()).getDay(), mon = mondayOf(planKey()), dk = document.documentElement.dataset.dark === '1', ln = dk ? 'rgba(231,230,227,.26)' : 'rgba(20,12,8,.78)';
-  const move = d => { let W = []; try { W = routine().workouts.filter(w => (w.days || []).includes(d)); } catch (e) {} return W.map(w => w.title).join(', '); };
-  const val = (d, k) => k === 'g' ? move(d) : mealsFor(d)[k] || '';
-  const { r } = hlShell(['Timetable', '#e9c95a'], null, '<style>table{width:100%;margin-top:18px;border-collapse:collapse;table-layout:fixed;border:1px solid ' + ln + ';background:' + (dk ? '#23211b' : '#f1eee6') + '}th,td{border:1px solid ' + ln + ';padding:0;text-align:left;vertical-align:middle}thead th{height:34px;padding:0 7px;vertical-align:middle;font-size:11.5px;font-weight:600;letter-spacing:-.1px;background:#14100c;color:#f1eee6}thead th:first-child{width:46px}tbody th{padding:0 0 0 8px;font-size:14px;font-weight:600;letter-spacing:-.3px;line-height:1.2}tbody th small{display:block;margin-top:2px;font-size:12px;font-weight:400}tbody tr{height:max(64px,calc((100vh - 350px)/7))}tr.now{background:#e9c95a;color:#0b0705}tr.now>*{border-color:#14100c}td{position:relative}td button{display:block;width:100%;min-height:60px;padding:8px 6px 8px 7px;text-align:left;font-size:13px;font-weight:500;letter-spacing:-.2px;line-height:1.25;overflow-wrap:break-word;hyphens:auto;-webkit-hyphens:auto}td .e{opacity:.5}td .p{font-size:18px;font-weight:400;line-height:1}</style><table><thead><tr><th aria-label="day"></th>' + TT_COLS.map(c => '<th scope="col">' + c[1] + '</th>').join('') + '</tr></thead><tbody></tbody></table>');
+  const val = (d, k) => mealsFor(d)[k] || '';
+  const { r } = hlShell(['Timetable', '#e9c95a'], null, '<style>table{width:100%;margin-top:18px;border-collapse:collapse;table-layout:fixed;border:1px solid ' + ln + ';background:' + (dk ? '#23211b' : '#f1eee6') + '}th,td{border:1px solid ' + ln + ';padding:0;text-align:left;vertical-align:middle}thead th{height:34px;padding:0 7px;vertical-align:middle;font-size:11.5px;font-weight:600;letter-spacing:-.1px;background:#14100c;color:#f1eee6}thead th:first-child{width:46px}tbody th{padding:0 0 0 8px;font-size:14px;font-weight:600;letter-spacing:-.3px;line-height:1.2}tbody th small{display:block;margin-top:2px;font-size:12px;font-weight:400}tr.now{background:#e9c95a;color:#0b0705}tr.now>*{border-color:#14100c}td{position:relative}td button{display:block;width:100%;min-height:52px;padding:6px 5px 6px 7px;text-align:left;font-size:13px;font-weight:500;letter-spacing:-.2px;line-height:1.25;overflow-wrap:break-word}td .e{opacity:.5}td .p{font-size:18px;font-weight:400;line-height:1}</style><table><thead><tr><th aria-label="day"></th>' + TT_COLS.map(c => '<th scope="col">' + c[1] + '</th>').join('') + '</tr></thead><tbody></tbody></table>');
   const paint = () => { r.querySelector('tbody').innerHTML = MEAL_DAYS.map((d, i) => '<tr' + (d === now ? ' class="now"' : '') + '><th scope="row">' + cap(FULL[d]).slice(0, 3) + '<small>' + fromKey(shiftKey(mon, i)).getDate() + '</small></th>' +
-    TT_COLS.map(([k, n]) => { const v = val(d, k); return '<td data-r="' + d + k + '"><button type="button" lang="en" aria-label="' + cap(FULL[d]) + ' ' + n.toLowerCase() + ', ' + esc(v || (k === 'g' ? 'rest' : 'empty')) + '">' + (v ? esc(v) : k === 'g' ? '<span class="e">Rest</span>' : '<span class="e p">+</span>') + '</button></td>'; }).join('') + '</tr>').join(''); };
+    TT_COLS.map(([k, n]) => { const v = val(d, k); return '<td data-r="' + d + k + '"><button type="button" lang="en" aria-label="' + cap(FULL[d]) + ' ' + n.toLowerCase() + ', ' + esc(v || 'empty') + '">' + (v ? esc(v) : '<span class="e p">+</span>') + '</button></td>'; }).join('') + '</tr>').join(''); };
   r.querySelector('tbody').addEventListener('click', e => { const b = e.target.closest('[data-r]'); if (!b || document.getElementById('ttsheet')) return; const d = Number(b.dataset.r[0]), k = b.dataset.r[1], nm = TT_COLS.find(c => c[0] === k)[1];
-    if (k === 'g') { const W = routine().workouts, on = W.find(w => (w.days || []).includes(d));
-      const q = flatSheet('ttsheet', 'Workout for ' + FULL[d], HL_BOX + '.o{height:62px}.o b{font-size:18px}.o.on{outline:3px solid #14100c;outline-offset:-2px}', '<h3>' + cap(FULL[d]) + '</h3>' + W.map((w, i) => '<button type="button" class="o' + (w === on ? ' on' : '') + '" data-w="' + i + '" style="background:#ef6b3a"><b>' + esc(w.title) + '</b></button>').join('') + '<button type="button" class="o' + (on ? '' : ' on') + '" data-w="-1" style="background:#dbecf1"><b>Rest</b></button>');
-      q.r.querySelectorAll('.o').forEach(o => o.addEventListener('click', () => { W.forEach(w => { w.days = (w.days || []).filter(x => x !== d); }); const w = W[Number(o.dataset.w)]; if (w) w.days.push(d); save(); q.close(); paint(); })); return; }
     const q = flatSheet('ttsheet', cap(FULL[d]) + ' ' + nm.toLowerCase(), '.bg{align-items:flex-start;padding-top:calc(env(safe-area-inset-top,0px) + 90px)}.in{display:block;width:100%;height:52px;margin-bottom:10px;padding:0 12px;border:1px solid rgba(20,12,8,.78);background:#e9c95a;font-size:17px}', '<p class="k">' + cap(FULL[d]) + '</p><h3>' + nm + '</h3><input class="in" type="text" maxlength="80" autocomplete="off" enterkeyhint="done" aria-label="' + nm + '" value="' + esc(val(d, k)) + '"><button type="button" class="go">Save</button>');
     const i = q.r.querySelector('.in'), ok = () => { mealsFor(d)[k] = tidyMeal(i.value); save(); q.close(); paint(); }; i.focus(); try { i.setSelectionRange(99, 99); } catch (x) {}
     q.r.querySelector('.go').addEventListener('click', ok); i.addEventListener('keydown', x => { if (x.key === 'Enter') { x.preventDefault(); ok(); } }); });
-  paint();
+  paint(); const tb = r.querySelector('table'), pg = r.querySelector('.pg');
+  fillTo(document.getElementById('hlpage'), end => { tb.style.height = Math.max(0, Math.floor(end - tb.getBoundingClientRect().top - pg.scrollTop)) + 'px'; });
 }
 function healthPage(box) {
   if (HEALTH_KEEP.every(h => h === 'gym' || h === 'cycle')) return healthFlat(box);
