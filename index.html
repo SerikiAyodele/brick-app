@@ -3,6 +3,20 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<style>/*Plan: flat with straight edges and a thin line, like Home. the chosen day is a pale blue block, like the bar*/@layer notap{
+html:not([data-pal="zz"]):not([data-dark="zz"]):not(.lx-z) body #plan-week,html:not([data-pal="zz"]):not([data-dark="zz"]):not(.lx-z) body #day-undo,html:not([data-pal="zz"]):not([data-dark="zz"]):not(.lx-z) body #day-bell,html:not([data-pal="zz"]):not([data-dark="zz"]):not(.lx-z) body .addrow .addblock,html:not([data-pal="zz"]):not([data-dark="zz"]):not(.lx-z) body #dump-slot .bd,html:not([data-pal="zz"]):not([data-dark="zz"]):not(.lx-z) body #rate-card{border-radius:0!important;box-shadow:none!important;border:1px solid color-mix(in srgb,var(--ink) 26%,transparent)!important;}
+html[data-pal="paper"]:not([data-dark="1"]):not([data-dark="zz"]):not(.lx-z) body #plan-week,html[data-pal="paper"]:not([data-dark="1"]):not([data-dark="zz"]):not(.lx-z) body #day-undo,html[data-pal="paper"]:not([data-dark="1"]):not([data-dark="zz"]):not(.lx-z) body #day-bell,html[data-pal="paper"]:not([data-dark="1"]):not([data-dark="zz"]):not(.lx-z) body .addrow .addblock,html[data-pal="paper"]:not([data-dark="1"]):not([data-dark="zz"]):not(.lx-z) body #dump-slot .bd,html[data-pal="paper"]:not([data-dark="1"]):not([data-dark="zz"]):not(.lx-z) body #rate-card{border-color:rgba(20,12,8,.78)!important;background:#efece3!important}
+html:not([data-pal="zz"]):not([data-dark="zz"]):not(.lx-z) body #plan-week{padding:0!important;gap:0!important}
+html:not([data-pal="zz"]):not([data-dark="zz"]):not(.lx-z) body #plan-week>button{border-radius:0!important;box-shadow:none!important;margin:0!important;flex:0 0 calc(100%/7)!important;width:calc(100%/7)!important;min-width:0!important;max-width:none!important}
+html:not([data-pal="zz"]):not([data-dark="zz"]):not(.lx-z) body #plan-week>button.sel{background:#dbecf1!important}
+html:not([data-pal="zz"]):not([data-dark="zz"]):not(.lx-z) body #plan-week>button.sel :not(i){color:#0b0705!important;-webkit-text-fill-color:#0b0705!important}
+html:not([data-pal="zz"]):not([data-dark="zz"]):not(.lx-z) body #view-day .ds-pill b{border-radius:0!important;box-shadow:none!important;border:1px solid color-mix(in srgb,var(--ink) 26%,transparent)!important;}
+html[data-pal="paper"]:not([data-dark="1"]):not([data-dark="zz"]):not(.lx-z) body #view-day .ds-pill b{border-color:rgba(20,12,8,.78)!important;background:#efece3!important}
+html:not([data-pal="zz"]):not([data-dark="zz"]):not(.lx-z) body #rate-card{background-image:none!important}
+html:not([data-pal="zz"]):not([data-dark="zz"]):not(.lx-z) body .addrow .plusbox{border-radius:0!important;box-shadow:none!important;background:none!important}
+html:not([data-pal="zz"]):not([data-dark="zz"]):not(.lx-z) body #rate-card>i{border-radius:0!important;box-shadow:none!important}
+html:not([data-pal="zz"]):not([data-dark="zz"]):not(.lx-z) body #view-day .lc .how-over{color:var(--lcx,var(--ink))!important;-webkit-text-fill-color:var(--lcx,var(--ink))!important}
+}/**/</style>
 <style>/*the bar: flat with straight edges and a thin line, like the cards on Home. the page you are on is a pale blue block*/@layer notap{
 html:not([data-pal="zz"]):not([data-dark="zz"]):not(.lx-z) body .tabs{border-radius:0!important;box-shadow:none!important;border:1px solid color-mix(in srgb,var(--ink) 26%,transparent)!important;padding:0!important;gap:0!important;overflow:hidden!important;left:18px!important;right:18px!important;width:auto!important;transform:none!important;-webkit-backdrop-filter:none!important;backdrop-filter:none!important}
 html:not([data-pal="zz"]):not([data-dark="zz"]):not(.lx-z) body .tabs>[role="tab"]:is(#tab-home,#tab-day,#tab-more){border-radius:0!important;box-shadow:none!important;margin:0!important;height:100%!important;min-height:0!important;max-width:none!important;width:auto!important;flex:1 1 0!important;align-self:stretch!important}
@@ -13134,7 +13148,7 @@ html:not([data-pal="zz"]):not(.lx-z):root:root:root:root:root:root:root:root:roo
     <button id="chat-clear" class="ch-clear" type="button" hidden>Start a new chat</button>
   </section>
 
-  <footer>Mr.O:02:06</footer>
+  <footer>Mr.O:02:10</footer>
 </div>
 
 <script>
@@ -29876,19 +29890,20 @@ if ('serviceWorker' in navigator) { const openedAt = Date.now();
   var P = 'html:not([data-pal="zz"]):not(.lx-z)' + ':root'.repeat(255) + ' body ' + '#view-day'.repeat(260) + ' #block-list ';
   if (!document.getElementById('lc-css')) {
     var st = document.createElement('style'); st.id = 'lc-css';
-    st.textContent = P + '.line[data-i]::before, ' + P + '.line[data-i]::after, ' + P + '.line[data-i] .how::before { display:none !important; content:none !important; }' + '@keyframes lcRing{0%{box-shadow:0 0 0 0 rgba(127,217,164,.5)}70%,100%{box-shadow:0 0 0 14px rgba(127,217,164,0)}}@keyframes lcBreathe{0%,100%{opacity:1}50%{opacity:.6}}@keyframes lcPop{0%,100%{box-shadow:0 0 0 4px rgba(127,217,164,.10),0 24px 50px -12px rgba(127,217,164,.6),inset 0 1px 0 rgba(255,255,255,.22)}50%{box-shadow:0 0 0 7px rgba(127,217,164,.18),0 30px 60px -10px rgba(127,217,164,.9),inset 0 1px 0 rgba(255,255,255,.22)}}@keyframes lcOver{0%,100%{opacity:1;text-shadow:0 0 0 rgba(232,154,144,0)}50%{opacity:.55;text-shadow:0 0 12px rgba(232,154,144,.95)}}';
+    st.textContent = P + '.line[data-i]::before, ' + P + '.line[data-i]::after, ' + P + '.line[data-i] .how::before { display:none !important; content:none !important; }' + '@keyframes lcRing{0%{box-shadow:0 0 0 0 rgba(127,217,164,.5)}70%,100%{box-shadow:0 0 0 14px rgba(127,217,164,0)}}@keyframes lcBreathe{0%,100%{opacity:1}50%{opacity:.6}}@keyframes lcPop{0%,100%{box-shadow:0 0 0 4px rgba(127,217,164,.10),0 24px 50px -12px rgba(127,217,164,.6),inset 0 1px 0 rgba(255,255,255,.22)}50%{box-shadow:0 0 0 7px rgba(127,217,164,.18),0 30px 60px -10px rgba(127,217,164,.9),inset 0 1px 0 rgba(255,255,255,.22)}}@keyframes lcOver{0%,100%{opacity:1;text-shadow:0 0 0 rgba(232,154,144,0)}50%{opacity:.55;text-shadow:none}}';
     document.head.appendChild(st);
   }
   var BG_IDLE = 'url("' + GR + '"), radial-gradient(120% 90% at 0% 0%, rgba(255,190,170,.10) 0%, transparent 55%), linear-gradient(170deg,#2b1d24 0%,#1d1419 55%,#150f12 100%)';
   var BG_RUN = 'url("' + GR + '"), radial-gradient(120% 110% at 50% 0%, rgba(169,178,255,.36) 0%, transparent 72%), linear-gradient(170deg,#2e3358 0%,#20243f 55%,#171a30 100%)';
   // Paper has its own cards: cream ones, and the current one in ink (in the dark: ink ones, and the current one in cream)
   function skin(run) { var D = document.documentElement.dataset, dk = D.dark === '1';
+    if (run) return { bg: '#dbecf1', '--ink': '#0b0705', '--lcm': 'rgba(20,12,8,.68)', '--lch': 'rgba(20,12,8,.2)', '--lcx': '#0b0705', '--lcg': '#157a45', '--lco': '#d92a24', '--lcp': '55%' };   // the one Home shows
     if (D.pal !== 'paper') return dk ? {} : { '--ink': '#f9eff2' };   // these cards are always dark, so their words stay light in the light styles too
     if (run !== dk) return run ? { bg: '#12110c', '--ink': '#e2ded2', '--lcm': 'rgba(226,222,210,.6)', '--lch': 'rgba(226,222,210,.2)', '--lcx': '#e2ded2', '--lcg': '#7fd9a4', '--lco': '#ff6257', '--lcp': '100%' }
       : { bg: '#23211b', '--ink': '#e2ded2', '--lcm': 'rgba(226,222,210,.55)', '--lch': 'rgba(226,222,210,.12)', '--lcx': '#e2ded2', '--lcg': '#f5574f', '--lco': '#f5574f', '--lcp': '100%' };
     return run ? { bg: '#e2ded2', '--ink': '#12110c', '--lcm': '#6b675d', '--lch': 'rgba(18,17,12,.2)', '--lcx': '#12110c', '--lcg': '#17834a', '--lco': '#d92a24', '--lcp': '55%' }
       : { bg: '#efece3', '--ink': '#12110c', '--lcm': '#7b776c', '--lch': 'rgba(18,17,12,.13)', '--lcx': '#12110c', '--lcg': '#f03933', '--lco': '#f03933', '--lcp': '55%' }; }
-  function rowBg(run) { return skin(run).bg || (run ? BG_RUN : BG_IDLE); }
+  function rowBg(run) { return skin(run).bg || (run ? BG_RUN : '#241a20'); }
   var TC_CSS = '#taskcard .tc-sheet{padding:16px 18px 22px}' +
     '#taskcard .tc-head{display:flex;align-items:center;gap:12px;margin:4px 0 12px}' +
     '#taskcard .tc-e{position:relative;flex:none;width:58px;height:58px;padding:0;display:grid;place-items:center;font-size:32px;line-height:1;border-radius:18px;border:1px solid color-mix(in srgb,var(--ink) 16%,transparent)!important;background:color-mix(in srgb,var(--ink) 8%,transparent)!important;box-shadow:none!important}' +
@@ -30051,11 +30066,11 @@ if ('serviceWorker' in navigator) { const openedAt = Date.now();
       { var sk = skin(run); for (var sv in sk) if (sv !== 'bg') L.style.setProperty(sv, sk[sv], 'important'); }
       L.addEventListener('click', function (e) { openCard(L, e); }, true);
       I(L, { display: 'flex', 'align-items': 'center', 'column-gap': run ? '8px' : '12px',
-        height: 'auto', 'min-height': '0', padding: run ? '11px 36px 11px 12px' : '11px 14px', 'border-radius': '22px', position: 'relative', overflow: 'visible',
+        height: 'auto', 'min-height': '0', padding: run ? '11px 36px 11px 12px' : '11px 14px', 'border-radius': '0', position: 'relative', overflow: 'visible',
         margin: run ? '20px 0' : '8px 0', transform: run ? 'scale(1.05)' : 'none', opacity: done ? '.42' : '',
         background: rowBg(run),
-        border: run ? '1.5px solid ' + col : empty ? '1.5px dashed var(--lcm, rgba(243,230,236,.28))' : '1px solid var(--lch, rgba(255,255,255,.06))',   // dashed: an empty slot, tap it to plan it
-        'box-shadow': run ? '0 0 0 4px color-mix(in srgb, ' + col + ' 12%, transparent), 0 24px 50px -12px color-mix(in srgb, ' + col + ' 75%, transparent), inset 0 1px 0 rgba(255,255,255,.22)' : 'inset 0 1px 0 rgba(255,225,220,.14)', animation: run ? 'lcPop 2.8s ease-in-out infinite' : '' });
+        border: run ? '1px solid rgba(20,12,8,.78)' : (empty ? '1px dashed ' : '1px solid ') + (document.documentElement.dataset.pal === 'paper' && document.documentElement.dataset.dark !== '1' ? 'rgba(20,12,8,.78)' : 'rgba(255,240,235,.22)'),   // flat, a thin line. dashed: an empty slot, tap it to plan it
+        'box-shadow': 'none', animation: 'none' });
       L.querySelectorAll(':scope > .at, :scope > .chipslot, :scope > .pbtn, :scope > .pl-bar, .pl-when, .track').forEach(function (x) { I(x, { display: 'none' }); });
 
       // left: the length, big, with its label. a running task's counter (left or over) takes this place; its length moves under the name
@@ -30104,9 +30119,9 @@ if ('serviceWorker' in navigator) { const openedAt = Date.now();
         } else if (run) {
           tick.textContent = 'done';
           I(tick, { 'grid-area': 'auto', position: 'static', transform: 'none', margin: '0', padding: '0', width: '56px', height: '56px', 'min-width': '56px', 'min-height': '56px', 'flex': 'none',
-            'border-radius': '50%', border: '1.5px solid var(--lc)', color: 'var(--lc)', 'box-shadow': 'none', display: 'flex', 'align-items': 'center', 'justify-content': 'center',
+            'border-radius': '0', border: '1.5px solid var(--lcg)', color: 'var(--lcg)', 'box-shadow': 'none', display: 'flex', 'align-items': 'center', 'justify-content': 'center',
             'font-size': '11px', 'font-weight': '600', 'letter-spacing': '.08em', 'text-transform': 'uppercase', 'line-height': '1',
-            animation: 'lcRing 2.4s ease-out infinite, lcBreathe 2.4s ease-in-out infinite' });
+            animation: 'lcBreathe 2.4s ease-in-out infinite' });
           endC.appendChild(tick);
         } else {
           I(tick, { 'grid-area': 'auto', position: 'absolute', left: 'auto', right: '0', top: '0', bottom: '0', transform: 'none', margin: '0', padding: '0',
