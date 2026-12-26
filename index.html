@@ -13572,7 +13572,7 @@ html:not([data-pal="zz"]):not(.lx-z):root:root:root:root:root:root:root:root:roo
     <button id="chat-clear" class="ch-clear" type="button" hidden>Start a new chat</button>
   </section>
 
-  <footer>Mr.O:20:37</footer>
+  <footer>Mr.O:20:48</footer>
 </div>
 
 <script>
@@ -26964,18 +26964,18 @@ function homeDress(box) {
   { const g = Math.max(0, Math.round(row.getBoundingClientRect().left)) || 18;
     imp(row, { display: 'flex', gap: '8px', 'justify-content': 'flex-start', 'grid-template-columns': 'none', 'flex-wrap': 'nowrap', 'overflow-x': 'auto', 'overflow-y': 'hidden', '-webkit-overflow-scrolling': 'touch', 'overscroll-behavior-x': 'contain', 'touch-action': 'pan-x pan-y', 'scrollbar-width': 'none', 'box-sizing': 'border-box', width: 'auto', 'max-width': 'none', 'margin-left': -g + 'px', 'margin-right': -g + 'px', 'padding-left': g + 'px', 'padding-right': g + 'px' }); }
   row.addEventListener('scroll', () => { h2RowX = row.scrollLeft; }, { passive: true });
-  row.querySelectorAll('button').forEach(el => { const t = el.querySelector('b').textContent, n = (el.querySelector('small') || {}).textContent || '', num = n.replace(/^(\d+) of (\d+)$/, '$1/$2');
-    const low = innerHeight < 700, dk = document.documentElement.dataset.dark === '1', c = ROW_LOOK[t] || ROW_LOOK.Goals, v = (/\d+(\/\d+)?/.exec(num) || [''])[0], art = t === 'Routines' && /night/i.test(n) ? ROW_LOOK.Night[1] : c[1];
+  row.querySelectorAll('button').forEach(el => { const t = el.querySelector('b').textContent, n = (el.querySelector('small') || {}).textContent || '';
+    const low = innerHeight < 700, dk = document.documentElement.dataset.dark === '1', c = ROW_LOOK[t] || ROW_LOOK.Goals, fs = Math.min(low ? 13 : 14, Math.floor(1190 / t.length) / 10), art = t === 'Routines' && /night/i.test(n) ? ROW_LOOK.Night[1] : c[1];
     imp(el, { position: 'relative', display: 'block', flex: '1 0 72px', width: 'auto', 'min-width': '72px', height: (low ? 56 : 66) + 'px', 'min-height': '0', padding: '0', margin: '0', border: '0', 'border-radius': '0', background: 'none', 'box-shadow': 'none', overflow: 'visible' });
     el.setAttribute('aria-label', t + ', ' + n);
     // a page you use a lot: not a folder but a solid card in its page's colour, with a turned-down corner
-    if (el.dataset.of) { const O = OFTEN[el.dataset.of], val = n === 'open' ? '' : n, st = dk ? '#14100c' : '#14100c';
-      put(el, '<style>:host{color:#0b0705}svg.bk{position:absolute;inset:0;width:100%;height:100%;overflow:visible}em,b{position:absolute;left:0;right:0;text-align:center;font-family:BrickCode,monospace;font-style:normal;line-height:1;white-space:nowrap;color:#0b0705;-webkit-text-fill-color:#0b0705}em{top:' + (low ? 11 : 14) + 'px;height:' + (low ? 24 : 27) + 'px;display:grid;place-items:center;font-size:' + (low ? 19 : 22) + 'px;font-weight:500;letter-spacing:-1px}em svg{display:block;width:' + (low ? 22 : 25) + 'px;height:' + (low ? 22 : 25) + 'px}b{bottom:' + (low ? 5 : 8) + 'px;font-size:11.5px;font-weight:700;letter-spacing:-.45px}</style><div class="cd"></div><em>' + (val ? esc(val) : '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round">' + O[2] + '</svg>') + '</em><b>' + esc(t) + '</b>');
+    if (el.dataset.of) { const O = OFTEN[el.dataset.of], st = dk ? '#14100c' : '#14100c';
+      put(el, '<style>:host{color:#0b0705}svg.bk{position:absolute;inset:0;width:100%;height:100%;overflow:visible}em,b{position:absolute;left:0;right:0;text-align:center;font-family:BrickCode,monospace;font-style:normal;line-height:1;white-space:nowrap;color:#0b0705;-webkit-text-fill-color:#0b0705}em{top:' + (low ? 14 : 16) + 'px;height:16px;display:grid;place-items:center}em svg{display:block;width:' + (low ? 14 : 16) + 'px;height:' + (low ? 14 : 16) + 'px}b{bottom:' + (low ? 8 : 11) + 'px;font-size:' + fs + 'px;font-weight:700;letter-spacing:-.6px}</style><div class="cd"></div><em><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">' + O[2] + '</svg></em><b>' + esc(t) + '</b>');
       const h = el.querySelector('.hd-in'), cd = h.shadowRoot.querySelector('.cd'), draw = () => { const w = h.offsetWidth, H = h.offsetHeight; if (!w || !H) return; const R = w - .5, B = H - .5, c = low ? 11 : 13;
         cd.innerHTML = '<svg class="bk" viewBox="0 0 ' + w + ' ' + H + '" stroke="' + st + '" stroke-width=".8" stroke-linejoin="round"><path d="M.5 .5H' + (R - c) + 'L' + R + ' ' + (c + .5) + 'V' + B + 'H.5z" fill="' + O[1] + '"/><path d="M' + (R - c) + ' .5V' + (c + .5) + 'H' + R + 'z" fill="#fff"/></svg>'; };
       draw(); if (window.ResizeObserver) new ResizeObserver(draw).observe(h); return; }
-    // a small folder of its own: how many on the front, or its picture when there is nothing to count
-    put(el, '<style>:host{color:var(--ink)}.art,.art svg{position:absolute;left:0;top:0;display:block;overflow:visible}.fr{fill:var(--lift,' + (dk ? '#23211b' : '#f1eee6') + ')' + (dk ? ';stroke:rgba(231,230,227,.3)' : '') + '}em,b{position:absolute;left:0;right:0;text-align:center;font-family:BrickCode,monospace;font-style:normal;line-height:1;white-space:nowrap}em{top:' + (low ? 17 : 20) + 'px;height:' + (low ? 21 : 24) + 'px;display:grid;place-items:center;font-size:' + (low ? 18 : 21) + 'px;font-weight:400;letter-spacing:-.8px}em svg{display:block;width:' + (low ? 19 : 22) + 'px;height:' + (low ? 19 : 22) + 'px}b{bottom:' + (low ? 5 : 8) + 'px;font-size:11.5px;font-weight:700;letter-spacing:-.45px}em,b{font-family:BrickCode,monospace}</style><div class="art"></div><em>' + (v || '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.2" stroke-linecap="round" stroke-linejoin="round">' + art + '</svg>') + '</em><b>' + esc(t) + '</b>');
+    // a small folder of its own: its picture, small, and its name
+    put(el, '<style>:host{color:var(--ink)}.art,.art svg{position:absolute;left:0;top:0;display:block;overflow:visible}.fr{fill:var(--lift,' + (dk ? '#23211b' : '#f1eee6') + ')' + (dk ? ';stroke:rgba(231,230,227,.3)' : '') + '}em,b{position:absolute;left:0;right:0;text-align:center;font-family:BrickCode,monospace;font-style:normal;line-height:1;white-space:nowrap}em{top:' + (low ? 19 : 22) + 'px;height:16px;display:grid;place-items:center}em svg{display:block;width:' + (low ? 14 : 16) + 'px;height:' + (low ? 14 : 16) + 'px}b{bottom:' + (low ? 6 : 9) + 'px;font-size:' + fs + 'px;font-weight:700;letter-spacing:-.6px}em,b{font-family:BrickCode,monospace}</style><div class="art"></div><em><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">' + art + '</svg></em><b>' + esc(t) + '</b>');
     folderArt(el.querySelector('.hd-in'), c[0], '#f1eee6', true); });
   row.scrollLeft = h2RowX;
   h2RowDrag(row, imp);
@@ -31293,8 +31293,10 @@ function setPlanMode(m) {
 // the planning guide: it walks you through a day, one small step at a time, and each thing you pick lands in the plan above it as you go. leave whenever you like, what you added stays
 const PG_FUN = [['Free time', 30], ['Read', 30], ['Walk', 30], ['Paint', 60], ['Music', 30], ['Long bath', 45], ['Call someone', 30], ['Movie', 120]], PG_COL = ['#ef6b3a', '#e9c95a', '#4ba25e', '#c8a1b6', '#dbecf1'];
 const PG_BRICK = '<svg class="bk0" viewBox="0 0 22 16" width="22" height="16" aria-hidden="true"><path fill="#ef6b3a" stroke="#14100c" d="M.5 10.500h10v5H.5z"/><path fill="#e9c95a" stroke="#14100c" d="M11.500 10.500h10v5h-10z"/><path fill="#4ba25e" stroke="#14100c" d="M6 4.500h10v5H6z"/></svg>';
-function planGuide(k0) {
-  if (document.getElementById('pguide')) return;
+const PG_KEY = 'brick.guide';   // where you are in the guide, on this phone only, so a refresh carries on from the same step
+const pgSaved = () => { try { const o = JSON.parse(localStorage.getItem(PG_KEY) || 'null'); return o && o.k >= planKey() && Date.now() - o.at < 432e5 ? o : null; } catch (e) { return null; } };
+function planGuide(k0, back) {
+  if (document.getElementById('pguide')) return; const old = pgSaved(), rec = old && (back || !k0 || old.k === k0) ? old : null; if (rec) k0 = rec.k0;
   const tk = planKey(), tm = shiftKey(tk, 1), calm = matchMedia('(prefers-reduced-motion: reduce)').matches, low = t => String(t || '').trim().toLowerCase(), nmOf = b => (b.title || '').trim() || (b.label || '').trim();
   let k = k0 && k0 >= tk ? k0 : tk, i = 0, fresh = false, was = null, wake0 = null, wakeT = null, cand = null, target = null, raf = 0, typing = 0, past = null, dirty = false;
   const roles = new Map(), gaps = new Set(), picks = new Map(), brought = new Map(), fun = new Map(), dumped = [];
@@ -31342,20 +31344,34 @@ function planGuide(k0) {
   const tick = () => { raf = requestAnimationFrame(tick); const e = target && target(), g = $('.rg'); if (!e || !e.offsetHeight) { g.classList.remove('on'); pos.on = false; return; } const q = e.getBoundingClientRect(), to = { x: q.left - 6, y: q.top - 6, w: q.width + 12, h: q.height + 12 }, z = pos.on && !calm ? .22 : 1; ['x', 'y', 'w', 'h'].forEach(p => { pos[p] += (to[p] - pos[p]) * z; }); pos.on = true;
     g.style.transform = 'translate(' + pos.x.toFixed(1) + 'px,' + pos.y.toFixed(1) + 'px)'; g.style.width = pos.w.toFixed(1) + 'px'; g.style.height = pos.h.toFixed(1) + 'px'; g.classList.add('on'); };
   const totals = () => { const B = D().blocks.filter(b => !b.done), T = blocksOf(k), W = B.filter(b => !isSleepTask(b) && !isFreeTask(b)), last = D().blocks.length - 1; return { n: W.length, m: W.reduce((a, b) => a + len(b), 0), work: movable().filter(b => !isFreeTask(b)).reduce((a, b) => a + len(b), 0), end: last >= 0 ? T[last].to : null, bed: (() => { const j = D().blocks.findIndex(b => !b.done && isSleepTask(b)); return j < 0 ? null : T[j].from; })() }; };
-  const foot = () => { const s = STEPS[i], n = $('.ft .n'), x = totals(); n.textContent = s.end ? 'Done' : s.go ? s.go() : 'Next'; $('.ft .b').style.display = i ? '' : 'none'; $('.sm').innerHTML = !x.n || s.end || s.id === 'day' || s.id === 'start' ? '' : '<span>' + minsLabel(x.m) + ' planned</span><span>' + (x.bed != null ? 'in bed ' + clock(x.bed % 1440) : 'ends ' + clock(x.end % 1440)) + '</span>'; };
+  const foot = () => { const s = STEPS[i], n = $('.ft .n'), x = totals(); n.textContent = s.end ? 'Done' : s.go ? s.go() : 'Next'; $('.ft .b').style.display = i ? '' : 'none'; $('.sm').innerHTML = !x.n || s.end || s.id === 'day' || s.id === 'start' ? '' : '<span>' + minsLabel(x.m) + ' planned</span><span>' + (x.bed != null ? 'in bed ' + clock(x.bed % 1440) : 'ends ' + clock(x.end % 1440)) + '</span>'; keep(); };
   const row = (on, e, t, sub, attr, right, dis) => '<li class="' + (on ? 'on' : '') + '"><button type="button" class="t" ' + attr + ' aria-pressed="' + !!on + '"' + (dis ? ' disabled' : '') + '>' + TICK + (e ? '<i class="e">' + e + '</i>' : '') + '<span class="w">' + esc(t) + (sub ? '<small>' + esc(sub) + '</small>' : '') + '</span></button>' + (right || '') + '</li>';
   const timeBox = (m, attr) => '<label class="tm"><span>' + clock(((m % 1440) + 1440) % 1440) + '</span><input type="time" step="300" value="' + hhmm(((m % 1440) + 1440) % 1440) + '" ' + attr + '></label>';
   const inp = (ph, more) => '<form class="ad"><input type="text" class="tx" maxlength="100" placeholder="' + ph + '" aria-label="' + ph + '" autocomplete="off" enterkeyhint="done">' + (more || '') + '<button type="submit" aria-label="add">' + HL_SVG(HL_IC.plus) + '</button></form>';
   const onAdd = fn => { const f = $('form'); f.addEventListener('submit', e => { e.preventDefault(); const q = $('.tx'), v = q.value.trim(); if (!v) { q.focus(); return; } q.value = ''; fn(v, f); }); };
+  // --- carrying on after a refresh. every task the guide holds gets a small mark (pg) so it can be found again; the marks go when the guide closes
+  const near = () => [k, shiftKey(k, -1)].flatMap(q => (state.days[q] || {}).blocks || []), unmark = () => near().forEach(b => { delete b.pg; });
+  const keep = () => { let fresh1 = false; const B = near(), M = b => { if (!b) return null; if (!B.includes(b)) return { o: b }; if (!b.pg) { b.pg = Math.random().toString(36).slice(2, 9); fresh1 = true; } return b.pg; };
+    const C = o => ({ t: o.t, s: o.s, x: o.x ? o.x.id : null, g: o.g ? gId(o.g) : null, n: o.n ? 1 : 0, st: o.st || '', b: picks.has(o) ? M(picks.get(o)) : null }), tx = $('.tx');
+    const o = { at: Date.now(), k0, k, i, fresh, was, wakeT, dirty, dumped, wake: wake0 ? { z: M(wake0.z), m: wake0.m, A: wake0.A.map(M) } : null, past: M(past), roles: [...roles].map(([b, v]) => [M(b), v]), gaps: [...gaps].map(M), cand: cand ? cand.map(C) : null, brought: [...brought].map(([b, v]) => [M(b), M(v.b), v.at]), fun: [...fun].map(([n, b]) => [n, M(b)]), tx: tx ? tx.value : '' };
+    if (fresh1) save(); try { localStorage.setItem(PG_KEY, JSON.stringify(o)); } catch (e) {} };
+  const reopen = o => { k = o.k; viewDay = k; const B = near(), F = m => !m ? null : m.o ? m.o : B.find(b => b.pg === m) || null; if (!state.days[k]) dayFor(k);
+    fresh = o.fresh; was = o.was; wakeT = o.wakeT; dirty = o.dirty; dumped.push(...(o.dumped || [])); past = F(o.past); i = Math.min(o.i, STEPS.length - 1);
+    if (o.wake) { const z = F(o.wake.z); wake0 = !o.wake.z || z ? { z, m: o.wake.m, A: o.wake.A.map(F).filter(Boolean) } : null; }
+    o.roles.forEach(([m, v]) => { const b = F(m); if (b && D().blocks.includes(b)) roles.set(b, v); }); o.gaps.forEach(m => { const b = F(m); if (b) gaps.add(b); });
+    const G = Object.values(state.weekTodo || {}).flat(); if (o.cand) cand = o.cand.map(c => { const x = c.x && (state.dump || []).find(y => y.id === c.x), g = c.g && G.find(y => y && y.id === c.g); if (!x && !g) return null; const q = { t: c.t, s: c.s, ...(x ? { x } : { g, n: c.n, st: c.st }) }, b = F(c.b); if (b && D().blocks.includes(b)) picks.set(q, b); return q; }).filter(Boolean);
+    o.brought.forEach(([a, c, at]) => { const x = F(a), b = F(c); if (x && b) brought.set(x, { b, at }); }); o.fun.forEach(([n, m]) => { const b = F(m); if (b && D().blocks.includes(b)) fun.set(n, b); });
+    if (past && past.endAt && fresh && k === tk) { const n = nowM() - toMins(D().start); if (n > past.mins) { past.mins = n; past.endAt = fromKey(k).getTime() + nowM() * 60000; } }   // time kept moving while you were away
+    lay(); save(); renderDay(); };
   // --- what each step works with
-  const setDay = x => { if (x !== k || !was) { k = x; roles.clear(); gaps.clear(); picks.clear(); brought.clear(); fun.clear(); cand = null; wake0 = wakeT = past = null; dirty = false; }
+  const setDay = x => { if (x === k && was) { viewDay = k; renderDay(); return; } if (x !== k || !was) { unmark(); k = x; roles.clear(); gaps.clear(); picks.clear(); brought.clear(); fun.clear(); cand = null; wake0 = wakeT = past = null; dirty = false; }
     viewDay = k; const d = dayFor(k), pk = shiftKey(k, -1); was = JSON.stringify([d, state.days[pk] || null, state.dump || []]); fresh = !d.blocks.some(b => !spare(b));
     if (fresh && k === tk && nowM() - toMins(d.start) > 15) { const d0 = fromKey(k).getTime(); past = { label: 'Free time', mins: nowM() - toMins(d.start), done: true, startAt: d0 + toMins(d.start) * 60000, endAt: d0 + nowM() * 60000 }; }   // the part of today that is already gone
     renderDay(); };
   const left = () => { const pk = shiftKey(k, -1), d = state.days[pk], have = new Set(D().blocks.map(b => low(nmOf(b)))); return [...brought.keys(), ...(d && d.blocks || []).filter(b => !b.done && !b.startAt && (b.label || '').trim() && !brought.has(b) && !isFreeTask(b) && !isSleepTask(b) && !b.rt && !b.meeting && !MEAL_SLOTS.some(m => m[1] === b.label) && !have.has(low(nmOf(b))))]; };
   const bring = b => { const o = brought.get(b), pk = shiftKey(k, -1), src = state.days[pk];
     if (o) { drop(o.b); if (o.at >= 0) src.blocks.splice(Math.min(o.at, src.blocks.length), 0, b); brought.delete(b); wakeFix(); did(); return; }
-    const c = JSON.parse(JSON.stringify(b)); ['startAt', 'endAt', 'played', 'took', 'doneAt', 'plan0', 'lock', 'lockAt', 'pin', 'beforeLock', 'afterLock', 'overflowNeed', 'overflowAvail', 'lockMins', 'shrunkTo', 'spareTo', 'oid', 'ocIn', 'out', 'oc'].forEach(f => delete c[f]); c.done = false; ['subs', 'goals'].forEach(f => { if (c[f]) c[f] = c[f].filter(g => !g.done); });
+    const c = JSON.parse(JSON.stringify(b)); ['startAt', 'endAt', 'played', 'took', 'doneAt', 'plan0', 'lock', 'lockAt', 'pin', 'beforeLock', 'afterLock', 'overflowNeed', 'overflowAvail', 'lockMins', 'shrunkTo', 'spareTo', 'oid', 'ocIn', 'out', 'oc', 'pg'].forEach(f => delete c[f]); c.done = false; ['subs', 'goals'].forEach(f => { if (c[f]) c[f] = c[f].filter(g => !g.done); });
     let at = -1; if (pk === tk) { at = src.blocks.indexOf(b); src.blocks.splice(at, 1); src.touched = true; } brought.set(b, { b: c, at }); add(c, 'task'); wakeFix(); did(c); };
   const cands = () => { if (cand) return cand; const have = new Set(D().blocks.map(b => low(nmOf(b)))), out = [], put = o => { if (o.t && !have.has(low(o.t)) && !out.some(y => low(y.t) === low(o.t))) out.push(o); };
     const jot = x => put({ t: x.text.trim(), s: 'To-do', x }), J = (state.dump || []).filter(x => !x.done && (x.text || '').trim());
@@ -31406,15 +31422,16 @@ function planGuide(k0) {
   const again = () => { const y = bd.scrollTop; bd.classList.remove('in'); STEPS[i].draw(); bd.scrollTop = y; const s = STEPS[i].s; $('.s').textContent = typeof s === 'function' ? s() : s; foot(); };
   const wall = n => { $('.wl').innerHTML = STEPS.map((s, j) => '<i class="' + (j <= i ? 'f' : '') + (j === i && n ? ' n' : '') + '" style="--c:' + PG_COL[j % 5] + '"></i>').join(''); };
   const type = t => { clearInterval(typing); const h = $('h3'); h.setAttribute('aria-label', t); if (calm) { h.textContent = t; return; } let n = 0; const p = () => { h.innerHTML = esc(t.slice(0, n)) + '<u></u>'; if (n++ >= t.length) { clearInterval(typing); setTimeout(() => { if (h.getAttribute('aria-label') === t) h.textContent = t; }, 900); } }; p(); typing = setInterval(p, 22); };
-  const go = n => { const fwd = n > i; if (fwd && STEPS[i].leave) STEPS[i].leave(); while (STEPS[n] && STEPS[n].skip && STEPS[n].skip()) n += fwd ? 1 : -1; if (!STEPS[n]) return close(); const a = r.activeElement; if (a) a.blur(); i = n; const s = STEPS[i], v = x => typeof x === 'function' ? x() : x;
+  const go = (n, same) => { const fwd = n > i; if (fwd && STEPS[i].leave) STEPS[i].leave(); while (!same && STEPS[n] && STEPS[n].skip && STEPS[n].skip()) n += fwd ? 1 : -1; if (!STEPS[n]) return close(); const a = r.activeElement; if (a) a.blur(); i = n; const s = STEPS[i], v = x => typeof x === 'function' ? x() : x;
     if (past && i > 0 && fresh && !D().blocks.includes(past)) { D().blocks.unshift(past); }
     wall(fwd); type(v(s.t)); s.draw(); $('.s').textContent = v(s.s); $('.s').hidden = !v(s.s); bd.scrollTop = 0; bd.classList.remove('in'); void bd.offsetWidth; bd.classList.add('in'); foot(); vd.style.setProperty('padding-bottom', '70vh', 'important'); if (s.at) look(s.at); else { target = null; if (s.end) window.scrollTo({ top: 0, behavior: calm ? 'auto' : 'smooth' }); } };
-  const close = () => { cancelAnimationFrame(raf); clearInterval(typing); el.remove(); if (pad0) vd.style.setProperty('padding-bottom', pad0, padP); else vd.style.removeProperty('padding-bottom');
+  const close = () => { cancelAnimationFrame(raf); clearInterval(typing); el.remove(); unmark(); try { localStorage.removeItem(PG_KEY); } catch (e) {} if (pad0) vd.style.setProperty('padding-bottom', pad0, padP); else vd.style.removeProperty('padding-bottom');
     if (past && !roles.size) { const n = D().blocks.indexOf(past); if (n >= 0) D().blocks.splice(n, 1); } save(); renderDay(); try { renderHabits(); } catch (e) {} window.scrollTo(0, 0);
     if (dirty && was) { const q = k, W = JSON.parse(was); offerUndo('=Planned ' + dayNm(q), () => { state.days[q] = W[0]; if (W[1]) state.days[shiftKey(q, -1)] = W[1]; state.dump = W[2]; save(); renderDay(); renderHabits(); }); } };
   $('.x').addEventListener('click', close); $('.ft .b').addEventListener('click', () => go(i - 1)); $('.ft .n').addEventListener('click', () => STEPS[i].end ? close() : go(i + 1));
   { let y = 0; const c = $('.cv'); c.addEventListener('touchstart', e => { y = e.touches[0].clientY; }, { passive: true }); c.addEventListener('touchmove', e => { const n = e.touches[0].clientY; window.scrollBy(0, y - n); y = n; if (e.cancelable) e.preventDefault(); }, { passive: false }); }   // the page above still scrolls under your finger, but nothing on it is tapped by accident
-  if (document.body.dataset.view !== 'day') show('day'); document.body.appendChild(el); raf = requestAnimationFrame(tick); go(0);
+  if (document.body.dataset.view !== 'day') show('day'); document.body.appendChild(el); raf = requestAnimationFrame(tick); r.addEventListener('input', e => { if (e.target.classList.contains('tx')) keep(); });
+  if (rec) { reopen(rec); go(i, true); const q = $('.tx'); if (q && rec.tx) { q.value = rec.tx; keep(); } } else go(0);
 }
 // the way in: a small button on the Day starts line, and a card on a day with nothing on it
 function guideIn(day) {
@@ -31922,8 +31939,9 @@ function calmHue(HU = 140, CS = .14) {   // Calm: any lilac or purple left in th
 show('home');
 { let hidAt = 0; document.addEventListener('visibilitychange', () => {
     if (document.hidden) { hidAt = Date.now(); return; }
-    if (hidAt && Date.now() - hidAt > 10 * 60000 && !document.querySelector('.focus:not([hidden])')) { lifeOpen = null; show('home'); window.scrollTo(0, 0); } }); }
+    if (hidAt && Date.now() - hidAt > 10 * 60000 && !document.querySelector('.focus:not([hidden]), #pguide')) { lifeOpen = null; show('home'); window.scrollTo(0, 0); } }); }
 applyShow();
+if (pgSaved()) setTimeout(() => { try { planGuide(null, true); } catch (e) { console.error(e); const g = document.getElementById('pguide'); if (g) g.remove(); try { localStorage.removeItem(PG_KEY); } catch (x) {} } }, 0);   // you were planning when the app refreshed: carry on from there
 </script>
 
 <script>
