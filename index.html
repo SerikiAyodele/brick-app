@@ -13567,7 +13567,7 @@ html:not([data-pal="zz"]):not(.lx-z):root:root:root:root:root:root:root:root:roo
     <button id="chat-clear" class="ch-clear" type="button" hidden>Start a new chat</button>
   </section>
 
-  <footer>Mr.O:08:22</footer>
+  <footer>Mr.O:08:24</footer>
 </div>
 
 <script>
@@ -13932,6 +13932,7 @@ function renderHabitGrid() {
     const building = H.filter(h => (h.marks || []).length < HABIT_DAYS).length;
     if (building < HABIT_MAX) html += hbAdding ? '<div class="hg-t hg-new"><input type="text" maxlength="40" placeholder="New habit"><button type="button" class="hg-b">Add</button></div>'
                                               : '<button type="button" class="hg-t hg-add hbg-add" aria-label="new habit">+</button>';
+    else html += '<button type="button" class="hg-t hg-add hbg-add" data-full="1" aria-label="new habit, you have ' + HABIT_MAX + ' already">+</button>';
     box.innerHTML = html + '</div></div>';
     // rename right here: the name turns into a box, enter or tap away saves
     box.querySelectorAll('[data-rn]').forEach(b => b.addEventListener('click', e => { e.stopPropagation(); const id = b.dataset.rn, r = b.closest('.hg-row'), nb = r.querySelector('.hbw-n'); if (!nb) return;
@@ -13950,7 +13951,7 @@ function renderHabitGrid() {
       try { offerUndo('"' + gone.name + '"', () => { state.habits.splice(at, 0, gone); save(); renderHabits(); }); } catch (e2) {} }));
     box.querySelectorAll('[data-ck]').forEach(b => b.addEventListener('click', () => { const h = H.find(x => x.id === b.dataset.ck); if (!h) return;
       const i = h.marks.indexOf(tk); if (i > -1) h.marks.splice(i, 1); else { h.marks.push(tk); if (typeof tickBurst === 'function') tickBurst(b.getBoundingClientRect()); } save(); renderHabits(); }));
-    const ad = box.querySelector('.hg-add'); if (ad) ad.addEventListener('click', () => { hbAdding = true; renderHabits(); const i = box.querySelector('.hg-new input'); if (i) i.focus(); });
+    const ad = box.querySelector('.hg-add'); if (ad) ad.addEventListener('click', () => { if (ad.dataset.full) { limitSheet('habit'); return; } hbAdding = true; renderHabits(); const i = box.querySelector('.hg-new input'); if (i) i.focus(); });
     const ni = box.querySelector('.hg-new input');
     if (ni) { const go = () => { const v = ni.value.trim(); hbAdding = false; if (/^sober$/i.test(v) && state.hideSober) { state.hideSober = false; save(); renderHabits(); return; } if (v) { addHabit(cap(v)); const nh = state.habits[state.habits.length - 1]; if (nh) { habView = nh.id; renderHabits(); window.scrollTo(0, 0); } } else renderHabits(); };   // a new habit opens on its 66 days
       box.querySelector('.hg-new button').addEventListener('click', go); ni.addEventListener('keydown', e => { if (e.key === 'Enter') go(); if (e.key === 'Escape') { hbAdding = false; renderHabits(); } }); }
@@ -26864,6 +26865,19 @@ function gLabel(x, n) { const txt = (x.text || '').trim(), t = gTarget(x); if (!
   let r = txt.replace(G_RE, String(n)); if (n === 1) r = r.replace(/\b1 (\w+?)s\b/, '1 $1'); return r; }
 const G_COL = ['var(--pink)', 'var(--pink)', 'var(--pink)'];
 // smart weekly picks: read this month's goals (or the quarter's), split numbers over the weeks left, take the next step otherwise
+// at the limit: how many, why, how to make room, and a way to say why you would like more. the email part shows once there is an address to send to
+const BRICK_MAIL = '';
+function limitSheet(kind, per) {
+  if (document.getElementById('limsheet')) return;
+  const hab = kind === 'habit', n = hab ? HABIT_MAX : gMax(per), w = hab ? '' : gPlanWord[per], many = hab ? n + ' habits' : n + ' goals a ' + w;
+  const why = hab ? 'Each new habit needs your attention every day. A few at a time are easier to keep, so brick stops at ' + n + '.' : 'A short list gets finished. A long one gets carried over, so brick stops at ' + n + '.';
+  const how = hab ? 'After ' + HABIT_DAYS + ' days a habit is locked in and its place opens up. You can also remove one now.' : 'Move a goal to another time with its arrow, or remove one.';
+  const { r, close } = flatSheet('limsheet', 'Why there is a limit', '.bg{align-items:center}.nn{display:flex;align-items:flex-end;gap:10px;padding:14px;border:1px solid rgba(20,12,8,.78);background:#dbecf1}.nn b{font-size:66px;font-weight:400;letter-spacing:-3px;line-height:.84}.nn span{font-size:20px;font-weight:600;letter-spacing:-.5px;line-height:1.05}.p{margin-top:14px;font-size:16.5px;letter-spacing:-.3px;line-height:1.38}.p b{font-weight:600}.p+.p{margin-top:10px}label{display:block;margin:18px 0 8px;font-size:16.5px;font-weight:600;letter-spacing:-.4px}textarea{display:block;width:100%;height:92px;padding:12px 13px;border:1px solid rgba(20,12,8,.78);background:#fff;font-size:16.5px;letter-spacing:-.3px;line-height:1.35;resize:none}.go{margin-top:' + (BRICK_MAIL ? '10' : '16') + 'px}',
+    '<h3>That is your limit</h3><div class="nn"><b>' + n + '</b><span>' + (hab ? 'habits<br>at a time' : 'goals<br>a ' + w) + '</span></div><p class="p">' + why + '</p><p class="p"><b>To make room:</b> ' + how + '</p>' +
+    (BRICK_MAIL ? '<label for="lmw">Want more than ' + many + '? Tell us why</label><textarea id="lmw" maxlength="1500" placeholder="I would like more because\u2026"></textarea><button type="button" class="go">Send email</button>' : '<button type="button" class="go">Got it</button>'));
+  r.querySelector('.go').addEventListener('click', () => { if (!BRICK_MAIL) return close(); const t = r.querySelector('textarea'), v = t.value.trim(); if (!v) { t.focus(); return; }
+    const a = document.createElement('a'); a.href = 'mailto:' + BRICK_MAIL + '?subject=' + encodeURIComponent('brick: more than ' + many) + '&body=' + encodeURIComponent(v); a.click(); close(); });
+}
 // how to plan, in place of the tip until the goals are set: brain dump first, pick from it, then give each goal its days (or steps)
 const gPlanWord = { week: 'week', month: 'month', q: 'quarter', year: 'year' }, gMax = per => per === 'year' || per === 'q' ? 3 : 5;
 const gGuideStep = (per, L) => { const A = (L || []).filter(x => (x.text || '').trim()); if (!A.length) return hlOf('brain').some(x => !x.done) ? 2 : 1;
@@ -27089,7 +27103,7 @@ function renderGoals() {
     '<div class="g2-tabs">' + [['week', 'Week'], ['month', 'Month'], ['q', 'Quarter'], ['year', 'Year']].map(([k, t], j) => '<button type="button" data-wt="' + k + '" class="t' + j + (per === k ? ' on' : '') + '"' + (j ? ' style="flex-direction:column!important;align-items:flex-start!important;justify-content:center!important;gap:2px!important"' : '') + '>' + (j ? proTag({ height: '11px', font: '700 7.5px/11px "Helvetica Neue",Helvetica,Arial,sans-serif' }) : '') + t + '</button>').join('') + '</div>' +
     '<section class="g2-fr"><div class="g2-fd"><header class="g2-hd"><b>' + headV + '</b><span><button type="button" data-gp="-1" aria-label="earlier">' + ARW('M15 6l-6 6 6 6') + '</button><button type="button" data-gp="1" aria-label="later">' + ARW('M9 6l6 6-6 6') + '</button></span>' + (() => { const n = VL.filter(x => (x.text || '').trim()).length, d = VL.filter(x => x.done).length; return n ? '<div class="g2-pg">' + d + ' of ' + n + ' done<i class="g2-sq">' + Array.from({ length: n }, (_, j) => '<em class="' + (j < d ? 'on' : '') + '"></em>').join('') + '</i></div>' : ''; })() + '</header>' +
       (!isCur && (VW.off === -1) ? '' : '') +
-      '<ul class="g2-l">' + VL.map((x, i) => row2(x, i)).join('') + (isCur && L.length < ((per === 'year' || per === 'q') ? 3 : 5) ? '<li class="g2-add"><button type="button" class="gc-add" aria-label="add a goal">+<span>Add a goal</span></button></li>' : '') + (!isCur && !VL.some(x => (x.text || '').trim()) ? '<li class="g2-none">No goals set</li>' : '') + '</ul>' +
+      '<ul class="g2-l">' + VL.map((x, i) => row2(x, i)).join('') + (isCur ? '<li class="g2-add"><button type="button" class="gc-add"' + (L.length < gMax(per) ? '' : ' data-full="1"') + ' aria-label="add a goal">+<span>Add a goal</span></button></li>' : '') + (!isCur && !VL.some(x => (x.text || '').trim()) ? '<li class="g2-none">No goals set</li>' : '') + '</ul>' +
       (() => { if (per !== 'week' || !isCur) return ''; if (L.length >= 5) return ''; const P0 = gWeekPicks(wk, L), lw = P0.some(o => o.from === 'last'), P = lw ? P0.slice(0, 5 - L.length) : P0.slice(0, Math.min(5 - L.length, Math.max(3, P0.filter(o => o.from === 'month').length))); window.gPicks = P; if (!P.length) return '';
         return '<div class="g2-sg' + (lw ? ' lw' : '') + '"><p><span>' + (lw ? 'Not done last week' : 'Suggested for this week') + '</span>' + (lw && P.length > 1 && L.length + P.length <= 5 ? '<button type="button" data-gpall>Add all</button>' : '') + '</p>' + P.map((o, i) => '<div class="g2-sgr"><button type="button" data-gpk="' + i + '"><b>+</b><span>' + esc(o.text) + '</span></button><button type="button" class="g2-sgx" data-gpx="' + i + '" aria-label="remove suggestion"><svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M7 7l10 10M17 7L7 17"/></svg></button></div>').join('') + '</div>'; })() +
       '</div>' + cal9 + '</section>' + (isCur && gGuideOn(per, wk, L) ? '<div class="g2-gd" style="display:block!important;width:100%!important;margin:14px 0 auto!important;padding:0 0 14px!important;background:none!important;border:0!important;box-shadow:none!important"></div>' : tip9) + '</div>';
@@ -27156,7 +27170,7 @@ function renderGoals() {
     inp.addEventListener('blur', done); inp.addEventListener('keydown', e => { if (e.key === 'Enter') inp.blur(); }); }));
   box.querySelectorAll('[data-a]').forEach(inp => { const go = () => { const v = inp.value; inp.value = ''; add(v); }; inp.addEventListener('keydown', e => { if (e.key === 'Enter') { e.preventDefault(); go(); } }); inp.addEventListener('blur', go); });
   box.querySelectorAll('[data-wt]').forEach(b => b.addEventListener('click', () => { window.wtTab = b.dataset.wt; renderGoals(); }));
-  box.querySelectorAll('.gc-add').forEach((ab, ai) => { if (ai) { ab.addEventListener('click', () => box.querySelector('.gc-add').click()); return; } ab.addEventListener('click', () => { const inp = document.createElement('input'); inp.type = 'text'; inp.maxLength = 80; inp.placeholder = 'A goal for this ' + ({ week: 'week', month: 'month', q: 'quarter', year: 'year' })[per]; inp.className = 'wt-edit'; inp.enterKeyHint = 'done';
+  box.querySelectorAll('.gc-add').forEach((ab, ai) => { if (ai) { ab.addEventListener('click', () => box.querySelector('.gc-add').click()); return; } ab.addEventListener('click', () => { if (ab.dataset.full) { limitSheet('goal', per); return; } const inp = document.createElement('input'); inp.type = 'text'; inp.maxLength = 80; inp.placeholder = 'A goal for this ' + ({ week: 'week', month: 'month', q: 'quarter', year: 'year' })[per]; inp.className = 'wt-edit'; inp.enterKeyHint = 'done';
     ab.replaceWith(inp); inp.focus(); let gone = false; const go = () => { if (gone) return; gone = true; const v = inp.value; inp.value = ''; if (v.trim()) add(v); else setTimeout(renderGoals, 0); };
     inp.addEventListener('keydown', e => { if (e.key === 'Enter') { e.preventDefault(); go(); } }); inp.addEventListener('blur', go); }); });
   box.querySelectorAll('[data-c]').forEach(b => b.addEventListener('click', () => add(carry[Number(b.dataset.c)].text)));
