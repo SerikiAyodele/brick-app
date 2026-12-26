@@ -13567,7 +13567,7 @@ html:not([data-pal="zz"]):not(.lx-z):root:root:root:root:root:root:root:root:roo
     <button id="chat-clear" class="ch-clear" type="button" hidden>Start a new chat</button>
   </section>
 
-  <footer>Mr.O:10:13</footer>
+  <footer>Mr.O:10:28</footer>
 </div>
 
 <script>
@@ -13871,6 +13871,52 @@ function bestStreak(marks) {
   for (const k of ks) { run = prev && shiftKey(prev, 1) === k ? run + 1 : 1; best = Math.max(best, run); prev = k; }
   return best;
 }
+// habits for a week, a month, a quarter or a year: each has its own list, done once each time. the daily ones stay in state.habits
+let habPer = 'day';
+const HP_ALL = [['day', 'Day'], ['week', 'Week'], ['month', 'Month'], ['q', 'Quarter'], ['year', 'Year']], HP_LY = { week: 'weekly', month: 'monthly', q: 'quarterly', year: 'yearly' };
+const hpList = (p, make) => { const A = state.perHabits || (make ? state.perHabits = {} : {}); return A[p] || (make ? A[p] = [] : []); };
+const hpRun = (p, marks) => { const M = new Set(marks); let k = gPerNow(p), n = 0; if (!M.has(k)) k = gPer(p, k, -1); while (M.has(k)) { n++; k = gPer(p, k, -1); } return n; };
+const hpUnit = (p, n) => G_WORD[p] + (n === 1 ? '' : 's');
+function habSub() { const el = document.getElementById('habits-sub'); if (!el) return; el.textContent = habPer === 'day' ? state.habits.filter(h => h.marks.length < HABIT_DAYS).length + ' of ' + HABIT_MAX + ' building' : hpList(habPer).length + ' of ' + HABIT_MAX + ' ' + HP_LY[habPer]; }
+function habTabs(box) {
+  const dk = document.documentElement.dataset.dark === '1', ln = dk ? 'rgba(231,230,227,.26)' : 'rgba(20,12,8,.78)', h = document.createElement('div');
+  h.style.cssText = 'display:block!important;margin:0 0 8px!important;padding:0!important;background:none!important'; const r = h.attachShadow({ mode: 'open' });
+  r.innerHTML = '<style>*{box-sizing:border-box}div{display:flex;border:1px solid ' + ln + ';background:' + (dk ? '#23211b' : '#f1eee6') + '}button{flex:1 1 auto;min-width:0;height:44px;margin:0;padding:0 4px;border:0;border-radius:0;background:none;color:' + (dk ? '#e7e6e3' : '#12110c') + ';font:500 15px/1 "Helvetica Neue",Helvetica,Arial,sans-serif;letter-spacing:-.3px;-webkit-tap-highlight-color:transparent;touch-action:manipulation}button+button{border-left:1px solid ' + ln + '}.on{background:#dbecf1;color:#0b0705;font-weight:600}@media (max-width:374px){button{font-size:14px;padding:0 2px}}</style><div>' +
+    HP_ALL.map(([k, t]) => '<button type="button" data-p="' + k + '" aria-pressed="' + (k === habPer) + '" class="' + (k === habPer ? 'on' : '') + '">' + t + '</button>').join('') + '</div>';
+  r.querySelectorAll('button').forEach(b => b.addEventListener('click', () => { if (b.dataset.p === habPer) return; habPer = b.dataset.p; hbAdding = false; renderHabits(); }));
+  box.insertBefore(h, box.firstChild);
+}
+function perHabitGrid(box) {
+  const p = habPer, L = hpList(p), now = gPerNow(p), w = G_WORD[p], TN = ['#e9c95a', '#ef6b3a', '#c8a1b6'], it = { week: 'this week', month: 'this month', q: 'this quarter', year: 'this year' }[p];
+  const CK = d => '<svg viewBox="0 0 24 24" width="30" height="30" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><path d="' + d + '"/></svg>';
+  box.innerHTML = '<div class="hg hg-sqs hg-rows hbg"><div class="hbg-b">' + L.map((h, i) => { const on = h.marks.includes(now), n = h.marks.length;
+    return '<div class="hg-row hbw' + (on ? ' done' : '') + '" style="--c:' + TN[i % 3] + '"><button type="button" class="hg-rn hbw-n" data-hv="' + h.id + '"><small>' + esc(h.name) + '</small><b>' + n + '<em> ' + hpUnit(p, n) + '</em></b></button><span class="hbw-side"><button type="button" class="hg-ck hbw-tile' + (on ? ' on' : '') + '" data-ck="' + h.id + '" aria-label="' + (on ? 'undo ' : 'done ') + it + '">' + CK(on ? 'M5 12.5l4.5 4.5L19 7.5' : 'M12 6v12M6 12h12') + '</button></span></div>'; }).join('') +
+    (hbAdding ? '<div class="hg-t hg-new"><input type="text" maxlength="40" placeholder="Something you do once a ' + w + '" aria-label="new ' + HP_LY[p] + ' habit"><button type="button" class="hg-b">Add</button></div>' : '<button type="button" class="hg-t hg-add hbg-add" aria-label="new ' + HP_LY[p] + ' habit">' + (L.length ? '+' : '<span style="font-size:17px!important;font-weight:500!important;letter-spacing:-.3px!important">+ Add a ' + HP_LY[p] + ' habit</span>') + '</button>') + '</div></div>';
+  habTabs(box);
+  box.querySelectorAll('[data-hv]').forEach(b => b.addEventListener('click', () => { habView = b.dataset.hv; renderHabits(); window.scrollTo(0, 0); }));
+  box.querySelectorAll('[data-ck]').forEach(b => b.addEventListener('click', () => { const h = L.find(x => x.id === b.dataset.ck); if (!h) return; const i = h.marks.indexOf(now); if (i > -1) h.marks.splice(i, 1); else { h.marks.push(now); h.no = (h.no || []).filter(x => x !== now); if (typeof tickBurst === 'function') tickBurst(b.getBoundingClientRect()); } save(); renderHabits(); }));
+  const ad = box.querySelector('.hg-add'); if (ad) ad.addEventListener('click', () => { if (L.length >= HABIT_MAX) { limitSheet('habit', p); return; } hbAdding = true; renderHabits(); const i = box.querySelector('.hg-new input'); if (i) i.focus(); });
+  const ni = box.querySelector('.hg-new input'); if (ni) { const go = () => { const v = cap(ni.value.trim()); hbAdding = false; if (v) { hpList(p, true).push({ id: 'p' + Date.now().toString(36), name: v, start: now, marks: [] }); save(); } renderHabits(); };
+    box.querySelector('.hg-new button').addEventListener('click', go); ni.addEventListener('keydown', e => { if (e.key === 'Enter') go(); if (e.key === 'Escape') { hbAdding = false; renderHabits(); } }); }
+}
+// one of them up close: every week (month, quarter, year) since you started, tap one to change it
+function perHabitPage(box, hi) {
+  const p = habPer, L = hpList(p), h = L[hi], now = gPerNow(p), M = new Set(h.marks), NO = new Set(h.no || []), on = M.has(now), n = M.size, run = hpRun(p, h.marks), step = p === 'week' || p === 'month' ? 12 : 4, cols = p === 'q' ? 2 : 4;
+  let idx = 0; for (let k = h.start; gPerStart(p, k) < gPerStart(p, now) && idx < 600; k = gPer(p, k, 1)) idx++;
+  const len = step * Math.ceil((idx + 1) / step), m3 = m => cap(MONTHS[m].slice(0, 3)), lab = k => { if (p === 'week') { const d = fromKey(k); return d.getDate() + ' ' + m3(d.getMonth()); } if (p === 'month') return m3(Number(k.split('-')[1]) - 1); return gPerName(p, k); };
+  let g = ''; for (let i = 0; i < len; i++) { const k = gPer(p, h.start, i), fut = i > idx, c = M.has(k) ? 'on' : NO.has(k) ? 'no' : ''; g += '<button type="button" data-k="' + k + '" class="' + (fut ? 'fut' : c) + (k === now ? ' now' : '') + '" aria-label="' + gPerName(p, k) + (c === 'on' ? ', done' : c === 'no' ? ', not done' : '') + '">' + lab(k) + '</button>'; }
+  const again = () => renderHabits(), set = (k, v) => { h.marks = h.marks.filter(x => x !== k); h.no = (h.no || []).filter(x => x !== k); if (v === 'y') h.marks.push(k); if (v === 'n') h.no.push(k); save(); again(); };
+  const r = habitPage(box, { name: h.name, col: ['#e9c95a', '#ef6b3a', '#c8a1b6'][hi % 3], n, s66: todayKey(), cls: () => '', em: hpUnit(p, n), sub: '<div class="dt"><span>Since ' + gPerName(p, h.start).split(' \u2013 ')[0] + (p === 'week' && !/[a-z]/i.test(gPerName(p, h.start).split(' \u2013 ')[0]) ? ' ' + m3(fromKey(h.start).getMonth()) : '') + '</span><span>' + (run > 1 ? run + ' in a row' : on ? 'Done this ' + G_WORD[p] : 'Not done yet this ' + G_WORD[p]) + '</span></div>',
+    side: '<button type="button" class="tile' + (on ? ' on' : '') + '" aria-label="' + (on ? 'undo' : 'done') + ' this ' + G_WORD[p] + '">' + HL_SVG(on ? 'M5 12.5l4.5 4.5L19 7.5' : HL_IC.plus) + '</button>',
+    mid: '<div class="g" style="grid-template-columns:repeat(' + cols + ',1fr)">' + g + '</div><p class="lg"><i class="on"></i>Done<i class="no"></i>Not done<span>Tap a ' + G_WORD[p] + ' to change it</span></p>',
+    rename: v => { h.name = v; save(); again(); },
+    remove: () => { L.splice(hi, 1); habView = null; save(); again(); offerUndo('"' + h.name + '"', () => { L.splice(hi, 0, h); save(); again(); }); } });
+  r.querySelector('.tile').addEventListener('click', e => { if (!on && typeof tickBurst === 'function') tickBurst(e.currentTarget.getBoundingClientRect()); set(now, on ? '' : 'y'); });
+  r.querySelectorAll('[data-k]').forEach(c => c.addEventListener('click', () => { const k = c.dataset.k; if (c.classList.contains('fut') || document.getElementById('hbday')) return;
+    const cur = M.has(k) ? 'y' : NO.has(k) ? 'n' : '', b = (v, t, d, col) => '<button type="button" class="o' + (cur === v ? ' on' : '') + '" data-v="' + v + '" style="background:' + col + '">' + HL_SVG(d) + t + '</button>';
+    const q = flatSheet('hbday', 'Change this ' + G_WORD[p], HB_DAYCSS, '<p class="k">' + esc(h.name) + '</p><h3>' + gPerName(p, k) + '</h3>' + b('y', 'Done', 'M5 12.5l4.5 4.5L19 7.5', '#4ba25e') + b('n', 'Not done', 'M6 6l12 12M18 6L6 18', '#fff') + (cur ? '<button type="button" class="cl" data-v="">Clear this ' + G_WORD[p] + '</button>' : ''));
+    q.r.querySelectorAll('[data-v]').forEach(x => x.addEventListener('click', () => { q.close(); set(k, x.dataset.v); })); }));
+}
 let habView = null, hbAdding = false;   // null = the grid, 'edibles' or a habit id = one habit up close
 const HB_TONES = ['#A89C70', '#c4643f', '#9cb8a8', '#d9a77c', '#b79cd0', '#e89a90', '#8f9560'];
 const hbTone = (h, i) => HB_TONES[i % HB_TONES.length];
@@ -13901,10 +13947,12 @@ function calWeek(box, attr, rerender) {
 function renderHabitGrid() {
   const box = document.getElementById('hb-grid'); if (!box) return;
   const sec = document.getElementById('view-habits'), tk = todayKey();
+  if (habPer !== 'day' && habView && !hpList(habPer).some(x => x.id === habView)) habPer = 'day';   // opened from elsewhere: that is a daily one
   sec.dataset.hv = habView ? (habView === 'edibles' ? 'edibles' : 'habit') : 'grid';
   const ts = edibleTimes(), eDays = new Set(ts.map(a => key(new Date(a)))), firstE = ts.length ? key(new Date(ts[ts.length - 1])) : tk;
   const days = []; for (let i = 69; i >= 0; i--) days.push(shiftKey(tk, -i));
   const squares = on => days.map(k => '<i class="' + (on(k) ? 'on' : '') + (k === tk ? ' now' : '') + '"></i>').join('');
+  if (habPer !== 'day') { if (habView) perHabitPage(box, hpList(habPer).findIndex(x => x.id === habView)); else perHabitGrid(box); return; }
   const H = state.habits || [];
   if (!habView) {
     const lastE = ts[0], clear = lastE ? Math.round((fromKey(tk) - fromKey(key(new Date(lastE)))) / 86400000) : null;
@@ -13933,7 +13981,7 @@ function renderHabitGrid() {
     if (building < HABIT_MAX) html += hbAdding ? '<div class="hg-t hg-new"><input type="text" maxlength="40" placeholder="New habit"><button type="button" class="hg-b">Add</button></div>'
                                               : '<button type="button" class="hg-t hg-add hbg-add" aria-label="new habit">+</button>';
     else html += '<button type="button" class="hg-t hg-add hbg-add" data-full="1" aria-label="new habit, you have ' + HABIT_MAX + ' already">+</button>';
-    box.innerHTML = html + '</div></div>';
+    box.innerHTML = html + '</div></div>'; habTabs(box);
     // rename right here: the name turns into a box, enter or tap away saves
     box.querySelectorAll('[data-rn]').forEach(b => b.addEventListener('click', e => { e.stopPropagation(); const id = b.dataset.rn, r = b.closest('.hg-row'), nb = r.querySelector('.hbw-n'); if (!nb) return;
       const h = H.find(x => x.id === id), cur = id === 'edibles' ? (state.soberName || 'Sober') : (h ? h.name : '');
@@ -13971,10 +14019,11 @@ function renderHabitGrid() {
   r.querySelector('.tile').addEventListener('click', e => { if (!done && typeof tickBurst === 'function') tickBurst(e.currentTarget.getBoundingClientRect()); setDay(tk, done ? '' : 'y'); });
   r.querySelectorAll('[data-k]').forEach(c => c.addEventListener('click', () => { const k = c.dataset.k; if (k > tk || document.getElementById('hbday')) return;
     const d = fromKey(k), cur = M.has(k) ? 'y' : NO.has(k) ? 'n' : '', b = (v, w, p, col) => '<button type="button" class="o' + (cur === v ? ' on' : '') + '" data-v="' + v + '" style="background:' + col + '">' + HL_SVG(p) + w + '</button>';
-    const q = flatSheet('hbday', 'Change this day', '.bg{align-items:center}.o{display:flex;align-items:center;justify-content:center;gap:10px;width:100%;height:64px;margin-top:8px;border:1px solid #14100c;color:#0b0705;font-size:19px;font-weight:600;letter-spacing:-.4px}.o svg{width:22px;height:22px}.o.on{outline:3px solid #14100c;outline-offset:-3px}.cl{display:block;width:100%;height:48px;margin-top:8px;font-size:16px;font-weight:600;text-align:center}',
+    const q = flatSheet('hbday', 'Change this day', HB_DAYCSS,
       '<p class="k">' + esc(h.name) + '</p><h3>' + cap(FULL[d.getDay()]) + ' ' + d.getDate() + ' ' + cap(MONTHS[d.getMonth()].slice(0, 3)) + '</h3>' + b('y', cl ? 'Clean' : 'Done', 'M5 12.5l4.5 4.5L19 7.5', '#4ba25e') + b('n', cl ? 'Not clean' : 'Not done', 'M6 6l12 12M18 6L6 18', '#fff') + (cur ? '<button type="button" class="cl" data-v="">Clear this day</button>' : ''));
     q.r.querySelectorAll('[data-v]').forEach(x => x.addEventListener('click', () => { q.close(); if (x.dataset.v === 'y' && cur !== 'y' && typeof tickBurst === 'function') tickBurst(c.getBoundingClientRect()); setDay(k, x.dataset.v); })); }));
 }
+const HB_DAYCSS = '.bg{align-items:center}.o{display:flex;align-items:center;justify-content:center;gap:10px;width:100%;height:64px;margin-top:8px;border:1px solid #14100c;color:#0b0705;font-size:19px;font-weight:600;letter-spacing:-.4px}.o svg{width:22px;height:22px}.o.on{outline:3px solid #14100c;outline-offset:-3px}.cl{display:block;width:100%;height:48px;margin-top:8px;font-size:16px;font-weight:600;text-align:center}';
 const HB_COL = ['#e9c95a', '#ef6b3a', '#c8a1b6', '#4ba25e'];
 // one habit's page, shared by every habit and Sober: name, its card from the list, and the 66 days as a table
 // o = { name, col, n: days done, s66: first day, cls: day => 'on' | 'no' | '', side, top, mid: instead of the days, foot, rename, remove }
@@ -13993,7 +14042,7 @@ function habitPage(box, o) {
     '.qs{display:flex;align-items:center;gap:12px;width:100%;min-height:58px;margin-top:8px;padding:8px 14px;border:1px solid rgba(20,12,8,.78);background:#dbecf1;color:#0b0705;text-align:left}.qs span{flex:1}.qs b{display:block;font-size:16px;font-weight:600;letter-spacing:-.35px}.qs small{display:block;margin-top:2px;font-size:13.5px;letter-spacing:-.1px}.qs svg{width:18px;height:18px}' +
     '.as{margin-top:8px;padding:16px;border:1px solid ' + ln + ';background:' + pan + '}.as h2{font-size:20px;font-weight:600;letter-spacing:-.5px;line-height:1.1;margin:0 0 10px}.as h2+div+h2{margin-top:20px}.as h2 small{font-size:14px;font-weight:400;letter-spacing:-.1px;color:' + quiet + '}.as div{display:flex;flex-wrap:wrap;gap:8px}.as div button{height:44px;padding:0 13px;border:1px solid ' + ln + ';font-size:15px;font-weight:500;letter-spacing:-.25px}.as div .on{background:#dbecf1;color:#0b0705;font-weight:600}.as .go{margin-top:20px;' + (dk ? 'background:#e7e6e3;color:#12110c' : '') + '}</style>' +
     '<div class="hd"><button type="button" class="bk" aria-label="back">' + HL_SVG('M15 5l-7 7 7 7') + '</button><button type="button" class="nm" aria-label="rename"><h1' + (o.name.length > 16 ? ' class="lg2"' : '') + '>' + esc(o.name) + '</h1>' + HL_SVG('M4 20h4L18.500 9.500a2.100 2.100 0 0 0-3-3L5 17v3z') + '</button>' + (showOn() ? '' : '<button type="button" class="rm" aria-label="remove habit">' + HL_SVG('M4.500 7h15M9.500 7V4.500h5V7M6.500 7l1 12.500h9l1-12.500M10.500 11v5M13.500 11v5') + '</button>') + '</div>' +
-    '<section class="c"><div class="t"><div class="big">' + o.n + '<em>of 66 days</em></div>' + o.side + '</div><i class="bar"><u style="width:' + Math.min(100, o.n / 66 * 100) + '%"></u></i><div class="dt"><span>' + dd(o.s66) + '</span><span>' + dd(shiftKey(o.s66, 65)) + '</span></div></section>' + (o.top || '') +
+    '<section class="c"><div class="t"><div class="big">' + o.n + '<em>' + (o.em || 'of 66 days') + '</em></div>' + o.side + '</div>' + (o.sub || '<i class="bar"><u style="width:' + Math.min(100, o.n / 66 * 100) + '%"></u></i><div class="dt"><span>' + dd(o.s66) + '</span><span>' + dd(shiftKey(o.s66, 65)) + '</span></div>') + '</section>' + (o.top || '') +
     (o.mid || '<div class="g">' + g + '<p>' + (left ? left + ' to go' : 'All 66 done') + '</p></div>' + o.foot) + '<div style="height:18px"></div>';
   r.querySelector('.bk').addEventListener('click', () => { habView = null; renderHabits(); window.scrollTo(0, 0); });
   const nm = r.querySelector('.nm'); nm.addEventListener('click', () => { const i = document.createElement('input'); i.type = 'text'; i.maxLength = 40; i.value = o.name; i.className = 'in'; i.enterKeyHint = 'done'; i.setAttribute('aria-label', 'habit name'); nm.replaceWith(i); i.focus(); i.select();
@@ -14068,7 +14117,7 @@ function renderHabits() {
     add.addEventListener('keydown', e => { if (e.key === 'Enter') go(); });
     habitList.querySelector('.hb-add button').addEventListener('click', go);
   }
-  const sub = document.getElementById('habits-sub'); if (sub) sub.textContent = building.length + ' of ' + HABIT_MAX + ' building';
+  habSub();
 }
 
 function toggle(h, k) {
@@ -26916,11 +26965,11 @@ const G_COL = ['var(--pink)', 'var(--pink)', 'var(--pink)'];
 const BRICK_MAIL = '';
 function limitSheet(kind, per) {
   if (document.getElementById('limsheet')) return;
-  const hab = kind === 'habit', n = hab ? HABIT_MAX : gMax(per), w = hab ? '' : gPlanWord[per], many = hab ? n + ' habits' : n + ' goals a ' + w;
-  const why = hab ? 'Each new habit needs your attention every day. A few at a time are easier to keep, so brick stops at ' + n + '.' : 'A short list gets finished. A long one gets carried over, so brick stops at ' + n + '.';
-  const how = hab ? 'After ' + HABIT_DAYS + ' days a habit is locked in and its place opens up. You can also remove one now.' : 'Move a goal to another time with its arrow, or remove one.';
+  const hab = kind === 'habit', n = hab ? HABIT_MAX : gMax(per), w = hab ? '' : gPlanWord[per], hp = hab && per ? HP_LY[per] + ' ' : '', many = hab ? n + ' ' + hp + 'habits' : n + ' goals a ' + w;
+  const why = hab ? (hp ? '' : 'Each new habit needs your attention every day. ') + 'A few at a time are easier to keep, so brick stops at ' + n + '.' : 'A short list gets finished. A long one gets carried over, so brick stops at ' + n + '.';
+  const how = hp ? 'Tap a habit, then the bin, to remove it.' : hab ? 'After ' + HABIT_DAYS + ' days a habit is locked in and its place opens up. You can also remove one now.' : 'Move a goal to another time with its arrow, or remove one.';
   const { r, close } = flatSheet('limsheet', 'Why there is a limit', '.bg{align-items:center}.nn{display:flex;align-items:flex-end;gap:10px;padding:14px;border:1px solid rgba(20,12,8,.78);background:#dbecf1}.nn b{font-size:66px;font-weight:400;letter-spacing:-3px;line-height:.84}.nn span{font-size:20px;font-weight:600;letter-spacing:-.5px;line-height:1.05}.p{margin-top:14px;font-size:16.5px;letter-spacing:-.3px;line-height:1.38}.p b{font-weight:600}.p+.p{margin-top:10px}label{display:block;margin:18px 0 8px;font-size:16.5px;font-weight:600;letter-spacing:-.4px}textarea{display:block;width:100%;height:92px;padding:12px 13px;border:1px solid rgba(20,12,8,.78);background:#fff;font-size:16.5px;letter-spacing:-.3px;line-height:1.35;resize:none}.go{margin-top:' + (BRICK_MAIL ? '10' : '16') + 'px}',
-    '<h3>That is your limit</h3><div class="nn"><b>' + n + '</b><span>' + (hab ? 'habits<br>at a time' : 'goals<br>a ' + w) + '</span></div><p class="p">' + why + '</p><p class="p"><b>To make room:</b> ' + how + '</p>' +
+    '<h3>That is your limit</h3><div class="nn"><b>' + n + '</b><span>' + (hab ? hp + 'habits<br>at a time' : 'goals<br>a ' + w) + '</span></div><p class="p">' + why + '</p><p class="p"><b>To make room:</b> ' + how + '</p>' +
     (BRICK_MAIL ? '<label for="lmw">Want more than ' + many + '? Tell us why</label><textarea id="lmw" maxlength="1500" placeholder="I would like more because\u2026"></textarea><button type="button" class="go">Send email</button>' : '<button type="button" class="go">Got it</button>'));
   r.querySelector('.go').addEventListener('click', () => { if (!BRICK_MAIL) return close(); const t = r.querySelector('textarea'), v = t.value.trim(); if (!v) { t.focus(); return; }
     const a = document.createElement('a'); a.href = 'mailto:' + BRICK_MAIL + '?subject=' + encodeURIComponent('brick: more than ' + many) + '&body=' + encodeURIComponent(v); a.click(); close(); });
@@ -30168,7 +30217,7 @@ function fillHeads() {
   set('home-date', FULL[d.getDay()].replace(/^./, c => c.toUpperCase()) + ' ' + d.getDate() + ' ' + MONTHS[d.getMonth()].replace(/^./, c => c.toUpperCase()));
   set('food-sub', state.food.filter(f => key(new Date(f.at)) === t).length + ' today');
   set('ideas-sub', 'only you');
-  set('habits-sub', state.habits.filter(h => h.marks.length < 66).length + ' of 3 building');
+  habSub();
   const sess = todaysSession();
   set('gym-sub', sess ? 'Session day' : 'Rest day');
 }
@@ -30414,6 +30463,7 @@ function chatContext() {
     if (state.edibleQs) L.push('Her answers: ' + ED_Q.map(q => q.q + ' ' + (state.edibleQs[q.k] || '-')).join(' | '));
     return L; });
   sect('Habits', () => (state.habits || []).map(h => h.name + ': streak ' + streakOf(h.marks || []) + ', done today ' + ((h.marks || []).includes(tk) ? 'yes' : 'no')));
+  sect('Weekly, monthly, quarterly and yearly habits', () => ['week', 'month', 'q', 'year'].flatMap(p => hpList(p).map(h => h.name + ' (' + HP_LY[p] + '): done ' + h.marks.length + ' times, this ' + G_WORD[p] + ' ' + (h.marks.includes(gPerNow(p)) ? 'done' : 'not yet'))));
   sect('Quit journeys', () => (state.journeys || []).map(j => j.name + ' since ' + j.start + (j.end ? ' (ended)' : '') + ', cravings ' + (j.cravings || []).length + ', slips ' + (j.slips || []).length));
   sect('Moods (14 days)', () => (state.moods || []).filter(m => m.at > Date.now() - 14 * 864e5).sort((x, y) => x.at - y.at).map(m => hm(m.at) + ' ' + m.mood + (m.after ? ' after ' + m.after : '') + (m.note ? ' (' + m.note + ')' : '')));
   sect('Sleep (14 nights)', () => { const L = []; for (let i = 0; i < 14; i++) { const k = shiftKey(tk, -i), e = sleepOn(k); if (e) L.push(k + ': ' + e.bed + ' to ' + e.wake + ' (' + dur(sleepMins(e)) + ')'); } return L; });
