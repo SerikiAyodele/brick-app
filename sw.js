@@ -1,7 +1,7 @@
 // offline copy of the app: it opens from the saved copy straight away and
 // fetches the new one in the background; a changed app reloads once. your data is
 // not here, it stays in the phone's localStorage.
-const CACHE = 'brick-v624';
+const CACHE = 'brick-v625';
 const FILES = ['./', 'index.html', 'manifest.json', 'icon-180.png', 'icon-512.png'];
 self.addEventListener('install', e => {
   e.waitUntil(caches.open(CACHE).then(c => Promise.all(FILES.map(f => fetch(f + (f.endsWith('/') ? '?' : '?') + 'fresh=' + Date.now(), { cache: 'no-store' })
