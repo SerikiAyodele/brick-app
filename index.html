@@ -13153,7 +13153,7 @@ html:not([data-pal="zz"]):not(.lx-z):root:root:root:root:root:root:root:root:roo
     <button id="chat-clear" class="ch-clear" type="button" hidden>Start a new chat</button>
   </section>
 
-  <footer>Mr.O:02:20</footer>
+  <footer>Mr.O:02:34</footer>
 </div>
 
 <script>
@@ -25591,14 +25591,14 @@ function hm2Fit() { h2Stamp();
   { const h = b.querySelector('.h2-top'); if (h) { imp(h, 'min-height', '0'); imp(h, 'padding-bottom', '0'); const c = h.firstElementChild; if (c) imp(h, 'height', Math.ceil(c.offsetHeight) + 'px'); } }
   [...b.children].forEach(x => { if (x !== q && !kids.includes(x)) imp(x, 'margin', '0'); });
   const TW = (g.getBoundingClientRect().width - GAP) / 2, rest = kids.filter(x => x !== now && x !== g).reduce((m, x) => m + x.offsetHeight, 0);
-  let gp = 12, nh = now ? 163 : 0, th = TW * .7;
+  let gp = 12, ticking = !!now && now.classList.contains('pl-run'), nh = now ? (ticking ? 163 : 132) : 0, th = TW * .7;
   let room = avail - rest - nh - th * 2 - gp * kids.length;   // the gaps between the cards, plus the one between the folder rows
   const give = (want, n) => { const d = Math.max(0, Math.min(want, room / n)); room -= d * n; return d; };
-  if (room > 0) {   // shared out in turn: a little air, taller folders, a taller current task, and what is left goes to the gaps
-    gp += give(4, kids.length); if (now) nh += give(22, 1); th += give(TW * .1, 2); if (now) nh += give(34, 1); th += give(TW * .1, 2); if (now) nh += give(24, 1); gp += give(12, kids.length); }
+  if (room > 0) {   // shared out in turn: a little air, the current task just tall enough for its words, then the folders take the rest
+    gp += give(4, kids.length); if (now) nh += give(ticking ? 17 : 8, 1); th += give(TW * .42, 2); gp += give(12, kids.length); }
   else { const cut = (max, n) => { const d = Math.max(0, Math.min(max, -room / n)); room += d * n; return d; }; if (now) nh -= cut(10, 1); th -= cut(Math.max(0, Math.min(TW * .09, th - 98)), 2); gp -= cut(3, kids.length); }
   kids.forEach((x, i) => imp(x, 'margin-top', i ? gp.toFixed(1) + 'px' : '0'));
-  if (now) { imp(now, 'height', nh.toFixed(1) + 'px'); imp(now, 'min-height', '0'); imp(now, 'max-height', 'none'); const h = now.querySelector('.hd-in'); if (h) h.toggleAttribute('data-s', nh < 176); }
+  if (now) { imp(now, 'height', nh.toFixed(1) + 'px'); imp(now, 'min-height', '0'); imp(now, 'max-height', 'none'); const h = now.querySelector('.hd-in'); if (h) h.toggleAttribute('data-s', ticking && nh < 176); }
   imp(g, 'gap', gp.toFixed(1) + 'px ' + GAP + 'px'); imp(g, 'height', 'auto'); imp(g, 'grid-template-rows', 'repeat(2, ' + th.toFixed(1) + 'px)');
   if (room < -1) { imp(b, 'overflow-y', 'auto'); imp(b, 'padding-bottom', '24px'); } else b.style.removeProperty('padding-bottom');   // a small phone: the page scrolls, with room above the menu
 }
