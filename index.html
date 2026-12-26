@@ -13567,7 +13567,7 @@ html:not([data-pal="zz"]):not(.lx-z):root:root:root:root:root:root:root:root:roo
     <button id="chat-clear" class="ch-clear" type="button" hidden>Start a new chat</button>
   </section>
 
-  <footer>Mr.O:08:07</footer>
+  <footer>Mr.O:08:12</footer>
 </div>
 
 <script>
@@ -13628,7 +13628,7 @@ const OLD = 'paper.by.mia.v1';
 
 const blank = { dayRoutines: {}, habits: [], days: {}, moods: [], ideas: [], gym: {}, gymEdits: {}, food: [], order: [], compact: false, dismissed: [],
                 goal: null, goal2: null, goalText: '', life: {}, grocery: [], gymSets: {}, gymPlan: {}, gymLog: [],
-                penalties: [], penaltyLink: '', goalSetAt: 0, goalUnlockUntil: 0, sleep: [], routine: null, trainProfile: null, groceryLog: [], journeys: [], money: [], meals: {}, grocBudget: {}, prices: {}, moneyPlan: null, imported: [], grocLists: [], people: [], monthGoals: {}, habitsCleared: 1, habitsOld: [], dump: [], forest: [], weekPlans: {}, dayTemplates: {}, selfWeeks: {}, edibleQs: null, periods: [] };
+                penalties: [], penaltyLink: '', goalSetAt: 0, goalUnlockUntil: 0, sleep: [], routine: null, trainProfile: null, groceryLog: [], journeys: [], money: [], meals: {}, grocBudget: {}, prices: {}, moneyPlan: null, imported: [], grocLists: [], people: [], monthGoals: {}, habitsCleared: 1, habitsOld: [], dump: [], forest: [], weekPlans: {}, dayTemplates: {}, selfWeeks: {}, edibleQs: null, periods: [], periodEnds: {} };
 
 function load() {
   try {
@@ -13682,6 +13682,7 @@ function load() {
         dayTemplates: (d.dayTemplates && typeof d.dayTemplates === 'object') ? d.dayTemplates : {},
         selfWeeks: (d.selfWeeks && typeof d.selfWeeks === 'object') ? d.selfWeeks : {},
         periods: Array.isArray(d.periods) ? d.periods : [],
+        periodEnds: (d.periodEnds && typeof d.periodEnds === 'object' && !Array.isArray(d.periodEnds)) ? d.periodEnds : {},
         wealthCats: Array.isArray(d.wealthCats) ? d.wealthCats : null,
         wealthTrim: d.wealthTrim || 0,
         missed: Array.isArray(d.missed) ? d.missed : [],
@@ -28170,34 +28171,61 @@ function cycleInfo() {
   return { P, last, len, day, next, inDays: next ? Math.round((fromKey(next) - fromKey(tk)) / 864e5) : null, known: gaps.length };
 }
 let cycleYear = null;
+// each period: the day it started and the day it ended. one saved without an end counts as PERIOD_DAYS long, or up to the next one
+function periodSpans() {
+  const P = [...new Set(state.periods || [])].sort(), E = state.periodEnds || {};
+  return P.map((s, i) => { const nx = P[i + 1]; let e = E[s] && E[s] >= s ? E[s] : shiftKey(s, PERIOD_DAYS - 1); if (nx && e >= nx) e = shiftKey(nx, -1); return { s, e, set: !!E[s] }; }); }
+const daysFrom = (a, b) => Math.round((fromKey(b) - fromKey(a)) / 864e5) + 1;
+function periodUsual() { const L = periodSpans().filter(x => x.set).slice(-6).map(x => daysFrom(x.s, x.e)); return L.length ? Math.max(1, Math.round(L.reduce((a, b) => a + b, 0) / L.length)) : PERIOD_DAYS; }
 function cyclePage() {
   if (!cycleYear) cycleYear = fromKey(todayKey()).getFullYear();
-  const el = bigPage('Cycle', 'tap a date to mark the start of a period'); el.classList.add('cy-page');
+  const dk = document.documentElement.dataset.dark === '1', ln = dk ? 'rgba(231,230,227,.26)' : 'rgba(20,12,8,.78)', pan = dk ? '#23211b' : '#f1eee6', q = dk ? '#a8a499' : '#5d594f', ink = dk ? '#e7e6e3' : '#0b0705';
+  const { r } = hlShell(['Cycle', '#c8a1b6'], null, '<style>.cc{margin-top:16px;padding:16px;background:#c8a1b6;color:#0b0705' + (dk ? '' : ';border:1px solid ' + ln) + '}.cc p{font-size:16px;font-weight:600;letter-spacing:-.35px;line-height:1.35}.cc div{display:flex;align-items:baseline;gap:9px;margin-top:20px;font-size:62px;font-weight:400;letter-spacing:-3px;line-height:.86}.cc u{text-decoration:none;font-size:20px;font-weight:600;letter-spacing:-.5px}' +
+    '.c2{display:flex;border:1px solid ' + ln + ';border-top:' + (dk ? '1px solid ' + ln : '0') + ';background:' + pan + '}.c2 div{flex:1;min-width:0;padding:12px 14px 13px}.c2 div+div{border-left:1px solid ' + ln + '}.c2 small{display:block;font-size:13.5px;letter-spacing:-.1px;color:' + q + '}.c2 b{display:block;margin-top:4px;font-size:20px;font-weight:600;letter-spacing:-.6px;line-height:1.15}.c2 em{font-style:normal;font-size:14px;font-weight:400;letter-spacing:-.2px;color:' + q + ';white-space:nowrap}' +
+    '.yr{display:flex;align-items:stretch;height:48px;margin-top:8px;border:1px solid ' + ln + ';background:' + pan + '}.yr b{flex:1;display:grid;place-items:center;font-size:20px;font-weight:600;letter-spacing:-.5px}.yr button{flex:none;width:54px;display:grid;place-items:center}.yr button:first-child{border-right:1px solid ' + ln + '}.yr button:last-child{border-left:1px solid ' + ln + '}' +
+    '.ky{display:flex;flex-wrap:wrap;gap:6px 16px;margin:14px 0 12px;font-size:14px;letter-spacing:-.2px}.ky span{display:flex;align-items:center;gap:7px}.ky i{width:15px;height:15px}.on{background:#f03933;color:#0b0705;font-weight:600}.pr{box-shadow:inset 0 0 0 1px #f03933}.td{box-shadow:inset 0 0 0 2px ' + ink + ';font-weight:700}.td.on{box-shadow:inset 0 0 0 2px #0b0705}' +
+    '.ms{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:8px}.m{border:1px solid ' + ln + ';background:' + pan + ';padding:11px 7px 9px}.m>b{display:block;margin:0 0 7px 5px;font-size:15.5px;font-weight:600;letter-spacing:-.35px}.g{display:grid;grid-template-columns:repeat(7,minmax(0,1fr))}.g button{height:31px;font-size:12.5px;letter-spacing:-.2px;text-align:center}</style><div class="bd0"></div>');
+  const body = r.querySelector('.bd0'), dm = k => fromKey(k).getDate() + ' ' + cap(MONTHS[fromKey(k).getMonth()]).slice(0, 3);
   const draw = () => {
-    const C = cycleInfo(), tk = todayKey(), on = new Set(), pred = new Set();
-    for (const k of C.P) for (let i = 0; i < PERIOD_DAYS; i++) on.add(shiftKey(k, i));
-    if (C.last) { let k = C.next; for (let n = 0; n < 12 && k; n++) { if (!C.P.includes(k)) for (let i = 0; i < PERIOD_DAYS; i++) pred.add(shiftKey(k, i)); k = shiftKey(k, C.len); } }
-    const starts = new Set(C.P);
+    const C = cycleInfo(), tk = todayKey(), S = periodSpans(), on = new Set(), pred = new Set(), ul = periodUsual();
+    for (const x of S) for (let k = x.s, n = 0; k <= x.e && n < 60; k = shiftKey(k, 1), n++) on.add(k);
+    if (C.last) { let k = C.next; for (let n = 0; n < 12 && k; n++) { if (!C.P.includes(k)) for (let i = 0; i < ul; i++) pred.add(shiftKey(k, i)); k = shiftKey(k, C.len); } }
     let months = '';
     for (let m = 0; m < 12; m++) {
-      const dim = new Date(cycleYear, m + 1, 0).getDate(), lead = (new Date(cycleYear, m, 1).getDay() + 6) % 7;
-      let g = '';
-      for (let i = 0; i < lead; i++) g += '<span></span>';
-      for (let n = 1; n <= dim; n++) { const k = cycleYear + '-' + String(m + 1).padStart(2, '0') + '-' + String(n).padStart(2, '0');
-        g += '<button type="button" data-cy="' + k + '" class="' + (starts.has(k) ? 'st ' : '') + (on.has(k) ? 'on' : pred.has(k) ? 'pr' : '') + (k === tk ? ' td' : '') + '">' + n + '</button>'; }
-      months += '<div class="cy-m"><b>' + cap(MONTHS[m]) + '</b><div class="cy-g">' + g + '</div></div>';
+      const dim = new Date(cycleYear, m + 1, 0).getDate(), lead = (new Date(cycleYear, m, 1).getDay() + 6) % 7; let g = '<span></span>'.repeat(lead);
+      for (let n = 1; n <= dim; n++) { const k = cycleYear + '-' + String(m + 1).padStart(2, '0') + '-' + String(n).padStart(2, '0'), c = (on.has(k) ? 'on' : pred.has(k) ? 'pr' : '') + (k === tk ? ' td' : '');
+        g += '<button type="button" data-cy="' + k + '" class="' + c.trim() + '" aria-label="' + dm(k) + (on.has(k) ? ', period' : pred.has(k) ? ', predicted' : '') + '">' + n + '</button>'; }
+      months += '<div class="m"><b>' + cap(MONTHS[m]) + '</b><div class="g">' + g + '</div></div>';
     }
-    el.querySelector('.bpg-body').innerHTML =
-      '<div class="cy-sum">' + (C.last ? '<div><b>Day ' + C.day + '</b><small>of your cycle</small></div><div><b>' + (C.inDays <= 0 ? 'Now' : C.inDays + 'd') + '</b><small>next period' + (C.next ? ' · ' + fromKey(C.next).getDate() + ' ' + cap(MONTHS[fromKey(C.next).getMonth()]).slice(0, 3) : '') + '</small></div><div><b>' + C.len + 'd</b><small>' + (C.known ? 'average cycle' : 'cycle (until you log 2)') + '</small></div>'
-                     : '<p>Tap the day your last period started. brick shades ' + PERIOD_DAYS + ' days and predicts the next ones.</p>') + '</div>' +
-      '<div class="cy-yr"><button type="button" data-y="-1">‹</button><b>' + cycleYear + '</b><button type="button" data-y="1">›</button></div>' +
-      '<p class="cy-key"><i class="k1"></i>period <i class="k2"></i>predicted <i class="k3"></i>today</p><div class="cy-yrgrid">' + months + '</div>';
-    el.querySelectorAll('[data-cy]').forEach(b => b.addEventListener('click', () => { const k = b.dataset.cy, P = state.periods || (state.periods = []), i = P.indexOf(k);
-      if (i > -1) P.splice(i, 1); else P.push(k); save(); draw(); try { renderLife(); } catch {} }));
-    el.querySelectorAll('[data-y]').forEach(b => b.addEventListener('click', () => { cycleYear += Number(b.dataset.y); draw(); }));
+    body.innerHTML = '<section class="cc">' + (C.last ? '<p>Your cycle</p><div><u>Day</u>' + C.day + '</div>' : '<p>Tap the day your last period started, then set the day it ended. brick predicts the next ones.</p>') + '</section>' +
+      (C.last ? '<div class="c2"><div><small>Next period</small><b>' + dm(C.next) + ' <em>' + (C.inDays <= 0 ? 'now' : 'in ' + C.inDays + (C.inDays === 1 ? ' day' : ' days')) + '</em></b></div><div><small>' + (C.known ? 'Average cycle' : 'Usual cycle') + '</small><b>' + C.len + ' days</b></div></div>' : '') +
+      '<div class="yr"><button type="button" data-y="-1" aria-label="year before">' + HL_SVG('M15 5l-7 7 7 7') + '</button><b>' + cycleYear + '</b><button type="button" data-y="1" aria-label="year after">' + HL_SVG('M9 5l7 7-7 7') + '</button></div>' +
+      '<p class="ky"><span><i class="on"></i>Period</span><span><i class="pr"></i>Predicted</span><span><i class="td"></i>Today</span></p><div class="ms">' + months + '</div>';
   };
+  body.addEventListener('click', e => { const y = e.target.closest('[data-y]'), d = e.target.closest('[data-cy]'); if (y) { cycleYear += Number(y.dataset.y); draw(); } if (d) periodSheet(d.dataset.cy, draw); });
   draw();
-  setTimeout(() => { const t = el.querySelector('.cy-g .td'); if (t) t.closest('.cy-m').scrollIntoView({ block: 'center' }); }, 120);
+  setTimeout(() => { const t = body.querySelector('.g .td'); if (t) t.closest('.m').scrollIntoView({ block: 'center' }); }, 120);
+}
+// tap a day: the period it is in, or a new one from that day. set when it starts and ends
+function periodSheet(k, done) {
+  if (document.getElementById('cysheet')) return;
+  const had = periodSpans().find(x => x.s <= k && k <= x.e); let s = had ? had.s : k, e = had ? had.e : shiftKey(k, periodUsual() - 1);
+  const say = d => cap(FULL[fromKey(d).getDay()]).slice(0, 3) + ' ' + fromKey(d).getDate() + ' ' + cap(MONTHS[fromKey(d).getMonth()]).slice(0, 3);
+  const { r, close } = flatSheet('cysheet', 'Period dates', '.bg{align-items:center}.dd{display:flex;border:1px solid rgba(20,12,8,.78);background:#fff}.dd label{position:relative;flex:1;min-width:0;padding:12px 13px 13px}.dd label+label{border-left:1px solid rgba(20,12,8,.78)}.dd small{display:block;font-size:14px;color:#5d594f}.dd b{display:block;margin-top:5px;font-size:21px;font-weight:600;letter-spacing:-.7px;line-height:1.15;white-space:nowrap}.dd input{position:absolute;inset:0;width:100%;height:100%;opacity:0;font-size:16px}.dd input::-webkit-calendar-picker-indicator{position:absolute;inset:0;width:100%;height:100%}.dd label:focus-within{background:#dbecf1}.n{margin:11px 0 14px;font-size:16px;font-weight:500;letter-spacing:-.3px}.rm{display:block;width:100%;height:48px;margin-top:8px;border:1px solid rgba(20,12,8,.78);color:#a8130a;font-size:16px;font-weight:600}@media (max-width:359px){.dd b{font-size:18px}.dd label{padding-left:10px;padding-right:6px}}',
+    '<h3>' + (had ? 'Edit period' : 'Add period') + '</h3><div class="dd"><label><small>Starts</small><b class="s"></b><input type="date" class="si" aria-label="day it starts"></label><label><small>Ends</small><b class="e"></b><input type="date" class="ei" aria-label="day it ends"></label></div><p class="n"></p><button type="button" class="go">Save</button>' + (had ? '<button type="button" class="rm">Delete this period</button>' : ''));
+  const si = r.querySelector('.si'), ei = r.querySelector('.ei'), ok = v => /^\d{4}-\d\d-\d\d$/.test(v);
+  const paint = () => { const n = daysFrom(s, e); si.value = s; ei.value = e; ei.min = s; r.querySelector('.s').textContent = say(s); r.querySelector('.e').textContent = say(e); r.querySelector('.n').textContent = n + (n === 1 ? ' day' : ' days'); };
+  si.addEventListener('change', () => { if (ok(si.value)) { const n = daysFrom(s, e); s = si.value; if (e < s) e = shiftKey(s, n - 1); } paint(); });   // moved past the end: it keeps its length
+  ei.addEventListener('change', () => { if (ok(ei.value)) { e = ei.value < s ? s : ei.value; if (daysFrom(s, e) > 30) e = shiftKey(s, 29); } paint(); });
+  [si, ei].forEach(i => i.addEventListener('click', () => { try { i.showPicker && i.showPicker(); } catch (x) {} }));
+  const put = fn => { const was = JSON.stringify([state.periods || [], state.periodEnds || {}]); fn(); save(); close(); done();
+    offerUndo('Period', () => { [state.periods, state.periodEnds] = JSON.parse(was); save(); if (document.getElementById('hlpage')) done(); else if (document.body.dataset.view === 'life') renderLife(); }); };
+  r.querySelector('.go').addEventListener('click', () => put(() => { const E = state.periodEnds || (state.periodEnds = {});
+    if (had) delete E[had.s]; state.periods = (state.periods || []).filter(p => !(had && p === had.s));
+    state.periods = state.periods.filter(p => { if (p >= s && p <= e) { delete E[p]; return false; } if (p < s && E[p] && E[p] >= s) E[p] = shiftKey(s, -1); return true; });   // one that starts inside these days is the same period
+    state.periods.push(s); state.periods.sort(); E[s] = e; }));
+  { const b = r.querySelector('.rm'); if (b) b.addEventListener('click', () => put(() => { state.periods = (state.periods || []).filter(p => p !== had.s); if (state.periodEnds) delete state.periodEnds[had.s]; })); }
+  paint();
 }
 let skinOpen = false;
 // Health is only these two for now. the others are hidden, not gone: their data stays, add a name here to bring one back (sleep, water, food, checkin, skin)
