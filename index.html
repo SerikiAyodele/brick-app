@@ -13410,7 +13410,7 @@ html:not([data-pal="zz"]):not(.lx-z):root:root:root:root:root:root:root:root:roo
     <button id="chat-clear" class="ch-clear" type="button" hidden>Start a new chat</button>
   </section>
 
-  <footer>Mr.O:07:21</footer>
+  <footer>Mr.O:07:25</footer>
 </div>
 
 <script>
@@ -26158,25 +26158,30 @@ function homeClock() {
   c.lastChild.textContent = ov ? 'over' : 'left'; c.className = 'c ' + (ov ? 'ov' : 'ok');
 }
 setInterval(homeClock, 1000);
+const aimOf = k => String((state.aims || {})[k] || '').trim();
+function aimSheet(k) {
+  if (document.getElementById('aimsheet')) return;
+  const q = flatSheet('aimsheet', 'Your goal', '.bg{align-items:center}.in{width:100%;height:54px;padding:0 14px;margin-bottom:10px;border:1px solid rgba(20,12,8,.78);background:#fff;font-size:18px;font-weight:500;letter-spacing:-.3px}.in::placeholder{color:#6c685d;opacity:1}', '<p class="k">' + cap(k) + '</p><h3>What is your goal?</h3><input class="in" type="text" maxlength="60" autocomplete="off" autocapitalize="sentences" enterkeyhint="done" placeholder="In a few words" aria-label="your goal in a few words"><button type="button" class="go">Save</button>');
+  const i = q.r.querySelector('.in'), ok = () => { const v = i.value.trim(); state.aims = state.aims || {}; if (v) state.aims[k] = v; else delete state.aims[k]; save(); q.close(); };
+  i.value = aimOf(k); i.focus(); q.r.querySelector('.go').addEventListener('click', ok); i.addEventListener('keydown', e => { if (e.key === 'Enter') ok(); });
+}
 function homeDress(box) {
   const put = (el, html) => { [...el.children].forEach(x => x.style.setProperty('display', 'none', 'important'));
     const h = document.createElement('span'); h.className = 'hd-in'; h.style.cssText = 'display:block!important;position:absolute!important;inset:0!important;margin:0!important;padding:0!important;width:auto!important;height:auto!important;opacity:1!important;pointer-events:none';
     h.attachShadow({ mode: 'open' }).innerHTML = html; el.appendChild(h); };
   const imp = (el, o) => { for (const k in o) el.style.setProperty(k, o[k], 'important'); };
   box.querySelectorAll('.h2-grid .h2-c[data-open]').forEach(el => { const c = FOLDERS[el.dataset.open]; if (!c) return;
-    const name = el.querySelector('h3').textContent.trim(), k = el.dataset.open, em = ((el.querySelector(':scope > em') || {}).textContent || '').trim(); let cap = ((el.querySelector(':scope > small') || {}).textContent || '').trim();
-    if (k === 'health' && /^without/.test(cap)) cap = em + ' ' + cap; else if (k === 'health' && /^Day /.test(em)) cap = em + ' \u00b7 ' + cap;
-    if (k === 'self' && /^rewards/.test(cap)) cap = em.replace('/', ' of ') + ' rewards this month';
+    const name = el.querySelector('h3').textContent.trim(), k = el.dataset.open, aim = aimOf(k);   // what each card says is yours: your goal, in a few words
     imp(el, { position: 'relative', background: 'transparent', 'background-image': 'none', border: '0', 'box-shadow': 'none', 'border-radius': '0', overflow: 'visible', '-webkit-backdrop-filter': 'none', 'backdrop-filter': 'none', outline: 'none' });
-    el.setAttribute('aria-label', name + ', ' + cap);
+    el.setAttribute('aria-label', name + (aim ? ', ' + aim : ''));
     // the outline sits behind, the colour one pixel inside it: same shape, so the line follows the tab
     put(el, '<style>.z{position:absolute;inset:0;font-family:"Helvetica Neue",Helvetica,Arial,sans-serif;font-style:normal;text-shadow:none;color:#0b0705;-webkit-text-fill-color:#0b0705}*{box-sizing:border-box}' +
       '.o,.f{position:absolute;inset:0;background:rgba(20,12,8,.78);clip-path:polygon(0 0,43% 0,calc(43% + 14px) 16px,100% 16px,100% 100%,0 100%)}' +
       '.f{inset:1px;background:' + c + ';clip-path:polygon(0 0,calc(43% - .6px) 0,calc(43% + 13.4px) 16px,100% 16px,100% 100%,0 100%)}' +
       '.q{position:absolute;left:12px;top:12px;width:7px;height:7px;border:1px solid rgba(20,12,8,.85)}' +
       'b{position:absolute;left:12px;right:10px;top:35px;font-size:19px;line-height:1.1;font-weight:600;letter-spacing:-.3px}' +
-      'small{position:absolute;left:12px;right:38px;bottom:12px;font-size:10px;line-height:1.25;font-weight:500;letter-spacing:.7px;text-transform:uppercase;text-align:left}' +
-      'svg{position:absolute;right:12px;bottom:10px;width:16px;height:16px}</style><div class="z"><i class="o"></i><i class="f"></i><i class="q"></i><b>' + esc(name) + '</b><small>' + (k === 'wealth' ? esc(cap).replace(' \u00b7 ', '<br>') : esc(cap)) + '</small>' +
+      '.z{container-type:size}small{position:absolute;left:12px;right:38px;bottom:8px;font-size:12.5px;line-height:1.15;font-weight:500;letter-spacing:-.15px;text-align:left;overflow-wrap:anywhere;display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:2;overflow:hidden}small.e{font-weight:400;opacity:.75}small i{display:none;font-style:normal}@container (min-height:150px){small i{display:inline}small{bottom:10px;font-size:15px;line-height:1.2;letter-spacing:-.25px;-webkit-line-clamp:4}}' +
+      'svg{position:absolute;right:12px;bottom:10px;width:16px;height:16px}</style><div class="z"><i class="o"></i><i class="f"></i><i class="q"></i><b>' + esc(name) + '</b><small' + (aim ? '' : ' class="e"') + '>' + (aim ? esc(aim) : 'Type your goal<i> in a few words</i>') + '</small>' +
       '<svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5"><path d="M1.5 8h12.6M9.6 3.4L14.2 8l-4.6 4.6"/></svg></div>'); });
   // the current task: a plain card, with its clock written big like the week highlights
   { const el = box.querySelector('.h2-now'); if (el) { const run = el.classList.contains('pl-run'), T = s => (el.querySelector(s) || {}).textContent || '';
@@ -26356,7 +26361,10 @@ function renderHome2() {
     '<button type="button" class="h2-q" aria-label="another quote"><span>' + esc(q[0]) + '</span></button>';
   homeDress(box);
   box.querySelectorAll('[data-hgh]').forEach(b => b.addEventListener('click', () => { if (b.dataset.hgh === 'goals') window.wtTab = 'week'; ghGo(b.dataset.hgh); }));
-  box.querySelectorAll('[data-open]').forEach(b => b.addEventListener('click', () => { lifeTab = 'week'; lifeSetup = null; areaGoalsOpen = false; wzSpend = false; lifeOpen = b.dataset.open; try { show('life'); } catch (e) { bugToast(e); } window.scrollTo(0, 0); }));
+  box.querySelectorAll('[data-open]').forEach(b => b.addEventListener('click', e => {
+    // a tap on the goal edits it; anywhere else opens the page
+    const h = b.querySelector('.hd-in'), g = h && h.shadowRoot.querySelector('small'); if (g && e.clientY) { const r = g.getBoundingClientRect(), c = b.getBoundingClientRect(); if (e.clientX < r.right + 4 && e.clientY > Math.min(r.top - 8, c.bottom - 44)) { aimSheet(b.dataset.open); return; } }
+    lifeTab = 'week'; lifeSetup = null; areaGoalsOpen = false; wzSpend = false; lifeOpen = b.dataset.open; try { show('life'); } catch (e) { bugToast(e); } window.scrollTo(0, 0); }));
   box.querySelectorAll('[data-wg]').forEach(g => g.addEventListener('click', e => { e.stopPropagation();   // tick or untick a goal right here
     const L = ((state.weekTodo || {})[mondayOf(planKey())] || []), x = L[Number(g.dataset.wg)]; if (!x) return;
     x.done = !x.done; if (x.done) x.doneAt = Date.now(); else delete x.doneAt; save();
