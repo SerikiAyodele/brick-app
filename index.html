@@ -13567,7 +13567,7 @@ html:not([data-pal="zz"]):not(.lx-z):root:root:root:root:root:root:root:root:roo
     <button id="chat-clear" class="ch-clear" type="button" hidden>Start a new chat</button>
   </section>
 
-  <footer>Mr.O:08:12</footer>
+  <footer>Mr.O:08:18</footer>
 </div>
 
 <script>
@@ -13818,6 +13818,8 @@ function planKey() {
     let end = toMins(d.start);
     for (const b of d.blocks) end += Number(b.mins) || 60;
     if (Date.now() < fromKey(y).getTime() + end * 60000) return y;
+    // still on a task from last night: the day is not over until it is, even with nothing after it (up to 2 hours past its time, in case it was left running)
+    const r = d.blocks.find(b => b.startAt && !b.done); if (r && !/^\s*(sleep|bed ?time|go to bed)\b/i.test(r.label || '') && Date.now() < r.startAt + ((Number(r.mins) || 60) + 120) * 60000) return y;
   }
   return t;
 }
