@@ -13569,7 +13569,7 @@ html:not([data-pal="zz"]):not(.lx-z):root:root:root:root:root:root:root:root:roo
     <button id="chat-clear" class="ch-clear" type="button" hidden>Start a new chat</button>
   </section>
 
-  <footer>Mr.O:13:55</footer>
+  <footer>Mr.O:14:08</footer>
 </div>
 
 <script>
@@ -24784,7 +24784,7 @@ function sandRoom(b, edit) {
     '.ac{display:flex;gap:8px;width:100%;max-width:440px;margin-top:18px}.ac button{flex:1;height:56px;background:' + (dk ? '#23211b' : '#fff') + ';border:1px solid ' + ln + ';font-size:16px;font-weight:700;letter-spacing:-.3px}.ac .dn{flex:1.6;background:#4ba25e;border-color:#14100c;color:#0b0705}.sb{display:none;width:100%;max-width:440px;margin-top:14px;text-align:left}.sb p{display:flex;justify-content:space-between;margin-bottom:6px;font-size:12px;font-weight:700;letter-spacing:.06em;text-transform:uppercase}.sl{max-height:166px;overflow-y:auto;-webkit-overflow-scrolling:touch;overscroll-behavior:contain;background:' + (dk ? '#23211b' : '#fff') + ';border:1px solid ' + ln + '}.sr{display:flex;align-items:stretch;min-height:47px}.sr+.sr{border-top:1px solid ' + (dk ? 'rgba(231,230,227,.2)' : 'rgba(20,12,8,.25)') + '}.sr .k{flex:none;width:50px;display:grid;place-items:center;opacity:1;color:#0b0705}.sr .k i{width:22px;height:22px;border:1.6px solid ' + ink + ';display:grid;place-items:center;font-style:normal;font-size:14px;font-weight:700;line-height:1}.sr.d .k i{background:#4ba25e}.sr .n{flex:1;min-width:0;padding:11px 12px 11px 0;font-size:16px;line-height:1.3;font-weight:700;letter-spacing:-.3px;text-align:left;overflow-wrap:anywhere}.sr.d .n{text-decoration:line-through;opacity:.55}' +
     '.has .sb{display:block}.has .gl{padding:10px 0}.has .t{font-size:clamp(44px,13vw,58px)}.has .l{margin-top:4px;font-size:14px}.has .p{margin-top:5px}.has .ac{margin-top:12px}' +
     '@media (max-height:700px){.t{font-size:48px}.l{margin-top:4px}.p{margin-top:5px;font-size:13px}.ac{margin-top:12px}.ac button{height:50px}.has .t{font-size:38px}.has .sb{margin-top:8px}.sl{max-height:112px}.has .l{display:none}.has .gl{padding:6px 0}.has .p{font-size:12px}}</style>' +
-    '<div class="rm"><div class="hd"><i></i><h2></h2><button type="button" class="cl" aria-label="close">' + HL_SVG('M6 6l12 12M18 6L6 18') + '</button></div><div class="gl"><canvas aria-hidden="true"></canvas></div><div class="t" role="timer"></div><p class="l"></p><p class="p"></p><div class="sb"><p><span></span><span></span></p><div class="sl"></div></div>' +
+    '<div class="rm"><div class="hd"><i></i><h2></h2><button type="button" class="cl hm" aria-label="home">' + HL_SVG('M4 11.2L12 4.500l8 6.700V20h-5.500v-5.500h-5V20H4z') + '</button><button type="button" class="cl x1" aria-label="close">' + HL_SVG('M6 6l12 12M18 6L6 18') + '</button></div><div class="gl"><canvas aria-hidden="true"></canvas></div><div class="t" role="timer"></div><p class="l"></p><p class="p"></p><div class="sb"><p><span></span><span></span></p><div class="sl"></div></div>' +
     '<div class="ac"><button type="button" data-a="more">+5m</button><button type="button" data-a="edit">Edit</button><button type="button" data-a="done" class="dn">Done</button></div></div>';
   const $ = q => r.querySelector(q), cv = $('canvas'), x = cv.getContext('2d');
   // the glass is a grid of small squares: HW is how many squares wide each row is either side of the middle, row 0 sits at the neck
@@ -24841,7 +24841,8 @@ function sandRoom(b, edit) {
     if (cv.width && !gone) size(); };
   const awake = () => { try { if (navigator.wakeLock && !document.hidden && !gone) navigator.wakeLock.request('screen').then(w => { if (gone) w.release(); else wake = w; }).catch(() => {}); } catch {} };   // the screen stays on while you are in the room
   const close = () => { if (gone) return; gone = true; cancelAnimationFrame(raf); clearInterval(tick); removeEventListener('resize', size); document.removeEventListener('visibilitychange', awake); try { wake && wake.release(); } catch {} el.remove(); if (document.body.dataset.view === 'home') renderHome2(); };
-  $('.cl').addEventListener('click', close);
+  $('.x1').addEventListener('click', close);   // back to where you were
+  $('.hm').addEventListener('click', () => { close(); if (document.body.dataset.view !== 'home') show('home'); scrollTo(0, 0); });   // Home; its blue card opens this room again
   r.addEventListener('click', e => { const a = e.target.closest && e.target.closest('[data-a]'); if (!a) return; const D = state.days[planKey()], i = D.blocks.indexOf(b);
     if (a.dataset.a === 'more') { b.mins = Math.min(1440, (Number(b.mins) || 60) + 5); delete b.spareTo; delete b.lockMins; D.touched = true; save(); if (document.body.dataset.view === 'day') renderDay(); paint(); }
     else if (a.dataset.a === 'edit') { close(); edit(i); }
@@ -26963,8 +26964,9 @@ function renderHome2() { selfIn = false;
     const r0 = g.getBoundingClientRect(); renderHome2(); if (x.done && typeof tickBurst === 'function') try { tickBurst(r0); } catch {} }));
   box.querySelectorAll('[data-goals]').forEach(b => b.addEventListener('click', () => { window.wtTab = 'week'; show('goals'); window.scrollTo(0, 0); }));
   box.querySelectorAll('[data-go]').forEach(b => b.addEventListener('click', () => { { const dd = state.days[planKey()], L = dd && dd.blocks ? dd.blocks : [], j0 = L.findIndex(x => x.startAt && !x.done), j1 = j0 >= 0 ? j0 : L.findIndex(x => !x.done), gw = j1 >= 0 ? gymFor(L[j1]) : null; if (gw) { openWorkout(gw); return; } }
-    viewDay = planKey(); show('day'); toCurrent();
-    if (b.dataset.go === 'run') { const dd = state.days[planKey()], j = dd ? dd.blocks.findIndex(x => x.startAt && !x.done) : -1; if (j >= 0) sandRoom(dd.blocks[j], i => { viewDay = planKey(); customFor = i; renderDay(); }); } }));
+    // the current task opens its sand timer over Home, so closing it leaves you on Home; only Edit goes to the Plan
+    if (b.dataset.go === 'run') { const dd = state.days[planKey()], j = dd ? dd.blocks.findIndex(x => x.startAt && !x.done) : -1; if (j >= 0) { sandRoom(dd.blocks[j], i => { viewDay = planKey(); show('day'); toCurrent(); customFor = i; renderDay(); }); return; } }
+    viewDay = planKey(); show('day'); toCurrent(); }));
   box.querySelectorAll('.h2-bep, .h2-bec').forEach(x => x.addEventListener('click', e => { e.stopPropagation(); openEvidence(); }));
   { const be = box.querySelector('[data-be]'); if (be) be.addEventListener('click', () => { if (be.querySelector('textarea')) return;
     const p0 = be.querySelector('.h2-bet'), ta = document.createElement('textarea'); ta.className = 'h2-bei'; ta.maxLength = 600; ta.rows = 4; ta.placeholder = 'I am a woman who\u2026'; ta.value = state.becoming || '';
