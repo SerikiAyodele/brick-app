@@ -13567,7 +13567,7 @@ html:not([data-pal="zz"]):not(.lx-z):root:root:root:root:root:root:root:root:roo
     <button id="chat-clear" class="ch-clear" type="button" hidden>Start a new chat</button>
   </section>
 
-  <footer>Mr.O:08:30</footer>
+  <footer>Mr.O:08:33</footer>
 </div>
 
 <script>
@@ -16643,7 +16643,7 @@ function attachDrag(sheet) {
   const rows = Array.from(sheet.children).filter(r => r.classList.contains('line'));
   if (rows.length < 2) return;
 
-  let held = null, startY = 0, rowH = 0, from = 0, to = 0, wait = null, downY = 0, mids = [], lastY = 0, scr = null, sy0 = 0;
+  let held = null, startY = 0, rowH = 0, from = 0, to = 0, wait = null, downX = 0, downY = 0, mids = [], lastY = 0, scr = null, sy0 = 0;
 
   const lift = (row, i, y) => {
     held = row; from = to = i; startY = y; lastY = y; sy0 = window.scrollY;
@@ -16695,13 +16695,13 @@ function attachDrag(sheet) {
     // fingers: hold still for a moment to pick it up, then drag. moving first is a scroll
     row.addEventListener('touchstart', e => {
       if (e.target.closest('input') || e.touches.length > 1) return;
-      downY = e.touches[0].clientY;
+      downX = e.touches[0].clientX; downY = e.touches[0].clientY;
       clearTimeout(wait);
       wait = setTimeout(() => { wait = null; lift(row, i, downY); }, 260);
     }, { passive: true });
     row.addEventListener('touchmove', e => {
       const y = e.touches[0].clientY;
-      if (wait && Math.abs(y - downY) > 8) { clearTimeout(wait); wait = null; return; }
+      if (wait && Math.hypot(e.touches[0].clientX - downX, y - downY) > 8) { clearTimeout(wait); wait = null; return; }
       if (held !== row) return;
       e.preventDefault();             // keep the page still while you drag
       move(y);
@@ -19079,7 +19079,7 @@ document.getElementById('day-next').addEventListener('click',  () => { viewDay =
     x0 = e.touches[0].clientX; y0 = e.touches[0].clientY; t0 = Date.now();
   }, { passive: true });
   // a block or to-do being dragged is never a swipe
-  v.addEventListener('touchmove', () => { if (x0 !== null && document.querySelector('.line.dragging, .td-ghost, .td-dragging')) x0 = null; }, { passive: true });
+  v.addEventListener('touchmove', () => { if (x0 !== null && document.querySelector('.line.dragging, .td-ghost, .td-dragging, .sl-day')) x0 = null; }, { passive: true });
   v.addEventListener('touchend', e => {
     if (x0 === null) return;
     const dx = e.changedTouches[0].clientX - x0, dy = e.changedTouches[0].clientY - y0; x0 = null;
@@ -31326,7 +31326,8 @@ if ('serviceWorker' in navigator) { const openedAt = Date.now();
     src.blocks[at] = slot; src.touched = true;
     b.mins = b.overflowNeed || b.lockMins || slot.mins;   // a task cut short by a locked time gets its own length back
     ['startAt', 'endAt', 'played', 'took', 'doneAt', 'plan0', 'lock', 'lockAt', 'pin', 'beforeLock', 'afterLock', 'overflowNeed', 'overflowAvail', 'lockMins', 'shrunkTo', 'spareTo'].forEach(function (f) { delete b[f]; });
-    var dst = dayFor(k); dst.blocks.push(b); dst.touched = true;
+    var dst = dayFor(k), end = dst.blocks.length; if (end && isSleepTask(dst.blocks[end - 1]) && !dst.blocks[end - 1].done && !dst.blocks[end - 1].startAt) end--;   // before Sleep, when the day ends with it
+    dst.blocks.splice(end, 0, b); dst.touched = true;
     save(); renderDay(); renderHabits();
     offerUndo('=Moved to ' + dl(k), function () {
       var D = state.days[k], S = state.days[where], i = D ? D.blocks.indexOf(b) : -1, j = S ? S.blocks.indexOf(slot) : -1; if (i < 0 || j < 0) return;
@@ -31334,6 +31335,38 @@ if ('serviceWorker' in navigator) { const openedAt = Date.now();
       S.blocks.forEach(function (x) { if (x !== slot && x.startAt && !x.done && b.startAt) { delete x.startAt; delete x.played; } });   // one clock at a time: it goes back to this task
       S.blocks[j] = b; save(); renderDay(); renderHabits(); });
   }
+  // slide a task sideways: right for the next day, left for the day before. the day shows behind it, green once letting go will move it. a day that is over takes nothing
+  (function () {
+    var bl = document.getElementById('block-list'); if (!bl) return; var g = null;
+    var put = function (x, anim) { g.row.style.setProperty('transition', anim ? 'transform .2s cubic-bezier(.2,.7,.3,1)' : 'none', 'important'); g.row.style.setProperty('transform', 'translateX(' + x.toFixed(1) + 'px)', 'important'); };
+    var day = function (dir) { var k = shiftKey(viewDay, dir); return dir > 0 && k < planKey() ? planKey() : k; };
+    var off = function (o) { o.row.style.removeProperty('transform'); o.row.style.removeProperty('transition'); o.row.style.removeProperty('z-index'); if (o.un) o.un.remove(); };
+    bl.addEventListener('touchstart', function (e) {
+      if (g) { if (g.on) { off(g); } g = null; }
+      var row = e.touches.length === 1 && e.target.closest && e.target.closest('.line'); if (!row || e.target.closest('input, textarea, select') || (typeof sortingDay !== 'undefined' && sortingDay) || document.querySelector('.w3')) return;
+      var d = state.days[viewDay], b = d && d.blocks && row.dataset.i != null ? d.blocks[+row.dataset.i] : null; if (!b || b.done || b.free) return;
+      g = { row: row, b: b, x0: e.touches[0].clientX, y0: e.touches[0].clientY, dx: 0, on: false, S: [] };
+      var t = e.target, bye = function () { t.removeEventListener('touchmove', mv); t.removeEventListener('touchend', fin); t.removeEventListener('touchcancel', fin); }, fin = function (ev) { bye(); end(ev); };   // the countdown is redrawn every second: listening on the thing you touched keeps the slide going
+      t.addEventListener('touchmove', mv, { passive: false }); t.addEventListener('touchend', fin); t.addEventListener('touchcancel', fin); }, { passive: true });
+    bl.addEventListener('touchmove', function (e) { if (g && g.on && e.cancelable) e.preventDefault(); }, { passive: false });
+    var mv = function (e) {
+      if (!g || g.gone) return; var x = e.touches[0].clientX - g.x0, y = e.touches[0].clientY - g.y0;
+      if (!g.on) { if (e.touches.length > 1 || g.row.classList.contains('dragging')) { g = null; return; } if (Math.hypot(x, y) < 9) return; if (Math.abs(x) < Math.abs(y) * 1.4) { g = null; return; }
+        g.on = true; g.w = g.row.offsetWidth; g.x0 += x; x = 0; var un = document.createElement('div'); un.className = 'sl-day'; un.setAttribute('aria-hidden', 'true');
+        un.style.cssText = ['position:absolute', 'left:' + g.row.offsetLeft + 'px', 'top:' + g.row.offsetTop + 'px', 'width:' + g.w + 'px', 'height:' + g.row.offsetHeight + 'px', 'margin:0', 'padding:0', 'border:0', 'background:none', 'box-shadow:none', 'display:block', 'z-index:1', 'pointer-events:none', 'opacity:1', 'transform:none', 'animation:none'].join('!important;') + '!important';
+        un.attachShadow({ mode: 'open' }).innerHTML = '<style>p{position:absolute;inset:0;box-sizing:border-box;margin:0;padding:0 18px;display:flex;align-items:center;gap:9px;border:1px solid #14100c;background:#dbecf1;color:#0b0705;font:600 18px "Helvetica Neue",Helvetica,Arial,sans-serif;letter-spacing:-.5px}p.l{flex-direction:row-reverse}p.go{background:#4ba25e}p.no{background:#f1eee6;color:#5d594f;padding:0 13px;font-size:14.5px;letter-spacing:-.3px;line-height:1.15}p.no span{width:48px}svg{flex:none;width:24px;height:24px}p.no svg{display:none}</style><p>' + HL_SVG('M4 12h15M13 6l6 6-6 6') + '<span></span></p>';
+        g.row.parentNode.insertBefore(un, g.row); g.un = un; g.p = un.shadowRoot.querySelector('p'); g.row.style.setProperty('z-index', '5', 'important'); }
+      if (e.cancelable) e.preventDefault();
+      g.S.push([e.timeStamp, x]); while (g.S.length > 2 && e.timeStamp - g.S[0][0] > 90) g.S.shift();
+      var dir = x < 0 ? -1 : 1, k = day(dir), no = k < planKey(); g.k = no ? null : k; g.dir = dir; g.dx = x; g.go = !no && Math.abs(x) > g.w * .36;
+      g.p.className = (dir < 0 ? 'l' : 'r') + (no ? ' no' : g.go ? ' go' : ''); g.p.querySelector('span').textContent = no ? dl(k) + ' is over' : dl(k); g.p.querySelector('svg').style.transform = dir < 0 ? 'scaleX(-1)' : '';
+      put(no ? x * .4 : x); };
+    var end = function (e) {
+      if (!g) return; if (!g.on) { g = null; return; } if (g.gone) return;
+      var o = g, a = o.S[0], z = o.S[o.S.length - 1], v = z && z[0] > a[0] && e.timeStamp - z[0] < 60 ? (z[1] - a[1]) / (z[0] - a[0]) : 0, fling = o.k && Math.abs(o.dx) > 48 && v * o.dir > .55, ok = e.type === 'touchend' && o.k && (o.go ? v * o.dir > -.3 : fling);
+      if (!ok) { put(0, true); setTimeout(function () { off(o); if (g === o) g = null; }, 210); o.gone = true; return; }
+      o.gone = true; o.p.className = (o.dir < 0 ? 'l' : 'r') + ' go'; put(o.dir * (o.w + 40), true); setTimeout(function () { off(o); if (g === o) g = null; moveTo(o.b, o.k); }, 190); };
+  })();
   // every task has a category: the one you picked, else the one you last picked for that name, else a guess from the name (same words as your Goals areas, plus home and free)
   var CATS = [['health', 'Health', '\u{1F49A}', '#7db9e8'], ['wealth', 'Wealth', '\u{1F4B0}', '#e0b45c'], ['love', 'Love', '\u{1F496}', '#ea8a97'], ['self', 'Self', '\u{1F338}', '#b7a5ec'], ['home', 'Home', '\u{1F3E0}', '#d9a583'], ['free', 'Free', '\u2728', '#c9bcc3']];
   function catName(b) { return String((b.title || '').trim() || b.label || '').trim().toLowerCase(); }
