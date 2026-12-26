@@ -13124,7 +13124,7 @@ html:not([data-pal="zz"]):not(.lx-z):root:root:root:root:root:root:root:root:roo
     <button id="chat-clear" class="ch-clear" type="button" hidden>Start a new chat</button>
   </section>
 
-  <footer>Mr.O:01:26</footer>
+  <footer>Mr.O:01:33</footer>
 </div>
 
 <script>
@@ -28746,7 +28746,18 @@ function show(which) {
   try { localStorage.setItem(KEY + '.tab', which); } catch {}
 }
 
-for (const k in TABS) TABS[k][0].addEventListener('click', () => { document.querySelectorAll('#bigpage').forEach(x => x.remove()); show(k); window.scrollTo(0, 0); });
+for (const k in TABS) TABS[k][0].addEventListener('click', () => { document.querySelectorAll('#bigpage').forEach(x => x.remove()); if (k === 'day') { viewDay = planKey(); show(k); toCurrent(); return; } show(k); window.scrollTo(0, 0); });
+
+// the plan opens on the task you are on: it sits near the top, the rest of the day is a scroll up or down away
+function toCurrent() {
+  const d = state.days[viewDay], B = (d && d.blocks) || [], run = B.findIndex(b => b.startAt && !b.done), i = run >= 0 ? run : B.findIndex(b => !b.done);
+  let mine = true; const stop = () => { mine = false; };
+  ['touchstart', 'wheel', 'pointerdown'].forEach(t => window.addEventListener(t, stop, { once: true, passive: true }));
+  const go = () => { if (!mine || document.body.dataset.view !== 'day') return;
+    const L = i < 0 ? null : document.querySelector('#view-day #block-list .line[data-i="' + i + '"]');
+    window.scrollTo(0, L && L.offsetHeight ? Math.max(0, Math.round(L.getBoundingClientRect().top + window.scrollY - 130)) : 0); };
+  go(); requestAnimationFrame(go); setTimeout(go, 250);   // again once the page has settled, unless you already touched it
+}
 
 // the small text on the right of each page title
 function fillHeads() {
