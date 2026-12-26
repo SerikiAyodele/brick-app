@@ -13444,7 +13444,7 @@ html:not([data-pal="zz"]):not(.lx-z):root:root:root:root:root:root:root:root:roo
         <span class="plusbox">+</span> Task
       </button>
       <button class="addblock" id="out-add" type="button"><span class="plusbox">+</span> Outcome</button>
-      <button class="addblock" id="todo-add" type="button" hidden><span class="plusbox">+</span> To do</button>
+      <button class="addblock" id="todo-add" type="button" hidden><span class="plusbox">+</span> Jots</button>
       <button class="ai-sug" id="sug-day" type="button">✨ Suggest</button>
     </div>
 
@@ -13484,7 +13484,7 @@ html:not([data-pal="zz"]):not(.lx-z):root:root:root:root:root:root:root:root:roo
         </div>
       </div>
     </div>
-    <button type="button" class="tw-dump" id="tw-dump">&#x1F4DD; To do</button>
+    <button type="button" class="tw-dump" id="tw-dump">&#x1F4DD; Jots</button>
     <div id="idea-list"></div>
   </section>
 
@@ -13567,7 +13567,7 @@ html:not([data-pal="zz"]):not(.lx-z):root:root:root:root:root:root:root:root:roo
     <button id="chat-clear" class="ch-clear" type="button" hidden>Start a new chat</button>
   </section>
 
-  <footer>Mr.O:09:01</footer>
+  <footer>Mr.O:10:13</footer>
 </div>
 
 <script>
@@ -15654,9 +15654,9 @@ function dumpSheet() {
   const el = document.createElement('div'); el.id = 'bdsheet'; el.className = 'w3 fr-w3';
   const draw = () => {
     const open = L.filter(x => !x.done);
-    el.innerHTML = '<div class="w3-back"></div><div class="w3-sheet fr" role="dialog" aria-modal="true" aria-label="To do"><span class="w3-grab"></span><button type="button" class="ns-x fr-x" aria-label="close">\u00d7</button>' +
-      '<h2>To do</h2><p class="cr-sub">Get it out of your head. It waits on your Plan page.</p>' +
-      '<div class="gs-add"><input type="text" maxlength="140" placeholder="Add a to do" aria-label="add a to do"><button type="button">Add</button></div>' +
+    el.innerHTML = '<div class="w3-back"></div><div class="w3-sheet fr" role="dialog" aria-modal="true" aria-label="Jots"><span class="w3-grab"></span><button type="button" class="ns-x fr-x" aria-label="close">\u00d7</button>' +
+      '<h2>Jots</h2><p class="cr-sub">Get it out of your head. It waits on your Plan page.</p>' +
+      '<div class="gs-add"><input type="text" maxlength="140" placeholder="Add a jot" aria-label="add a jot"><button type="button">Add</button></div>' +
       (open.length ? '<ul class="bd-list fr-bd">' + open.slice(-8).reverse().map(x => '<li><span>' + esc(x.text) + '</span></li>').join('') + '</ul>' : '') + '</div>';
     const inp = el.querySelector('input');
     const add = () => { const v = inp.value.trim(); if (!v) { inp.focus(); return; } L.push({ id: Date.now().toString(36), text: v, done: false, at: Date.now() }); save(); draw(); el.querySelector('input').focus(); };
@@ -15815,7 +15815,7 @@ function flowDraw() {
   const at = fl.querySelector('.fl-addtask');
   if (at) { const inp = fl.querySelector('.fl-in'); const go = () => { const v = inp.value.trim(); if (!v) { inp.focus(); return; } b.goals = b.goals || []; b.goals.push({ text: v, done: false }); save(); flowDraw(); };
     at.addEventListener('click', go); inp.addEventListener('keydown', e => { if (e.key === 'Enter') go(); }); }
-  fl.querySelector('[data-fl=park]').addEventListener('click', () => flowAsk('Park a thought', v => { const L = state.dump || (state.dump = []); L.push({ id: Date.now().toString(36), text: v, done: false, at: Date.now() }); save(); }, 'It waits in To do.'));
+  fl.querySelector('[data-fl=park]').addEventListener('click', () => flowAsk('Park a thought', v => { const L = state.dump || (state.dump = []); L.push({ id: Date.now().toString(36), text: v, done: false, at: Date.now() }); save(); }, 'It waits in Jots.'));
   fl.querySelectorAll('[data-fg]').forEach(x => { const g = G2[Number(x.dataset.fg)]; x.querySelector('span').textContent = g.text;
     // tap another goal to work on it now: it moves ahead of the others still to do
     x.addEventListener('click', () => { if (g.done || g === n.g) return; b.goals.splice(b.goals.indexOf(g), 1); b.goals.splice(b.goals.findIndex(y => !y.done), 0, g); flowDraw(); }); });
@@ -15912,7 +15912,7 @@ function startRoom(b, end) {
   el.querySelector('.fx-growing').textContent = plant.steps ? plant.name + ' \u00b7 ' + plant.steps[0] : 'Growing ' + plant.name + ' \u00b7 ' + plant.sub;
   const fr = el.querySelector('.fx-forest'); if (fr) { fr.innerHTML = forestHtml(); fr.classList.remove('new'); }
   if (!el.querySelector('.fx-dump')) {
-    const db = document.createElement('button'); db.type = 'button'; db.className = 'fx-dump'; db.textContent = 'To do';
+    const db = document.createElement('button'); db.type = 'button'; db.className = 'fx-dump'; db.textContent = 'Jots';
     db.addEventListener('click', dumpSheet);
     const tb = el.querySelector('.fx-topbtns') || el.querySelector('.fx-top'); tb.insertBefore(db, tb.firstChild);
   }
@@ -16277,7 +16277,7 @@ function runSheet(b) {
     '<p class="lz-fx"></p>' +
     '<div class="lz-tl"><label class="lz-sl"><small>started</small><b class="lz-st"></b><input type="time" aria-label="started at, tap to change"></label><i></i><label class="lz-un"><small class="lz-enl">ends</small><b class="lz-en">now</b><input type="time" aria-label="ended at, tap to change"></label></div>' +
     '<div class="lz-plus">' + [5, 10, -5, -10].map(m => '<button type="button" data-p="' + m + '">' + (m > 0 ? '+' : '\u2212') + Math.abs(m) + 'm</button>').join('') + '</div>' +
-    '<button type="button" class="lz-save lz-end">Set</button><div class="lz-two">' + (b.done || b.free ? '' : '<button type="button" class="lz-td">Move to to do</button>') + '</div><button type="button" class="lz-rm">Remove task</button></div>';
+    '<button type="button" class="lz-save lz-end">Set</button><div class="lz-two">' + (b.done || b.free ? '' : '<button type="button" class="lz-td">Move to Jots</button>') + '</div><button type="button" class="lz-rm">Remove task</button></div>';
   const dh = el.querySelector('.lz-dh'), dm = el.querySelector('.lz-dm'), big = el.querySelector('.lz-big'), sb = el.querySelector('.lz-st'), sin = el.querySelector('.lz-sl input'), fx = el.querySelector('.lz-fx'),
     eb = el.querySelector('.lz-en'), ein = el.querySelector('.lz-un input'), go = el.querySelector('.lz-end');
   const reEn = () => { if (en) { en = st + pl * 60000; if (en >= Date.now() - 60000) en = null; } };   // with an end picked, a new length moves that end
@@ -16399,7 +16399,7 @@ function lengthPicker(b, from, len) {
     '<div class="lz-tl"><label class="lz-st"><small>' + (running || real ? 'started' : 'starts') + '</small><b class="lz-stb">' + clock(st) + '</b><input type="time" step="300" aria-label="starts at, tap to pick"></label><i></i><label><small>' + (real ? 'ended' : 'ends') + '</small><b class="lz-end"></b><input type="time" step="300" aria-label="ends at, tap to pick"></label></div>' +
     '<p class="lz-fx"></p>' +
     '<div class="lz-plus">' + [5, 10, -5, -10].map(v => '<button type="button" data-p="' + v + '">' + (v > 0 ? '+' : '\u2212') + Math.abs(v) + 'm</button>').join('') + '</div>' +
-    '<div class="lz-acts">' + (running ? '<button type="button" class="lz-stop"><i></i>Stop now</button>' : '') + '<button type="button" class="lz-save">Save</button></div>' + '<div class="lz-two">' + (!running && !real ? '<button type="button" class="lz-lk">' + (b.lock ? 'Unlock this time' : 'Lock this time') + '</button>' : '') + (b.done || b.free ? '' : '<button type="button" class="lz-td">Move to to do</button>') + '</div><button type="button" class="lz-rm">Remove task</button></div>';
+    '<div class="lz-acts">' + (running ? '<button type="button" class="lz-stop"><i></i>Stop now</button>' : '') + '<button type="button" class="lz-save">Save</button></div>' + '<div class="lz-two">' + (!running && !real ? '<button type="button" class="lz-lk">' + (b.lock ? 'Unlock this time' : 'Lock this time') + '</button>' : '') + (b.done || b.free ? '' : '<button type="button" class="lz-td">Move to Jots</button>') + '</div><button type="button" class="lz-rm">Remove task</button></div>';
   const big = el.querySelector('.lz-big'), endB = el.querySelector('.lz-end'), ein = el.querySelector('.lz-tl label:not(.lz-st) input'), fx = el.querySelector('.lz-fx');
   const sin = el.querySelector('.lz-st input'), stB = el.querySelector('.lz-stb');
   let turn = null;
@@ -16505,8 +16505,8 @@ function renderDumpCarry() {   // the + To do button under the plan: there when 
 // everything still on the to do list: tap one to choose where it goes, or hold it and drag it between two tasks
 function todoPick() {
   const day = dayFor(viewDay), L = (state.dump || []).filter(x => !x.done); if (!L.length || document.getElementById('todopick')) return;
-  const q = flatSheet('todopick', 'From your to do', '.bg{align-items:center}.l{max-height:52vh;overflow:auto;-webkit-overflow-scrolling:touch;border:1px solid rgba(20,12,8,.78);background:#fff}.l button{display:flex;align-items:center;gap:11px;width:100%;min-height:54px;padding:7px 12px;border-top:1px solid rgba(20,12,8,.78);text-align:left;-webkit-user-select:none;user-select:none;-webkit-touch-callout:none}.l button:first-child{border-top:0}.l button *{pointer-events:none}.l em{flex:none;width:24px;font-size:19px;text-align:center}.l span{flex:1;min-width:0;font-size:17px;font-weight:600;letter-spacing:-.4px;line-height:1.2;overflow-wrap:anywhere}.l small{flex:none;font-size:15px;letter-spacing:-.2px;color:#5d594f}.l svg{flex:none;width:18px;height:18px;stroke-width:3;color:#6c685d}.t{margin:9px 0 0;font-size:14px;line-height:1.3;letter-spacing:-.15px;color:#5d594f}.go{margin-top:14px}',
-    '<h3>From your to do</h3><div class="l">' + L.map(x => '<button type="button" data-dc="' + x.id + '"><em aria-hidden="true">' + blockEmoji({ label: x.text }) + '</em><span>' + esc(x.text) + '</span><small>' + minsLabel(Number(x.mins) || usualLength(x.text) || 30) + '</small>' + HL_SVG('M9 6h.01M15 6h.01M9 12h.01M15 12h.01M9 18h.01M15 18h.01') + '</button>').join('') + '</div>' +
+  const q = flatSheet('todopick', 'From your jots', '.bg{align-items:center}.l{max-height:52vh;overflow:auto;-webkit-overflow-scrolling:touch;border:1px solid rgba(20,12,8,.78);background:#fff}.l button{display:flex;align-items:center;gap:11px;width:100%;min-height:54px;padding:7px 12px;border-top:1px solid rgba(20,12,8,.78);text-align:left;-webkit-user-select:none;user-select:none;-webkit-touch-callout:none}.l button:first-child{border-top:0}.l button *{pointer-events:none}.l em{flex:none;width:24px;font-size:19px;text-align:center}.l span{flex:1;min-width:0;font-size:17px;font-weight:600;letter-spacing:-.4px;line-height:1.2;overflow-wrap:anywhere}.l small{flex:none;font-size:15px;letter-spacing:-.2px;color:#5d594f}.l svg{flex:none;width:18px;height:18px;stroke-width:3;color:#6c685d}.t{margin:9px 0 0;font-size:14px;line-height:1.3;letter-spacing:-.15px;color:#5d594f}.go{margin-top:14px}',
+    '<h3>From your jots</h3><div class="l">' + L.map(x => '<button type="button" data-dc="' + x.id + '"><em aria-hidden="true">' + blockEmoji({ label: x.text }) + '</em><span>' + esc(x.text) + '</span><small>' + minsLabel(Number(x.mins) || usualLength(x.text) || 30) + '</small>' + HL_SVG('M9 6h.01M15 6h.01M9 12h.01M15 12h.01M9 18h.01M15 18h.01') + '</button>').join('') + '</div>' +
     '<p class="t">Tap to place it, or hold and drag it into your day.</p>' + (L.length > 1 ? '<button type="button" class="go">Add all ' + L.length + '</button>' : ''));
   q.r.querySelectorAll('[data-dc]').forEach(b => { const x = L.find(y => String(y.id) === b.dataset.dc); let t = null, on = false, sx = 0, sy = 0, last = null; if (!x) return;
     const off = () => { clearTimeout(t); t = null; };
@@ -17030,7 +17030,7 @@ function openOcCard() {
   const el = document.createElement('div'); el.id = 'occard'; el.className = 'w3';
   el.innerHTML = '<div class="w3-back"></div><div class="w3-sheet occard-sheet" role="dialog" aria-modal="true" aria-label="Today\u2019s outcomes"><span class="w3-grab"></span><button type="button" class="ns-x occard-x" aria-label="close">\u00d7</button>' +
     '<p class="occard-k">Today\u2019s outcomes</p><h2 class="occard-n"><span class="occard-num">0</span> <span class="occard-of">of ' + O.length + ' done</span></h2>' +
-    '<div class="occard-list">' + O.map((x, i) => { const pl = plannedOc(day, x); return '<div class="occard-item' + (x.done ? ' done' : '') + '" style="--d:' + (120 + i * 90) + 'ms"><span class="occard-i">' + String(i + 1).padStart(2, '0') + '</span><span class="occard-t"><b>' + esc(x.text) + '</b><small class="clk">' + (pl ? 'planned ' + clock(pl) : 'not planned yet') + (x.focused ? ' \u00b7 ' + x.focused + ' min focused' : '') + '</small></span><button type="button" class="occard-m" data-om="' + i + '" aria-label="move to to do">\u2192 To do</button><button type="button" class="occard-c" data-oc="' + i + '" aria-label="tick or untick">' + (x.done ? '\u2713' : '') + '</button></div>'; }).join('') + '</div></div>';
+    '<div class="occard-list">' + O.map((x, i) => { const pl = plannedOc(day, x); return '<div class="occard-item' + (x.done ? ' done' : '') + '" style="--d:' + (120 + i * 90) + 'ms"><span class="occard-i">' + String(i + 1).padStart(2, '0') + '</span><span class="occard-t"><b>' + esc(x.text) + '</b><small class="clk">' + (pl ? 'planned ' + clock(pl) : 'not planned yet') + (x.focused ? ' \u00b7 ' + x.focused + ' min focused' : '') + '</small></span><button type="button" class="occard-m" data-om="' + i + '" aria-label="move to jots">\u2192 Jots</button><button type="button" class="occard-c" data-oc="' + i + '" aria-label="tick or untick">' + (x.done ? '\u2713' : '') + '</button></div>'; }).join('') + '</div></div>';
   document.body.appendChild(el);
   const close = () => el.remove(); el.querySelector('.w3-back').addEventListener('click', close); el.querySelector('.occard-x').addEventListener('click', close);
   const num = el.querySelector('.occard-num'), t0 = performance.now();
@@ -17054,7 +17054,7 @@ function ocToTodo(day, x) {
   const b = day.blocks.find(b => b.oc === x.text && !b.done); if (b && window.toTodo) { window.toTodo(b, x); return; }
   const back = ocOff(day, x), st = ocSteps(x), y = { id: 'd' + Date.now().toString(36) + Math.random().toString(36).slice(2, 5), text: x.text, mins: usualLength(x.text) || 30, done: false, at: Date.now(), ...(st.length ? { task: { label: x.text.slice(0, 60), ...(x.text.length > 60 ? { title: x.text } : {}), extras: st } } : {}) };
   (state.dump = state.dump || []).push(y); day.touched = true; save(); renderDay(); renderHabits();
-  offerUndo('=Moved to your to do list', () => { const i = (state.dump || []).indexOf(y); if (i > -1) state.dump.splice(i, 1); back(); save(); renderDay(); renderHabits(); });
+  offerUndo('=Moved to Jots', () => { const i = (state.dump || []).indexOf(y); if (i > -1) state.dump.splice(i, 1); back(); save(); renderDay(); renderHabits(); });
 }
 function renderDayPick() {
   let box = document.getElementById('day-pick');
@@ -18067,7 +18067,7 @@ function todoPlace(x) {
   const spots = []; for (let i = first; i <= day.blocks.length; i++) { const pv = day.blocks[i - 1], o = at(i), p = at(i - 1), t = o ? o.from : p ? p.to : null; spots.push([i, i === first && (!pv || pv.done) ? (o ? 'Before ' + nm(day.blocks[i]) : 'Add it here') : i === first && run > -1 ? 'Next, after ' + nm(pv) : 'After ' + nm(pv), t]); }
   const w = dayWord(), nxt = shiftKey(viewDay, 1);
   const q = flatSheet('todoplace', 'Where does it go', '.bg{align-items:center}h3{margin-right:36px;overflow-wrap:anywhere}.l{max-height:46vh;overflow:auto;-webkit-overflow-scrolling:touch;border:1px solid rgba(20,12,8,.78);background:#fff}.l button{display:flex;align-items:center;gap:10px;width:100%;min-height:50px;padding:8px 13px;border-top:1px solid rgba(20,12,8,.3);text-align:left;font-size:16px;font-weight:500;letter-spacing:-.3px;line-height:1.2}.l button:first-child{border-top:0}.l span{flex:1;min-width:0;overflow-wrap:anywhere}.l small{flex:none;font-size:14px;color:#6c685d}.t{margin:0 0 8px;font-size:14px}.d{display:flex;gap:8px;margin-top:12px}.d>*{flex:1;position:relative;height:50px;display:grid;place-items:center;border:1px solid rgba(20,12,8,.78);background:#dbecf1;font-size:15px;font-weight:600;letter-spacing:-.3px;text-align:center}.d input{position:absolute;inset:0;width:100%;height:100%;opacity:0;font-size:16px}.d input::-webkit-calendar-picker-indicator{position:absolute;inset:0;width:100%;height:100%}',
-    '<p class="k">From your to do</p><h3>' + esc(x.text) + '</h3><p class="t">Where ' + (w === 'today' || w === 'tomorrow' ? w : 'on ' + w) + '?</p><div class="l">' + spots.map(([i, n, t]) => '<button type="button" data-at="' + i + '"><span>' + esc(n) + '</span>' + (t != null ? '<small>' + clock(t) + '</small>' : '') + '</button>').join('') + '</div>' +
+    '<p class="k">From your jots</p><h3>' + esc(x.text) + '</h3><p class="t">Where ' + (w === 'today' || w === 'tomorrow' ? w : 'on ' + w) + '?</p><div class="l">' + spots.map(([i, n, t]) => '<button type="button" data-at="' + i + '"><span>' + esc(n) + '</span>' + (t != null ? '<small>' + clock(t) + '</small>' : '') + '</button>').join('') + '</div>' +
     '<div class="d"><button type="button" data-k="' + nxt + '">' + cap(todoDay(nxt)) + '</button><label>Pick a day<input type="date" aria-label="pick a day" min="' + planKey() + '"></label></div>');
   q.r.querySelector('.l').addEventListener('click', e => { const b = e.target.closest('[data-at]'); if (b) { q.close(); todoInto(x, viewDay, Number(b.dataset.at)); } });
   q.r.querySelector('[data-k]').addEventListener('click', () => { q.close(); todoInto(x, nxt); });
@@ -18137,8 +18137,8 @@ function renderDump() {
   const N = (state.dumpNotes || []).filter(x => !x.gone);
   const open = L.filter(x => !x.done), doneToday = L.filter(x => x.done && key(new Date(x.doneAt || x.at)) === t);
   const adding = dumpAdding || !!dumpDraft;
-  slot.innerHTML = '<section class="bd bd2"><div class="bd-h" role="button"><b>Dump</b><small>' + (open.length ? open.length + ' open' : adding ? '' : 'tap to jot a thought') + '</small><button type="button" class="bd-plus" aria-label="add a to do">' + (adding ? '\u00d7' : '+') + '</button></div>' +
-    '<div class="bd-add"' + (adding ? '' : ' hidden') + '><input type="text" maxlength="140" placeholder="Dump a thought or task" aria-label="add a to do"><button type="button" aria-label="add">Add</button></div>' +
+  slot.innerHTML = '<section class="bd bd2"><div class="bd-h" role="button"><b>Dump</b><small>' + (open.length ? open.length + ' open' : adding ? '' : 'tap to jot a thought') + '</small><button type="button" class="bd-plus" aria-label="add a jot">' + (adding ? '\u00d7' : '+') + '</button></div>' +
+    '<div class="bd-add"' + (adding ? '' : ' hidden') + '><input type="text" maxlength="140" placeholder="Dump a thought or task" aria-label="add a jot"><button type="button" aria-label="add">Add</button></div>' +
     (open.length ? '<ul class="bd-list">' + open.map(x => '<li data-tdid="' + x.id + '"><span class="bd-drag" aria-label="drag into your plan">\u283F</span><button type="button" class="bd-tick" data-dt="' + x.id + '" aria-label="done"></button><span>' + esc(x.text) + '</span><button type="button" class="bd-plan" data-dp="' + x.id + '">Plan it</button><button type="button" class="bd-del" data-dx="' + x.id + '" aria-label="delete">\u00d7</button></li>').join('') + '</ul>' : '') +
     (N.length ? '<button type="button" class="bd-done bd-nt">' + (dumpNotesOpen ? 'Hide' : 'Notes from earlier \u00b7') + ' ' + N.length + '</button>' +
       (dumpNotesOpen ? '<ul class="bd-list bd-notes">' + N.map(x => '<li><span>' + esc(x.text) + '</span><button type="button" class="bd-ndel" data-nd="' + x.id + '" aria-label="delete note">\u00d7</button></li>').join('') + '</ul>' : '') : '') +
@@ -18624,7 +18624,7 @@ function dayText(k) {
   const mn = (state.money || []).filter(x => on(x));
   if (mn.length) { const out = mn.filter(x => x.dir === 'DR'), sp = out.reduce((t, x) => t + x.amt, 0);
     L.push('Money: spent ' + mnNaira(sp) + (out.length ? ' (' + out.map(x => (x.desc || 'spent').toLowerCase() + ' ' + mnNaira(x.amt)).join(', ') + ')' : '') + (mn[0].bal != null ? ', balance ' + mnNaira(mn[0].bal) : '')); }
-  const td = (state.dump || []).filter(x => !x.done); if (td.length) L.push('Still on my to do: ' + td.map(x => x.text).join(', '));
+  const td = (state.dump || []).filter(x => !x.done); if (td.length) L.push('Still in my Jots (my to do list): ' + td.map(x => x.text).join(', '));
   L.push('', 'Talk my day through with me: what went well, what to change tomorrow.');
   return L.join('\n');
 }
@@ -18901,7 +18901,7 @@ function addBlockSheet(preset, insertAt) {
       // past your end time: it waits in To do, with Plan it for later
       const L = state.dump || (state.dump = []), item = { id: Date.now().toString(36), text: (pick.label || 'Block') + (pick.title ? ': ' + pick.title : ''), mins, done: false, at: Date.now(), why: 'Moved here: it ran past your end time (' + clock(endLimit(day)) + ')' };
       L.push(item); save(); close(); renderDay(); renderHabits();
-      offerUndo('=Past your end time, so it went to To do', () => { const j = L.indexOf(item); if (j > -1) L.splice(j, 1); day.blocks.push(b); save(); renderDay(); });
+      offerUndo('=Past your end time, so it went to Jots', () => { const j = L.indexOf(item); if (j > -1) L.splice(j, 1); day.blocks.push(b); save(); renderDay(); });
       return;
     }
     if (!Number.isInteger(insertAt) && pick.where === 'pick' && Number.isFinite(pick.at) && pick.at > endOfDay) {   // a later start leaves a gap
@@ -24559,12 +24559,12 @@ function rateCal(k0) {
   draw();
 }
 // List, one tap from Home: shopping, to do or brain dump, each on its own page. to do is the same list the plan and the chat already use
-const HL_LISTS = { shop: ['Shopping', '#e9c95a', 'Add something to buy', 'to buy', 'Nothing to buy yet.'], todo: ['To-do list', '#4ba25e', 'Add something to do', 'open', 'Nothing to do yet.'], brain: ['Brain dump', '#c8a1b6', 'What is on your mind?', 'saved', 'Nothing here yet. Get it out of your head.'] };
+const HL_LISTS = { shop: ['Shopping', '#e9c95a', 'Add something to buy', 'to buy', 'Nothing to buy yet.'], todo: ['Jots', '#4ba25e', 'Add a jot', 'open', 'No jots yet.'], brain: ['Brain dump', '#c8a1b6', 'What is on your mind?', 'saved', 'Nothing here yet. Get it out of your head.'] };
 const hlOf = k => { if (k === 'todo') return state.dump || (state.dump = []); const A = state.lists || (state.lists = {}); return A[k] || (A[k] = []); };
 const hlOpen = k => { const A = k === 'todo' ? state.dump : (state.lists || {})[k]; return (A || []).filter(x => !x.done).length; };
 // every list you make: { id, name, at } by kind. an item on it carries its id (l); items without one are on the first list, which the plan and the chat add to
 const hlBook = k => { const B = state.listBook || (state.listBook = {}); return B[k] || (B[k] = []); };
-const HL_FIRST = { shop: 'Shopping', todo: 'Everyday to-dos', brain: 'Brain dump' };
+const HL_FIRST = { shop: 'Shopping', todo: 'Everyday jots', brain: 'Brain dump' };
 const hlFirst = (k, make) => { const F = state.listFirst || (make ? state.listFirst = {} : {}); return F[k] || (make ? F[k] = {} : null); };
 // things you buy at the market. the tag goes with the name, so the next list with it on has it too
 const mktKey = t => buyKey(t).replace(/oe(?= |$)/g, 'o');   // tomatoes, tomato
@@ -24629,7 +24629,7 @@ function hlShell(k, back, body, all) {   // k = one of the lists, or [name, colo
     '.add{display:flex;border:1px solid rgba(20,12,8,.78);background:rgba(255,255,255,.45);margin-bottom:14px}.add input{flex:1;min-width:0;height:50px;padding:0 12px;font-size:16px}.add input::placeholder{color:rgba(11,7,5,.6);-webkit-text-fill-color:rgba(11,7,5,.6);opacity:1}.add button{flex:none;width:68px;background:#14100c;color:#f1eee6;font-size:15px;font-weight:600}' +
     'ul{list-style:none;padding:0}li{display:flex;align-items:center;min-height:52px;border-top:1px solid rgba(20,12,8,.35)}.ck{flex:none;width:40px;height:52px;margin-left:-9px;display:grid;place-items:center}.ck i{width:22px;height:22px;border:1.6px solid #0b0705;display:grid;place-items:center;font:700 14px/1 "Helvetica Neue",Arial,sans-serif}li span{flex:1;min-width:0;padding:9px 8px 9px 4px;font-size:17px;letter-spacing:-.3px;line-height:1.3;overflow-wrap:anywhere}li.b span{padding-left:0}li.d span{text-decoration:line-through;opacity:.6}.pl{flex:none;height:36px;padding:0 10px;border:1px solid rgba(20,12,8,.78);background:rgba(255,255,255,.35);font-size:12.5px;font-weight:600}.dl{flex:none;width:42px;height:52px;margin-right:-12px;font-size:21px}.nm{width:100%;height:40px;margin:-4px 0 12px;font-size:23px;font-weight:600;letter-spacing:-.7px}.nm::placeholder{color:rgba(11,7,5,.55);-webkit-text-fill-color:rgba(11,7,5,.55);opacity:1}.nw2{display:flex;align-items:center;gap:8px;margin:-6px 0 12px;border-bottom:1px solid rgba(20,12,8,.45)}.nw2 .nm{flex:1;min-width:0;margin:0;height:44px}.nw2 svg{flex:none;width:19px;height:19px}.bd{display:flex;align-items:stretch;min-height:58px;margin-bottom:8px;border:1px solid rgba(20,12,8,.78);background:rgba(255,255,255,.2)}.bd label{flex:1;min-width:0;padding:8px 0 6px 12px}.bd small{display:block;font-size:12px;line-height:1.2}.bd label span{position:relative;display:flex;align-items:center;gap:5px;margin-top:2px}.bd i{font-style:normal;font-size:18px;font-weight:600}.bd input{flex:1;min-width:0;height:26px;font-size:18px;font-weight:600;letter-spacing:-.4px}.bd input::placeholder{font-weight:400;font-size:16px;color:rgba(11,7,5,.6);-webkit-text-fill-color:rgba(11,7,5,.6);opacity:1}.us{flex:none;display:flex}.us p{align-self:center;padding:0 12px;text-align:right}.ub{padding:0 12px;text-align:right;background:#dbecf1;border-left:1px solid rgba(20,12,8,.78)}.us b{display:block;font-size:18px;font-weight:600;letter-spacing:-.5px;line-height:1.15}.us b{margin-top:4px}.ub.ov b{color:#a8130a}.lo{display:flex;flex-wrap:wrap;gap:7px;padding:14px 0 4px;border-top:1px solid rgba(20,12,8,.35)}.lo small{flex:0 0 100%;font-size:13px;line-height:1.2}.lb{min-height:38px;padding:0 10px 0 12px;border:1px solid rgba(20,12,8,.55);font-size:15px;font-weight:500;letter-spacing:-.2px}.lb i{font-style:normal;margin-left:4px}.mw{position:relative;flex:none;display:block}.ap0{width:84px;border-left:1px solid rgba(20,12,8,.5)}.ap0 input{width:100%;height:50px;padding:0 9px;font-size:16px;letter-spacing:-.4px;text-align:right}.ap::placeholder{color:rgba(11,7,5,.6);-webkit-text-fill-color:rgba(11,7,5,.6);opacity:1}.add .kk,.kk{position:absolute;left:4px;top:50%;width:32px;height:30px;margin-top:-15px;background:#14100c;color:#f1eee6;font-size:15px;font-weight:600;text-align:center}.kk[hidden]{display:none}.bd .kk{left:auto;right:8px}.mk{flex:none;width:36px;height:36px;margin-right:6px;display:grid;place-items:center;border:1px solid rgba(20,12,8,.5);background:rgba(255,255,255,.3)}.mk svg{width:20px;height:20px;opacity:.55}.mk.on{background:#14100c;border-color:#14100c;color:#f1eee6}.mk.on svg{opacity:1}.mt{display:inline-block;margin-left:8px;vertical-align:1.5px;padding:2px 5px;background:#14100c;color:#f1eee6;-webkit-text-fill-color:#f1eee6;font-style:normal;font-size:11.5px;font-weight:600;letter-spacing:0;line-height:1.2}.pr{flex:none;width:76px;height:36px;padding:0 8px;border:1px solid rgba(20,12,8,.5);background:rgba(255,255,255,.3);font-size:16px;letter-spacing:-.4px;text-align:right}.pr::placeholder{color:rgba(11,7,5,.55);-webkit-text-fill-color:rgba(11,7,5,.55);opacity:1}.ps{flex:1;min-width:0;padding:12px 6px 12px 0;text-align:left}.ps b{display:block;font-size:19px;font-weight:600;letter-spacing:-.5px;line-height:1.2;overflow-wrap:anywhere}.ps small{display:block;margin-top:4px;font-size:13.5px;line-height:1.3;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.hd .nw{background:#dbecf1;color:#0b0705}.pl svg{width:21px;height:21px;display:block;margin:auto}li .pl{width:40px;height:40px;padding:0;border:0;background:none}.add button svg{display:block;margin:auto}.add button{width:56px}.none{border-top:1px solid rgba(20,12,8,.35);padding:16px 0 12px;font-size:16px}@media (max-width:374px){li:has(.mk) span:not(.mw){padding:9px 4px 9px 2px;font-size:16px}li .mk{width:30px;margin-right:4px}li .pr{width:62px;padding:0 5px;font-size:15px}li:has(.mk) .dl{width:36px}.mt{margin-left:0;font-size:11px;padding:2px 4px}}</style>' +
     '<div class="pg"><div class="hd"><button type="button" class="bk" aria-label="back"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M15 5l-7 7 7 7"/></svg></button><h1>' + name + '</h1>' + (all ? '<button type="button" class="al" aria-label="see all">' + HL_SVG(HL_IC.all) + '</button>' : '') + (own ? '' : '<button type="button" class="nw" aria-label="create a new one">' + HL_SVG(HL_IC.plus) + '</button>') + '</div>' +
-    (two ? '<div class="tw">' + ['todo', 'brain'].map(t => '<button type="button" data-tw="' + t + '" class="' + (t === k ? 'on' : '') + '" style="background:' + HL_LISTS[t][1] + '"' + (t === k ? ' aria-current="page"' : '') + '>' + (t === 'todo' ? 'To-do' : 'Brain dump') + '</button>').join('') + '</div>' : '') +
+    (two ? '<div class="tw">' + ['todo', 'brain'].map(t => '<button type="button" data-tw="' + t + '" class="' + (t === k ? 'on' : '') + '" style="background:' + HL_LISTS[t][1] + '"' + (t === k ? ' aria-current="page"' : '') + '>' + (t === 'todo' ? 'Jots' : 'Brain dump') + '</button>').join('') + '</div>' : '') +
     (own ? body : '<div class="fd">' + body + '</div>') + '</div>';
   const onTab = e => { if (e.target.closest && e.target.closest('.tabs [role="tab"]')) close(); };   // the menu under the page still works
   const close = () => { document.removeEventListener('click', onTab, true); el.remove(); if (document.body.dataset.view === 'home') renderHome2(); else if (own && document.body.dataset.view === 'life') renderLife(); };
@@ -24710,7 +24710,7 @@ function hlPage(k, id, back) {
     r.querySelector('.n').textContent = hlDate(id && meta() ? meta().at : at0).toUpperCase() + ' \u00b7 ' + (op.length ? op.length + ' ' + word + (dn.length ? ' \u00b7 ' + dn.length + (k === 'shop' ? ' bought' : ' done') : '') : dn.length ? (k === 'shop' ? 'all bought' : 'all done') : 'empty');
     const az = (a, b) => a.text.localeCompare(b.text, undefined, { sensitivity: 'base', numeric: true });   // shopping runs A to Z, what is bought at the bottom
     const lo = shop && id && ((meta() || {}).out || []).filter(t => !L.some(x => buyKey(x.text) === buyKey(t))) || [];
-    r.querySelector('.ls').innerHTML = (op.length + dn.length ? '<ul>' + (shop ? op.slice().sort(az).concat(dn.slice().sort(az)) : op.slice().reverse().concat(dn)).map(x => '<li data-id="' + esc(x.id) + '" class="' + (x.done ? 'd' : '') + (k === 'brain' ? ' b' : '') + '">' + (k === 'brain' ? '' : '<button type="button" class="ck" aria-label="' + (x.done ? 'not done' : 'done') + '"><i>' + (x.done ? '\u2713' : '') + '</i></button>') + '<span>' + esc(x.text) + (shop && isMkt(x) ? '<em class="mt">Market</em>' : '') + '</span>' + (shop ? '<button type="button" class="mk' + (isMkt(x) ? ' on' : '') + '" aria-pressed="' + isMkt(x) + '" aria-label="' + esc(x.text) + ', from the market">' + HL_SVG(HL_IC.mkt) + '</button>' : '') + (pz ? '<span class="mw"><input type="text" class="pr"' + (x.price > 0 ? ' readonly' : '') + ' inputmode="numeric" maxlength="9" enterkeyhint="done" autocomplete="off" aria-label="price of ' + esc(x.text) + '" placeholder="' + (g => g ? '~' + num(g) : '\u20a6')(hlPrice(x)) + '" value="' + (x.price > 0 ? num(x.price) : '') + '">' + KK + '</span>' : '') + (x.done || k === 'shop' ? '' : '<button type="button" class="pl" aria-label="' + (k === 'brain' ? 'move to my to-do list' : 'plan it') + '">' + HL_SVG(k === 'brain' ? HL_IC.todo : HL_IC.plan) + '</button>') + '<button type="button" class="dl" aria-label="delete">\u00d7</button></li>').join('') + '</ul>' : '<p class="none">' + none + '</p>') + (lo.length ? '<div class="lo"><small>Left out, you took these off before</small>' + lo.map(t => '<button type="button" class="lb" data-t="' + esc(t) + '" aria-label="add ' + esc(t) + ' back">' + esc(t) + ' <i>+</i></button>').join('') + '</div>' : ''); tally(); };
+    r.querySelector('.ls').innerHTML = (op.length + dn.length ? '<ul>' + (shop ? op.slice().sort(az).concat(dn.slice().sort(az)) : op.slice().reverse().concat(dn)).map(x => '<li data-id="' + esc(x.id) + '" class="' + (x.done ? 'd' : '') + (k === 'brain' ? ' b' : '') + '">' + (k === 'brain' ? '' : '<button type="button" class="ck" aria-label="' + (x.done ? 'not done' : 'done') + '"><i>' + (x.done ? '\u2713' : '') + '</i></button>') + '<span>' + esc(x.text) + (shop && isMkt(x) ? '<em class="mt">Market</em>' : '') + '</span>' + (shop ? '<button type="button" class="mk' + (isMkt(x) ? ' on' : '') + '" aria-pressed="' + isMkt(x) + '" aria-label="' + esc(x.text) + ', from the market">' + HL_SVG(HL_IC.mkt) + '</button>' : '') + (pz ? '<span class="mw"><input type="text" class="pr"' + (x.price > 0 ? ' readonly' : '') + ' inputmode="numeric" maxlength="9" enterkeyhint="done" autocomplete="off" aria-label="price of ' + esc(x.text) + '" placeholder="' + (g => g ? '~' + num(g) : '\u20a6')(hlPrice(x)) + '" value="' + (x.price > 0 ? num(x.price) : '') + '">' + KK + '</span>' : '') + (x.done || k === 'shop' ? '' : '<button type="button" class="pl" aria-label="' + (k === 'brain' ? 'move to Jots' : 'plan it') + '">' + HL_SVG(k === 'brain' ? HL_IC.todo : HL_IC.plan) + '</button>') + '<button type="button" class="dl" aria-label="delete">\u00d7</button></li>').join('') + '</ul>' : '<p class="none">' + none + '</p>') + (lo.length ? '<div class="lo"><small>Left out, you took these off before</small>' + lo.map(t => '<button type="button" class="lb" data-t="' + esc(t) + '" aria-label="add ' + esc(t) + ' back">' + esc(t) + ' <i>+</i></button>').join('') + '</div>' : ''); tally(); };
   const again = () => { save(); if (document.getElementById('hlpage') === el) paint(); else if (document.body.dataset.view === 'home') renderHome2(); };
   r.querySelector('form').addEventListener('submit', e => { e.preventDefault(); let v = inp.value.trim(), $ = ap ? moneyFull(moneyOf(ap.value)) : 0; inp.focus(); if (!v) return;
     if (shop && !$) { const m = /^(.*\S)\s+(?:\u20a6\s*([\d.,]+)\s*k?|([\d.,]+)\s*k|(\d{1,3}(?:,\d{3})+|\d{3,}))$/i.exec(v); if (m) { $ = moneyFull(moneyOf(v.slice(m[1].length))); v = m[1]; } }
@@ -24723,7 +24723,7 @@ function hlPage(k, id, back) {
     if (b.classList.contains('mk')) { setMkt(x, !isMkt(x)); save(); paint(); return; }
     if (b.className === 'ck') { x.done = !x.done; if (x.done) x.doneAt = Date.now(); else { delete x.doneAt; delete x.planned; } save(); paint(); }
     else if (b.className === 'dl') { const L = hlOf(k), i = L.indexOf(x); L.splice(i, 1); const wm = x.tt && x.done && meta(); if (wm) (wm.got || (wm.got = [])).push(buyKey(x.text)); again(); hlBack.push({ k, l: id, what: x.text, till: Date.now() + 3e5, fn: () => { if (wm && wm.got) wm.got = wm.got.filter(t => t !== buyKey(x.text)); const L2 = hlOf(k); if (!L2.some(y => y.id === x.id)) L2.splice(Math.min(i, L2.length), 0, x); } }); udShow(); }
-    else if (k === 'brain') { const L = hlOf(k), i = L.indexOf(x); L.splice(i, 1); const wl = x.l; delete x.l; hlOf('todo').push(x); again(); offerUndo('=Moved to To-do list', () => { const T = hlOf('todo'), j = T.findIndex(y => y.id === x.id); if (j > -1) T.splice(j, 1); if (wl) x.l = wl; const L2 = hlOf(k); if (!L2.some(y => y.id === x.id)) L2.splice(Math.min(i, L2.length), 0, x); again(); }); }
+    else if (k === 'brain') { const L = hlOf(k), i = L.indexOf(x); L.splice(i, 1); const wl = x.l; delete x.l; hlOf('todo').push(x); again(); offerUndo('=Moved to Jots', () => { const T = hlOf('todo'), j = T.findIndex(y => y.id === x.id); if (j > -1) T.splice(j, 1); if (wl) x.l = wl; const L2 = hlOf(k); if (!L2.some(y => y.id === x.id)) L2.splice(Math.min(i, L2.length), 0, x); again(); }); }
     else { close(); viewDay = planKey(); show('day'); planTodoSheet(x); } });
   const ud = document.createElement('button'); ud.type = 'button'; ud.className = 'ud'; ud.style.background = '#dbecf1'; ud.style.color = '#0b0705'; ud.innerHTML = HL_SVG('M9 14L4 9l5-5M4 9h10.500a5.500 5.500 0 0 1 0 11H11'); { const h = r.querySelector('.hd'); h.insertBefore(ud, h.querySelector('.al') || h.querySelector('.nw')); }
   let udT = null; const mine = () => hlBack.filter(o => o.k === k && o.l === id), udShow = () => { hlBack = hlBack.filter(o => o.till > Date.now()); const A = mine(), o = A[A.length - 1]; ud.style.display = o ? '' : 'none'; r.querySelector('h1').style.fontSize = o && innerWidth < 400 ? (innerWidth < 360 ? '14px' : '20px') : ''; ud.setAttribute('aria-label', 'undo' + (o ? ': bring back ' + o.what : '')); clearTimeout(udT); if (o && el.isConnected) udT = setTimeout(udShow, o.till - Date.now() + 50); };
@@ -26444,12 +26444,12 @@ function homeDress(box) {
     { const sp = (b.shadowRoot || b.querySelector('.hd-in') && b.querySelector('.hd-in').shadowRoot || b).querySelector('span'); if (sp) sp.style.setProperty('position', 'relative', 'important'); }
     b.querySelector('.hd-in').style.setProperty('position', 'static', 'important'); } }
   // shopping and to-do open on the last list; brain dump is a tab on to-do
-  [['shop', 'Shopping'], ['todo', 'To-do']].forEach(([k, name]) => { const n = hlOpen(k); more('td', name, n ? n + ' ' + HL_LISTS[k][3] : 'Add', () => { movePastDump(); hlLast(k); }); });
+  [['shop', 'Shopping'], ['todo', 'Jots']].forEach(([k, name]) => { const n = hlOpen(k); more('td', name, n ? n + ' ' + HL_LISTS[k][3] : 'Add', () => { movePastDump(); hlLast(k); }); });
   // one square for both routines: the morning one until 3pm, then the night one. once it is on today's plan, how far along it is
   { const h = new Date().getHours(), k = h >= 15 || h < 4 ? 'pm' : 'am', L = ((state.days[planKey()] || {}).blocks || []).filter(b => b.rt === k);
     more('rn', 'Routine', (k === 'am' ? 'Morning' : 'Night') + (L.length ? ' ' + L.filter(b => b.done).length + '/' + L.length : ''), () => { viewDay = planKey(); routineSheet(k); }); }
   // your own order once you have dragged one, a to z until then. in one line you can swipe; it stays where you left it when Home is drawn again
-  { const my = Array.isArray(state.homeRow) ? state.homeRow : [], nm = b => b.querySelector('b').textContent, at = b => { const A = nm(b) === 'Routine' ? ['Routine', 'Morning', 'Night'] : [nm(b)], i = A.map(t => my.indexOf(t)).find(i => i >= 0); return i === undefined ? 999 : i; };
+  { const my = Array.isArray(state.homeRow) ? state.homeRow : [], nm = b => b.querySelector('b').textContent, at = b => { const A = nm(b) === 'Routine' ? ['Routine', 'Morning', 'Night'] : nm(b) === 'Jots' ? ['Jots', 'To-do'] : [nm(b)], i = A.map(t => my.indexOf(t)).find(i => i >= 0); return i === undefined ? 999 : i; };
     [...row.children].sort((a, b) => at(a) - at(b) || nm(a).localeCompare(nm(b))).forEach(b => row.appendChild(b)); }
   { const g = Math.max(0, Math.round(row.getBoundingClientRect().left)) || 18;
     imp(row, { display: 'flex', gap: '6px', 'justify-content': 'flex-start', 'grid-template-columns': 'none', 'flex-wrap': 'nowrap', 'overflow-x': 'auto', 'overflow-y': 'hidden', '-webkit-overflow-scrolling': 'touch', 'overscroll-behavior-x': 'contain', 'touch-action': 'pan-x pan-y', 'scrollbar-width': 'none', 'box-sizing': 'border-box', width: 'auto', 'max-width': 'none', 'margin-left': -g + 'px', 'margin-right': -g + 'px', 'padding-left': g + 'px', 'padding-right': g + 'px' }); }
@@ -28598,7 +28598,7 @@ function rewardSheet(x) {
   const tk = planKey(), d = fromKey(tk), S = [], cur = x.rid;
   for (let i = 0; i < 7; i++) { const k = shiftKey(tk, i), day = state.days[k], T = day && day.blocks ? blocksOf(k) : [];
     const L = (day && day.blocks || []).map((b, n) => ({ o: b, t: (b.title || '').trim() || (b.label || '').trim(), s: T[n] ? clock(T[n].from) : '' })).filter(y => y.t && !y.o.done && !y.o.free); if (L.length) S.push([dayLong(k), L]); }
-  { const L = (state.dump || []).filter(y => !y.done && (y.text || '').trim()).map(y => ({ o: y, t: y.text, s: '' })); if (L.length) S.push(['To do', L]); }
+  { const L = (state.dump || []).filter(y => !y.done && (y.text || '').trim()).map(y => ({ o: y, t: y.text, s: '' })); if (L.length) S.push(['Jots', L]); }
   { const q = Math.floor(d.getMonth() / 3) + 1, L = [['week', mondayOf(tk)], ['month', d.getFullYear() + '-' + (d.getMonth() + 1)], ['q', d.getFullYear() + '-Q' + q], ['year', String(d.getFullYear())]].flatMap(([p, k]) => ((state[G_STORE[p]] || {})[k] || []).filter(g => !g.done && (g.text || '').trim()).map(g => ({ o: g, t: g.text.trim(), s: 'This ' + G_WORD[p] }))); if (L.length) S.push(['Goals', L]); }
   const A = S.flatMap(g => g[1]); let n = 0;
   const q = flatSheet('rewardsheet', 'Reward for which task', '.bg{align-items:center}h3{margin-bottom:6px;overflow-wrap:anywhere}.p{margin:0 0 14px;font-size:16px;letter-spacing:-.3px;line-height:1.3;color:#5d594f}.a{display:flex;border:1px solid rgba(20,12,8,.78)}.a input{flex:1;min-width:0;height:52px;padding:0 13px;background:#fff;font-size:17px;letter-spacing:-.35px}.a input::placeholder{color:#6c685d;-webkit-text-fill-color:#6c685d;opacity:1}.a button{flex:none;width:64px;background:#14100c;color:#f1eee6;display:grid;place-items:center}.a svg{width:22px;height:22px}h4{margin:16px 0 6px;font-size:15px;font-weight:600;letter-spacing:-.25px}.l{border:1px solid rgba(20,12,8,.78);background:#fff}.l button{display:flex;align-items:center;gap:12px;width:100%;min-height:50px;padding:8px 13px;text-align:left}.l button+button{border-top:1px solid rgba(20,12,8,.78)}.l b{flex:1;min-width:0;font-size:17px;font-weight:500;letter-spacing:-.4px;line-height:1.2;overflow-wrap:anywhere}.l small{flex:none;font-size:15px;letter-spacing:-.2px;color:#5d594f}.l .on{background:#dbecf1}.l .on b{font-weight:600}.un{display:block;width:100%;height:48px;margin-top:16px;border:1px solid rgba(20,12,8,.78);background:#fff;font-size:16px;font-weight:600;letter-spacing:-.3px;text-align:center}',
@@ -30398,7 +30398,7 @@ function chatContext() {
         out.push('#' + (bs.indexOf(b) + 1) + ' ' + clock(from) + ' to ' + clock(at) + ' ' + (b.label || 'Block') + (b.title ? ' (' + b.title + ')' : '') + (b.done ? ' [done]' : '') + (tasks ? ' tasks: ' + tasks : '')); });
     }
     const td = (state.dump || []).filter(x => !x.done).map(x => x.text);
-    if (td.length) out.push('To do (not planned): ' + td.slice(0, 15).join('; '));
+    if (td.length) out.push('Jots (the to do list, not planned yet): ' + td.slice(0, 15).join('; '));
   } catch {}
   // everything else lives in sections: a one-line summary of each goes in the context (the chat server keeps
   // only the first ~5000 characters), and the full section is attached to any question that asks about it
@@ -31337,7 +31337,7 @@ if ('serviceWorker' in navigator) { const openedAt = Date.now();
     if (ran) { var nx = src.blocks.slice(at).find(function (y) { return !y.done; }); if (nx && !nx.lock && !nx.free && !nx.startAt) { nx.startAt = Date.now(); nx.played = true; } }
     var x = { id: 'd' + Date.now().toString(36), text: text, mins: b.overflowNeed || b.lockMins || Number(b.mins) || 60, done: false, at: Date.now(), task: keep, ...(b.rw ? { rw: b.rw.slice() } : {}) };
     (state.dump = state.dump || []).push(x); save(); renderDay(); renderHabits();
-    offerUndo('=Moved to your to do list', function () { var S = state.days[where], i = (state.dump || []).indexOf(x); if (!S || S.blocks.indexOf(b) >= 0) return;
+    offerUndo('=Moved to Jots', function () { var S = state.days[where], i = (state.dump || []).indexOf(x); if (!S || S.blocks.indexOf(b) >= 0) return;
       if (i > -1) state.dump.splice(i, 1); if (ran) S.blocks.forEach(function (y) { if (y.startAt && !y.done) { delete y.startAt; delete y.played; } });   // one clock at a time: it goes back to this task
       S.blocks.splice(Math.min(at, S.blocks.length), 0, b); if (back) back(); save(); renderDay(); renderHabits(); });
   }
@@ -31428,7 +31428,7 @@ if ('serviceWorker' in navigator) { const openedAt = Date.now();
       '<button type="button" class="tc-r" data-a="cat"><span>Category</span><i></i><em>\u203a</em></button>' +
       '<div class="tc-days tc-cats" style="display:none">' + CATS.map(function (c) { return '<button type="button" class="tc-cat" data-c="' + c[0] + '" style="--cc:' + c[3] + '">' + c[2] + ' ' + c[1] + '</button>'; }).join('') + '</div>' +
       '<button type="button" class="tc-r" data-a="len"><span>Length</span><i>' + esc(dur(len)) + '</i><em>\u203a</em></button>' +
-      (can ? '<div class="tc-mv"><span>Move to</span><div><button type="button" data-m="todo">To do</button><button type="button" data-m="next">' + (shiftKey(base, 1) === shiftKey(planKey(), 1) ? 'Tomorrow' : esc(dl(shiftKey(base, 1)))) + '</button><button type="button" data-a="move">Another day</button></div></div>' +
+      (can ? '<div class="tc-mv"><span>Move to</span><div><button type="button" data-m="todo">Jots</button><button type="button" data-m="next">' + (shiftKey(base, 1) === shiftKey(planKey(), 1) ? 'Tomorrow' : esc(dl(shiftKey(base, 1)))) + '</button><button type="button" data-a="move">Another day</button></div></div>' +
         '<div class="tc-days" style="display:none">' + [1, 2, 3, 4, 5, 6, 7].map(function (n) { var k = shiftKey(base, n); return '<button type="button" class="tc-day" data-k="' + k + '">' + esc(dl(k)) + '</button>'; }).join('') + '</div>' : '') +
       '<button type="button" class="tc-r tc-del"><span>Delete task</span></button>' +
       '<button type="button" class="ls-cancel tc-x">Close</button></div>';
