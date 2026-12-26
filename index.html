@@ -13567,7 +13567,7 @@ html:not([data-pal="zz"]):not(.lx-z):root:root:root:root:root:root:root:root:roo
     <button id="chat-clear" class="ch-clear" type="button" hidden>Start a new chat</button>
   </section>
 
-  <footer>Mr.O:10:28</footer>
+  <footer>Mr.O:10:35</footer>
 </div>
 
 <script>
@@ -26429,6 +26429,18 @@ function hm2Fit() { h2Stamp();
 }
 // Home: the four areas are paper folders, and Goals, Habits and Highlights are small buttons above them.
 // each one is drawn in its own little shadow box, so no theme rule can bend it
+// a paper folder: a darker back with the tab, two sheets of paper, a front. drawn from its real size, so the lines stay thin and sharp
+const FOLD_BACK = { wealth: '#3b8c4d', health: '#d9572a', love: '#b38aa1', self: '#d4b33f' };
+const ROW_LOOK = { Goals: ['#4ba25e', '<circle cx="12" cy="12" r="8.500"/><circle cx="12" cy="12" r="4.500"/><circle cx="12" cy="12" r=".6"/>'], Habits: ['#ef6b3a', '<path d="M4.500 12a7.500 7.500 0 0 1 13-5.100L20 9.500M20 4.500v5h-5M19.500 12a7.500 7.500 0 0 1-13 5.100L4 14.500M4 19.500v-5h5"/>'],
+  Jots: ['#c8a1b6', '<path d="M4 20h4L19 9l-4-4L4 16zM12.500 7.500l4 4"/>'], Shopping: ['#e9c95a', '<path d="M5.500 8.500h13l1 11.500h-15zM8.500 8.500V7a3.500 3.500 0 0 1 7 0v1.500"/>'], Routine: ['#dbecf1', '<circle cx="12" cy="13" r="3.800"/><path d="M12 5v2M5.500 8l1.400 1.400M18.500 8l-1.400 1.400M3.500 14.500h2M18.500 14.500h2M4 19.500h16"/>'], Night: ['#dbecf1', '<path d="M19 14.500A8 8 0 0 1 9.500 5a7.500 7.500 0 1 0 9.500 9.500z"/>'] };
+function folderArt(host, back, front, mini) {
+  const g = host.shadowRoot.querySelector('.art'), draw = () => { const w = host.offsetWidth, h = host.offsetHeight; if (!w || !h || g.dataset.s === w + ' ' + h) return; g.dataset.s = w + ' ' + h;
+    const low = h < 150, tab = mini ? 7 : low ? 8 : 12, ft = mini ? 15.5 : low ? 23.5 : 35.5, tx = mini ? w * .35 : w * .38, B = h - .5, R = w - .5, p = (d, fill, x) => '<path d="' + d + '" fill="' + fill + '"' + (x || '') + '/>';
+    g.innerHTML = '<svg width="' + w + '" height="' + h + '" viewBox="0 0 ' + w + ' ' + h + '" fill="none" stroke="#14100c" stroke-width=".8" stroke-linejoin="round">' + p('M.5 ' + B + 'V.5H' + tx + 'l' + (tab - 1) + ' ' + tab + 'H' + R + 'V' + B + 'z', back) +
+      (mini ? p('M5.500 ' + (h - 6) + 'V10.500H' + (w - 5.5) + 'V' + (h - 6) + 'z', '#fff') : p('M9.500 ' + (h - 8) + 'V' + (low ? 12.5 : 18.5) + 'H' + (w - 9.5) + 'V' + (h - 8) + 'z', '#f1eee6') + p('M6.500 ' + (h - 8) + 'V' + (low ? 16.5 : 24.5) + 'H' + (w - 13.5) + 'V' + (h - 8) + 'z', '#fff') + p('M14 ' + (low ? 20 : 29.5) + 'H' + (w - 22), 'none', ' stroke-opacity=".28"')) +
+      '<path class="fr" d="M.5 ' + B + 'V' + ft + 'H' + R + 'V' + B + 'z" fill="' + front + '"/></svg>'; };
+  draw(); if (window.ResizeObserver) new ResizeObserver(draw).observe(host);
+}
 const FOLDERS = { wealth: '#4ba25e', health: '#ef6b3a', love: '#c8a1b6', self: '#e9c95a' };
 // the clock on the current task: time left, then how far over
 function homeClock() {
@@ -26455,15 +26467,12 @@ function homeDress(box) {
     const name = el.querySelector('h3').textContent.trim(), k = el.dataset.open, aim = aimOf(k);   // what each card says is yours: your goal, in a few words
     imp(el, { position: 'relative', background: 'transparent', 'background-image': 'none', border: '0', 'box-shadow': 'none', 'border-radius': '0', overflow: 'visible', '-webkit-backdrop-filter': 'none', 'backdrop-filter': 'none', outline: 'none' });
     el.setAttribute('aria-label', name + (aim ? ', ' + aim : ''));
-    // the outline sits behind, the colour one pixel inside it: same shape, so the line follows the tab
-    put(el, '<style>.z{position:absolute;inset:0;font-family:"Helvetica Neue",Helvetica,Arial,sans-serif;font-style:normal;text-shadow:none;color:#0b0705;-webkit-text-fill-color:#0b0705}*{box-sizing:border-box}' +
-      '.o,.f{position:absolute;inset:0;background:rgba(20,12,8,.78);clip-path:polygon(0 0,43% 0,calc(43% + 14px) 16px,100% 16px,100% 100%,0 100%)}' +
-      '.f{inset:1px;background:' + c + ';clip-path:polygon(0 0,calc(43% - .6px) 0,calc(43% + 13.4px) 16px,100% 16px,100% 100%,0 100%)}' +
-      '.q{position:absolute;left:12px;top:12px;width:7px;height:7px;border:1px solid rgba(20,12,8,.85)}' +
-      'b{position:absolute;left:12px;right:10px;top:35px;font-size:19px;line-height:1.1;font-weight:600;letter-spacing:-.3px}' +
-      '.z{container-type:size}small{position:absolute;left:12px;right:38px;bottom:8px;font-size:12.5px;line-height:1.15;font-weight:500;letter-spacing:-.15px;text-align:left;overflow-wrap:anywhere;display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:2;overflow:hidden}small.e{font-weight:400;opacity:.75}small i{display:none;font-style:normal}@container (min-height:150px){small i{display:inline}small{bottom:10px;font-size:15px;line-height:1.2;letter-spacing:-.25px;-webkit-line-clamp:4}}' +
-      'svg{position:absolute;right:12px;bottom:10px;width:16px;height:16px}</style><div class="z"><i class="o"></i><i class="f"></i><i class="q"></i><b>' + esc(name) + '</b><small' + (aim ? '' : ' class="e"') + '>' + (aim ? esc(aim) : 'Type your goal<i> in a few words</i>') + '</small>' +
-      '<svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5"><path d="M1.5 8h12.6M9.6 3.4L14.2 8l-4.6 4.6"/></svg></div>'); });
+    put(el, '<style>*{box-sizing:border-box}.z{position:absolute;inset:0;container-type:size;font-family:"Helvetica Neue",Helvetica,Arial,sans-serif;font-style:normal;text-shadow:none;text-align:left;color:#0b0705;-webkit-text-fill-color:#0b0705}.art,.art svg{position:absolute;left:0;top:0;display:block;overflow:visible}' +
+      'b{position:absolute;left:12px;right:10px;top:31px;font-size:19px;line-height:1.1;font-weight:600;letter-spacing:-.5px}' +
+      'small{position:absolute;left:12px;right:36px;bottom:8px;font-size:12.5px;line-height:1.15;font-weight:500;letter-spacing:-.15px;overflow-wrap:anywhere;display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:2;overflow:hidden}small.e{font-weight:400;opacity:.75}small i{display:none;font-style:normal}.ar{position:absolute;right:10px;bottom:8px;width:18px;height:18px}' +
+      '@container (min-height:150px){b{left:13px;top:46px;font-size:21px;letter-spacing:-.6px}small{left:13px;right:40px;bottom:11px;font-size:15px;line-height:1.24;font-weight:400;letter-spacing:-.25px;-webkit-line-clamp:4}small i{display:inline}.ar{right:11px;bottom:10px;width:20px;height:20px}}</style>' +
+      '<div class="art"></div><div class="z"><b>' + esc(name) + '</b><small' + (aim ? '' : ' class="e"') + '>' + (aim ? esc(aim) : 'Type your goal<i> in a few words</i>') + '</small><svg class="ar" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 12h16M14 6l6 6-6 6"/></svg></div>');
+    folderArt(el.querySelector('.hd-in'), FOLD_BACK[k], c); });
   // the current task: a plain card, with its clock written big like the week highlights
   { const el = box.querySelector('.h2-now'); if (el) { const run = el.classList.contains('pl-run'), T = s => (el.querySelector(s) || {}).textContent || '';
     const name = T('.h2-nm > b'), cap = T('.h2-nm > small'), e = T('.h2-e');
@@ -26501,13 +26510,15 @@ function homeDress(box) {
   { const my = Array.isArray(state.homeRow) ? state.homeRow : [], nm = b => b.querySelector('b').textContent, at = b => { const A = nm(b) === 'Routine' ? ['Routine', 'Morning', 'Night'] : nm(b) === 'Jots' ? ['Jots', 'To-do'] : [nm(b)], i = A.map(t => my.indexOf(t)).find(i => i >= 0); return i === undefined ? 999 : i; };
     [...row.children].sort((a, b) => at(a) - at(b) || nm(a).localeCompare(nm(b))).forEach(b => row.appendChild(b)); }
   { const g = Math.max(0, Math.round(row.getBoundingClientRect().left)) || 18;
-    imp(row, { display: 'flex', gap: '6px', 'justify-content': 'flex-start', 'grid-template-columns': 'none', 'flex-wrap': 'nowrap', 'overflow-x': 'auto', 'overflow-y': 'hidden', '-webkit-overflow-scrolling': 'touch', 'overscroll-behavior-x': 'contain', 'touch-action': 'pan-x pan-y', 'scrollbar-width': 'none', 'box-sizing': 'border-box', width: 'auto', 'max-width': 'none', 'margin-left': -g + 'px', 'margin-right': -g + 'px', 'padding-left': g + 'px', 'padding-right': g + 'px' }); }
+    imp(row, { display: 'flex', gap: '8px', 'justify-content': 'flex-start', 'grid-template-columns': 'none', 'flex-wrap': 'nowrap', 'overflow-x': 'auto', 'overflow-y': 'hidden', '-webkit-overflow-scrolling': 'touch', 'overscroll-behavior-x': 'contain', 'touch-action': 'pan-x pan-y', 'scrollbar-width': 'none', 'box-sizing': 'border-box', width: 'auto', 'max-width': 'none', 'margin-left': -g + 'px', 'margin-right': -g + 'px', 'padding-left': g + 'px', 'padding-right': g + 'px' }); }
   row.addEventListener('scroll', () => { h2RowX = row.scrollLeft; }, { passive: true });
   row.querySelectorAll('button').forEach(el => { const t = el.querySelector('b').textContent, n = (el.querySelector('small') || {}).textContent || '', num = n.replace(/^(\d+) of (\d+)$/, '$1/$2');
-    imp(el, { position: 'relative', display: 'block', flex: '1 0 auto', width: 'auto', 'min-width': '72px', height: '46px', 'min-height': '0', padding: '0', margin: '0', 'border-radius': '0', overflow: 'hidden' });
+    const low = innerHeight < 700, dk = document.documentElement.dataset.dark === '1', c = ROW_LOOK[t] || ROW_LOOK.Goals, v = (/\d+(\/\d+)?/.exec(num) || [''])[0], art = t === 'Routine' && /night/i.test(n) ? ROW_LOOK.Night[1] : c[1];
+    imp(el, { position: 'relative', display: 'block', flex: '1 0 72px', width: 'auto', 'min-width': '72px', height: (low ? 56 : 66) + 'px', 'min-height': '0', padding: '0', margin: '0', border: '0', 'border-radius': '0', background: 'none', 'box-shadow': 'none', overflow: 'visible' });
     el.setAttribute('aria-label', t + ', ' + n);
-    put(el, '<style>:host{color:var(--ink)}span{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:4px;height:44px;padding:0 4px;font-family:"Helvetica Neue",Helvetica,Arial,sans-serif;font-style:normal;font-size:12.5px;font-weight:600;letter-spacing:-.1px;line-height:1;white-space:nowrap}em{font-style:normal;font-size:10px;font-weight:500;letter-spacing:.5px;text-transform:uppercase;opacity:.65}</style><span>' + esc(t) + '<em>' + esc(num) + '</em></span>');
-    el.querySelector('.hd-in').style.setProperty('position', 'static', 'important'); });
+    // a small folder of its own: how many on the front, or its picture when there is nothing to count
+    put(el, '<style>:host{color:var(--ink)}.art,.art svg{position:absolute;left:0;top:0;display:block;overflow:visible}.fr{fill:var(--lift,' + (dk ? '#23211b' : '#f1eee6') + ')' + (dk ? ';stroke:rgba(231,230,227,.3)' : '') + '}em,b{position:absolute;left:0;right:0;text-align:center;font-family:"Helvetica Neue",Helvetica,Arial,sans-serif;font-style:normal;line-height:1;white-space:nowrap}em{top:' + (low ? 17 : 20) + 'px;height:' + (low ? 21 : 24) + 'px;display:grid;place-items:center;font-size:' + (low ? 18 : 21) + 'px;font-weight:400;letter-spacing:-.8px}em svg{display:block;width:' + (low ? 19 : 22) + 'px;height:' + (low ? 19 : 22) + 'px}b{bottom:' + (low ? 5 : 8) + 'px;font-size:12.5px;font-weight:600;letter-spacing:-.3px}</style><div class="art"></div><em>' + (v || '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.2" stroke-linecap="round" stroke-linejoin="round">' + art + '</svg>') + '</em><b>' + esc(t) + '</b>');
+    folderArt(el.querySelector('.hd-in'), c[0], '#f1eee6', true); });
   row.scrollLeft = h2RowX;
   h2RowDrag(row, imp);
 }
@@ -26522,7 +26533,7 @@ function h2RowDrag(row, imp) {
     if (n !== to) { to = n; try { navigator.vibrate && navigator.vibrate(6); } catch (e) {} T.forEach((t, i) => { if (t !== held) imp(t, { transform: 'translateX(' + (i > from && i <= to ? -step : i < from && i >= to ? step : 0) + 'px)' }); }); } };
   const edge = () => { if (!held) return; const r = row.getBoundingClientRect(), v = x > r.right - 48 ? 6 : x < r.left + 48 ? -6 : 0; if (v) { row.scrollLeft += v; place(); } raf = requestAnimationFrame(edge); };
   const lift = t => { held = t; from = to = T.indexOf(t); s0 = row.scrollLeft; x0 = x; moved = false; try { navigator.vibrate && navigator.vibrate(12); } catch (e) {}
-    T.forEach(o => imp(o, { transition: o === t ? 'none' : 'transform .16s ease' })); imp(t, { 'z-index': '3', background: '#dbecf1' }); t.style.setProperty('--ink', '#0b0705', 'important'); raf = requestAnimationFrame(edge); };
+    T.forEach(o => imp(o, { transition: o === t ? 'none' : 'transform .16s ease' })); imp(t, { 'z-index': '3' }); t.style.setProperty('--lift', '#dbecf1'); t.style.setProperty('--ink', '#0b0705', 'important'); raf = requestAnimationFrame(edge); };
   const start = (t, cx, cy, ms) => { if (!t || held) return; x = cx; x0 = cx; y0 = cy; clearTimeout(wait); wait = setTimeout(() => { wait = null; lift(t); }, ms); };
   const move = (cx, cy, e) => { if (wait && Math.hypot(cx - x0, cy - y0) > 8) { clearTimeout(wait); wait = null; } x = cx; if (held) { if (e && e.cancelable) e.preventDefault(); place(); } };
   const end = () => { clearTimeout(wait); wait = null; if (!held) return; held = null; cancelAnimationFrame(raf);
