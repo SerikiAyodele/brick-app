@@ -13411,7 +13411,7 @@ html:not([data-pal="zz"]):not(.lx-z):root:root:root:root:root:root:root:root:roo
     <button id="chat-clear" class="ch-clear" type="button" hidden>Start a new chat</button>
   </section>
 
-  <footer>Mr.O:07:26</footer>
+  <footer>Mr.O:07:28</footer>
 </div>
 
 <script>
@@ -18577,8 +18577,21 @@ function routineLast(kind) { let best = null;
       if (r0.ed && r0.ed >= fromKey(k).getTime()) break;   // you changed the routine itself since that day: yours wins
       const at = fromKey(k).getTime() + 86400000 - 1; if (!best || best.at < at) best = { at, blocks: bl.map(b => ({ label: b.label, mins: Number(b.plan0 || b.mins) || 30 })) }; break; } }
   return best; }
-function routineGet(kind) { const r0 = (state.dayRoutines || {})[kind], L = routineLast(kind);
+function routineGet(kind) { const r0 = (state.dayRoutines || {})[kind]; if (r0 && r0.set && r0.blocks && r0.blocks.length) return r0;   // you set it yourself: exactly that, whatever the days since looked like
+  const L = routineLast(kind);
   const r = L && (!r0 || !r0.blocks || !r0.blocks.length || !r0.at || r0.at <= L.at) ? { start: r0 && r0.start, blocks: L.blocks } : r0; return r && r.blocks && r.blocks.length ? r : (typeof routineFromHistory === 'function' ? routineFromHistory(kind) : null); }
+const routineOn = kind => ((state.days[viewDay] || {}).blocks || []).some(b => b.rt === kind);
+// from the plan: one tap puts the routine you set on this day. steps already there are not added twice
+function routineInto(kind) {
+  const r = routineGet(kind), d = dayFor(viewDay), nm = b => String(b.label || '').trim().toLowerCase(), have = d.blocks.filter(b => b.rt === kind).map(nm);
+  const add = r ? r.blocks.filter(b => !have.includes(nm(b))).map(b => ({ label: b.label, mins: Number(b.mins) || 30, done: false, rt: kind })) : [];
+  if (!add.length) { routineSheet(kind); return; }
+  const was = JSON.stringify(d.blocks), at0 = JSON.stringify(d.rtAt || {}), k = viewDay; d.touched = true; d.rtAt = d.rtAt || {}; d.rtAt[kind] = Date.now();
+  if (kind === 'am') { let first = d.blocks.findIndex(b => !b.done); if (first < 0) first = d.blocks.length; d.blocks.splice(first, 0, ...add); }
+  else { const z = d.blocks.length - 1, end = z >= 0 && isSleepTask(d.blocks[z]) && !d.blocks[z].done && !d.blocks[z].startAt ? z : z + 1; d.blocks.splice(end, 0, ...add); }   // the night comes before sleep
+  save(); renderDay(); renderHabits();
+  offerUndo('=Added your ' + (kind === 'am' ? 'morning' : 'night') + ' routine', () => { const x = dayFor(k); x.blocks = JSON.parse(was); x.rtAt = JSON.parse(at0); save(); renderDay(); renderHabits(); });
+}
 function routineSheet(kind) {
   const old = document.getElementById('rtsheet'); if (old) old.remove();
   const name = kind === 'am' ? 'Morning routine' : 'Night routine', R = routineGet(kind);
@@ -18591,7 +18604,7 @@ function routineSheet(kind) {
       '<h2>' + name + '</h2><p class="cr-sub">' + (list.length ? hrsLabel(list.reduce((t, b) => t + b.mins, 0)) + ' \u00b7 ' + ((state.dayRoutines || {})[kind] ? 'yours' : 'learned from your days') : 'List what you usually do, once. brick remembers it.') + '</p>' +
       (list.length ? '<ol class="ptm-list">' + list.map((b, i) => '<li data-ri="' + i + '" class="rt-row"><input type="text" class="rt-lb" readonly maxlength="60" size="' + Math.min(24, b.label.length) + '" data-lb="' + i + '" value="' + esc(b.label) + '" aria-label="name"><select data-len="' + i + '" aria-label="how long">' + LENS.concat(LENS.includes(b.mins) ? [] : [b.mins]).sort((p, q) => p - q).map(m => '<option value="' + m + '"' + (m === b.mins ? ' selected' : '') + '>' + minsLabel(m) + '</option>').join('') + '</select><button type="button" data-rm="' + i + '" aria-label="remove">\u00d7</button></li>').join('') + '</ol>' : '') +
       '<div class="gs-add ptm-add"><input type="text" id="rt-in" maxlength="60" list="preset-names" placeholder="' + (kind === 'am' ? 'e.g. Pray, Gym, Breakfast' : 'e.g. Dinner, Read, Wind down') + '"><button type="button">Add</button></div>' +
-      (list.length ? '<button type="button" class="wka-go rt-add">Add to ' + (viewDay === planKey() ? 'today' : cap(FULL[fromKey(viewDay).getDay()])) + '</button>' : '') + '</div>';
+      (list.length ? '<button type="button" class="wka-go rt-add">Update ' + name.toLowerCase() + '</button>' : '') + '</div>';
     el.querySelector('.w3-back').addEventListener('click', close); el.querySelector('.rt-x').addEventListener('click', close);
     el.querySelectorAll('[data-len]').forEach(x => x.addEventListener('change', () => { list[Number(x.dataset.len)].mins = Number(x.value); keep(); draw(); }));
     el.querySelectorAll('[data-rm]').forEach(x => x.addEventListener('click', () => { list.splice(Number(x.dataset.rm), 1); keep(); draw(); }));
@@ -18624,13 +18637,8 @@ function routineSheet(kind) {
     const inp = el.querySelector('#rt-in');
     const addOne = () => { const v = inp.value.trim(); if (!v) { inp.focus(); return; } v.split(',').map(x => x.trim()).filter(Boolean).forEach(t => { if (!list.some(b => b.label.toLowerCase() === t.toLowerCase())) list.push({ label: cap(t), mins: usualLength(t) || 30 }); }); keep(); draw(); el.querySelector('#rt-in').focus(); };
     el.querySelector('.ptm-add button').addEventListener('click', addOne); inp.addEventListener('keydown', e => { if (e.key === 'Enter') addOne(); });
-    function keep(edit) { state.dayRoutines = state.dayRoutines || {}; const R0 = state.dayRoutines[kind]; state.dayRoutines[kind] = { ed: edit === false ? (R0 && R0.ed) || 0 : Date.now(), start: R && R.start ? R.start : (kind === 'am' ? '07:00' : '19:00'), blocks: list.map(b => ({ ...b })), at: Date.now() }; save(); }
-    const ad = el.querySelector('.rt-add'); if (ad) ad.addEventListener('click', () => {
-      keep(false); const d = dayFor(viewDay); d.touched = true;
-      const add = list.map(b => ({ label: b.label, mins: b.mins, done: false, rt: kind })); d.rtAt = d.rtAt || {}; d.rtAt[kind] = Date.now();
-      if (kind === 'am') { let first = d.blocks.findIndex(b => !b.done); if (first < 0) first = d.blocks.length; d.blocks.splice(first, 0, ...add); } else d.blocks.push(...add);
-      save(); close(); renderDay(); renderHabits();
-    });
+    function keep() { state.dayRoutines = state.dayRoutines || {}; state.dayRoutines[kind] = { set: 1, ed: Date.now(), start: R && R.start ? R.start : (kind === 'am' ? '07:00' : '19:00'), blocks: list.map(b => ({ ...b })), at: Date.now() }; save(); }
+    const ad = el.querySelector('.rt-add'); if (ad) ad.addEventListener('click', () => { keep(); ad.textContent = 'Updated \u2713'; setTimeout(close, 550); });
   };
   draw(); document.body.appendChild(el); window.scrollTo(0, 0);
   // the keyboard can scroll the sheet: when the add box lets go, the title comes back to the top
@@ -18738,15 +18746,15 @@ function addBlockSheet(preset, insertAt) {
       const planned = new Set(day.blocks.filter(b => !b.done).map(b => (b.label || '').trim().toLowerCase()));
       const rk = endOfDay < 11 * 60 ? 'am' : endOfDay >= 18 * 60 ? 'pm' : null;
       const pool = [], seenL = new Set(), push = it => { const k = it.t.toLowerCase(); if (seenL.has(k)) return; seenL.add(k); pool.push(it); };
-      if (rk) push({ t: rk === 'am' ? 'Morning routine' : 'Night routine', e: rk === 'am' ? '\u2600\uFE0F' : '\u{1F319}', sub: routineGet(rk) ? 'routine' : 'make one', rt: rk });
+      if (rk) push({ t: rk === 'am' ? 'Morning routine' : 'Night routine', e: rk === 'am' ? '\u2600\uFE0F' : '\u{1F319}', sub: routineOn(rk) ? 'on your plan' : routineGet(rk) ? 'routine' : 'make one', rt: rk });
       (state.dumpNotes || []).filter(n => !n.gone).slice(-3).reverse().forEach(n => push({ t: n.text, e: '\u{1F4DD}', sub: 'note', note: n.id }));
       Object.keys(tally).map(k => keepT[k]).map(t => ({ t, u: usualStart(t) })).filter(x => x.u !== null && Math.abs(x.u - endOfDay) <= 75 && !planned.has(x.t.toLowerCase()))
         .sort((a, b) => Math.abs(a.u - endOfDay) - Math.abs(b.u - endOfDay)).slice(0, 3).forEach(x => push({ t: x.t, e: icon(x.t), sub: 'usual now' }));
       top.forEach(t => push({ t, e: icon(t), sub: 'most used' }));
       goals.forEach(g => push({ t: g.t, e: g.e, sub: 'goal', step: g.id }));
       common.forEach(c => push({ t: c[1], e: c[0], mins: c[2], go: c[3] || null }));
-      if (rk !== 'am') push({ t: 'Morning routine', e: '\u2600\uFE0F', sub: routineGet('am') ? 'routine' : 'make one', rt: 'am' });
-      if (rk !== 'pm') push({ t: 'Night routine', e: '\u{1F319}', sub: routineGet('pm') ? 'routine' : 'make one', rt: 'pm' });
+      if (rk !== 'am') push({ t: 'Morning routine', e: '\u2600\uFE0F', sub: routineOn('am') ? 'on your plan' : routineGet('am') ? 'routine' : 'make one', rt: 'am' });
+      if (rk !== 'pm') push({ t: 'Night routine', e: '\u{1F319}', sub: routineOn('pm') ? 'on your plan' : routineGet('pm') ? 'routine' : 'make one', rt: 'pm' });
       // what you put on this date in the calendar (and the tasks under it), not on the plan yet
       const calS = []; ((state.calNotes || {})[viewDay] || []).forEach(n => { if (n.kind === 'event' || n.done) return; const S2 = (n.subs || []).filter(x => !x.done && (x.text || '').trim());
         (S2.length ? S2.map(x => x.text.trim()) : [(n.text || '').trim()]).forEach(t => { if (t && !planned.has(t.toLowerCase()) && !calS.includes(t)) calS.push(t); }); });
@@ -18778,7 +18786,7 @@ function addBlockSheet(preset, insertAt) {
     el.querySelector('.ls-cancel').addEventListener('click', close);
     el.querySelectorAll('[data-cal]').forEach(b => b.addEventListener('click', () => { const t = (el._calS || [])[Number(b.dataset.cal)]; if (!t) return; pick = { label: t, mins: usualLength(t) || 30 }; draw(); }));
     el.querySelectorAll('[data-sug]').forEach(b => b.addEventListener('click', () => { pick = { label: b.dataset.sug, mins: usualLength(b.dataset.sug) || 60 }; draw(); }));
-    el.querySelectorAll('[data-rt]').forEach(b => b.addEventListener('click', () => { close(); routineSheet(b.dataset.rt); }));
+    el.querySelectorAll('[data-rt]').forEach(b => b.addEventListener('click', () => { close(); routineInto(b.dataset.rt); }));
     el.querySelectorAll('[data-abk]').forEach(b => b.addEventListener('click', () => { abKind = abKind === b.dataset.abk ? null : b.dataset.abk; const v = (el.querySelector('#abx-in') || {}).value || ''; draw(); const bx2 = el.querySelector('#abx-in'); if (bx2 && v) bx2.value = v; }));
     el.querySelectorAll('[data-abp]').forEach(b => b.addEventListener('click', () => { const o = (el._abL || [])[Number(b.dataset.abp)]; if (!o) return; pick = { label: o.t, mins: o.m || 60, ...(o.gid ? { gid: o.gid, gn: o.gn, gstep: o.gstep } : {}), ...(o.oc ? { oc: o.oc } : {}) }; draw(); }));
     el.querySelectorAll('[data-g]').forEach(b => b.addEventListener('click', () => { const g = goals[Number(b.dataset.g)]; pick = { label: g.t, step: g.id }; draw(); }));
@@ -18825,7 +18833,7 @@ function addBlockSheet(preset, insertAt) {
         if (Q.every(w => W.some(x => x.startsWith(w)))) return 60; if (t.includes(q)) return 45;
         if (Q.every(w => W.some(x => x.startsWith(w) || (w.length >= 4 && near(x.slice(0, w.length), w)) || (w.length >= 4 && near(x, w))))) return 30; return 0; };
       const score = (x, q) => { const f = fit(x.t, q); if (!f) return 0; return f + Math.min(12, Math.log2(1 + (x.n || 0)) * 4) + (x.ago === null || x.ago === undefined ? 0 : x.ago <= 1 ? 8 : x.ago <= 7 ? 5 : x.ago <= 30 ? 2 : 0) + (x.wk ? 6 : 0) + (x.sub === 'calendar' || x.sub === 'goal' ? 6 : 0); };
-      const choose = it => { if (it.rt) { close(); routineSheet(it.rt); return; } if (it.go) { step = it.go; draw(); return; }
+      const choose = it => { if (it.rt) { close(); routineInto(it.rt); return; } if (it.go) { step = it.go; draw(); return; }
         if (/^(gym|workout)$/i.test((it.t || '').trim()) && gymTypes().some(g => g[3])) { gymName = 'Gym'; step = 'gym'; draw(); return; }
         pick = { label: it.t, mins: it.mins || usualLength(it.t) || 60, ...(it.step ? { step: it.step } : {}), ...(it.note ? { note: it.note } : {}), ...(it.gid ? { gid: it.gid, gn: it.gn, gstep: it.gstep } : {}), ...(it.oc ? { oc: it.oc } : {}) }; draw(); };
       let cat = null;
@@ -18838,7 +18846,7 @@ function addBlockSheet(preset, insertAt) {
           else { const L = P.filter(y => y.pri === cat); list.innerHTML = '<li class="abx-bk"><button type="button" data-cb="1"><i>\u2039</i><span>' + CATS.find(c => c.cat === cat).t + '</span></button></li>' + (L.length ? L.map(x => row(Object.assign({}, x, { sub: x.sub.replace(/^[^\u00b7]*\u00b7 ?/, '').replace(/^(outcome|goal|for you)$/, '') }), 'data-pi="' + P.indexOf(x) + '"')).join('') : '<li class="abx-none"><span>Nothing here yet</span></li>'); }
           list.querySelectorAll('li').forEach((li, n) => li.style.animationDelay = (n * 28) + 'ms');
           list.querySelectorAll('[data-ct]').forEach(b => b.addEventListener('mousedown', e => e.preventDefault()));
-          list.querySelectorAll('[data-ct]').forEach(b => b.addEventListener('click', () => { const c = CATS[Number(b.dataset.ct)]; if (c.rt) { close(); routineSheet(c.rt); return; } cat = c.cat; paint(); }));
+          list.querySelectorAll('[data-ct]').forEach(b => b.addEventListener('click', () => { const c = CATS[Number(b.dataset.ct)]; if (c.rt) { close(); routineInto(c.rt); return; } cat = c.cat; paint(); }));
           const cb = list.querySelector('[data-cb]'); if (cb) cb.addEventListener('click', () => { cat = null; paint(); });
           list.querySelectorAll('[data-pi]').forEach(b => b.addEventListener('click', () => choose(P[Number(b.dataset.pi)])));
           return; }
