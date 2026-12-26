@@ -13569,7 +13569,7 @@ html:not([data-pal="zz"]):not(.lx-z):root:root:root:root:root:root:root:root:roo
     <button id="chat-clear" class="ch-clear" type="button" hidden>Start a new chat</button>
   </section>
 
-  <footer>Mr.O:13:42</footer>
+  <footer>Mr.O:13:53</footer>
 </div>
 
 <script>
@@ -14405,14 +14405,14 @@ function subSheet(b) {
   if (document.getElementById('subsheet')) return;
   if (!Array.isArray(b.subs)) b.subs = [];
   const L = b.subs, MAX = Math.max(20, LIST_KINDS.subs.max || 0);
-  const q = flatSheet('subsheet', 'Subtasks', RT_CSS + ':host{--c:#f1eee6}.s{margin:5px 0 14px;font-size:15px;letter-spacing:-.2px;color:#5d594f}.i{display:flex;align-items:stretch;min-height:54px;margin-top:-1px;border:1px solid rgba(20,12,8,.78);background:#fff}.ck{flex:none;width:52px;display:grid;place-items:center}.ck i{width:24px;height:24px;border:1.6px solid #0b0705;display:grid;place-items:center;font-style:normal;font-size:15px;font-weight:700;line-height:1}.i.d .ck i{background:#4ba25e}.i textarea{flex:1;min-width:0;height:52px;padding:15px 0;font-size:17px;line-height:22px;font-weight:700;letter-spacing:-.3px;resize:none;overflow:hidden}.i.d textarea{text-decoration:line-through;color:#6c685d}.i textarea:focus{background:#eef6f8}.dl{flex:none;width:48px;font-size:22px;line-height:1}.ad{display:flex;height:54px;margin-top:9px;border:1px solid rgba(20,12,8,.78);background:#fff}.ad input{flex:1;min-width:0;padding:0 13px;font-size:17px;font-weight:700;letter-spacing:-.3px}.ad input::placeholder{color:#6c685d;font-weight:400}.ad button{flex:none;width:56px;display:grid;place-items:center;background:#dbecf1;border-left:1px solid rgba(20,12,8,.78)}.ad svg{width:20px;height:20px}',
+  const q = flatSheet('subsheet', 'Subtasks', RT_CSS + ':host{--c:#f1eee6}.s{margin:5px 0 14px;font-size:15px;letter-spacing:-.2px;color:#5d594f}.i{display:flex;align-items:stretch;min-height:54px;margin-top:-1px;border:1px solid rgba(20,12,8,.78);background:#fff}.ck{flex:none;width:52px;display:grid;place-items:center}.ck i{width:24px;height:24px;border:1.6px solid #0b0705;display:grid;place-items:center;font-style:normal;font-size:15px;font-weight:700;line-height:1}.i.d .ck i{background:#4ba25e}.i textarea{flex:1;min-width:0;height:52px;padding:15px 0;font-size:17px;line-height:22px;font-weight:700;letter-spacing:-.3px;resize:none;overflow:hidden}.i.d textarea{text-decoration:line-through;color:#6c685d}.i textarea:focus{background:#eef6f8}.dl{flex:none;width:42px;font-size:22px;line-height:1}.mv{flex:none;width:40px;display:grid;place-items:center;touch-action:none;cursor:grab;color:#5d594f;-webkit-user-select:none;user-select:none;-webkit-touch-callout:none}.mv svg{width:18px;height:18px;pointer-events:none}.ls.drag .i{transition:transform .2s cubic-bezier(.2,.8,.3,1)}.ls.drag .i.up{transition:box-shadow .15s,background .15s;position:relative;z-index:3;background:#dbecf1;box-shadow:5px 5px 0 #4ba25e}.i.up textarea{background:none}.ls{position:relative}.ad{display:flex;height:54px;margin-top:9px;border:1px solid rgba(20,12,8,.78);background:#fff}.ad input{flex:1;min-width:0;padding:0 13px;font-size:17px;font-weight:700;letter-spacing:-.3px}.ad input::placeholder{color:#6c685d;font-weight:400}.ad button{flex:none;width:56px;display:grid;place-items:center;background:#dbecf1;border-left:1px solid rgba(20,12,8,.78)}.ad svg{width:20px;height:20px}',
     '<h3>Subtasks</h3><p class="s"></p><div class="ls"></div><div class="ad"><input type="text" maxlength="120" autocomplete="off" enterkeyhint="done" aria-label="add a subtask"><button type="button" aria-label="add">' + HL_SVG(HL_IC.plus) + '</button></div><button type="button" class="go">Done</button>');
   const r = q.r, box = r.querySelector('.ls'), nw = r.querySelector('.ad input'), day = state.days[viewDay], keep = () => { if (day) day.touched = true; save(); };
   const fit = t => { t.style.height = '52px'; t.style.height = Math.max(52, t.scrollHeight) + 'px'; };
   const head = () => { const n = L.filter(x => x.done).length; r.querySelector('.s').textContent = (blockEmoji(b) || '\u2728') + ' ' + ((b.title || '').trim() || (b.label || '').trim() || 'This task') + (L.length ? ' \u00b7 ' + n + ' of ' + L.length + ' done' : ''); nw.placeholder = L.length ? 'Add another' : 'e.g. Chop the onions'; r.querySelector('.ad').style.display = L.length >= MAX ? 'none' : ''; };
   const draw = () => { box.innerHTML = '';
     L.forEach(g => { const w = document.createElement('div'); w.className = 'i' + (g.done ? ' d' : '');
-      w.innerHTML = '<button type="button" class="ck" aria-label="done" aria-pressed="' + !!g.done + '"><i>' + (g.done ? '\u2713' : '') + '</i></button><textarea rows="1" maxlength="120" enterkeyhint="done" aria-label="subtask, tap to change"></textarea><button type="button" class="dl" aria-label="remove">\u00d7</button>';
+      w.innerHTML = '<button type="button" class="ck" aria-label="done" aria-pressed="' + !!g.done + '"><i>' + (g.done ? '\u2713' : '') + '</i></button><textarea rows="1" maxlength="120" enterkeyhint="done" aria-label="subtask, tap to change"></textarea>' + (L.length > 1 ? '<button type="button" class="mv" aria-label="move, drag up or down">' + HL_SVG('M4 8h16M4 12h16M4 16h16') + '</button>' : '') + '<button type="button" class="dl" aria-label="remove">\u00d7</button>';
       const t = w.querySelector('textarea'); t.value = g.text || '';
       const drop = () => { const at = L.indexOf(g); if (at < 0) return; L.splice(at, 1); keep(); draw(); return at; };
       t.addEventListener('input', () => { fit(t); if (t.value.trim()) { g.text = t.value.trim(); keep(); } });   // saves as you type
@@ -14420,8 +14420,24 @@ function subSheet(b) {
       t.addEventListener('blur', () => { if (!t.value.trim()) t.value = g.text; else t.value = g.text; fit(t); });   // emptied by accident: it comes back, the cross removes
       w.querySelector('.ck').addEventListener('click', () => { g.done = !g.done; keep(); draw(); });
       w.querySelector('.dl').addEventListener('click', () => { const at = drop(); if (at === undefined) return; offerUndo('=Subtask removed', () => { if (!L.includes(g)) L.splice(Math.min(at, L.length), 0, g); save(); renderDay(); if (q.el.isConnected) draw(); }); });
+      { const mv = w.querySelector('.mv'); if (mv) { mv.addEventListener('pointerdown', e => lift(e, w, g, mv));
+        mv.addEventListener('keydown', e => { const d = e.key === 'ArrowUp' ? -1 : e.key === 'ArrowDown' ? 1 : 0, i = L.indexOf(g); if (!d || !L[i + d]) return; e.preventDefault(); L.splice(i, 1); L.splice(i + d, 0, g); keep(); draw(); box.children[i + d].querySelector('.mv').focus(); }); } }
+      t.addEventListener('focus', () => setTimeout(() => { if (w.isConnected) w.scrollIntoView({ block: 'nearest' }); }, 380));
       box.appendChild(w); fit(t); });
     head(); };
+  // hold the lines and drag: the card lifts, the others slide out of its way, and it drops into the gap
+  const lift = (e, w, g, mv) => { if (e.button) return; e.preventDefault(); if (r.activeElement && r.activeElement.blur && r.activeElement !== mv) r.activeElement.blur();
+    const rows = [...box.children], from = rows.indexOf(w), H = rows.map(x => x.offsetHeight - 1), T = rows.map(x => x.offsetTop), sc = r.querySelector('.bx'), y0 = e.clientY, s0 = sc.scrollTop; let to = from, y = y0, raf = 0;
+    try { mv.setPointerCapture(e.pointerId); } catch {} box.classList.add('drag'); w.classList.add('up'); try { navigator.vibrate && navigator.vibrate(8); } catch {}
+    const place = () => { const dy = Math.max(-T[from], Math.min(T[rows.length - 1] + H[rows.length - 1] - T[from] - H[from], y - y0 + sc.scrollTop - s0)), hi = T[from] + dy, lo = hi + H[from]; w.style.transform = 'translateY(' + dy + 'px)';
+      to = from; for (let i = 0; i < rows.length; i++) { if (i < from && hi < T[i] + H[i] / 2) { to = i; break; } if (i > from && lo > T[i] + H[i] / 2) to = i; }
+      rows.forEach((x, i) => { if (x !== w) x.style.transform = i > from && i <= to ? 'translateY(' + -H[from] + 'px)' : i < from && i >= to ? 'translateY(' + H[from] + 'px)' : ''; }); };
+    const edge = () => { const b2 = sc.getBoundingClientRect(), v = y < b2.top + 50 ? -6 : y > b2.bottom - 50 ? 6 : 0; if (v) { const was = sc.scrollTop; sc.scrollTop += v; if (sc.scrollTop !== was) place(); } raf = requestAnimationFrame(edge); };   // a long list scrolls when you reach its edge
+    const move = ev => { y = ev.clientY; place(); };
+    const drop = ev => { cancelAnimationFrame(raf); mv.removeEventListener('pointermove', move); mv.removeEventListener('pointerup', drop); mv.removeEventListener('pointercancel', drop); if (ev.type === 'pointercancel') to = from;
+      w.style.transition = 'transform .16s ease-out'; w.style.transform = to === from ? '' : 'translateY(' + (to > from ? T[to] + H[to] - T[from] - H[from] : T[to] - T[from]) + 'px)';
+      setTimeout(() => { if (to !== from && L.includes(g)) { L.splice(L.indexOf(g), 1); L.splice(to, 0, g); keep(); } box.classList.remove('drag'); if (q.el.isConnected) draw(); }, 170); };
+    mv.addEventListener('pointermove', move); mv.addEventListener('pointerup', drop); mv.addEventListener('pointercancel', drop); raf = requestAnimationFrame(edge); };
   const add = () => { const v = nw.value.trim(); if (!v || L.length >= MAX) return false; L.push({ text: cap(v), done: false }); nw.value = ''; keep(); draw(); return true; };
   const end = () => { add(); renderDay(); };   // what is typed but not added yet is kept too
   nw.addEventListener('keydown', e => { if (e.key === 'Enter') { e.preventDefault(); if (!add()) nw.blur(); } });
@@ -24750,7 +24766,7 @@ const rateOf = k => { const r = (state.days[k] || {}).rate; return r && r.v ? r 
 function rateDayWord(k) { const t = planKey(); if (k === t) return 'today'; if (k === shiftKey(t, -1)) return 'yesterday'; const d = fromKey(k); return cap(FULL[d.getDay()]) + ' ' + d.getDate() + ' ' + cap(MONTHS[d.getMonth()].slice(0, 3)); }
 // a flat card over the page, drawn in its own shadow box so no theme rule can bend it
 const FLAT_CSS = '*{box-sizing:border-box;margin:0}button,input,textarea{font:inherit;color:inherit;-webkit-text-fill-color:currentColor;background:none;border:0;border-radius:0;padding:0;-webkit-appearance:none;appearance:none;outline:none}button{cursor:pointer;touch-action:manipulation}' +
-  '.bg{position:absolute;inset:0;background:rgba(10,8,6,.6);display:flex;justify-content:center;padding:calc(env(safe-area-inset-top,0px) + 14px) 16px calc(env(safe-area-inset-bottom,0px) + 16px);font-family:BrickCode,monospace;font-style:normal;text-align:left;color:#14100c}' +
+  '.bg{position:absolute;inset:0;background:rgba(10,8,6,.6);display:flex;justify-content:center;padding:calc(env(safe-area-inset-top,0px) + 14px + var(--vvt,0px)) 16px calc(max(env(safe-area-inset-bottom,0px),var(--kb,0px)) + 16px);font-family:BrickCode,monospace;font-style:normal;text-align:left;color:#14100c}' +
   '.bx{position:relative;width:100%;max-width:440px;max-height:100%;overflow:auto;-webkit-overflow-scrolling:touch;background:#f1eee6;border:2px solid #14100c;padding:18px 16px 16px}' +
   '.x{position:absolute;z-index:2;right:6px;top:6px;width:44px;height:44px;font-size:26px;line-height:1}.k{font-size:10px;font-weight:500;letter-spacing:.7px;text-transform:uppercase;opacity:.65}h3{margin:6px 40px 16px 0;font-size:26px;line-height:1.05;font-weight:600;letter-spacing:-.7px}' +
   '.go{display:block;width:100%;height:50px;background:#dbecf1;color:#0b0705;font-size:16px;font-weight:600;text-align:center;border:1px solid #14100c;box-sizing:border-box}.go:disabled{opacity:.3}';
