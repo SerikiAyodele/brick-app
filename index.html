@@ -13572,7 +13572,7 @@ html:not([data-pal="zz"]):not(.lx-z):root:root:root:root:root:root:root:root:roo
     <button id="chat-clear" class="ch-clear" type="button" hidden>Start a new chat</button>
   </section>
 
-  <footer>Mr.O:21:54</footer>
+  <footer>Mr.O:21:57</footer>
 </div>
 
 <script>
@@ -31286,6 +31286,9 @@ const PG_FUN = [['Free time', 30], ['Read', 30], ['Walk', 30], ['Paint', 60], ['
 const PG_BRICK = '<svg class="bk0" viewBox="0 0 22 16" width="22" height="16" aria-hidden="true"><path fill="#ef6b3a" stroke="#14100c" d="M.5 10.500h10v5H.5z"/><path fill="#e9c95a" stroke="#14100c" d="M11.500 10.500h10v5h-10z"/><path fill="#4ba25e" stroke="#14100c" d="M6 4.500h10v5H6z"/></svg>';
 // before To-do and Brain dump were two pages there was one box, Dump, for both. what was typed in it still sits on To-do; the guide keeps it apart
 const oldDump = x => !!x.at && x.at < Date.UTC(2026, 11, 26, 2, 57) && !x.l && !x.task && !x.mins && !x.why && !x.rw;
+// the to-do list the guide works from: the one Notes opens on (an empty one is skipped), each thing once
+const noteList = () => { const A = hlAll('todo'); return A.find(o => o.items.length) || A[0] || null; };
+const noteTodos = () => { const o = noteList(), seen = new Set(); return !o ? [] : o.items.filter(x => !x.done && (x.text || '').trim() && !oldDump(x)).sort((a, b) => (b.at || 0) - (a.at || 0)).filter(x => { const t = x.text.trim().toLowerCase(); return !seen.has(t) && seen.add(t); }); };
 const PG_KEY = 'brick.guide';   // where you are in the guide, on this phone only, so a refresh carries on from the same step
 const pgSaved = () => { try { const o = JSON.parse(localStorage.getItem(PG_KEY) || 'null'); return o && o.k >= planKey() && Date.now() - o.at < 432e5 ? o : null; } catch (e) { return null; } };
 function planGuide(k0, back) {
@@ -31367,7 +31370,7 @@ function planGuide(k0, back) {
     const c = JSON.parse(JSON.stringify(b)); ['startAt', 'endAt', 'played', 'took', 'doneAt', 'plan0', 'lock', 'lockAt', 'pin', 'beforeLock', 'afterLock', 'overflowNeed', 'overflowAvail', 'lockMins', 'shrunkTo', 'spareTo', 'oid', 'ocIn', 'out', 'oc', 'pg'].forEach(f => delete c[f]); c.done = false; ['subs', 'goals'].forEach(f => { if (c[f]) c[f] = c[f].filter(g => !g.done); });
     let at = -1; if (pk === tk) { at = src.blocks.indexOf(b); src.blocks.splice(at, 1); src.touched = true; } brought.set(b, { b: c, at }); add(c, 'task'); wakeFix(); did(c); };
   const cands = () => { if (cand) return cand; const have = new Set(D().blocks.map(b => low(nmOf(b)))), out = [], put = o => { if (o.t && !have.has(low(o.t)) && !out.some(y => low(y.t) === low(o.t))) out.push(o); };
-    const jot = x => put({ t: x.text.trim(), s: 'To-do', x }), J = (state.dump || []).filter(x => !x.done && (x.text || '').trim() && !oldDump(x));
+    const jot = x => put({ t: x.text.trim(), s: 'To-do', x }), N = noteTodos(), J = (state.dump || []).filter(x => N.includes(x) || !x.done && dumped.includes(x.id));
     J.filter(x => dumped.includes(x.id)).reverse().forEach(jot);
     ((state.weekTodo || {})[mondayOf(k)] || []).forEach(g => { if (g.done || g.miss || !(g.text || '').trim() || D().blocks.some(b => b.gid && b.gid === g.id)) return; const n = gTarget(g), st = n ? '' : gNext(g), t = (n ? gLabel(g, 1) : st || g.text.trim()).trim(); put({ t: cap(t), s: 'This week\u2019s goal', g, n, st }); });
     J.filter(x => !dumped.includes(x.id)).sort((a, b) => (b.at || 0) - (a.at || 0)).forEach(jot); return cand = out.slice(0, 40); };
@@ -31386,8 +31389,8 @@ function planGuide(k0, back) {
     else { const g = ((wakeT - now) % 1440 + 1440) % 1440, A = []; if (g > 570) A.push({ label: 'Free time', mins: g - 480, done: false }); if (g >= 30) A.push({ label: 'Sleep', mins: g > 570 ? 480 : g, done: false }); p.blocks.push(...A); wake0 = { A }; }
     p.touched = true; return true; };
   const setWake = m => { wakeT = m; if (!wakeFix()) { const d = D(); d.start = hhmm(m); d.startSet = true; } did(); };
-  const onJots = x => { const A = hlAll('todo'); if (A.length && A[0].id) x.l = A[0].id; return x; };
-  const todoNow = () => { const on = new Set([...picks.keys()].map(o => o.x && o.x.id)); return (state.dump || []).filter(x => (x.text || '').trim() && (on.has(x.id) || !x.done && !oldDump(x))).sort((a, b) => dumped.includes(b.id) - dumped.includes(a.id) || (b.at || 0) - (a.at || 0)); };
+  const onJots = x => { const o = noteList(); if (o && o.id) x.l = o.id; return x; };
+  const todoNow = () => { const on = new Set([...picks.keys()].map(o => o.x && o.x.id)); const N = noteTodos(); return (state.dump || []).filter(x => (x.text || '').trim() && (on.has(x.id) || N.includes(x) || !x.done && dumped.includes(x.id))).sort((a, b) => dumped.includes(b.id) - dumped.includes(a.id) || (b.at || 0) - (a.at || 0)); };
   const STEPS = [
     { id: 'day', t: 'Which day are we planning?', s: 'I\u2019ll walk you through it. Two minutes.', at: () => document.getElementById('plan-week'), draw: () => { const O = [tk, tm]; if (!O.includes(k)) O.unshift(k); const sug = k0 && k0 !== tk ? k0 : new Date().getHours() >= 18 ? tm : tk;
         bd.innerHTML = '<div class="g d">' + O.map(x => { const d = fromKey(x), n = ((state.days[x] || {}).blocks || []).filter(b => !b.done && !isFreeTask(b)).length; return '<button type="button" data-k="' + x + '" class="' + (x === sug ? 'on' : '') + '"><span class="w">' + cap(dayNm(x)) + '<small>' + cap(FULL[d.getDay()].slice(0, 3)) + ' ' + d.getDate() + (n ? ' \u00b7 ' + n + ' planned' : '') + '</small></span></button>'; }).join('') + '</div>';
