@@ -13572,7 +13572,7 @@ html:not([data-pal="zz"]):not(.lx-z):root:root:root:root:root:root:root:root:roo
     <button id="chat-clear" class="ch-clear" type="button" hidden>Start a new chat</button>
   </section>
 
-  <footer>Mr.O:21:57</footer>
+  <footer>Mr.O:22:03</footer>
 </div>
 
 <script>
@@ -14783,6 +14783,8 @@ function prevDayEnd(k) {
   // the same clock time the day before ended (a day that ends before midnight starts at that time too)
   const m = end % 1440; return String(Math.floor(m / 60)).padStart(2, '0') + ':' + String(m % 60).padStart(2, '0');
 }
+// a sleep of more than a day is a slip (an earlier guide could add whole days to it): it keeps the time it ends at
+function sleepRepair() { let hit = false; for (let n = -1; n <= 14; n++) { const d = state.days[shiftKey(planKey(), n)]; (d && d.blocks || []).forEach(b => { if (!b.done && b.mins > 1440 && isSleepTask(b)) { b.mins = b.mins % 1440 || 480; delete b.lockMins; delete b.shrunkTo; hit = true; } }); } if (hit) save(); }
 function dayFor(k) {
   // a day starts where the day before ended; otherwise today starts now and a day ahead at your morning time
   const d = state.days[k];
@@ -17513,6 +17515,7 @@ function showOverflow(k) {
   el.querySelector('[data-adj]').addEventListener('click', () => { delete b.overflowNeed; delete b.overflowAvail; save(); el.remove(); const row = document.querySelector('#block-list .line[data-i="' + i + '"] .at'); if (row) row.click(); });
 }
 function renderDay() {
+  sleepRepair();
   try { daySide(); } catch (e) {}
   try { fitLocks(state.days[viewDay]); } catch (e) {}
   try { fitSpare(state.days[viewDay]); } catch (e) {}
@@ -27031,7 +27034,7 @@ function h2Habits() {
       return '<span class="h2-hr"><button type="button" class="h2-hck' + (on ? ' d' : '') + '" data-hck="' + h.id + '">' + (on ? '\u2713' : '') + '</button><b>' + esc(h.name) + '</b><span class="h2-hw">' + wd.map(k => '<i class="' + (M.has(k) ? 'f' : '') + (k > tk ? ' u' : '') + '"></i>').join('') + '</span></span>'; }).join('') + '</div>';
 }
 function hmLen(m) { m = Math.round(m); const h = Math.floor(m / 60), r = m % 60; return h ? h + 'h' + (r ? ' ' + r + 'm' : '') : r + 'm'; }
-function renderHome2() { selfIn = false;
+function renderHome2() { sleepRepair(); selfIn = false;
   const view = document.getElementById('view-home'); if (!view) return;
   { const ed = document.querySelector('#hm2 .h2-bei'); if (ed && document.activeElement === ed) return; } // writing the note: leave it be
   let box = document.getElementById('hm2');
@@ -31385,7 +31388,7 @@ function planGuide(k0, back) {
   // the day starts where the day before ends, so a wake-up time is how long that night's sleep is
   const wakeFix = () => { if (wakeT == null) return; const p = state.days[shiftKey(k, -1)]; if (wake0) { if (wake0.z) wake0.z.mins = wake0.m; wake0.A.forEach(b => { const n = p.blocks.indexOf(b); if (n >= 0) p.blocks.splice(n, 1); }); wake0 = null; }
     if (!p || !p.blocks.length || !prevDayEnd(k)) return false; const now = toMins(prevDayEnd(k)), z = p.blocks[p.blocks.length - 1];
-    if (isSleepTask(z) && !z.done) { let by = wakeT - now; if (by > 720) by -= 1440; if (by < -720) by += 1440; wake0 = { z, m: z.mins, A: [] }; z.mins = Math.max(60, len(z) + by); delete z.lockMins; delete z.shrunkTo; }
+    if (isSleepTask(z) && !z.done) { const n = (((len(z) + wakeT - now) % 1440) + 1440) % 1440; wake0 = { z, m: z.mins, A: [] }; z.mins = n < 60 || n > 1200 ? 60 : n; delete z.lockMins; delete z.shrunkTo; }
     else { const g = ((wakeT - now) % 1440 + 1440) % 1440, A = []; if (g > 570) A.push({ label: 'Free time', mins: g - 480, done: false }); if (g >= 30) A.push({ label: 'Sleep', mins: g > 570 ? 480 : g, done: false }); p.blocks.push(...A); wake0 = { A }; }
     p.touched = true; return true; };
   const setWake = m => { wakeT = m; if (!wakeFix()) { const d = D(); d.start = hhmm(m); d.startSet = true; } did(); };
