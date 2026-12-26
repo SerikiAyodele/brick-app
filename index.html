@@ -13568,7 +13568,7 @@ html:not([data-pal="zz"]):not(.lx-z):root:root:root:root:root:root:root:root:roo
     <button id="chat-clear" class="ch-clear" type="button" hidden>Start a new chat</button>
   </section>
 
-  <footer>Mr.O:12:16</footer>
+  <footer>Mr.O:12:18</footer>
 </div>
 
 <script>
@@ -26693,7 +26693,7 @@ function renderHome2() { selfIn = false;
     const r0 = g.getBoundingClientRect(); renderHome2(); if (x.done && typeof tickBurst === 'function') try { tickBurst(r0); } catch {} }));
   box.querySelectorAll('[data-goals]').forEach(b => b.addEventListener('click', () => { window.wtTab = 'week'; show('goals'); window.scrollTo(0, 0); }));
   box.querySelectorAll('[data-go]').forEach(b => b.addEventListener('click', () => { { const dd = state.days[planKey()], L = dd && dd.blocks ? dd.blocks : [], j0 = L.findIndex(x => x.startAt && !x.done), j1 = j0 >= 0 ? j0 : L.findIndex(x => !x.done), gw = j1 >= 0 ? gymFor(L[j1]) : null; if (gw) { openWorkout(gw); return; } }
-    viewDay = planKey(); show('day'); window.scrollTo(0, 0);
+    viewDay = planKey(); show('day'); toCurrent();
     if (b.dataset.go === 'run') { const dd = state.days[planKey()], j = dd ? dd.blocks.findIndex(x => x.startAt && !x.done) : -1; if (j >= 0) { customFor = j; renderDay(); } } }));
   box.querySelectorAll('.h2-bep, .h2-bec').forEach(x => x.addEventListener('click', e => { e.stopPropagation(); openEvidence(); }));
   { const be = box.querySelector('[data-be]'); if (be) be.addEventListener('click', () => { if (be.querySelector('textarea')) return;
@@ -30179,7 +30179,7 @@ function updateNowPill() {
   if (!pill) {
     pill = document.createElement('button');
     pill.type = 'button'; pill.id = 'nowpill'; pill.className = 'nowpill';
-    pill.addEventListener('click', () => { show('day'); window.scrollTo(0, 0); });
+    pill.addEventListener('click', () => { viewDay = planKey(); show('day'); toCurrent(); });
     document.body.appendChild(pill);
   }
   const v = document.body.dataset.view;
@@ -30285,15 +30285,23 @@ function show(which) {
 
 for (const k in TABS) TABS[k][0].addEventListener('click', () => { document.querySelectorAll('#bigpage').forEach(x => x.remove()); if (k === 'day') { viewDay = planKey(); show(k); toCurrent(); return; } show(k); window.scrollTo(0, 0); });
 
-// the plan opens on the task you are on: it sits near the top, the rest of the day is a scroll up or down away
+// the plan opens on the task you are on: it sits in the middle of the screen, the rest of the day is a scroll up or down away
 function toCurrent() {
   const d = state.days[viewDay], B = (d && d.blocks) || [], run = B.findIndex(b => b.startAt && !b.done), i = run >= 0 ? run : B.findIndex(b => !b.done);
   let mine = true; const stop = () => { mine = false; };
   ['touchstart', 'wheel', 'pointerdown'].forEach(t => window.addEventListener(t, stop, { once: true, passive: true }));
   const go = () => { if (!mine || document.body.dataset.view !== 'day') return;
     const L = i < 0 ? null : document.querySelector('#view-day #block-list .line[data-i="' + i + '"]');
-    window.scrollTo(0, L && L.offsetHeight ? Math.max(0, Math.round(L.getBoundingClientRect().top + window.scrollY - 130)) : 0); };
-  go(); requestAnimationFrame(go); setTimeout(go, 250);   // again once the page has settled, unless you already touched it
+    if (!L || !L.offsetHeight) { window.scrollTo(0, 0); return; }
+    // the middle of what you can see: under the clock, above the bar
+    const nav = document.querySelector('.tabs'), sb = document.getElementById('sbar'), nt = nav ? nav.getBoundingClientRect().top : 0, lo = sb ? sb.offsetHeight : 0, hi = nt > innerHeight / 2 ? nt : innerHeight, r = L.getBoundingClientRect();
+    const y0 = Math.round(r.top + r.height / 2 + window.scrollY - (lo + hi) / 2);
+    if (y0 < 0 && i > 0 && !dayShowDone && !opened) { opened = dayShowDone = true; doneShown = 5; renderDay(); return go(); }   // too high up: the ones you just finished show above it (not saved as your choice)
+    const y = Math.max(0, y0), V = document.getElementById('view-day'), miss = y + innerHeight - document.documentElement.scrollHeight;
+    if (miss > 0 && V) V.style.setProperty('padding-bottom', Math.ceil(parseFloat(getComputedStyle(V).paddingBottom) + miss) + 'px', 'important');   // a late task can reach the middle too
+    window.scrollTo(0, y); };
+  let opened = false; { const V = document.getElementById('view-day'); if (V) V.style.removeProperty('padding-bottom'); }
+  go(); requestAnimationFrame(go); setTimeout(go, 250); setTimeout(go, 600);   // again once the page has settled, unless you already touched it
 }
 
 // the small text on the right of each page title
