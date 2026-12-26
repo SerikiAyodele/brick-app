@@ -13572,7 +13572,7 @@ html:not([data-pal="zz"]):not(.lx-z):root:root:root:root:root:root:root:root:roo
     <button id="chat-clear" class="ch-clear" type="button" hidden>Start a new chat</button>
   </section>
 
-  <footer>Mr.O:20:17</footer>
+  <footer>Mr.O:20:25</footer>
 </div>
 
 <script>
@@ -26864,9 +26864,9 @@ function used(k) {   // going back in within ten minutes is the same visit
 const oftenNow = () => { const n = Date.now(), c = k => ((state.uses || {})[k] || []).filter(t => n - t < OFTEN_MS).length; return Object.keys(OFTEN).filter(k => c(k) >= 3).sort((a, b) => c(b) - c(a)).slice(0, 3); };
 const ROW_LOOK = { Goals: ['#4ba25e', '<circle cx="12" cy="12" r="8.500"/><circle cx="12" cy="12" r="4.500"/><circle cx="12" cy="12" r=".6"/>'], Habits: ['#ef6b3a', '<path d="M4.500 12a7.500 7.500 0 0 1 13-5.100L20 9.500M20 4.500v5h-5M19.500 12a7.500 7.500 0 0 1-13 5.100L4 14.500M4 19.500v-5h5"/>'],
   Jots: ['#c8a1b6', '<path d="M4 20h4L19 9l-4-4L4 16zM12.500 7.500l4 4"/>'], Lists: ['#e9c95a', '<path d="M5.500 8.500h13l1 11.500h-15zM8.500 8.500V7a3.500 3.500 0 0 1 7 0v1.500"/>'], Routines: ['#dbecf1', '<circle cx="12" cy="13" r="3.800"/><path d="M12 5v2M5.500 8l1.400 1.400M18.500 8l-1.400 1.400M3.500 14.500h2M18.500 14.500h2M4 19.500h16"/>'], Night: ['#dbecf1', '<path d="M19 14.500A8 8 0 0 1 9.500 5a7.500 7.500 0 1 0 9.500 9.500z"/>'] };
-function folderArt(host, back, front, mini) {
-  const g = host.shadowRoot.querySelector('.art'), draw = () => { const w = host.offsetWidth, h = host.offsetHeight; if (!w || !h || g.dataset.s === w + ' ' + h) return; g.dataset.s = w + ' ' + h;
-    const low = h < 150, tab = mini ? 7 : low ? 8 : 12, ft = mini ? 15.5 : low ? 23.5 : 35.5, tx = mini ? w * .35 : w * .38, B = h - .5, R = w - .5, p = (d, fill, x) => '<path d="' + d + '" fill="' + fill + '"' + (x || '') + '/>';
+function folderArt(host, back, front, mini, at) {
+  const g = at || host.shadowRoot.querySelector('.art'), draw = () => { const w = host.offsetWidth, h = host.offsetHeight; if (!w || !h || g.dataset.s === w + ' ' + h) return; g.dataset.s = w + ' ' + h;
+    const low = h < 150, tab = mini ? 7 : low ? 8 : 12, ft = mini ? 15.5 : low ? 23.5 : 35.5, tx = mini ? w * .35 : Math.min(w * .38, 150), B = h - .5, R = w - .5, p = (d, fill, x) => '<path d="' + d + '" fill="' + fill + '"' + (x || '') + '/>';
     g.innerHTML = '<svg width="' + w + '" height="' + h + '" viewBox="0 0 ' + w + ' ' + h + '" fill="none" stroke="#14100c" stroke-width=".8" stroke-linejoin="round">' + p('M.5 ' + B + 'V.5H' + tx + 'l' + (tab - 1) + ' ' + tab + 'H' + R + 'V' + B + 'z', back) +
       (mini ? p('M5.500 ' + (h - 6) + 'V10.500H' + (w - 5.5) + 'V' + (h - 6) + 'z', '#fff') : p('M9.500 ' + (h - 8) + 'V' + (low ? 12.5 : 18.5) + 'H' + (w - 9.5) + 'V' + (h - 8) + 'z', '#f1eee6') + p('M6.500 ' + (h - 8) + 'V' + (low ? 16.5 : 24.5) + 'H' + (w - 13.5) + 'V' + (h - 8) + 'z', '#fff') + p('M14 ' + (low ? 20 : 29.5) + 'H' + (w - 22), 'none', ' stroke-opacity=".28"')) +
       '<path class="fr" d="M.5 ' + B + 'V' + ft + 'H' + R + 'V' + B + 'z" fill="' + front + '"/></svg>'; };
@@ -28844,7 +28844,7 @@ function fillTo(el, fit) {
   const mo = new MutationObserver(() => { run(); requestAnimationFrame(run); }); mo.observe(document.body, { attributes: true, attributeFilter: ['style', 'data-view'] });   // the bar tells the body its height when it comes and goes
   addEventListener('resize', run); run(); requestAnimationFrame(run);
 }
-// Health: three matching cards that fill the page, the same ones as Habits. a big value and a square arrow each
+// Health: three paper folders that fill the page, the same ones as on Home. a big value and an arrow each
 function healthFlat(box) {
   const g = tileFor('gym'), C = cycleInfo(), d = fromKey(planKey()).getDay();
   const un = String(g.unit || '').trim(), of = /^\/\s*\d+/.exec(un), mv = String(g.big == null ? '' : g.big).replace(/<[^>]+>/g, '') + (of ? of[0].replace(/\s/g, '') : '');
@@ -28852,7 +28852,7 @@ function healthFlat(box) {
     ['gym', 'Move', '#ef6b3a', esc(mv) + (of ? '<u>' + esc(un.slice(of[0].length).trim()) + '</u>' : '')],
     ['cycle', 'Cycle', '#c8a1b6', C.last ? '<u>Day</u>' + C.day : '+'],
     ['tt', 'Timetable', '#e9c95a', cap(FULL[d]).slice(0, 3)]
-  ], h => { if (h === 'cycle') return cyclePage(); if (h === 'tt') return ttPage(); show(h); window.scrollTo(0, 0); });
+  ], h => { if (h === 'cycle') return cyclePage(); if (h === 'tt') return ttPage(); show(h); window.scrollTo(0, 0); }, true);
 }
 // Love: the same two doors as before, as big cards
 function loveFlat(box) {
@@ -28874,19 +28874,21 @@ function togetherPage() { used('love');
   r.querySelectorAll('.tr').forEach(b => b.addEventListener('click', () => { const k = b.dataset.k; close(); viewDay = k; show('day'); viewDay = k; renderDay(); window.scrollTo(0, 0); }));
 }
 // a page of big cards that fill the screen. cards = [id, name, colour, value]
-function flatCards(box, title, cards, tap) {
+function flatCards(box, title, cards, tap, fold) {
   const dk = document.documentElement.dataset.dark === '1';
   box.innerHTML = '<div class="hf-host" style="display:block!important;margin:0!important;padding:0!important;background:none!important"></div>';
   const r = box.firstElementChild.attachShadow({ mode: 'open' });
   const card = (h, name, col, v) => '<button type="button" class="f" data-h="' + h + '" style="background:' + col + '"><b>' + name + '</b><span class="v">' + v + '</span><i>' + HL_SVG('M4 12h16M13 5l7 7-7 7') + '</i></button>';
   r.innerHTML = '<style>' + FLAT_CSS + '*{font-family:BrickCode,monospace!important;font-style:normal!important}.hd{display:flex;align-items:center;gap:12px;height:44px;margin-bottom:18px;color:' + (dk ? '#e7e6e3' : '#12110c') + '}.hd button{width:44px;height:44px;display:grid;place-items:center;border:1px solid ' + (dk ? 'rgba(231,230,227,.26)' : 'rgba(20,12,8,.78)') + ';background:' + (dk ? '#23211b' : '#f1eee6') + '}h1{font-size:27px;font-weight:600;letter-spacing:-.8px;line-height:1}' +
-    '.f{position:relative;display:flex;flex-direction:column;align-items:flex-start;justify-content:space-between;width:100%;height:124px;margin:0 0 8px;padding:16px 92px 16px 16px;text-align:left;color:#0b0705' + (dk ? '' : ';border:1px solid rgba(20,12,8,.78)') + '}.f b{font-size:19px;font-weight:600;letter-spacing:-.5px;line-height:1.2}.v{display:flex;align-items:baseline;gap:8px;font-size:62px;font-weight:400;letter-spacing:-3px;line-height:.86;white-space:nowrap}.v u{text-decoration:none;font-size:20px;font-weight:600;letter-spacing:-.5px}.f i{position:absolute;right:14px;top:50%;width:64px;height:64px;margin-top:-32px;border:1.5px solid #14100c;background:rgba(255,255,255,.3);display:grid;place-items:center}</style>' +
+    '.f{position:relative;display:flex;flex-direction:column;align-items:flex-start;justify-content:space-between;width:100%;height:124px;margin:0 0 8px;padding:16px 92px 16px 16px;text-align:left;color:#0b0705' + (dk ? '' : ';border:1px solid rgba(20,12,8,.78)') + '}.f b{font-size:19px;font-weight:600;letter-spacing:-.5px;line-height:1.2}.v{display:flex;align-items:baseline;gap:8px;font-size:62px;font-weight:400;letter-spacing:-3px;line-height:.86;white-space:nowrap}.v u{text-decoration:none;font-size:20px;font-weight:600;letter-spacing:-.5px}.f i{position:absolute;right:14px;top:50%;width:64px;height:64px;margin-top:-32px;border:1.5px solid #14100c;background:rgba(255,255,255,.3);display:grid;place-items:center}' +
+    (fold ? '.f{background:none!important;border:0;margin-bottom:12px;padding:46px 60px 15px 16px}.art,.art svg{position:absolute;left:0;top:0;display:block;overflow:visible}.f b,.f .v{position:relative}.f b{font-size:21px;letter-spacing:-.6px;line-height:1.1}.f i{right:13px;top:auto;bottom:13px;width:26px;height:26px;margin:0;border:0;background:none}.f i svg{width:26px;height:26px;stroke-width:1.2}.f.lo{padding-top:33px;padding-bottom:12px}.f.lo b{font-size:19px}' : '') + '</style>' +
     '<div class="hd"><button type="button" class="bk" aria-label="back">' + HL_SVG('M15 5l-7 7 7 7') + '</button><h1>' + title + '</h1></div>' +
     cards.map(c => card(...c)).join('');
   r.querySelector('.bk').addEventListener('click', () => { lifeOpen = null; show('home'); window.scrollTo(0, 0); });
   r.querySelectorAll('[data-h]').forEach(b => b.addEventListener('click', () => tap(b.dataset.h)));
-  const F = [...r.querySelectorAll('.f')];
-  fillTo(box.firstElementChild, end => { const h = Math.max(124, Math.floor((end - F[0].getBoundingClientRect().top - scrollY - 8 * (F.length - 1)) / F.length)); F.forEach(c => { c.style.height = h + 'px'; c.querySelector('.v').style.fontSize = Math.max(62, Math.min(92, Math.round(h * .44))) + 'px'; }); });
+  const F = [...r.querySelectorAll('.f')], gp = fold ? 12 : 8;
+  if (fold) F.forEach((c, i) => { const a = document.createElement('span'), k = Object.keys(FOLDERS).find(x => FOLDERS[x] === cards[i][2]); a.className = 'art'; c.prepend(a); folderArt(c, FOLD_BACK[k], cards[i][2], false, a); });
+  fillTo(box.firstElementChild, end => { const h = Math.max(124, Math.floor((end - F[0].getBoundingClientRect().top - scrollY - gp * (F.length - 1)) / F.length)); F.forEach(c => { c.style.height = h + 'px'; c.classList.toggle('lo', h < 150); c.querySelector('.v').style.fontSize = (fold ? Math.max(48, Math.min(88, Math.round((h - 36) * .5))) : Math.max(62, Math.min(92, Math.round(h * .44)))) + 'px'; }); });
 }
 // the food week as a real table: a row for each day, a column for each meal (snacks saved earlier are kept, just not shown). it is the same meal week the rest of brick uses
 // a meal is a few foods, each in its own box. it is still kept as 'Rice + Stew', which the rest of brick reads
