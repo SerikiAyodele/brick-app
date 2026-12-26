@@ -13569,7 +13569,7 @@ html:not([data-pal="zz"]):not(.lx-z):root:root:root:root:root:root:root:root:roo
     <button id="chat-clear" class="ch-clear" type="button" hidden>Start a new chat</button>
   </section>
 
-  <footer>Mr.O:13:53</footer>
+  <footer>Mr.O:13:55</footer>
 </div>
 
 <script>
@@ -24781,8 +24781,10 @@ function sandRoom(b, edit) {
     '.hd{display:flex;align-items:center;gap:10px;width:100%;min-height:44px;text-align:left}.hd i{flex:none;font-style:normal;font-size:28px;line-height:1}.hd h2{flex:1;min-width:0;font-size:24px;line-height:1.15;font-weight:700;letter-spacing:-.6px;overflow:hidden;display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:2}.cl{flex:none;width:44px;height:44px;display:grid;place-items:center;background:' + (dk ? '#23211b' : '#f1eee6') + ';border:1px solid ' + ln + '}.cl svg{width:20px;height:20px}' +
     '.gl{flex:1;min-height:0;width:100%;display:grid;place-items:center;padding:14px 0}canvas{display:block}' +
     '.t{font-size:clamp(50px,17vw,76px);line-height:1;font-weight:500;letter-spacing:-.06em;color:var(--c);font-variant-numeric:tabular-nums}.l{margin-top:8px;font-size:16px;font-weight:700;color:var(--c)}.p{margin-top:10px;font-size:14px;line-height:1.5;color:' + (dk ? '#a8a499' : '#5d594f') + '}.p b{color:' + ink + ';font-weight:700}' +
-    '.ac{display:flex;gap:8px;width:100%;max-width:440px;margin-top:18px}.ac button{flex:1;height:56px;background:' + (dk ? '#23211b' : '#fff') + ';border:1px solid ' + ln + ';font-size:16px;font-weight:700;letter-spacing:-.3px}.ac .dn{flex:1.6;background:#4ba25e;border-color:#14100c;color:#0b0705}@media (max-height:700px){.t{font-size:48px}.l{margin-top:4px}.p{margin-top:5px;font-size:13px}.ac{margin-top:12px}.ac button{height:50px}}</style>' +
-    '<div class="rm"><div class="hd"><i></i><h2></h2><button type="button" class="cl" aria-label="close">' + HL_SVG('M6 6l12 12M18 6L6 18') + '</button></div><div class="gl"><canvas aria-hidden="true"></canvas></div><div class="t" role="timer"></div><p class="l"></p><p class="p"></p>' +
+    '.ac{display:flex;gap:8px;width:100%;max-width:440px;margin-top:18px}.ac button{flex:1;height:56px;background:' + (dk ? '#23211b' : '#fff') + ';border:1px solid ' + ln + ';font-size:16px;font-weight:700;letter-spacing:-.3px}.ac .dn{flex:1.6;background:#4ba25e;border-color:#14100c;color:#0b0705}.sb{display:none;width:100%;max-width:440px;margin-top:14px;text-align:left}.sb p{display:flex;justify-content:space-between;margin-bottom:6px;font-size:12px;font-weight:700;letter-spacing:.06em;text-transform:uppercase}.sl{max-height:166px;overflow-y:auto;-webkit-overflow-scrolling:touch;overscroll-behavior:contain;background:' + (dk ? '#23211b' : '#fff') + ';border:1px solid ' + ln + '}.sr{display:flex;align-items:stretch;min-height:47px}.sr+.sr{border-top:1px solid ' + (dk ? 'rgba(231,230,227,.2)' : 'rgba(20,12,8,.25)') + '}.sr .k{flex:none;width:50px;display:grid;place-items:center;opacity:1;color:#0b0705}.sr .k i{width:22px;height:22px;border:1.6px solid ' + ink + ';display:grid;place-items:center;font-style:normal;font-size:14px;font-weight:700;line-height:1}.sr.d .k i{background:#4ba25e}.sr .n{flex:1;min-width:0;padding:11px 12px 11px 0;font-size:16px;line-height:1.3;font-weight:700;letter-spacing:-.3px;text-align:left;overflow-wrap:anywhere}.sr.d .n{text-decoration:line-through;opacity:.55}' +
+    '.has .sb{display:block}.has .gl{padding:10px 0}.has .t{font-size:clamp(44px,13vw,58px)}.has .l{margin-top:4px;font-size:14px}.has .p{margin-top:5px}.has .ac{margin-top:12px}' +
+    '@media (max-height:700px){.t{font-size:48px}.l{margin-top:4px}.p{margin-top:5px;font-size:13px}.ac{margin-top:12px}.ac button{height:50px}.has .t{font-size:38px}.has .sb{margin-top:8px}.sl{max-height:112px}.has .l{display:none}.has .gl{padding:6px 0}.has .p{font-size:12px}}</style>' +
+    '<div class="rm"><div class="hd"><i></i><h2></h2><button type="button" class="cl" aria-label="close">' + HL_SVG('M6 6l12 12M18 6L6 18') + '</button></div><div class="gl"><canvas aria-hidden="true"></canvas></div><div class="t" role="timer"></div><p class="l"></p><p class="p"></p><div class="sb"><p><span></span><span></span></p><div class="sl"></div></div>' +
     '<div class="ac"><button type="button" data-a="more">+5m</button><button type="button" data-a="edit">Edit</button><button type="button" data-a="done" class="dn">Done</button></div></div>';
   const $ = q => r.querySelector(q), cv = $('canvas'), x = cv.getContext('2d');
   // the glass is a grid of small squares: HW is how many squares wide each row is either side of the middle, row 0 sits at the neck
@@ -24825,7 +24827,18 @@ function sandRoom(b, edit) {
     $('.l').textContent = over ? 'over' : 'left';
     const h = '<b>' + minsLabel(Number(b.mins) || 60) + '</b> planned \u00b7 ' + (over ? 'was due ' : 'ends ') + '<b>' + clock(e.getHours() * 60 + e.getMinutes()) + '</b>' + (b.also ? '<br>\u{1F3A7} ' + esc(b.also) : '') + (b.out ? (b.also ? ' \u00b7 ' : '<br>') + '\u{1F3AF} ' + esc(b.out) : '');
     if ($('.p').dataset.h !== h) { $('.p').dataset.h = h; $('.p').innerHTML = h; }
+    list();
   };
+  // its subtasks (a work block's tasks) sit under the clock: tick them here, tap the words to change, add or reorder them
+  const sf = outcomeField(b.label) === 'goals' ? 'goals' : 'subs'; let seenS = null;
+  const list = () => { const L = (b[sf] || []).filter(g => (g.text || '').trim()), k = JSON.stringify(L.map(g => [g.text, !!g.done])); if (k === seenS) return; const first = seenS === null; seenS = k;
+    $('.rm').classList.toggle('has', !!L.length); const S = $('.sb p').children; S[0].textContent = sf === 'goals' ? 'Tasks' : 'Subtasks'; S[1].textContent = L.filter(g => g.done).length + '/' + L.length;
+    const sl = $('.sl'), at = sl.scrollTop; sl.innerHTML = '';
+    L.forEach(g => { const w = document.createElement('div'); w.className = 'sr' + (g.done ? ' d' : ''); w.innerHTML = '<button type="button" class="k" aria-pressed="' + !!g.done + '"><i>' + (g.done ? '\u2713' : '') + '</i></button><button type="button" class="n"></button>'; w.lastChild.textContent = g.text; w.firstChild.setAttribute('aria-label', g.text + ', done');
+      const flip = () => { g.done = !g.done; const D = state.days[planKey()]; if (D) D.touched = true; save(); list(); if (document.body.dataset.view === 'day') renderDay(); };
+      w.firstChild.addEventListener('click', flip); w.lastChild.addEventListener('click', () => { if (sf === 'subs') subSheet(b); else flip(); }); sl.appendChild(w); });
+    if (first) { const u = sl.querySelector('.sr:not(.d)'); if (u) sl.scrollTop = Math.max(0, u.offsetTop - sl.offsetTop - 47); } else sl.scrollTop = at;
+    if (cv.width && !gone) size(); };
   const awake = () => { try { if (navigator.wakeLock && !document.hidden && !gone) navigator.wakeLock.request('screen').then(w => { if (gone) w.release(); else wake = w; }).catch(() => {}); } catch {} };   // the screen stays on while you are in the room
   const close = () => { if (gone) return; gone = true; cancelAnimationFrame(raf); clearInterval(tick); removeEventListener('resize', size); document.removeEventListener('visibilitychange', awake); try { wake && wake.release(); } catch {} el.remove(); if (document.body.dataset.view === 'home') renderHome2(); };
   $('.cl').addEventListener('click', close);
@@ -24834,7 +24847,7 @@ function sandRoom(b, edit) {
     else if (a.dataset.a === 'edit') { close(); edit(i); }
     else { close(); const t = document.body.dataset.view === 'day' && viewDay === planKey() && document.querySelector('#block-list .line[data-i="' + i + '"] .tick');   // the same as Done on the Plan
       if (t && !t.disabled) t.click(); else { viewDay = planKey(); finishB(b); D.touched = true; save(); renderDay(); renderHabits(); if (document.body.dataset.view === 'home') renderHome2(); } } });
-  el.addEventListener('touchmove', e => e.preventDefault(), { passive: false });
+  el.addEventListener('touchmove', e => { const sl = $('.sl'); if (!(e.composedPath().includes(sl) && sl.scrollHeight > sl.clientHeight)) e.preventDefault(); }, { passive: false });   // only the list of subtasks scrolls
   document.body.appendChild(el); paint(); const tick = setInterval(paint, 250); if (gone) { clearInterval(tick); return; }
   size(); addEventListener('resize', size); document.addEventListener('visibilitychange', awake); awake(); raf = requestAnimationFrame(loop);
 }
