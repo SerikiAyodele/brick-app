@@ -123,8 +123,13 @@ html:not([data-pal="zz"]):not([data-dark="zz"]):not(.lx-z) body #view-day .dpart
 html:not([data-pal="zz"]):not([data-dark="zz"]):not(.lx-z) body #plan-week>button i,html:not([data-pal="zz"]):not([data-dark="zz"]):not(.lx-z) body #view-day .ds-pill::after,html:not([data-pal="zz"]):not([data-dark="zz"]):not(.lx-z) body #view-day .ds-pill b::after,html:not([data-pal="zz"]):not([data-dark="zz"]):not(.lx-z) body #view-day .ds-pill::before{border-radius:0!important}
 html:not([data-pal="zz"]):not([data-dark="zz"]):not(.lx-z) body #view-day .lc .tick .bx{width:22px;height:22px;display:grid;place-items:center;border:1.5px solid currentColor;font-size:14px;font-weight:700;line-height:1;font-style:normal}
 html:not([data-pal="zz"]):not([data-dark="zz"]):not(.lx-z) body #view-day .lc .how-over{display:block!important;width:auto!important;margin:3px 0 0!important;padding:0!important;text-align:center!important;text-align-last:center!important;font-size:12px!important;font-weight:600!important;letter-spacing:-.2px!important;line-height:1!important}
-html:not([data-pal="zz"]):not([data-dark="zz"]):not(.lx-z) body #view-day .addrow .addblock{gap:9px!important}
+html:not([data-pal="zz"]):not([data-dark="zz"]):not(.lx-z) body #view-day .addrow .addblock{gap:9px!important;width:auto!important;min-width:108px!important;padding:0 18px!important;justify-content:center!important}
 html:not([data-pal="zz"]):not([data-dark="zz"]):not(.lx-z) body #view-day .addrow .plusbox{width:auto!important;min-width:0!important;margin:0!important;padding:0!important}
+}/**/</style>
+<style>/*Undo after a delete: just the icon*/@layer notap{
+html:not([data-pal="zz"]):not([data-dark="zz"]):not(.lx-z) body #undo .undo.ic{left:auto!important;right:18px!important;width:50px!important;min-width:0!important;max-width:none!important;height:50px!important;min-height:0!important;margin:0!important;padding:0!important;transform:none!important;border:1px solid #14100c!important;border-radius:0!important;background:#dbecf1!important;background-image:none!important;box-shadow:none!important;-webkit-backdrop-filter:none!important;backdrop-filter:none!important}
+html:not([data-pal="zz"]):not([data-dark="zz"]):not(.lx-z) body #undo .undo.ic button{display:grid!important;place-items:center!important;width:100%!important;height:100%!important;min-width:0!important;min-height:0!important;margin:0!important;padding:0!important;border:0!important;border-radius:0!important;background:none!important;box-shadow:none!important;color:#0b0705!important;-webkit-text-fill-color:#0b0705!important}
+html:not([data-pal="zz"]):not([data-dark="zz"]):not(.lx-z) body #undo .undo.ic svg{width:22px!important;height:22px!important;margin:0!important;stroke:#0b0705!important}
 }/**/</style>
 <style>/*Settings: flat cards with a thin line, the chosen side of the switch is pale blue*/@layer notap{
 html:not([data-pal="zz"]):not([data-dark="zz"]):not(.lx-z) body #view-settings .pghead h1{font-family:"Helvetica Neue",Helvetica,Arial,sans-serif!important;font-size:30px!important;font-weight:600!important;letter-spacing:-1px!important;line-height:36px!important}
@@ -13376,7 +13381,7 @@ html:not([data-pal="zz"]):not(.lx-z):root:root:root:root:root:root:root:root:roo
     <button id="chat-clear" class="ch-clear" type="button" hidden>Start a new chat</button>
   </section>
 
-  <footer>Mr.O:05:39</footer>
+  <footer>Mr.O:05:44</footer>
 </div>
 
 <script>
@@ -22932,7 +22937,9 @@ function renderUndo() {
     fn();
   });
 
-  bar.append(txt, btn);
+  // something deleted: you can see it is gone, so the icon is enough. a message that tells you something keeps its words
+  if (!String(undoItem.label).startsWith('=') || /^=(task )?removed\b/i.test(undoItem.label)) { bar.classList.add('ic'); btn.lastChild.remove(); btn.setAttribute('aria-label', 'undo: ' + txt.textContent); bar.append(btn); }
+  else bar.append(txt, btn);
   slot.appendChild(bar);
 }
 
@@ -24316,6 +24323,7 @@ function hlPast(k, from) {
   const udP = () => { const D = hlBin(k), o = D[D.length - 1]; ud.disabled = !o; ud.style.opacity = o ? '' : '.35'; ud.setAttribute('aria-label', o ? 'undo: bring back ' + o.nm : 'undo, nothing deleted'); };
   paint();
 }
+let hlBack = [];   // things taken off a list, newest last, each for 5 minutes: the undo icon at the top of that list
 // one list. id null = a new one, kept as soon as it has a name or a first thing on it
 function hlPage(k, id, back) {
   const [, , ph, word, none] = HL_LISTS[k], at0 = Date.now(), first = id === '', shop = k === 'shop', meta = make => first ? hlFirst(k, make) : hlBook(k).find(m => m.id === id), m0 = id === null ? null : meta();
@@ -24359,10 +24367,13 @@ function hlPage(k, id, back) {
     keepIt(); const x = { id: Date.now().toString(36) + Math.random().toString(36).slice(2, 5), text: v, done: false, at: Date.now(), ...(id ? { l: id } : {}) }; if ($) { x.price = $; learnPrice(x, $); } hlOf(k).push(x); if (ap) { ap.value = ''; ap.placeholder = '\u20a6 price'; } inp.value = ''; save(); paint(); });
   r.querySelector('.ls').addEventListener('click', e => { const b = e.target.closest('button'); if (!b || b.className === 'kk') return; const x = one(b); if (!x) return;
     if (b.className === 'ck') { x.done = !x.done; if (x.done) x.doneAt = Date.now(); else { delete x.doneAt; delete x.planned; } save(); paint(); }
-    else if (b.className === 'dl') { const L = hlOf(k), i = L.indexOf(x); L.splice(i, 1); again(); offerUndo('"' + x.text + '"', () => { const L2 = hlOf(k); if (!L2.some(y => y.id === x.id)) L2.splice(Math.min(i, L2.length), 0, x); again(); }); }
+    else if (b.className === 'dl') { const L = hlOf(k), i = L.indexOf(x); L.splice(i, 1); again(); hlBack.push({ k, l: id, what: x.text, till: Date.now() + 3e5, fn: () => { const L2 = hlOf(k); if (!L2.some(y => y.id === x.id)) L2.splice(Math.min(i, L2.length), 0, x); } }); udShow(); }
     else if (k === 'brain') { const L = hlOf(k), i = L.indexOf(x); L.splice(i, 1); const wl = x.l; delete x.l; hlOf('todo').push(x); again(); offerUndo('=Moved to To-do list', () => { const T = hlOf('todo'), j = T.findIndex(y => y.id === x.id); if (j > -1) T.splice(j, 1); if (wl) x.l = wl; const L2 = hlOf(k); if (!L2.some(y => y.id === x.id)) L2.splice(Math.min(i, L2.length), 0, x); again(); }); }
     else { close(); viewDay = planKey(); show('day'); planTodoSheet(x); } });
-  paint(); if (id === null) inp.focus();
+  const ud = document.createElement('button'); ud.type = 'button'; ud.className = 'ud'; ud.style.background = '#dbecf1'; ud.style.color = '#0b0705'; ud.innerHTML = HL_SVG('M9 14L4 9l5-5M4 9h10.500a5.500 5.500 0 0 1 0 11H11'); { const h = r.querySelector('.hd'); h.insertBefore(ud, h.querySelector('.al') || h.querySelector('.nw')); }
+  let udT = null; const mine = () => hlBack.filter(o => o.k === k && o.l === id), udShow = () => { hlBack = hlBack.filter(o => o.till > Date.now()); const A = mine(), o = A[A.length - 1]; ud.style.display = o ? '' : 'none'; r.querySelector('h1').style.fontSize = o && innerWidth < 400 ? (innerWidth < 360 ? '14px' : '20px') : ''; ud.setAttribute('aria-label', 'undo' + (o ? ': bring back ' + o.what : '')); clearTimeout(udT); if (o && el.isConnected) udT = setTimeout(udShow, o.till - Date.now() + 50); };
+  ud.addEventListener('click', () => { const A = mine(), o = A[A.length - 1]; if (o) { hlBack.splice(hlBack.indexOf(o), 1); o.fn(); save(); paint(); } udShow(); });
+  paint(); udShow(); if (id === null) inp.focus();
 }
 // the quote that used to sit on Home: at the very bottom of the plan, tap for another
 function planQuote() {
