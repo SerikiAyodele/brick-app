@@ -13124,7 +13124,7 @@ html:not([data-pal="zz"]):not(.lx-z):root:root:root:root:root:root:root:root:roo
     <button id="chat-clear" class="ch-clear" type="button" hidden>Start a new chat</button>
   </section>
 
-  <footer>Mr.O:01:33</footer>
+  <footer>Mr.O:01:38</footer>
 </div>
 
 <script>
@@ -29866,6 +29866,7 @@ if ('serviceWorker' in navigator) { const openedAt = Date.now();
     if (inArea(n, 'wealth') || /\b(edit|editing|content|contents|reels?|post|posting|film|filming|shoot|zart|fin|finances?|cafe|bank|bills?|invoices?|sales|save|saving|rent|tax|taxes|design|admin|report|prep|orders?|brand|website|app)\b/.test(n)) return 'wealth';
     return 'self'; }
   function catOf(b) { var k = b.cat || (!b.free && (state.taskCats || {})[catName(b)]) || guessCat(b); return CATS.find(function (c) { return c[0] === k; }) || CATS[3]; }
+  window.catOf = catOf;   // the week highlights use it too
   function setCat(b, k) { b.cat = k; var n = catName(b); if (!b.free && n) { state.taskCats = state.taskCats || {}; state.taskCats[n] = k; } state.days[viewDay].touched = true; save(); }
   // the card a tap on a task opens: the title (type right on it), subtasks, length, move to another day, delete
   var slot = function (b) { return isEmpty(b) || (!!b.free && b.label === 'Spare time'); };   // the gap before a locked time opens blank too, ready to name
@@ -30089,6 +30090,156 @@ if ('serviceWorker' in navigator) { const openedAt = Date.now();
   var base = window.renderDay;
   if (typeof base === 'function') window.renderDay = function () { try { renameOld(); } catch (e) {} var r = base.apply(this, arguments); build(); try { joinLine(); } catch (e) {} return r; };
   build(); try { joinLine(); } catch (e) {}
+})();</script>
+<script>/* ---- week highlights: the week as full screen cards, one thing at a time. tap right or left, hold to pause ----
+   opens by itself once on Sunday evening (or on Monday, for the week that ended), and from "This week" on Home any time */
+(function () {
+  var SEEN = KEY + '.wkseen', MIN_DAYS = 3, HOLD = 6500;   // a week counts for the streak when tasks were finished on 3 days or more
+  var DN = ['Monday', 'Tuesday', 'Wednesday', 'Thursday', 'Friday', 'Saturday', 'Sunday'];
+  var pl = function (n, w) { return n + ' ' + w + (n === 1 ? '' : 's'); };
+  var nm = function (b) { return ((b.title || '').trim() || (b.label || '').trim() || 'Untitled'); };
+  var real = function (b) { return realRun(b) ? Math.round((b.endAt - b.startAt) / 60000) : Number(b.took || b.mins) || 0; };
+  var plan = function (b) { return Number(b.plan0 || b.mins) || 0; };
+  var isFree = function (b) { return !!b.free || /^\W*(free|spare) time\W*$/i.test(b.label || ''); };
+  var doneOn = function (k) { var d = state.days[k]; return ((d && d.blocks) || []).filter(function (b) { return b.done && !isFree(b) && (b.label || '').trim(); }); };
+  var len = function (m) { m = Math.round(m); var h = Math.floor(m / 60), r = m % 60; return h ? h + 'h' + (r ? ' ' + r + 'm' : '') : r + 'm'; };
+  var big = function (m) { if (m < 60) return [String(Math.round(m)), Math.round(m) === 1 ? 'minute' : 'minutes']; var h = Math.round(m / 30) / 2; if (h >= 10) h = Math.round(h); return [String(h), h === 1 ? 'hour' : 'hours']; };
+  var daysOf = function (mon) { return [0, 1, 2, 3, 4, 5, 6].map(function (n) { return shiftKey(mon, n); }); };
+  var active = function (mon) { return daysOf(mon).filter(function (k) { return doneOn(k).length; }).length; };
+
+  function streak(mon) {
+    var first = Object.keys(state.days).sort()[0]; if (!first) return { now: 0, best: 0 };
+    var runs = [], run = 0, w = mondayOf(first);
+    for (var g = 0; w <= mon && g < 600; g++, w = shiftKey(w, 7)) { if (active(w) >= MIN_DAYS) run++; else if (w !== mon) { runs.push(run); run = 0; } }   // a week still going does not break it
+    return { now: run, best: Math.max.apply(null, [0].concat(runs)) };
+  }
+
+  function slides(mon) {
+    var ks = daysOf(mon), tk = planKey(), D = ks.map(doneOn), all = [].concat.apply([], D), out = [], live = tk >= mon && tk <= ks[6];
+    if (!all.length) return out;
+    var dots = function (on) { return '<div class="dots">' + ks.map(function (k, i) { return '<div class="d' + (on(k, i) ? ' on' : k === tk ? ' now' : '') + (k === tk ? ' t' : '') + '"><i>' + TICK + '</i><small>' + 'MTWTFSS'[i] + '</small></div>'; }).join('') + '</div>'; };
+
+    var s = streak(mon);
+    if (s.now) out.push({ t: 'Your Week Streak', n: String(s.now), u: s.now === 1 ? 'week' : 'weeks', m: dots(function (k, i) { return D[i].length; }),
+      p: s.best > s.now ? 'Keep pushing, your previous record was ' + pl(s.best, 'week') + ' in a row' : s.now === 1 ? 'A new streak starts here, come back next week' : s.best === s.now ? 'You matched your record, one more week beats it' : 'This is your longest run so far, keep it going' });
+    else out.push({ t: 'Your Week', n: String(active(mon)), u: active(mon) === 1 ? 'day' : 'days', m: dots(function (k, i) { return D[i].length; }), p: 'Finish tasks on ' + MIN_DAYS + ' days in a week to start a streak' });
+
+    var mx = Math.max.apply(null, D.map(function (x) { return x.length; })), bi = D.findIndex(function (x) { return x.length === mx; }), tie = D.filter(function (x) { return x.length === mx; }).length > 1;
+    out.push({ t: 'Tasks Finished', n: String(all.length), u: all.length === 1 ? 'task' : 'tasks',
+      m: '<div class="cols">' + D.map(function (x, i) { return '<div class="c' + (x.length === mx ? ' on' : '') + '"><b>' + (x.length || '') + '</b><i style="height:' + (x.length ? Math.max(8, Math.round(x.length / mx * 130)) : 4) + 'px"></i><small>' + 'MTWTFSS'[i] + '</small></div>'; }).join('') + '</div>',
+      p: tie ? 'Your best days had ' + mx + ' finished each' : DN[bi] + ' was your best day, with ' + mx + ' finished' });
+
+    var C = {}, tot = 0; all.forEach(function (b) { var c = catOf(b)[1], m = real(b); C[c] = (C[c] || 0) + m; tot += m; });
+    var cl = Object.keys(C).filter(function (c) { return C[c] > 0; }).sort(function (a, b) { return C[b] - C[a]; });
+    var bars = function (rows, hot) { var top = Math.max.apply(null, rows.map(function (r) { return r[1]; })) || 1; return '<div class="bars">' + rows.map(function (r, i) { return '<div class="b' + (i === hot ? ' on' : '') + '"><span>' + esc(r[0]) + '</span><em>' + (r[2] || len(r[1])) + '</em><i><u style="width:' + Math.max(2, Math.round(r[1] / top * 100)) + '%"></u></i></div>'; }).join('') + '</div>'; };
+    if (tot > 0) { var bt = big(tot); out.push({ t: 'Where Your Time Went', n: bt[0], u: bt[1], m: bars(cl.slice(0, 5).map(function (c) { return [c, C[c]]; }), 0),
+      p: cl.length > 1 ? cl[0] + ' got the most of you, ' + Math.round(C[cl[0]] / tot * 100) + '% of your time' : 'All of it went to ' + cl[0] }); }
+
+    var N = {}; D.forEach(function (x, i) { x.forEach(function (b) { var k = nm(b).toLowerCase(), o = N[k] || (N[k] = { name: nm(b), m: 0, over: 0, days: {}, e: blockEmoji(b) }); o.m += real(b); o.over += real(b) - plan(b); o.days[i] = 1; }); });
+    var L = Object.keys(N).map(function (k) { return N[k]; }).sort(function (a, b) { return b.m - a.m; });
+    if (L.length > 1 && L[0].m > 0) { var b1 = big(L[0].m), nd = Object.keys(L[0].days).length; out.push({ t: 'Your Biggest Task', n: b1[0], u: b1[1], m: '<div class="em">' + esc(L[0].e) + '</div>' + dots(function (k, i) { return L[0].days[i]; }), two: 1, p: L[0].name + ' took the most time, across ' + pl(nd, 'day') }); }
+
+    var T = all.filter(realRun), pm = T.reduce(function (a, b) { return a + plan(b); }, 0), rm = T.reduce(function (a, b) { return a + real(b); }, 0), df = rm - pm;
+    if (T.length > 1 && pm) { var O = L.slice().sort(function (a, b) { return b.over - a.over; })[0], ex = big(Math.abs(df)), ok = Math.abs(df) < 10;
+      out.push({ t: 'Plan vs Real', n: ok ? 'On' : ex[0] + (/^hour/.test(ex[1]) ? 'h' : 'm'), u: ok ? 'time' : df > 0 ? 'over' : 'saved', m: bars([['Planned', pm], ['Real', rm]], 1),
+        p: O && O.over >= 10 ? O.name + ' ran over the most, by ' + len(O.over) : df <= 0 ? 'You finished inside the time you planned' : 'A few minutes here and there added up' }); }
+
+    var H = (state.habits || []).filter(function (h) { return h && (h.name || '').trim(); }).map(function (h) { var M = h.marks || []; return { n: h.name.trim(), d: ks.map(function (k) { return M.indexOf(k) > -1; }) }; });
+    H.forEach(function (h) { h.c = h.d.filter(Boolean).length; }); H.sort(function (a, b) { return b.c - a.c; });
+    var hc = H.reduce(function (a, h) { return a + h.c; }, 0);
+    if (hc) out.push({ t: 'Your Habits', n: String(hc), u: hc === 1 ? 'tick' : 'ticks', m: '<div class="hab">' + H.slice(0, 4).map(function (h) { return '<div><span>' + esc(h.n) + '</span><p>' + h.d.map(function (x) { return '<i class="' + (x ? 'on' : '') + '"></i>'; }).join('') + '</p></div>'; }).join('') + '</div>',
+      p: H[0].n + ' was your strongest, ' + H[0].c + ' of 7 days' });
+
+    var G = ((state.weekTodo || {})[mon] || []).filter(function (x) { return (x.text || '').trim(); }), gd = G.filter(function (x) { return x.done; }).length;
+    if (G.length) out.push({ t: 'This Week\u2019s Goals', n: String(gd), u: 'of ' + G.length, m: '<div class="gl">' + G.slice(0, 5).map(function (x) { return '<div class="' + (x.done ? 'on' : '') + '"><i>' + TICK + '</i><span>' + esc(x.text.trim()) + '</span></div>'; }).join('') + '</div>',
+      p: gd === G.length ? 'Every goal done, enjoy that' : gd ? pl(gd, 'goal') + ' done, ' + (live ? 'there is still time for the rest' : 'the rest can go into next week') : live ? 'There is still time to finish one' : 'A fresh start next week' });
+
+    var P = [].concat.apply([], daysOf(shiftKey(mon, -7)).map(doneOn)).length, dd = all.length - P;
+    if (P) out.push({ t: 'Compared With Last Week', n: dd ? String(Math.abs(dd)) : 'Same', u: dd ? (dd > 0 ? 'more' : 'fewer') : '', m: bars([['Last week', P, pl(P, 'task')], ['This week', all.length, pl(all.length, 'task')]], 1),
+      p: dd > 0 ? 'You did more than last week, well done' : dd < 0 ? (live ? 'The week is not over yet' : 'A lighter week, and that is fine') : 'Steady, the same as last week' });
+    return out;
+  }
+
+  var TICK = '<svg viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M6.5 13.2l2.6 2.3L17.5 7.6"/></svg>';
+  var CSS = ':host{all:initial!important;position:fixed!important;inset:0!important;z-index:2147483000!important;display:block!important;background:#000!important}' +
+    '*{box-sizing:border-box;margin:0;padding:0;-webkit-tap-highlight-color:transparent;-webkit-user-select:none;user-select:none;-webkit-touch-callout:none}' +
+    '.s{position:absolute;left:0;right:0;bottom:0;top:env(safe-area-inset-top,0px);background:#e2ded2;color:#12110c;border-radius:14px 14px 0 0;overflow:hidden;font-family:"Helvetica Neue",Helvetica,Arial,sans-serif;touch-action:manipulation}' +
+    '.seg{position:absolute;left:25px;right:21px;top:26px;display:flex;gap:4px}.seg i{flex:1;height:2px;background:#d0ccc0;overflow:hidden}.seg u{display:block;height:100%;width:0;background:#12110c}.seg .f u{width:100%}.seg .a u{animation:g ' + HOLD + 'ms linear forwards}.hold .seg .a u{animation-play-state:paused}@keyframes g{to{width:100%}}' +
+    '.h{position:absolute;left:25px;right:14px;top:44px;height:42px;display:flex;align-items:center;font-size:19px;letter-spacing:-.4px;color:#7b776c}.h span{flex:1}' +
+    '.h button{all:unset;width:44px;height:44px;display:flex;align-items:center;justify-content:center;cursor:pointer;color:#12110c}' +
+    '.pg{position:absolute;inset:0;animation:in .35s ease both}@keyframes in{from{opacity:0;transform:translateY(8px)}}' +
+    '.n{position:absolute;left:24px;right:20px;top:138px;display:flex;align-items:baseline;white-space:nowrap;line-height:1}.n b{font-weight:400;font-size:114px;letter-spacing:-5px;line-height:.86}.n span{font-weight:500;font-size:47px;letter-spacing:-1.6px;margin-left:9px}' +
+    '.n.m b{font-size:92px;letter-spacing:-4px}.n.m span{font-size:40px}' +
+    '.mid{position:absolute;left:24px;right:23px;top:60.5%;transform:translateY(-50%)}' +
+    '.dots{display:flex;justify-content:space-between}.d{width:38px;text-align:center}.d i{display:flex;width:38px;height:38px;border-radius:50%;background:#d0cec2;align-items:center;justify-content:center}.d svg{width:25px;height:25px;opacity:0}.d.on i{background:#f03933}.d.on svg{opacity:1}.d.now i{background:#7f7e7a}' +
+    'small{display:block;margin-top:9px;font-size:12px;font-weight:500;color:#a39f95;text-align:center}.d.t small{color:#12110c;font-weight:700}' +
+    '.cols{display:flex;justify-content:space-between;align-items:flex-end}.c{width:38px;text-align:center}.c b{display:block;font-size:15px;font-weight:500;margin-bottom:6px;color:#7b776c}.c i{display:block;border-radius:6px;background:#d0cec2}.c.on i{background:#f03933}.c.on b,.c.on small{color:#12110c}' +
+    '.bars{display:flex;flex-direction:column;gap:14px}.b{display:flex;flex-wrap:wrap;justify-content:space-between;font-size:17px;letter-spacing:-.3px}.b em{font-style:normal;color:#7b776c}.b>i{flex:0 0 100%;height:10px;border-radius:5px;background:#d0cec2;margin-top:7px;overflow:hidden}.b u{display:block;height:100%;border-radius:5px;background:#7f7e7a}.b.on u{background:#f03933}.b.on em{color:#12110c}' +
+    '.em{font-size:64px;line-height:1;margin-bottom:26px}' +
+    '.hab{display:flex;flex-direction:column;gap:17px}.hab div{display:flex;align-items:center;justify-content:space-between;gap:14px}.hab span{font-size:17px;letter-spacing:-.3px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.hab p{display:flex;gap:6px;flex:none}.hab i{width:20px;height:20px;border-radius:50%;background:#d0cec2}.hab i.on{background:#f03933}' +
+    '.gl{display:flex;flex-direction:column;gap:14px}.gl div{display:flex;align-items:center;gap:13px;font-size:18px;letter-spacing:-.3px;line-height:1.2}.gl i{flex:none;width:32px;height:32px;border-radius:50%;background:#d0cec2;display:flex;align-items:center;justify-content:center}.gl svg{width:21px;height:21px;opacity:0}.gl .on i{background:#f03933}.gl .on svg{opacity:1}.gl span{display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}' +
+    '.p{position:absolute;left:25px;right:60px;text-wrap:balance;bottom:calc(34px + env(safe-area-inset-bottom,0px));font-size:28px;line-height:32px;letter-spacing:-.9px;font-weight:400;display:-webkit-box;-webkit-line-clamp:4;-webkit-box-orient:vertical;overflow:hidden}' +
+    '.mn{position:absolute;right:16px;top:90px;background:#12110c;color:#fff;border-radius:14px;font-size:16px;padding:14px 18px;z-index:3;cursor:pointer}.mn[hidden]{display:none}' +
+    '@media(max-height:700px){.n{top:108px}.n b{font-size:96px}.n span{font-size:40px}.mid{top:56%}.p{font-size:24px;line-height:28px;bottom:calc(24px + env(safe-area-inset-bottom,0px))}.c i{max-height:96px}.em{font-size:48px;margin-bottom:16px}.bars{gap:9px}.gl,.hab{gap:10px}}';
+
+  function openWeek(mon) {
+    var A = slides(mon), tk = planKey(), cur = mondayOf(tk), other = mon === cur ? shiftKey(cur, -7) : cur, i = 0, down = 0, moved = false, sx = 0, sy = 0;
+    var old = document.getElementById('wkstory'); if (old) old.remove();
+    if (!A.length) A = [{ t: 'Your Week', n: '0', u: 'tasks', m: '', p: 'Finish a task on your plan and your week will show up here' }];
+    try { localStorage.setItem(SEEN + '.auto', mon); } catch (e) {}
+    var host = document.createElement('div'); host.id = 'wkstory'; host.setAttribute('role', 'dialog'); host.setAttribute('aria-label', 'Your week');
+    var R = host.attachShadow({ mode: 'open' }); R.innerHTML = '<style>' + CSS + '</style><div class="s"></div>'; var S = R.querySelector('.s');
+    var close = function () { host.remove(); document.removeEventListener('keydown', key2); };
+    // closing on a tap: the click that follows it must not land on the page underneath
+    var closeTap = function () { var eat = function (e) { e.preventDefault(); e.stopImmediatePropagation(); }; window.addEventListener('click', eat, true); setTimeout(function () { window.removeEventListener('click', eat, true); }, 450); close(); };
+    var go = function (n) { if (n < 0) n = 0; if (n >= A.length) return closeTap(); i = n; draw(); };
+    var key2 = function (e) { if (e.key === 'Escape') close(); if (e.key === 'ArrowRight') go(i + 1); if (e.key === 'ArrowLeft') go(i - 1); };
+    function draw() {
+      var x = A[i], w = x.n.length + x.u.length;
+      S.innerHTML = '<div class="pg"><div class="n' + (w > 8 || x.n.length > 3 ? ' m' : '') + '"><b>' + x.n + '</b><span>' + x.u + '</span></div><div class="mid">' + x.m + '</div><p class="p">' + esc(x.p) + '</p></div>' +
+        '<div class="seg">' + A.map(function (_, j) { return '<i class="' + (j < i ? 'f' : j === i ? 'a' : '') + '"><u></u></i>'; }).join('') + '</div>' +
+        '<div class="h"><span>' + x.t + '</span><button type="button" class="o" aria-label="other week"><svg width="24" height="8" viewBox="0 0 24 8" fill="none" stroke="currentColor" stroke-width="1.7"><circle cx="4" cy="4" r="2.5"/><circle cx="12" cy="4" r="2.5"/><circle cx="20" cy="4" r="2.5"/></svg></button><button type="button" class="x" aria-label="close"><svg width="17" height="17" viewBox="0 0 17 17" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round"><path d="M1.5 1.5l14 14M15.5 1.5l-14 14"/></svg></button></div>' +
+        '<div class="mn" role="button" hidden>' + (other === cur ? 'See this week' : 'See last week') + '</div>';
+      S.querySelector('.a u').addEventListener('animationend', function () { if (i < A.length - 1) go(i + 1); });   // the last one waits for you
+    }
+    S.addEventListener('pointerdown', function (e) { if (e.target.closest('button,.mn')) return; down = Date.now(); sx = e.clientX; sy = e.clientY; S.classList.add('hold'); });
+    S.addEventListener('pointercancel', function () { down = 0; S.classList.remove('hold'); });
+    S.addEventListener('pointerup', function (e) { if (!down) return; var t = Date.now() - down, dx = e.clientX - sx, dy = e.clientY - sy; down = 0; S.classList.remove('hold');
+      var m = S.querySelector('.mn'); if (m && !m.hidden) { m.hidden = true; return; }
+      if (dy > 90 && Math.abs(dx) < dy) return closeTap();
+      if (Math.abs(dx) > 40) return go(i + (dx < 0 ? 1 : -1));
+      if (t < 350) go(i + (e.clientX < innerWidth * .33 ? -1 : 1)); });
+    S.addEventListener('click', function (e) { if (e.target.closest('.x')) return close();
+      if (e.target.closest('.o')) { var m = S.querySelector('.mn'); m.hidden = !m.hidden; S.classList.toggle('hold', !m.hidden); return; }
+      if (e.target.closest('.mn')) openWeek(other); });
+    host.addEventListener('touchmove', function (e) { if (e.cancelable) e.preventDefault(); }, { passive: false });
+    document.addEventListener('keydown', key2);
+    document.body.appendChild(host); draw();
+  }
+  // on Monday the week to look back on is the one that just ended
+  var due = function () { var tk = planKey(), mon = mondayOf(tk); return tk === mon ? shiftKey(mon, -7) : mon; };
+  window.openWeek = function () { openWeek(due()); };
+
+  // Home: a small button in the corner of the "This week" card
+  function pill() {
+    var t = document.querySelector('#hm2 .wk-top'); if (!t || t.querySelector('.wk-hl')) return;
+    var b = document.createElement('span'); b.className = 'wk-hl'; b.setAttribute('role', 'button'); b.setAttribute('aria-label', 'week highlights'); b.textContent = 'Highlights \u203a';
+    b.style.cssText = 'margin-left:auto!important;align-self:center!important;padding:6px 0 6px 14px!important;font-size:13px!important;font-weight:600!important;line-height:1!important;opacity:.75;cursor:pointer';
+    b.addEventListener('click', function (e) { e.stopPropagation(); e.preventDefault(); window.openWeek(); });
+    t.appendChild(b);
+  }
+  // by itself, once: Sunday from 6pm, or the Monday after if you missed it
+  function auto() {
+    if (document.hidden || document.body.dataset.view !== 'home' || document.getElementById('wkstory') || document.querySelector('.w3, #bigpage, #overask')) return;
+    var tk = planKey(), dow = fromKey(tk).getDay(), mon = due(); if (!(dow === 1 || (dow === 0 && (new Date().getHours() >= 18 || todayKey() !== tk)))) return;
+    var seen = ''; try { seen = localStorage.getItem(SEEN + '.auto') || ''; } catch (e) {}
+    if (seen === mon || !slides(mon).length) return;
+    try { localStorage.setItem(SEEN + '.auto', mon); } catch (e) {}
+    openWeek(mon);
+  }
+  var h0 = window.renderHome2; if (typeof h0 === 'function') window.renderHome2 = function () { var r = h0.apply(this, arguments); try { pill(); } catch (e) {} return r; };
+  var tick = function () { try { pill(); auto(); } catch (e) {} };
+  setTimeout(tick, 1200); setInterval(tick, 20000); document.addEventListener('visibilitychange', function () { setTimeout(tick, 900); });
 })();</script>
 </body>
 </html>
