@@ -13409,7 +13409,7 @@ html:not([data-pal="zz"]):not(.lx-z):root:root:root:root:root:root:root:root:roo
     <button id="chat-clear" class="ch-clear" type="button" hidden>Start a new chat</button>
   </section>
 
-  <footer>Mr.O:07:15</footer>
+  <footer>Mr.O:07:17</footer>
 </div>
 
 <script>
@@ -26186,8 +26186,9 @@ function homeDress(box) {
   // each list has its own square, and opens on the last one
   [['brain', 'Brain dump'], ['shop', 'Shopping'], ['todo', 'To-do']].forEach(([k, name]) => { const n = hlOpen(k); more('td', name, n ? n + ' ' + HL_LISTS[k][3] : 'Add', () => { movePastDump(); hlLast(k); }); });
   more('rt', 'Rating', rt ? rt.v + '/5' : 'Rate', () => rateSheet(planKey()));
-  // a to z, in one line you can swipe. it stays where you left it when Home is drawn again
-  [...row.children].sort((a, b) => a.querySelector('b').textContent.localeCompare(b.querySelector('b').textContent)).forEach(b => row.appendChild(b));
+  // your own order once you have dragged one, a to z until then. in one line you can swipe; it stays where you left it when Home is drawn again
+  { const my = Array.isArray(state.homeRow) ? state.homeRow : [], nm = b => b.querySelector('b').textContent, at = b => { const i = my.indexOf(nm(b)); return i < 0 ? 999 : i; };
+    [...row.children].sort((a, b) => at(a) - at(b) || nm(a).localeCompare(nm(b))).forEach(b => row.appendChild(b)); }
   { const g = Math.max(0, Math.round(row.getBoundingClientRect().left)) || 18;
     imp(row, { display: 'flex', gap: '6px', 'justify-content': 'flex-start', 'grid-template-columns': 'none', 'flex-wrap': 'nowrap', 'overflow-x': 'auto', 'overflow-y': 'hidden', '-webkit-overflow-scrolling': 'touch', 'overscroll-behavior-x': 'contain', 'touch-action': 'pan-x pan-y', 'scrollbar-width': 'none', 'box-sizing': 'border-box', width: 'auto', 'max-width': 'none', 'margin-left': -g + 'px', 'margin-right': -g + 'px', 'padding-left': g + 'px', 'padding-right': g + 'px' }); }
   row.addEventListener('scroll', () => { h2RowX = row.scrollLeft; }, { passive: true });
@@ -26197,8 +26198,34 @@ function homeDress(box) {
     put(el, '<style>:host{color:var(--ink)}span{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:4px;height:44px;padding:0 4px;font-family:"Helvetica Neue",Helvetica,Arial,sans-serif;font-style:normal;font-size:12.5px;font-weight:600;letter-spacing:-.1px;line-height:1;white-space:nowrap}em{font-style:normal;font-size:10px;font-weight:500;letter-spacing:.5px;text-transform:uppercase;opacity:.65}</style><span>' + esc(t) + '<em>' + esc(num) + '</em></span>');
     el.querySelector('.hd-in').style.setProperty('position', 'static', 'important'); });
   row.scrollLeft = h2RowX;
+  h2RowDrag(row, imp);
 }
 let h2RowX = 0;
+// hold a square, then slide it to its new place. near an edge the row moves along
+function h2RowDrag(row, imp) {
+  const T = [...row.children]; let held = null, from = 0, to = 0, x0 = 0, y0 = 0, x = 0, s0 = 0, wait = null, raf = 0, moved = false;
+  const step = T.length > 1 ? T[1].offsetLeft - T[0].offsetLeft : 0; if (!step) return;
+  imp(row, { '-webkit-user-select': 'none', 'user-select': 'none' }); T.forEach(t => imp(t, { '-webkit-touch-callout': 'none', '-webkit-user-select': 'none', 'user-select': 'none' }));
+  const place = () => { const dx = Math.max(-from * step, Math.min((T.length - 1 - from) * step, x - x0 + row.scrollLeft - s0)); if (Math.abs(dx) > 6) moved = true;
+    imp(held, { transform: 'translateX(' + dx + 'px)' }); const n = from + Math.round(dx / step);
+    if (n !== to) { to = n; try { navigator.vibrate && navigator.vibrate(6); } catch (e) {} T.forEach((t, i) => { if (t !== held) imp(t, { transform: 'translateX(' + (i > from && i <= to ? -step : i < from && i >= to ? step : 0) + 'px)' }); }); } };
+  const edge = () => { if (!held) return; const r = row.getBoundingClientRect(), v = x > r.right - 48 ? 6 : x < r.left + 48 ? -6 : 0; if (v) { row.scrollLeft += v; place(); } raf = requestAnimationFrame(edge); };
+  const lift = t => { held = t; from = to = T.indexOf(t); s0 = row.scrollLeft; x0 = x; moved = false; try { navigator.vibrate && navigator.vibrate(12); } catch (e) {}
+    T.forEach(o => imp(o, { transition: o === t ? 'none' : 'transform .16s ease' })); imp(t, { 'z-index': '3', background: '#dbecf1' }); t.style.setProperty('--ink', '#0b0705', 'important'); raf = requestAnimationFrame(edge); };
+  const start = (t, cx, cy, ms) => { if (!t || held) return; x = cx; x0 = cx; y0 = cy; clearTimeout(wait); wait = setTimeout(() => { wait = null; lift(t); }, ms); };
+  const move = (cx, cy, e) => { if (wait && Math.hypot(cx - x0, cy - y0) > 8) { clearTimeout(wait); wait = null; } x = cx; if (held) { if (e && e.cancelable) e.preventDefault(); place(); } };
+  const end = () => { clearTimeout(wait); wait = null; if (!held) return; held = null; cancelAnimationFrame(raf);
+    const stop = e => { e.stopPropagation(); e.preventDefault(); }; window.addEventListener('click', stop, { capture: true, once: true }); setTimeout(() => window.removeEventListener('click', stop, { capture: true }), 350);
+    if (moved && to !== from) { const N = T.map(t => t.querySelector('b').textContent); N.splice(to, 0, N.splice(from, 1)[0]); state.homeRow = N; save(); }
+    h2RowX = row.scrollLeft; renderHome2(); };
+  const tile = e => T.find(t => t.contains(e.target));
+  row.addEventListener('scroll', () => { if (wait) { clearTimeout(wait); wait = null; } }, { passive: true });   // it is a swipe
+  row.addEventListener('touchstart', e => { if (e.touches.length > 1) { end(); return; } start(tile(e), e.touches[0].clientX, e.touches[0].clientY, 340); }, { passive: true });
+  row.addEventListener('touchmove', e => move(e.touches[0].clientX, e.touches[0].clientY, e), { passive: false });
+  row.addEventListener('touchend', end); row.addEventListener('touchcancel', end); row.addEventListener('contextmenu', e => e.preventDefault());
+  row.addEventListener('pointerdown', e => { if (e.pointerType !== 'mouse' || e.button) return; start(tile(e), e.clientX, e.clientY, 200);
+    const mv = v => move(v.clientX, v.clientY), up = () => { window.removeEventListener('pointermove', mv); window.removeEventListener('pointerup', up); end(); }; window.addEventListener('pointermove', mv); window.addEventListener('pointerup', up); });
+}
 function h2Today() {
   // the rest of today, as many as fit
   const tk = planKey(), d = state.days[tk], B = d && d.blocks ? d.blocks : []; if (!B.length) return '';
