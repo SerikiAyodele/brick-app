@@ -13405,7 +13405,7 @@ html:not([data-pal="zz"]):not(.lx-z):root:root:root:root:root:root:root:root:roo
     <button id="chat-clear" class="ch-clear" type="button" hidden>Start a new chat</button>
   </section>
 
-  <footer>Mr.O:06:52</footer>
+  <footer>Mr.O:06:56</footer>
 </div>
 
 <script>
@@ -30949,18 +30949,19 @@ if ('serviceWorker' in navigator) { const openedAt = Date.now();
   var EMPTY = '\u2728free time\u2728', isEmpty = function (b) { return !!b.free && b.label === EMPTY; };
   // slots made before the new name get it too
   function renameOld() { var hit = false; Object.keys(state.days || {}).forEach(function (k) { ((state.days[k] || {}).blocks || []).forEach(function (b) { if (b && b.free && b.label === 'Unscheduled') { b.label = EMPTY; hit = true; } }); }); if (hit) save(); }
-  // off the day and onto the to do list. its time stays as free time, like a move to another day; subtasks and the rest wait with it
+  // off the day and onto the to do list. the tasks after it move up; subtasks and the rest wait with it
   var TIMES = ['startAt', 'endAt', 'played', 'took', 'doneAt', 'plan0', 'lock', 'lockAt', 'pin', 'beforeLock', 'afterLock', 'overflowNeed', 'overflowAvail', 'lockMins', 'shrunkTo', 'spareTo', 'fixedAt', 'done'];
   function toTodo(b) {
     var where = viewDay, src = state.days[where], at = src ? src.blocks.indexOf(b) : -1; if (at < 0) return;
-    var slot = { label: EMPTY, mins: Number(b.mins) || 60, done: false, free: true }, keep = Object.assign({}, b), text = (b.title || '').trim() || (b.label || '').trim() || 'Untitled';
-    ['startAt', 'played', 'lock', 'lockAt', 'beforeLock', 'afterLock'].forEach(function (f) { if (b[f] != null) slot[f] = b[f]; });
-    TIMES.forEach(function (f) { delete keep[f]; }); src.blocks[at] = slot; src.touched = true;
-    var x = { id: 'd' + Date.now().toString(36), text: text, mins: b.overflowNeed || b.lockMins || slot.mins, done: false, at: Date.now(), task: keep, ...(b.rw ? { rw: b.rw.slice() } : {}) };
+    var keep = Object.assign({}, b), text = (b.title || '').trim() || (b.label || '').trim() || 'Untitled', ran = where === planKey() && b.startAt && !b.done;
+    TIMES.forEach(function (f) { delete keep[f]; }); src.blocks.splice(at, 1); src.touched = true;
+    // it was running: the next task takes over from now (one locked to a time waits for it)
+    if (ran) { var nx = src.blocks.slice(at).find(function (y) { return !y.done; }); if (nx && !nx.lock && !nx.free && !nx.startAt) { nx.startAt = Date.now(); nx.played = true; } }
+    var x = { id: 'd' + Date.now().toString(36), text: text, mins: b.overflowNeed || b.lockMins || Number(b.mins) || 60, done: false, at: Date.now(), task: keep, ...(b.rw ? { rw: b.rw.slice() } : {}) };
     (state.dump = state.dump || []).push(x); save(); renderDay(); renderHabits();
-    offerUndo('=Moved to your to do list', function () { var S = state.days[where], j = S ? S.blocks.indexOf(slot) : -1, i = (state.dump || []).indexOf(x); if (j < 0) return;
-      if (i > -1) state.dump.splice(i, 1); S.blocks.forEach(function (y) { if (y !== slot && y.startAt && !y.done && b.startAt) { delete y.startAt; delete y.played; } });
-      S.blocks[j] = b; save(); renderDay(); renderHabits(); });
+    offerUndo('=Moved to your to do list', function () { var S = state.days[where], i = (state.dump || []).indexOf(x); if (!S || S.blocks.indexOf(b) >= 0) return;
+      if (i > -1) state.dump.splice(i, 1); if (ran) S.blocks.forEach(function (y) { if (y.startAt && !y.done) { delete y.startAt; delete y.played; } });   // one clock at a time: it goes back to this task
+      S.blocks.splice(Math.min(at, S.blocks.length), 0, b); save(); renderDay(); renderHabits(); });
   }
   window.toTodo = toTodo;   // the time card uses it too
   function moveTo(b, k) {
